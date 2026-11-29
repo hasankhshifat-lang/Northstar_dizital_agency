@@ -25,6 +25,15 @@ General Sheridan called the story "so incredible that he could not believe it"; 
 On 6 July 1876 the New-York Tribune printed "Gen. Custer killed … every man killed, 315 in number", from a dispatch a civilian scout had carried to the telegraph in Bozeman, Montana, on 3 July. The army's own report was still on a steamboat to Bismarck. We read the pages themselves: the Herald's interviews with Sheridan and Sherman in Philadelphia during the Centennial week, the War Department "without advices", and the army telegram that "confirm[s] the newspaper reports". Then we check the printed toll against the record.
 
 CHAPTERS
+0:00 The general read it in the paper
+0:31 Morning papers
+0:50 Every man killed
+2:13 The rider
+3:19 The hundredth Fourth
+4:34 Too terrible
+6:39 Without advices
+7:57 Boat against rider
+8:54 The count
 
 Sources (Library of Congress, Chronicling America, public domain):
 • The New York Herald, 7 July 1876, p. 3 (LCCN sn83030313)
