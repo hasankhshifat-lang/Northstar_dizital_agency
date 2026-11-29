@@ -1022,7 +1022,7 @@ def(SHORT, 's1', sblk(0), { purpose: 'hook in the first second (EXP-overthinking
   const P = L.person(x + 450, y + 1050, 2.4, S.t0 - 1.2, { pose: 'hide', you: true, kind: 'worry', look: [0.3, -0.6], hair: 'tuft', k: 0.5 });
   cloud(L, x + 450, y + 260, 620, 300, S.t0 - 0.6, { tint: L.GRY2 });
   const A = L.person(x + 380, y + 360, 0.7, S.t0 - 0.4, { pose: 'arms_up', kind: 'shock', look: [1, 0], hair: 'tuft', k: 0.3 });
-  cup(L, x + 520, y + 330, 0.5, S.t0 - 0.3); L.motion(x + 560, y + 300, 40, 3, S.t0 - 0.2);
+  L.cup(x + 520, y + 330, 0.5, S.t0 - 0.3); L.motion(x + 560, y + 300, 40, 3, S.t0 - 0.2);
   L.TXT('5 years ago', x + 450, y + 80, 56, { f: 'KB', align: 'center' }, S.at('five') - 0.3, 0.4);
   L.TXT('still stings?', x + 450, y + 560, 64, { f: 'KB', align: 'center' }, S.at('sting') - 0.3, 0.4);
 });
@@ -1059,7 +1059,7 @@ def(SHORT, 's6', sblk(5), { purpose: 'loop back to the hook: the same memory clo
   const [x, y] = sblk(5);
   const P = L.person(x + 450, y + 1050, 2.4, S.t0, { pose: 'stand', you: true, kind: 'worry', look: [0.3, -0.6], hair: 'tuft', k: 0.5 });
   L.INK_(L.ell(x + 450, y + 260, 300, 140, 0, L.TAU, 40), { closed: true, w: 2.4, amp: 1.2, passes: 1, dash: [10, 10], alpha: 0.6 }, S.t0 + 0.2, 0.3);
-  const A = L.person(x + 380, y + 360, 0.7, S.t0 + 0.3, { pose: 'arms_up', kind: 'grin', look: [1, 0], hair: 'tuft', k: 0.3 }); cup(L, x + 520, y + 330, 0.5, S.t0 + 0.4);
+  const A = L.person(x + 380, y + 360, 0.7, S.t0 + 0.3, { pose: 'arms_up', kind: 'grin', look: [1, 0], hair: 'tuft', k: 0.3 }); L.cup(x + 520, y + 330, 0.5, S.t0 + 0.4);
   L.react(P, S.at('lighter') - 0.3, { kind: 'smile', look: [0, -0.4] });
   L.TXT('lighter', x + 450, y + 560, 72, { f: 'KB', align: 'center' }, S.at('lighter') - 0.2, 0.3);
 });
