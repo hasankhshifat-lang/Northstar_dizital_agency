@@ -64,8 +64,8 @@ Short: related video = the long video.
 Made for kids: No · AI disclosure ("Altered or synthetic content"): YES · Paid promotion: No · remixing: Studio default (owner) · category 27 (Education).
 
 ## Publish (step 1, off the round minute)
-Long: slot 19:00 ET → **19:06 ET 2026-11-26 = 2026-11-27T00:06:00Z**
-Short: slot 20:00 ET → **20:03 ET 2026-11-26 = 2026-11-27T01:03:00Z**
+Long: slot 19:00 ET → **19:06 ET 2026-11-29 = 2026-11-30T00:06:00Z** (the 26 Nov run did not finish rendering; produced and published 29 Nov)
+Short: slot 20:00 ET → **20:03 ET 2026-11-29 = 2026-11-30T01:03:00Z**
 
 ## Question comments (step 5; posted once public by the comment task; owner pins in Studio)
 Long: Would you have believed "every man killed" with no word from the army yet?
