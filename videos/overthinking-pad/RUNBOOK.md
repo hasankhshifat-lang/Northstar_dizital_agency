@@ -91,7 +91,7 @@ cut), reuse the long video's drawings, 1080×1920, bottom ~400 px clear. Descrip
 ## 6. Report to the owner (after uploading)
 
 After section 7 is done, send both MP4s and both thumbnails (SendUserFile) and a push notification with: both titles
-and video IDs/links, publish times in ET and UTC, "aiDisclosed": true for both, the topic score, thumbnail headlines
+and video IDs/links, publish times in ET and UTC, "aiDisclosed": false for both, the topic score, thumbnail headlines
 and scores, defects fixed and anything blocked. Descriptions and tags are in the episode folder. If the 7 PM ET slot
 has already passed when the episode is ready, use the next free day's 7 PM / 8 PM slots and say so.
 

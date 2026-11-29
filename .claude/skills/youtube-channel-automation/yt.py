@@ -14,23 +14,26 @@ Usage (all output is JSON; put --channel NAME before the command):
   yt.py videos [--max 25]                       # latest uploads with status / publishAt / stats
   yt.py video VIDEO_ID                          # full snippet, status, statistics
   yt.py upload FILE --title T [--description D] [--tags a,b] [--publish-at ISO_UTC]
-               [--privacy private|unlisted|public] [--category 22] [--kids]
+               [--privacy private|unlisted|public] [--category 22] [--kids] [--ai no|yes]
   yt.py update VIDEO_ID [--title T] [--description D] [--tags a,b] [--publish-at ISO_UTC]
-               [--privacy P] [--category N]      # only the fields given are changed
+               [--privacy P] [--category N] [--ai no|yes]   # only the fields given are changed
   yt.py thumbnail VIDEO_ID IMAGE
   yt.py comments [--video VIDEO_ID] [--unanswered] [--max 50]
   yt.py reply COMMENT_ID TEXT                   # COMMENT_ID = top-level comment / thread id
   yt.py playlist-add PLAYLIST_ID VIDEO_ID
   yt.py analytics START END [--metrics views,likes] [--dimensions day]
-  yt.py ai-disclose [--dry-run]                 # set "Altered or synthetic content" = YES on every upload missing it
+  yt.py ai-disclosure no|yes [--video ID] [--dry-run]   # set "Altered or synthetic content" on one video or all
   yt.py paid-promo-off [--dry-run]              # set "Paid promotion" = No on every upload that isn't No
   yt.py check VIDEO_ID                          # ready to go public? processing done, HD, publishAt, AI/paid flags
   yt.py comment VIDEO_ID TEXT                   # post a top-level comment as the channel (the after-upload question)
   yt.py playlists                               # the channel's playlists (id, title, item count)
   yt.py playlist-create TITLE [--description D] [--privacy public|unlisted|private]
 
-AI disclosure (owner, 2026-11-17): every upload and every update sets status.containsSyntheticMedia = true
-(YouTube Studio: "Altered or synthetic content" = Yes). All our videos use AI voice/visuals, so this is never off.
+AI disclosure (owner, 2026-11-29; replaces the 2026-11-17 "always YES" rule): every upload and every update sets
+status.containsSyntheticMedia = false (Studio: "Altered or synthetic content" = No) unless --ai yes is passed.
+--ai yes only when a video makes a real person appear to say or do something they never said or did (or another
+case in docs/content/youtube-monetization-compliance.md section 6). The read API doesn't return the field, so an
+update always writes the value given (default no): pass --ai yes again when updating a video that needs YES.
 Paid promotion (owner, 2026-11-25): every upload and every update sets paidProductPlacementDetails.hasPaidProductPlacement
 = false (Studio: "Paid promotion" = No). Remixing ("Allow only audio remixing") has no API field: set it in Studio.
 """
@@ -158,7 +161,7 @@ def apply_fields(snippet, status, a):
 def cmd_upload(a):
     snippet = {"categoryId": "22"}
     status = {"privacyStatus": "private", "selfDeclaredMadeForKids": bool(a.kids),
-              "containsSyntheticMedia": True}   # AI disclosure is always YES (owner, 2026-11-17)
+              "containsSyntheticMedia": a.ai == "yes"}   # AI disclosure No by default (owner, 2026-11-29)
     apply_fields(snippet, status, a)
     size = os.path.getsize(a.file)
     ctype = mimetypes.guess_type(a.file)[0] or "video/mp4"
@@ -172,12 +175,12 @@ def cmd_upload(a):
     out(video_summary(v))
 
 
-def put_video(vid, snippet, status):
+def put_video(vid, snippet, status, ai=False):
     keep_snip = {k: snippet[k] for k in ("title", "description", "tags", "categoryId",
                                          "defaultLanguage", "defaultAudioLanguage") if k in snippet}
     keep_stat = {k: status[k] for k in ("privacyStatus", "publishAt", "embeddable", "license",
                                         "publicStatsViewable", "selfDeclaredMadeForKids") if k in status}
-    keep_stat["containsSyntheticMedia"] = True   # AI disclosure is always YES (owner, 2026-11-17)
+    keep_stat["containsSyntheticMedia"] = bool(ai)   # AI disclosure No unless asked (owner, 2026-11-29)
     return _call("PUT", f"{API}/videos", {"part": "snippet,status,paidProductPlacementDetails"},
                  body={"id": vid, "snippet": keep_snip, "status": keep_stat,
                        "paidProductPlacementDetails": NO_PAID_PROMO})   # Paid promotion = No (owner, 2026-11-25)
@@ -187,7 +190,7 @@ def cmd_update(a):
     v = get_video(a.video_id, "snippet,status")
     snippet, status = v["snippet"], v["status"]
     apply_fields(snippet, status, a)
-    out(video_summary(put_video(a.video_id, snippet, status)))
+    out(video_summary(put_video(a.video_id, snippet, status, ai=a.ai == "yes")))
 
 
 def all_upload_ids():
@@ -204,25 +207,29 @@ def all_upload_ids():
             return ids
 
 
-def cmd_ai_disclose(a):
-    """Set containsSyntheticMedia = true on every upload of the channel (50 quota units per video).
-    The videos.list read does not return containsSyntheticMedia (only the update response echoes it), so a video
-    without an explicit true is re-set; that is idempotent. Check "aiDisclosed": true in the output."""
-    ids, done, fixed, failed = all_upload_ids(), [], [], []
+def cmd_ai_disclosure(a):
+    """Set containsSyntheticMedia to the value given on one video (--video) or every upload of the channel
+    (50 quota units per video). The videos.list read does not return the field, so every video is re-set
+    (idempotent). Check "aiDisclosed" in the output."""
+    want = a.value == "yes"
+    ids, fixed, failed = [a.video] if a.video else all_upload_ids(), [], []
     for i in range(0, len(ids), 50):
         for v in _call("GET", f"{API}/videos", {"part": "snippet,status", "id": ",".join(ids[i:i + 50])}).get("items", []):
-            if v["status"].get("containsSyntheticMedia") is True:
-                done.append(v["id"]); continue
             if a.dry_run:
                 fixed.append({"id": v["id"], "title": v["snippet"]["title"]}); continue
             try:
-                r = put_video(v["id"], v["snippet"], v["status"])
+                r = put_video(v["id"], v["snippet"], v["status"], ai=want)
                 fixed.append({"id": v["id"], "title": v["snippet"]["title"],
                               "aiDisclosed": r.get("status", {}).get("containsSyntheticMedia")})
             except SystemExit as e:
                 failed.append({"id": v["id"], "title": v["snippet"]["title"], "error": str(e)[:300]})
-    out({"channel": CHANNEL, "total": len(ids), "already_yes": len(done),
-         ("would_set" if a.dry_run else "set_yes"): fixed, "failed": failed})
+    out({"channel": CHANNEL, "value": a.value, "total": len(ids),
+         ("would_set" if a.dry_run else "set"): fixed, "failed": failed})
+
+
+def cmd_ai_disclose_retired(a):
+    sys.exit("ai-disclose (always YES) was retired on 2026-11-29: AI disclosure is No by default. "
+             "Use: yt.py --channel NAME ai-disclosure no|yes [--video ID]")
 
 
 def cmd_paid_promo_off(a):
@@ -354,8 +361,10 @@ def main():
         s.add_argument("--privacy", choices=["private", "unlisted", "public"])
 
     s = sp.add_parser("upload"); s.add_argument("file"); edit_args(s); s.add_argument("--kids", action="store_true")
+    s.add_argument("--ai", choices=["no", "yes"], default="no")
     s.set_defaults(f=cmd_upload)
-    s = sp.add_parser("update"); s.add_argument("video_id"); edit_args(s); s.set_defaults(f=cmd_update)
+    s = sp.add_parser("update"); s.add_argument("video_id"); edit_args(s)
+    s.add_argument("--ai", choices=["no", "yes"], default="no"); s.set_defaults(f=cmd_update)
     s = sp.add_parser("thumbnail"); s.add_argument("video_id"); s.add_argument("image"); s.set_defaults(f=cmd_thumbnail)
     s = sp.add_parser("comments"); s.add_argument("--video"); s.add_argument("--unanswered", action="store_true")
     s.add_argument("--max", type=int, default=50); s.set_defaults(f=cmd_comments)
@@ -365,7 +374,10 @@ def main():
     s = sp.add_parser("analytics"); s.add_argument("start"); s.add_argument("end")
     s.add_argument("--metrics", default="views,estimatedMinutesWatched,likes,subscribersGained")
     s.add_argument("--dimensions"); s.set_defaults(f=cmd_analytics)
-    s = sp.add_parser("ai-disclose"); s.add_argument("--dry-run", action="store_true"); s.set_defaults(f=cmd_ai_disclose)
+    s = sp.add_parser("ai-disclosure"); s.add_argument("value", choices=["no", "yes"]); s.add_argument("--video")
+    s.add_argument("--dry-run", action="store_true"); s.set_defaults(f=cmd_ai_disclosure)
+    s = sp.add_parser("ai-disclose"); s.add_argument("--dry-run", action="store_true")
+    s.set_defaults(f=cmd_ai_disclose_retired)
     s = sp.add_parser("paid-promo-off"); s.add_argument("--dry-run", action="store_true")
     s.set_defaults(f=cmd_paid_promo_off)
     s = sp.add_parser("check"); s.add_argument("video_id"); s.set_defaults(f=cmd_check)

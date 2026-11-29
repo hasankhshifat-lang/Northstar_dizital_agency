@@ -10,7 +10,7 @@ with `growth.py` like everything else and changed when our own data says so.
 Applies to **every channel** (Which Life Next, As Printed, The Overthinking Pad, Foot All FC) **and every Facebook
 Page** (see the Facebook sections), in chat and in every scheduled task. **The compliance rulebook
 (`youtube-monetization-compliance.md`) wins** over anything here, and so do CLAUDE.md's owner rules (AI disclosure
-YES on every upload, fixed slots, approval rules, channel looks and formats) except where this file says otherwise.
+No unless a real person is faked, fixed slots, approval rules, channel looks and formats) except where this file says otherwise.
 The scriptwriting rules (topic report + score ≥65), animation rules and the universal thumbnail skill still apply in
 full; this playbook adds to them.
 
@@ -79,7 +79,8 @@ results, impressions or CTR. Studio's Insights → **Research** tab ("What my vi
 ## A5. Settings, including the end screen
 
 - Made for kids: **No** (`selfDeclaredMadeForKids=false`, yt.py default) unless a video really is for children.
-- **AI disclosure: YES on every upload** (owner rule 2026-11-17; this overrides the video's advice to answer No).
+- **AI disclosure: No** (owner rule 2026-11-29); Yes only when a real person is shown saying or doing something they
+  never said or did (`--ai yes`; compliance rulebook section 6).
   Paid promotion: No (yt.py sets both).
 - Automatic chapters / featured places / automatic concepts: leave on (YouTube defaults); chapters in the description
   anyway.

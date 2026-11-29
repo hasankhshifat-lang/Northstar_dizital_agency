@@ -56,11 +56,13 @@ yt.py upload /path/video.mp4 --title "TITLE" --description "DESC" --tags "a,b" \
   and show both UTC and local time back to the user.
 - Without `--publish-at`, add `--privacy public` to publish now (default is `private`).
 - Shorts: vertical video ≤ 3 min; add `#shorts` to the title or description.
-- **AI disclosure is always YES** (owner, 2026-11-17): every upload sets `status.containsSyntheticMedia = true`
-  (Studio: "Altered or synthetic content" = Yes) automatically, and so does every `update`. Never upload without it,
-  never turn it off. Check `"aiDisclosed": true` in the upload output. `yt.py --channel NAME ai-disclose` sets it on
-  every video of a channel (the read API does not return the field, so it re-sets all videos, 50 units each;
-  done for all 38 videos on all four channels on 2026-11-17).
+- **AI disclosure is No by default** (owner, 2026-11-29; replaces "always YES" of 2026-11-17): every upload and every
+  `update` sets `status.containsSyntheticMedia = false` (Studio: "Altered or synthetic content" = No). Pass `--ai yes`
+  only when the video makes a real person appear to say or do something they never said or did (or another case in
+  the compliance rulebook section 6). The read API does not return the field, so an `update` always writes the value
+  given: pass `--ai yes` again when updating such a video. Check `"aiDisclosed"` in the output.
+  `yt.py --channel NAME ai-disclosure no|yes [--video ID] [--dry-run]` sets one video or the whole channel (50 units
+  each; all 80 videos on the four channels set to No on 2026-11-29). The old `ai-disclose` command is retired.
 - **Paid promotion is always No** (owner, 2026-11-25): every upload and every `update` sets
   `paidProductPlacementDetails.hasPaidProductPlacement = false` (Studio: "Paid promotion" unticked). Check
   `"paidPromotion": false` in the output. `yt.py --channel NAME paid-promo-off [--dry-run]` audits a whole channel and
