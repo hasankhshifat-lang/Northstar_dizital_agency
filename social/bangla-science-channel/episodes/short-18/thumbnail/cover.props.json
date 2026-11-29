@@ -1,0 +1,67 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "style": "toon",
+ "background": {
+  "src": "bg_figma.png",
+  "crop": [
+   0.2,
+   0.1,
+   0.8,
+   0.8
+  ],
+  "grade": "none",
+  "blur": 0,
+  "darken": 0.0,
+  "side": "top"
+ },
+ "layers": [
+  {
+   "type": "cutout",
+   "src": "mama.png",
+   "x": 660,
+   "y": 660,
+   "h": 820,
+   "outline": "#fff"
+  },
+  {
+   "type": "cutout",
+   "src": "bithi.png",
+   "x": -95,
+   "y": 620,
+   "h": 860,
+   "outline": "#fff"
+  }
+ ],
+ "headline": {
+  "lines": [
+   "ব্যথার আগেই",
+   "হাত পালাল?!"
+  ],
+  "accent": [
+   "হাত পালাল?!"
+  ],
+  "align": "center",
+  "x": 0,
+  "y": 110,
+  "size": 130
+ },
+ "tags": [
+  {
+   "text": "আগে সরল, পরে ব্যথা!",
+   "x": 560,
+   "y": 470,
+   "variant": "date",
+   "size": 50,
+   "rotate": -4
+  },
+  {
+   "text": "সাইন্টিফিক বিথী",
+   "x": 760,
+   "y": 1530,
+   "variant": "label",
+   "size": 44
+  }
+ ],
+ "guides": false
+}
