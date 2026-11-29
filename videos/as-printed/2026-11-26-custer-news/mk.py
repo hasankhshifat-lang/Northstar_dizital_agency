@@ -150,7 +150,7 @@ long = [
  dict(type="read", item="trib7", boxes=B['t7_doubt'],
   say="Why did the men in charge doubt it? The Tribune's Washington correspondent printed one reason. It was supposed to be impossible, for four thousand Indians to have been at the point where the battle is said to have taken place."),
  dict(type="table", item="trib7", zoom=0.8,
-  say="The army had badly misjudged how many people had gathered in that village. And it trusted its own channels, which were running on a riverboat. The rider's story didn't look official. So it didn't look true."),
+  say="The army had badly misjudged how many people had gathered in that village. And it trusted its own channels, which were running on a riverboat. The scout's story didn't look official. So it didn't look true."),
  # ENDING: answer the opening questions, then the comment question and the CTA
  dict(type="read", item="herald7", boxes=B['h_papers'],
   say="So how did a newspaper know before the general? A scout found a telegraph two days before the army's boat. And the men in charge read it in the morning papers, and called it too terrible to be true. Here's my question. If you had read every man killed on July sixth, with no word from the army, would you have believed it? Tell me in the comments."),
@@ -169,7 +169,7 @@ short = [
  dict(type="read", item="herald7", boxes=B['h_terrible'][:2],
   say="General Sherman: it must be exaggerated."),
  dict(type="read", item="herald7", boxes=B['h_rap'][1:], lead=0.5,
-  say="Mid-interview, there's a rap at the door. Custer's death is confirmed."),
+  say="During the interview, there's a rap at the door. Custer's death is confirmed."),
  dict(type="read", item="natrep7", boxes=B['n_conf'][1:], lead=0.5,
   say="The army's own dispatch, coming by steamboat, confirmed the newspaper reports."),
  dict(type="compare", lead=0.4, a=dict(label="PRINTED · 6 JUL 1876", quote="\"…killed was 315.\"", value="315", unit="killed"),

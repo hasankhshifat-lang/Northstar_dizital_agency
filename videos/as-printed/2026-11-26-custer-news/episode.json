@@ -1277,7 +1277,7 @@
      "type": "table",
      "item": "trib7",
      "zoom": 0.8,
-     "say": "The army had badly misjudged how many people had gathered in that village. And it trusted its own channels, which were running on a riverboat. The rider's story didn't look official. So it didn't look true."
+     "say": "The army had badly misjudged how many people had gathered in that village. And it trusted its own channels, which were running on a riverboat. The scout's story didn't look official. So it didn't look true."
     },
     {
      "type": "read",
@@ -1443,7 +1443,7 @@
       ]
      ],
      "lead": 0.5,
-     "say": "Mid-interview, there's a rap at the door. Custer's death is confirmed."
+     "say": "During the interview, there's a rap at the door. Custer's death is confirmed."
     },
     {
      "type": "read",
