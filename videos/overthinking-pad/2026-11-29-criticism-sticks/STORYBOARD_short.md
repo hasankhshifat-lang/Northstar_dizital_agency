@@ -1,0 +1,13 @@
+# Storyboard (short): 2026-11-29 negativity bias
+
+Per scene: purpose · what is drawn and in what order / camera move and why · SFX cue. Generated from episode.js (the drawings are the source).
+
+| Scene | Line | Purpose | Shot (drawing order, camera and why) | SFX |
+|---|---|---|---|---|
+| s1 | Think of something embarrassing from five years ago. Does it still sting like it did that day? | hook in the first second (EXP-overthinkingpad-001 TREATMENT: your-moment-first): "you" wince at a memory from five years ago, drawn in a thought cloud with a grey sting | opens close on the wincing face from frame 0 (memory cloud already there); pull back as "5 years ago" is written and the question appears | a soft paper flick on frame 0; a low sting note |
+| s2 | Probably not. And it's not just you. Psychologists had people write down real events from their lives, rate the feelings... and rate them again later. | probably not; the study: people wrote down real events, rated the feelings, then again later | pan right; a diary with event lines; two rating sliders (then / later) slide down; push on the sliders | pen; two slider clicks |
+| s3 | Both kinds of feelings faded. But the bad ones faded faster than the good ones. | result: both faded, bad faded faster | pan right; the fade chart: yellow good line falls slowly, grey bad line falls fast on "faster"; push on the gap | two marker strokes, the second quicker |
+| s4 | It's called the fading affect bias. You still remember the bad moment. The sting just drains out quicker than the warmth of a good one. | the name: fading affect bias; memory stays, the sting drains quicker than the warmth | pan right; the term lettered; the grey sting cloud over the memory drains while the warm photo keeps its glow; push on the draining cloud | pen; a slow drain |
+| s5 | In the moment, your brain weighs bad news heavier. But give it time... and memory quietly takes your side. And if a bad memory isn't fading, that's worth talking to someone about. | in the moment bad weighs heavier; with time memory takes your side; if a bad memory isn't fading, talk to someone | pan right; a balance tipped to bad; it slowly tips back (time); a small "talk to someone" card with two chairs; push on the card | a creak; a gentle chord |
+| s6 | So that moment you just thought of? It's probably lighter than it used to be. | loop back to the hook: the same memory cloud, now light; "you" relax | pan right; the same memory cloud (spilled cup) drawn faint, the face changes from wince to a small smile; push on the face | the opening paper flick (loop); a warm pluck |
+| s7 | What's a memory that used to sting... and now just makes you laugh? | one comment question | pan right; hold on the question bubble | pen; closing kalimba |
