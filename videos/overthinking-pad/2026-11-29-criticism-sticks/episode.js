@@ -562,8 +562,8 @@ def(LONG, 'hook1', blk(0, 1), { purpose: 'scene first: the review with nine tick
   S.cam(S.t0 - 0.01, x + 330, y + 450, 1.45, 0.01); S.cam(S.at('night') - 0.5, c.x, c.y, c.z * 1.02, 1.6, 'io');
   const R = review(L, x + 60, y + 90, 540, 740, S.t0 - 1.2, { tt: S.t0 - 0.9, dt: S.vdur ? Math.max(0.12, (S.at('line') - S.t0 + 0.6) / 9) : 0.12, bt: S.at('needs') - 0.3 });
   L.TXT('9', x + 700, y + 300, 120, { f: 'KB', align: 'center' }, S.at('nine') - 0.2, 0.3); L.check(x + 790, y + 260, 2.6, S.at('nine'));
-  wheel(L, x + 1180, y + 720, 230, S.at('drive') - 0.6);
-  const P = L.person(x + 1180, y + 940, 1.9, S.at('night') - 0.3, { pose: 'hold', you: true, kind: 'worry', look: [-0.6, -0.4], hair: 'tuft', k: 0.5, reach: [x + 1010, y + 690], reach2: [x + 1350, y + 690] });
+  const P = L.person(x + 1180, y + 940, 1.9, S.at('drive') - 0.8, { pose: 'hold', you: true, kind: 'worry', look: [-0.6, -0.4], hair: 'tuft', k: 0.5, reach: [x + 1085, y + 760], reach2: [x + 1275, y + 760] });
+  wheel(L, x + 1180, y + 780, 120, S.at('drive') - 0.3);
   L.bubble(x + 780, y + 80, 640, 110, S.at('playing') - 0.4, { text: 'needs improvement...', size: 44, thought: true, tail: [P.head[0] - 20, P.head[1] - P.head[2] * 1.2], tint: 'rgba(150,150,150,0.18)' });
   L.TXT('not the nine', x + 700, y + 470, 46, { f: 'PH', align: 'center', col: L.INK2 }, S.at('not') - 0.2, 0.4);
 });
@@ -572,7 +572,7 @@ def(LONG, 'hook2', blk(0, 2), { purpose: 'the name and the promise: "bad is stro
   L.TXT('BAD IS STRONGER', x + 800, y + 140, 84, { f: 'KB', align: 'center' }, S.at('bad') - 0.3, 0.6);
   L.TXT('THAN GOOD', x + 800, y + 250, 84, { f: 'KB', align: 'center' }, S.at('good') - 0.2, 0.4); L.swash(x + 560, y + 280, x + 1040, S.at('everywhere') - 0.3);
   card(L, x + 100, y + 420, 560, 260, S.at('magic') - 0.4, { lines: [['the magic number', 46], ['= ?', 70]] });
-  stamp(L, x + 380, y + 560, 'TAKEN BACK', 50, S.at('back') - 0.2);
+  stamp(L, x + 380, y + 760, 'TAKEN BACK', 50, S.at('back') - 0.2);
   cloud(L, x + 1180, y + 560, 460, 260, S.at('memory') - 0.4, { tint: L.GRY2 });
   L.TXT('the sting fades', x + 1180, y + 575, 44, { f: 'KB', align: 'center' }, S.at('quietly') - 0.2, 0.5);
   L.TXT('(most people never hear this)', x + 1180, y + 800, 36, { f: 'PH', align: 'center', col: L.INK2 }, S.at('never') - 0.2, 0.5);
@@ -799,7 +799,7 @@ def(LONG, 'c3e', blk(3, 5), { purpose: 'the number came from fluid-dynamics math
   L.INK_(L.line(x + 1220, y + 420, x + 1200, y + 520), { w: 3, amp: 0.2, passes: 1 }, S.at('workshops') - 0.3, 0.04); L.INK_(L.line(x + 1340, y + 420, x + 1360, y + 520), { w: 3, amp: 0.2, passes: 1 }, S.at('workshops') - 0.3, 0.04);
   L.stage(x + 900, y + 820, 600, S.at('talks') - 0.5);
   L.person(x + 1200, y + 720, 1.2, S.at('talks') - 0.3, { pose: 'point', kind: 'grin', look: [0, 0.3], hair: 'cap', k: 0.3 });
-  L.TXT('everywhere', x + 1200, y + 620, 44, { f: 'KB', align: 'center' }, S.at('everywhere') - 0.2, 0.4);
+  L.TXT('everywhere', x + 1180, y + 110, 48, { f: 'KB', align: 'center' }, S.at('everywhere') - 0.2, 0.4);
 });
 def(LONG, 'c3f', blk(3, 6), { purpose: '2013: a part-time grad student, a physicist and a psychologist checked the math; the equations didn\'t fit emotions; no real support', shot: 'pan right; year tag; three people around a chalkboard of equations, one with a pencil behind the ear; red-pen (yellow) marks circle the equations; NO SUPPORT stamp; push on the stamp', sfx: 'chalk taps; a stamp thump' }, (S, L) => {
   const [x, y] = blk(3, 6);
@@ -925,7 +925,7 @@ def(LONG, 'c5b', blk(5, 2), { purpose: 'idea 1: name the weight; the comment isn
   const [x, y] = blk(5, 2);
   numDot(L, x + 120, y + 100, 1, S.at('one') - 0.3, 44); L.TXT('name the weight', x + 480, y + 120, 60, { f: 'KB', align: 'center' }, S.at('name') - 0.2, 0.4);
   const P = L.person(x + 300, y + 860, 1.9, S.at('criticism') - 0.6, { pose: 'hold', kind: 'think', look: [1, 0], hair: 'tuft', you: true, k: 0.4 });
-  weight(L, (P.hand[0][0] + P.hand[1][0]) / 2, P.hand[0][1] + 10, 1.1, S.at('drowning') - 0.4, { label: 'one comment' });
+  weight(L, (P.hand[0][0] + P.hand[1][0]) / 2, P.hand[0][1] + 10, 0.9, S.at('drowning') - 0.4); L.TXT('one comment', P.head[0], P.head[1] - P.head[2] * 1.6, 38, { f: 'KB', align: 'center' }, S.at('drowning') - 0.2, 0.4);
   balance(L, x + 820, y + 860, 380, S.at('heavier') - 0.8, { ang: 0.3, h: 300, right: (px, py, t) => weight(L, px, py, 1.3, t, { label: '+extra' }) });
   L.TXT('not bigger, just heavier', x + 820, y + 320, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('bigger') - 0.2, 0.5);
   L.bubble(x + 1040, y + 200, 500, 100, S.at('useful') - 0.6, { text: 'anything useful in it?', size: 38 });
@@ -970,9 +970,9 @@ def(LONG, 'c5e', blk(5, 5), { purpose: 'idea 3: write the good down; 2005 study:
 });
 def(LONG, 'c5f', blk(5, 6), { purpose: 'safety line: if the bad isn\'t fading (weeks of low mood, replaying that won\'t stop) → doctor or licensed therapist; taking the signal seriously', shot: 'pan right; two people talking calmly in two chairs; a small signal light turns on and is answered; slow push', sfx: 'soft pen; a gentle chord' }, (S, L) => {
   const [x, y] = blk(5, 6);
-  chair(L, x + 420, y + 840, 1.7, S.at('talk') - 0.8); chair(L, x + 1100, y + 840, 1.7, S.at('talk') - 0.7, -1);
-  const A = L.person(x + 440, y + 860, 1.8, S.at('talk') - 0.6, { pose: 'sit', kind: 'worry', look: [1, 0], hair: 'tuft', k: 0.4 });
-  const B = L.person(x + 1080, y + 860, 1.8, S.at('doctor') - 0.5, { pose: 'sit', kind: 'smile', look: [-1, 0], hair: 'bun', dir: -1, k: 0.4 });
+  chair(L, x + 300, y + 840, 1.7, S.at('talk') - 0.8); chair(L, x + 1300, y + 840, 1.7, S.at('talk') - 0.7, -1);
+  const A = L.person(x + 320, y + 860, 1.8, S.at('talk') - 0.6, { pose: 'sit', kind: 'worry', look: [1, 0], hair: 'tuft', k: 0.4 });
+  const B = L.person(x + 1280, y + 860, 1.8, S.at('doctor') - 0.5, { pose: 'sit', kind: 'smile', look: [-1, 0], hair: 'bun', dir: -1, k: 0.4 });
   L.TXT('doctor · licensed therapist', x + 800, y + 160, 50, { f: 'KB', align: 'center' }, S.at('therapist') - 0.5, 0.6);
   L.TXT('weeks of low mood · replaying that won\'t let up', x + 800, y + 260, 36, { f: 'PH', align: 'center', col: L.INK2 }, S.at('weeks') - 0.3, 0.8);
   warnLight(L, x + 800, y + 440, 50, S.at('signal') - 0.4);
