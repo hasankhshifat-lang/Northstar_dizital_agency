@@ -52,7 +52,7 @@ Narration voiced with AI (VibeVoice). Piano: Salamander Grand Piano (CC BY 3.0).
 ## Short description
 In July 1876, General Sheridan read that Custer was dead in the morning paper, and called it "so incredible that he could not believe it." Here's how a scout's telegram beat the army's own report.
 
-Full story: LONG_LINK
+Full story: https://youtu.be/cO8WRBPAykM
 
 Sources: New York Herald 7 Jul 1876; New-York Tribune 6 Jul 1876; Bozeman Avant Courier 7 Jul 1876; National Republican 7 Jul 1876 (Library of Congress, Chronicling America). Toll: National Park Service.
 Narration voiced with AI (VibeVoice).
@@ -70,7 +70,7 @@ Long video: next video of the set (not made yet); until it exists → "The 1918 
 Short: related video = the long video.
 
 ## Settings
-Made for kids: No · AI disclosure ("Altered or synthetic content"): YES · Paid promotion: No · remixing: Studio default (owner) · category 27 (Education).
+Made for kids: No · AI disclosure ("Altered or synthetic content"): long YES (uploaded before the owner's 2026-11-29 "No" rule reached this run; owner to decide), Short No (new default) · Paid promotion: No · remixing: Studio default (owner) · category 27 (Education).
 
 ## Publish (step 1, off the round minute)
 Long: slot 19:00 ET → **19:06 ET 2026-11-29 = 2026-11-30T00:06:00Z** (the 26 Nov run did not finish rendering; produced and published 29 Nov)
@@ -82,3 +82,6 @@ Short: In 1876, who would you have trusted: the scout or the generals?
 
 ## Thumbnails
 thumb_long.jpg (1280×720, "Could not believe it", 85/100) · thumb_short.jpg (1080×1920, "Is it true?", 83/100) · props + assets/SOURCES.md
+
+## Uploaded (2026-11-29)
+Long: cO8WRBPAykM (19:06 ET 29 Nov) · Short: VRdLoPiA5Rs (20:03 ET 29 Nov) · playlist How the News Got Out PLCOE3SkXfNyQ

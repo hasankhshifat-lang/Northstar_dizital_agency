@@ -21,3 +21,4 @@ Bucket: P = proven, G = growth opportunity, X = experiment (start ~60/30/10, adj
 | 2026-11-28 19:00 ET / 11-29 00:00 UTC | Cardiff Giant, 1869 (#9) | (new angle needed) | US; hoax | day-by-day press coverage; the experts who called it a fake | long + Short | archive | X | 80 | proposed: hold unless a fresh angle is found; reserve Ponzi (#10) / Moon Hoax (#14) | — | — |
 
 All rows G/X: fewer than 10 measured videos, so no proven (P) formats yet (audit 2026-11-23).
+| 2026-11-29 19:06 ET / 11-30 00:06 UTC | Little Bighorn, 1876 (#8) | Custer Was Dead. His Generals Read It in the Paper (1876) | US; frontier; the army learned it from the papers | scout's telegraph (3 Jul) vs army steamboat (5 Jul); Herald interviews; 315 vs 268 | long 11:01 + Short 0:57 (VRdLoPiA5Rs) | archive: Custer + "Could not believe it" | G | 87 | scheduled · set **How the News Got Out** (1/3, playlist PLCOE3SkXfNyQ): next Galveston 1900 → Lincoln 1865 | cO8WRBPAykM | — |
