@@ -50,3 +50,4 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 - **Status:** planned (proposed 2026-11-23; does not touch the Shorts, so it does not confound EXP-001).
 - **Status 2026-11-26:** treatment arm started: **KsNL4L1DfmE** (impostor feelings, 19:04 ET 11-26) opens payoff-first ("If you've ever felt like a fraud... here's what the research actually says..."). Controls so far: VSaFr4doR0M, b9ReSvwwjNw, nbM4DVNyLo8, qIT6XDMypN8. Confounds: Thanksgiving evening; new topic bucket.
 - **Result:** — **Decision:** —
+- **Status 2026-11-29:** arms alternate: long **6zjwSdC6JgI** (negativity bias, Sun 19:06 ET) = EXP-002 control (scene-first: "Your review comes back. Nine things you did really well..."); Short **jPbqoPA2ueY** (20:03 ET) = EXP-001 treatment #2 (your-moment-first: "Think of something embarrassing from five years ago."). Confound: Sunday evening (off-schedule run, as on 11-22).

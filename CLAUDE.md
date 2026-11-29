@@ -27,7 +27,7 @@ Instagram/TikTok outliers in Bangla), a ~10-topic list (topic, subs, views, outl
 usual score ≥65; never copy. A2. Five titles before the script (search words first, curiosity, a promise we deliver,
 key part in ~40 chars). A3. Thumbnail/cover concept before production, 3–4 words that add to the title, phone test next
 to the research thumbnails. A4. `metadata.md` / `post.md` complete before upload (first two description lines with the
-search words, chapters, tags, playlist, end-screen target). A5. Made for kids No, **AI disclosure stays YES**, paid
+search words, chapters, tags, playlist, end-screen target). A5. Made for kids No, **AI disclosure No** (YES only for a real person shown saying/doing what they never did), paid
 promotion No, end screen to the natural next video (Studio-only: listed for the owner; keep the last ~20 s clear).
 A6. Let checks/processing finish; schedule 2–9 min after the slot.
 
@@ -143,9 +143,14 @@ scheduled tasks, checking status), use `.claude/skills/youtube-channel-automatio
   not even as a fallback. If the API fails or the quota is used up, say so and stop.
 - Confirm the title, description, publish time, and video file with the user before uploading. (Exceptions: As Printed
   and The Overthinking Pad publish without approval since 2026-11-18, see their sections.)
-- **AI disclosure = YES on every upload, every channel** (owner, 2026-11-17): "Altered or synthetic content" is
-  always set to Yes (`status.containsSyntheticMedia = true`; `yt.py upload`/`update` do this automatically). If a
-  video is ever found without it, set it with `yt.py --channel NAME ai-disclose`.
+- **AI disclosure = NO on every upload, every channel** (owner, 2026-11-29; replaces the 2026-11-17 "always YES"
+  rule): "Altered or synthetic content" is set to No (`status.containsSyntheticMedia = false`; `yt.py upload`/`update`
+  do this by default). Owner: "our videos never use any real person talking what they never said; use AI YES only if a
+  real person says anything he never said in real life." So pass `--ai yes` only when a video makes a real person
+  appear to say or do something they never said or did (also: a cloned real voice, or realistic fake footage of a
+  real event; compliance rulebook section 6). Our narration voices (VibeVoice, ElevenLabs) are not real people and
+  our visuals are animation/caricature/archive, so they stay No. Set or fix a channel with
+  `yt.py --channel NAME ai-disclosure no|yes [--video ID]` (all 80 videos on the four channels set to No on 2026-11-29).
 - **Paid promotion = No and remixing = audio only, every video, every channel** (owner, 2026-11-25), existing and future:
   - Paid promotion: `yt.py upload`/`update` set `paidProductPlacementDetails.hasPaidProductPlacement = false`
     automatically; `yt.py --channel NAME paid-promo-off` fixes any video that isn't No (all 78 videos on the four
@@ -239,7 +244,7 @@ Owner request 2026-11-15: one long video (8–12 min) and one Short (45–60 s) 
 Follow `videos/as-printed/RUNBOOK.md`, together with the scriptwriting rules, the animation direction rules and
 the VibeVoice voiceover skill above (they apply to As Printed too).
 - **No approval needed to publish (owner, 2026-11-18; replaces "approval first" for this channel):** when both videos
-  pass every check, upload and schedule them at the fixed slots in the same run (AI disclosure YES), set the thumbnails,
+  pass every check, upload and schedule them at the fixed slots in the same run (AI disclosure No), set the thumbnails,
   log everything, then send the owner the files, links, titles and publish times plus a push notification as a report.
   This overrides the approval step in the scheduled task's prompt. If a check fails or anything is blocked, don't
   upload: report and stop.
@@ -255,7 +260,7 @@ Owner request 2026-11-15: YouTube channel **The Overthinking Pad** (`yt.py --cha
 Follow `videos/overthinking-pad/RUNBOOK.md`, together with the scriptwriting rules, the animation direction rules and
 the VibeVoice voiceover skill above. Learning database: `social/learning/overthinking-pad.md` (its own, never mixed).
 - **No approval needed (owner, 2026-11-18; replaces "approval first" for this channel only):** when both videos pass
-  the quality checks, upload and schedule them in the same run (7 PM / 8 PM ET slots, AI disclosure YES), set the
+  the quality checks, upload and schedule them in the same run (7 PM / 8 PM ET slots, AI disclosure No), set the
   thumbnails, log everything, then send the owner the files and links (SendUserFile) and a push notification as a
   report. This overrides the approval step in the scheduled task's prompt and the general "confirm before uploading"
   rule below. If a check fails or anything is blocked, don't upload: report and stop. As Printed has the same rule; other channels are unchanged.
@@ -287,7 +292,7 @@ promos and any other video on the page; where the README says "Shorts", read it 
 
 Owner request 2026-11-22: "Make 3 shorts daily and publish" and "4–5 long videos weekly" for **Which Life Next**.
 - **Shorts: three a day**, standing approval to publish (same rules as before: Pony Express format, VibeVoice Frank,
-  universal thumbnail, AI disclosure YES, Facebook cross-post). Slots **08:00, 13:00 and 17:00 US Eastern**, each
+  universal thumbnail, AI disclosure No, Facebook cross-post). Slots **08:00, 13:00 and 17:00 US Eastern**, each
   at least 4 h away when chosen. This overrides "make exactly ONE Short" in the daily scheduled task's prompt: each
   run fills the free slots it can still produce in time. Never two Shorts in the same bucket back to back.
 - This ends EXP-whichlifenext-001 as a clean one-Short-a-day test from 2026-11-22 (confound recorded on its card);
@@ -312,7 +317,7 @@ lemo-opuscar, "never real faces").
   life; nothing defamatory; no invented quotes; disputed facts labelled.
 - **Funny scripts:** pick true stories with a comic angle (absurd, cheeky, unexpected, ironic), scored with the scriptwriting rules (65+), fully
   fact-checked; comedic narration and on-screen gags, accuracy first.
-- **Three Shorts a day**, standing approval to publish (AI disclosure YES, thumbnail set, logs): slots **12:00 PM, 7:00 PM and 9:00 PM US
+- **Three Shorts a day**, standing approval to publish (AI disclosure No, thumbnail set, logs): slots **12:00 PM, 7:00 PM and 9:00 PM US
   Eastern**. Each run fills the free slots it can still produce in time (a slot at least 1 h away when chosen); if a slot has passed, use it
   tomorrow. Never two videos in one slot. Voice: VibeVoice Frank. Thumbnails: universal thumbnail skill, art rendered from the film's
   `?thumb=` frame with the caricature as the dominant subject.

@@ -130,9 +130,16 @@ A video can stay up but earn little or nothing. The **title, thumbnail and first
 
 ## 6. AI and synthetic media
 
-- "Altered or synthetic content" / "AI use" = **Yes on every upload, every channel** (owner rule 2026-11-17;
-  `yt.py upload`/`update` do it). YouTube requires disclosure of realistic AI content and may remove content or
-  suspend YPP for creators who "consistently choose not to disclose".
+- "Altered or synthetic content" / "AI use" = **No on every upload, every channel** (owner rule 2026-11-29; replaces
+  the 2026-11-17 "always Yes"; `yt.py upload`/`update` default to No). YouTube asks for disclosure only for
+  **realistic** content a viewer could mistake for real; clearly unrealistic/animated content, AI help with scripts,
+  and production aids don't need it. Our videos are animation, caricature, doodle or real archive material with a
+  narrator voice that is no real person, so No is correct.
+- **Yes (`--ai yes`) only when** a video makes a real person appear to say or do something they never said or did
+  (owner's rule), and, per YouTube's policy page, also for a cloned voice of a real person or realistic-looking
+  generated/altered footage of a real event or place. Our rules forbid those anyway (below); if one ever happens,
+  set Yes and tell the owner. YouTube may remove content or suspend YPP for creators who "consistently choose not to
+  disclose" content that needs it.
 - Descriptions say "Narration voiced with AI." (and AI sound/music if used).
 - Never an AI face or realistic voice of a real person; never make a real person appear to say or do something they
   didn't. Caricatures stay obviously cartoon.
@@ -180,7 +187,8 @@ Write "Compliance: pass" (or the failed items) in the upload's row in `social/yo
 6. Advertiser-friendly: clean title/thumbnail/opening; sensitive topics non-graphic and educational (section 4).
 7. Rights: every image, clip, font, sound and music track is ours, public domain or licensed, with the source
    recorded; no crests, logos, match/TV footage.
-8. AI disclosure YES set and "Narration voiced with AI." in the description; no realistic fake of a real person.
+8. AI disclosure No (`"aiDisclosed": false`), or Yes only for the section 6 cases; "Narration voiced with AI." in the
+   description; no realistic fake of a real person.
 9. Metadata: accurate description with sources, 3–5 relevant hashtags, relevant tags, made-for-kids set honestly,
    paid promotion = No (`"paidPromotion": false` in the yt.py output; owner, 2026-11-25: none of our videos are
    sponsored; if one ever is, ask the owner first), remixing = "Allow only audio remixing" (Studio only, owner's
@@ -207,6 +215,7 @@ Write "Compliance: pass" (or the failed items) in the upload's row in `social/yo
 | 2026-11-24 | Current YPP thresholds: 1,000 subscribers + 4,000 public watch hours in 12 months, or 1,000 subscribers + 10M Shorts views in 90 days; Shorts-feed hours don't count toward the 4,000; no active strikes, 2-Step Verification, one AdSense account; review ~1 month; 6+ months inactive may lose monetization. | answer 72851 |
 | 2026-11-24 | Inauthentic content (renamed 2025-07-15): mass-produced, template, repetitive content ineligible; reused content policy unchanged. No 2026 change on that page. | answer 1311392 |
 | 2026-11-24 | Advertiser guideline updates 2026: Nov (critique of ideas may monetize; hate/harassment of people not), Oct (public-interest proceedings eligible), Sep (drugs in scripted/educational content; graphic gaming timing), Aug (death in educational/documentary content clarified), Mar (shocking content: young-looking people in distress, gore ineligible), Feb (firearms magazine limit), Jan (controversial issues eligible when non-graphic and dramatized; child abuse and eating disorders still ineligible for full ads). | answer 9725604 |
+| 2026-11-29 | Owner rule: AI disclosure = No on every video, Yes only when a real person is shown saying/doing what they never said/did (plus YouTube's other realistic cases). All 80 videos on the four channels set to No. | owner; answer 14328491 |
 | 2026-11-24 | AI disclosure: realistic synthetic content must be disclosed ("AI use" = Yes); disclosure alone doesn't affect monetization; consistent non-disclosure can lead to removal or YPP suspension. | answer 14328491 |
 
 ## 12. Sources to check every month (official pages first)

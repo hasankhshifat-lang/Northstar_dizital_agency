@@ -51,7 +51,7 @@ sound-alikes: re-check that clip with a prompted transcription (see the Panenka 
 ## 6. Upload, schedule, log
 - `yt.py --channel footallfc upload FILE --title "... #shorts" --description "story line + comment question + 'Independent fan channel, not
   affiliated with any club, league or broadcaster. No match footage is used. Characters are cartoon caricatures. Narration voiced with AI.' +
-  hashtags" --tags "football,soccer,football stories,funny football,..." --category 17 --publish-at <UTC of the slot>`; confirm `aiDisclosed: true`
+  hashtags" --tags "football,soccer,football stories,funny football,..." --category 17 --publish-at <UTC of the slot>`; confirm `aiDisclosed: false` (caricatures + narrator, no real person saying invented words)
   (else `yt.py update`); `yt.py thumbnail VIDEO_ID THUMB`.
 - Log in `social/youtube-schedule-log.md`, `social/thumbnails/README.md`, a row in `social/learning/foot-all-fc.md`; commit and push to main.
 - Report: titles, IDs, slots (ET + UTC), AI disclosure, scores, thumbnails, defects fixed, blockers with exact errors; push notification.

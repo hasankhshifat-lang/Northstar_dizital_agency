@@ -58,5 +58,6 @@ bash .claude/skills/vibevoice-voiceover/scripts/voiceover.sh script.txt narratio
 
 ## Disclosure
 
-The audio is still AI-generated: keep "Narration voiced with AI." in descriptions and captions, and
-declare synthetic media on YouTube uploads as before.
+The audio is still AI-generated: keep "Narration voiced with AI." in descriptions and captions. YouTube's
+"Altered or synthetic content" stays No (owner, 2026-11-29): the narrator is not a real person. Yes only if a real
+person is made to say something they never said (never clone a real person's voice).
