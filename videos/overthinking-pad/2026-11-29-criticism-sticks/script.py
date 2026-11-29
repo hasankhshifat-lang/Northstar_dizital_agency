@@ -56,11 +56,11 @@ L.append(dict(id='card',type='end',min=20))
 S=[]
 def ss(i,t,**k): S.append(dict(id=i,say=t,**k))
 ss('s1',"Think of something embarrassing from five years ago. Does it still sting like it did that day?",lead=0.2)
-ss('s2',"Probably not. And it's not just you. Psychologists had people write down real events from their lives, rate the feelings... and rate them again later.")
+ss('s2',"Probably not. And that's not just you. Psychologists had people write down real events from their lives, rate the feelings... and rate them again later.")
 ss('s3',"Both kinds of feelings faded. But the bad ones faded faster than the good ones.")
 ss('s4',"It's called the fading affect bias. You still remember the bad moment. The sting just drains out quicker than the warmth of a good one.")
 ss('s5',"In the moment, your brain weighs bad news heavier. But give it time... and memory quietly takes your side. And if a bad memory isn't fading, that's worth talking to someone about.")
-ss('s6',"So that moment you just thought of? It's probably lighter than it used to be.")
+ss('s6',"So... that moment you just thought of? It's probably lighter now than it used to be.")
 ss('s7',"What's a memory that used to sting... and now just makes you laugh?")
 json.dump(dict(long=L,short=S),open('script.json','w'),indent=1,ensure_ascii=False)
 for k,v in (('long',L),('short',S)):

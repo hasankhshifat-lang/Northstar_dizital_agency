@@ -29,7 +29,13 @@ We look at what happens in the brain, check the famous "magic ratios" (one of th
 This is part 2 of 3 in the set "Why You Doubt Yourself". Part 1: https://youtu.be/KsNL4L1DfmE
 
 Chapters
-@@CHAPTERS@@
+0:00 Intro
+0:48 Bad is stronger than good
+2:34 Your brain on bad news
+4:23 The magic ratio check
+6:24 Why the sting fades
+8:10 What you can try
+9:56 Back to the review
 
 What's in it
 • Baumeister and colleagues (2001), "Bad is stronger than good": across everyday life, relationships, feedback and learning, bad events tended to hit harder and last longer than good events of the same size.
