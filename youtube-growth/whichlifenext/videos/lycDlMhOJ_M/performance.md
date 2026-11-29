@@ -16,3 +16,8 @@ Append-only checkpoint log (growth.py snapshots).
 5. **Evidence:** normal engaged ratio + the best relative retention of the week, but the smallest test pool; FB also barely distributed it (2 plays), which points to the topic/packaging signal or a platform-side issue, not the edit.
 6. **Change:** for MAP-bucket Shorts, lead with a person and a consequence (e.g. the resident who must video-call customs to go home) rather than the place.
 7. **Test:** no new card; it is an object/place data point in EXP-firstframe. Owner check: open Studio > Content > this video for any restriction or claim (vidIQ `restrictions` n/a, not connected).
+- 2026-11-29 · 7d (age 234.8 h) · views 58 · engagedViews/views 28/58 = 0.483 · avg % viewed 108.78000000000002% · avg duration 58 s · US share 0.0% · subs gained 0 · public views 59 · data_through 2026-11-22 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention (growth.py retention): biggest drops at 9.7 s (-0.143), 1.1 s (-0.071), 21.1 s (-0.071); no script file in social/scripts/ for this video, not mapped
+  - impressions/CTR/stayed-to-watch: n/a (vidIQ not connected)
+  - below channel median at 7d (short, n=15): views 58 vs median 574, engaged 28 vs 270
+  - hypothesis (growth order topic → packaging → hook → story → satisfaction): topic/distribution: 108.8% avg viewed (loops) and engaged 0.483 are fine, reach 58: satisfaction is not the problem, topic demand is.

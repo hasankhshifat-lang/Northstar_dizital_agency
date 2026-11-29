@@ -25,3 +25,6 @@ data to 2026-11-21; public count 0 at ~90 h, Data API 2026-11-23 18:23 UTC).
    research 2026-11-23); open with the surprise, not the date. Title/thumbnail changes on this video need owner approval;
    don't delete or re-upload.
 7. **Test next:** EXP-asprinted-001 (title framing) once the owner OKs it, on high-demand topics.
+- 2026-11-29 · 7d (age 232.8 h) · views 1 · engagedViews/views 1/1 = 1.000 · avg % viewed 6.64% · avg duration 44 s · US share 0.0% · subs gained 0 · public views 2 · data_through 2026-11-26 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention: no curve returned (too few views)
+  - too few videos to compare (4 long at 7d)

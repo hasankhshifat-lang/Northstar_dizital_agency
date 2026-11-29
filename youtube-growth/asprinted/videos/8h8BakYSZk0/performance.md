@@ -14,3 +14,5 @@ This: 17 views, engaged 6 (0.35), avg 37.9% viewed (low against the channel's 54
    English niche), then the opening: line 1 "Cyanogen is perhaps the deadliest poison known" needs context the viewer
    doesn't have yet, and the date/provenance line follows (srt 0.9–6 s). 5. Evidence: low % viewed; no curve to confirm.
    6. Change: lead with the human stakes ("In 1910, Americans bought pills to survive a comet"). 7. Test: EXP-asprinted-002.
+- 2026-11-29 · 7d (age 231.8 h) · Analytics n/a (no rows returned, data_through null; public views 14) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - no comparison (Analytics not in)

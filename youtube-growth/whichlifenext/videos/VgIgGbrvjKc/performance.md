@@ -15,3 +15,8 @@ Append-only checkpoint log (growth.py snapshots).
 5. **Evidence:** the 5–11 s fall is the steepest relative to similar Shorts on the channel this week; same 5–8 s pattern on Balloons, Alcatraz and Ghost Army.
 6. **Change:** hold back the "three ships" payoff and ask one question by second 4; brighter first frame.
 7. **Test:** EXP-whichlifenext-002 (planned): open question at 2–6 s vs explanation.
+- 2026-11-29 · 7d (age 258.8 h) · views 361 · engagedViews/views 156/361 = 0.432 · avg % viewed 53.339999999999996% · avg duration 27 s · US share 10.8% · subs gained 0 · public views 362 · data_through 2026-11-21 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention (growth.py retention): biggest drops at 1.6 s (-0.083), 1.0 s (-0.077), 5.2 s (-0.077); no script file in social/scripts/ for this video, not mapped
+  - impressions/CTR/stayed-to-watch: n/a (vidIQ not connected)
+  - below channel median at 7d (short, n=15): views 361 vs median 574, engaged 156 vs 270
+  - hypothesis (growth order topic → packaging → hook → story → satisfaction): hook: engaged 0.432 with drops at 1.0–1.6 s (first frame).
