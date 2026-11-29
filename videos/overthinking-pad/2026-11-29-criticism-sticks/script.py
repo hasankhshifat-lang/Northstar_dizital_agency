@@ -61,7 +61,7 @@ ss('s3',"Both kinds of feelings faded. But the bad ones faded faster than the go
 ss('s4',"It's called the fading affect bias. You still remember the bad moment. The sting just drains out quicker than the warmth of a good one.")
 ss('s5',"In the moment, your brain weighs bad news heavier. But give it time... and memory quietly takes your side. And if a bad memory isn't fading, that's worth talking to someone about.")
 ss('s6',"So... that moment you just thought of? It's probably lighter now than it used to be.")
-ss('s7',"What's a memory that used to sting... and now just makes you laugh?")
+ss('s7',"What's a memory that used to sting... and now just makes you laugh?",tail=1.8)
 json.dump(dict(long=L,short=S),open('script.json','w'),indent=1,ensure_ascii=False)
 for k,v in (('long',L),('short',S)):
   w=sum(len(x.get('say','').split()) for x in v); print(k,w,'words', round(w/150,1),'min at 150wpm')

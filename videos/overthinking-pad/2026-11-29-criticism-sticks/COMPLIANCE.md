@@ -9,7 +9,7 @@
 | 5 | No Community Guidelines risk (violence, hate, harassment, dangerous acts, misinformation, self-harm, child safety, impersonation) | ✔ no graphic content (the 1998 photos are described as pleasant/unpleasant, nothing shown); babies drawn as simple doodles in a research example | ✔ |
 | 6 | Advertiser-friendly; sensitive topics non-graphic and educational | ✔ depression only as a research caveat, with the help line | ✔ |
 | 7 | Rights: all drawings made in code by the channel engine; fonts SIL OFL (engine/fonts); music = engine's synthesized plucks; no third-party images | ✔ | ✔ |
-| 8 | AI disclosure YES (set by yt.py) + "Narration voiced with AI." in the description; no realistic fake of a real person (researchers are not depicted, only named) | ✔ | ✔ |
+| 8 | AI disclosure **No** (owner rule 2026-11-29, CLAUDE.md: Yes only for a real person shown saying/doing what they never did; our narration voice and doodles are not real people) + "Narration voiced with AI." in the description; no realistic fake of a real person (researchers are not depicted, only named) | ✔ (aiDisclosed: false) | ✔ (aiDisclosed: false) |
 | 9 | Metadata: accurate description with sources, 3 hashtags, relevant tags, made for kids No, paid promotion No (yt.py), remixing = Studio default (owner) | ✔ | ✔ |
 | 10 | Health claims: educational, sourced, no advice/guarantees ("not a cure, and not a guarantee"; replication caveat on three good things; doctor/licensed-therapist line + 988 in the description); no self-harm content | ✔ | ✔ |
 

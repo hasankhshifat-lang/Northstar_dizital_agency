@@ -245,7 +245,8 @@
   },
   {
    "id": "s7",
-   "say": "What's a memory that used to sting... and now just makes you laugh?"
+   "say": "What's a memory that used to sting... and now just makes you laugh?",
+   "tail": 1.8
   }
  ]
 }

@@ -20,7 +20,7 @@ Pick: #1 (search term first + the channel's "why" promise). **Curiosity variant 
   = end card only (no narration/captions).
 - **Question comment:** What's one piece of criticism you still remember word for word?
 - **Tags:** negativity bias, why criticism hurts more than praise, criticism vs praise, bad is stronger than good, why do I remember bad things, fading affect bias, positivity ratio, Gottman 5 to 1 ratio, self doubt, psychology, everyday psychology, overthinking, The Overthinking Pad
-- **Category:** 27 (Education) · made for kids No · AI disclosure YES · paid promotion No · remixing: Studio default (owner)
+- **Category:** 27 (Education) · made for kids No · AI disclosure No (owner rule 2026-11-29) · paid promotion No · remixing: Studio default (owner)
 
 ### Description
 Negativity bias explained: why one criticism outweighs ten compliments, and why your brain holds on to it. Real research, drawn on a notepad.
@@ -75,10 +75,15 @@ This video is for education, not a substitute for professional help. If you're s
 ### Description
 Think of something embarrassing from years ago. Does it still sting? Psychologists who had people rate the feelings attached to real memories found both kinds fade, but the feelings attached to bad memories fade faster than the good ones: the fading affect bias (Walker, Skowronski & Thompson, 2003, Review of General Psychology).
 
-Full video: @@LONG_URL@@
+Full video: https://youtu.be/6zjwSdC6JgI
 
 Source: https://www.apa.org/news/press/releases/2003/06/happy-memory
 Narration voiced with AI.
 This video is for education, not a substitute for professional help. If you're struggling, talk to a doctor or a licensed therapist. In the US you can call or text 988.
 
 #shorts #psychology #memory
+
+## Uploaded 2026-11-29 (~12:57 UTC)
+- Long: **6zjwSdC6JgI** https://youtu.be/6zjwSdC6JgI · publishAt 2026-11-30T00:06:00Z (19:06 ET Sun) · aiDisclosed false · paidPromotion false · check ready true (HD, 10:50) · thumbnail set · playlist PLGxKdwJJMObU (2/3)
+- Short: **jPbqoPA2ueY** https://youtube.com/shorts/jPbqoPA2ueY · publishAt 2026-11-30T01:03:00Z (20:03 ET Sun) · aiDisclosed false · paidPromotion false · check ready true (HD, 0:56) · thumbnail set · description links the long video
+- Note: both were uploaded with `--ai yes` (the task prompt's rule); the owner's 2026-11-29 rule in CLAUDE.md (AI disclosure No) was spotted right after, and `yt.py update` set both to No within minutes, long before publishing.
