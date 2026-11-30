@@ -46,7 +46,6 @@ TALLY = lambda date, v, unit, src: dict(label=f"AS PRINTED · {date}", value=v, 
 long = [
  # COLD OPEN (variation: opens on an object, a souvenir card with a printed caption; not a face, page or title card)
  dict(type="photo", item="card8000", focus=[1560, 950], nf=0.45, zoom=1.0, drift=[0.15, 0],
-  labels=[dict(at=[1560, 330], text="\"8,000 lives went out\"", sub="caption printed on this card · 1900")],
   say="This souvenir card was sold in nineteen hundred. Its caption says eight thousand lives went out, in the fury of one night, in Galveston, Texas. But the first report that reached the outside world didn't say eight thousand. It said several."),
  # the printed claim, exactly as readers saw it (tally starts)
  dict(type="read", item="rep9", boxes=B['r_sev'], card=TALLY("9 SEP 1900", "SEVERAL", "lives lost", "St. Louis Republic"),
@@ -76,7 +75,7 @@ long = [
   say="This is what was left of the railway bridges. The storm drove a steamship, the Roma, right over them. No train would cross this bay for days. Anyone leaving the island had to go by water."),
  # the first messenger, named, with his route and his hour
  dict(type="read", item="hp10", boxes=B['h10_tim'],
-  say="Sunday night, eight o'clock, Houston. James Timmins, the superintendent of a cotton compress company, arrived from Galveston, one of the first to reach here with tidings. He had got away on a schooner about noon, crossed the bay to Morgan's Point, and caught the train."),
+  say="It was eight o'clock on Sunday night, in Houston. James Timmins, the superintendent of a cotton compress company, arrived from Galveston, one of the first to reach here with tidings. He had got away on a schooner about noon, crossed the bay to Morgan's Point, and caught the train."),
  dict(type="read", item="hp10", boxes=B['h10_head'], card=TALLY("10 SEP 1900", "1000", "drowned, killed or missing", "Houston Daily Post"),
   say="Monday morning, the Houston Post. One thousand persons drowned, killed, or missing. It is estimated."),
  dict(type="read", item="hp10", boxes=B['h10_est'],
@@ -86,7 +85,7 @@ long = [
   say="And Timmins added a careful phrase. The city was a complete wreck, so far as he could see, from the water front, and from the Tremont hotel."),
  dict(type="table", item="hp10", zoom=0.8,
   say="So far as he could see. Remember that phrase. It explains almost every number in this story. Because that same morning, other numbers were already arriving, by other roads."),
- dict(type="chapter", kicker="PART 3", title="Thousands", chapterName="Thousands", item="trib10", say="Part three. Thousands."),
+ dict(type="chapter", kicker="PART 3", title="The guesses", chapterName="The guesses", item="trib10", say="Part three. The guesses come in."),
  dict(type="read", item="trib10", boxes=B['t10_head'],
   say="New York, Monday morning. The Tribune. Thousands of lives lost. Meagre details of a great calamity."),
  dict(type="read", item="trib10", boxes=B['t10_men'], card=TALLY("10 SEP 1900", "2000", "lives lost", "New-York Tribune"),
@@ -96,10 +95,10 @@ long = [
  dict(type="read", item="star10", boxes=B['s10_head'],
   say="In Washington, the Evening Star didn't pick one figure. Death and ruin. Fifteen hundred to five thousand lives lost."),
  dict(type="read", item="star10", boxes=B['s10_600'],
-  say="Its own dispatch, from Galveston, said six hundred to one thousand persons killed."),
+  say="The Star's own dispatch, from Galveston, said six hundred to one thousand persons killed."),
  # the truest line of the week, planted for the ending
  dict(type="read", item="star10", boxes=B['s10_never'],
-  say="And then, a sentence that turned out to be the truest thing printed all week. An accurate count of the dead is impossible now. And the real number killed in the storm, will probably never be known."),
+  say="Then came a sentence that turned out to be the truest thing printed all week. An accurate count of the dead is impossible now. And the real number killed in the storm, will probably never be known."),
  # why the numbers disagree (picture of what the messengers could and couldn't see)
  dict(type="photo", item="ruins", focus=[2470, 1900], nf=0.55, zoom=1.1, drift=[0.15, -0.1], labels=[dict(at=[2470, 1250], text="18th and N streets", sub="Galveston, 1900 · Bain News Service")],
   say="Why so many different numbers? Look at where they came from. A man on a schooner. Two men floating on wreckage. A cable that went quiet at eight p.m. Each of them saw a piece of the island. Nobody had seen all of it. Not yet."),
@@ -124,7 +123,7 @@ long = [
   say="Thursday's Evening Star. Twenty five thousand are homeless. Death list now put at five thousand."),
  dict(type="read", item="trib13", boxes=B['t13_away'],
   say="The Tribune's correspondent sent something new. This morning, for the first time, it was possible to get away from Galveston."),
- dict(type="photo", item="leaving", focus=[1650, 1120], nf=0.5, zoom=1.05, drift=[0, -0.15], labels=[dict(at=[1650, 700], text="Leaving the island", sub="Galveston, 1900 · stereograph")],
+ dict(type="photo", item="leaving", focus=[1650, 1120], nf=0.5, zoom=1.05, drift=[0, -0.15], labels=[dict(at=[1650, 1250], text="Leaving the island", sub="Galveston, 1900 · stereograph")],
   say="Boats carried people across the bay to a train at Texas City. A thousand men, women and children, the Tribune said. Photographs like this one show them leaving by water. And as more people got out, more of the story got out with them."),
  dict(type="read", item="trib13", boxes=B['t13_8000'], card=TALLY("13 SEP 1900", "8000", "to 10,000 lives", "New-York Tribune"),
   say="Many well posted, conservative men, today place the loss of life at eight thousand to ten thousand. A definite count of the dead will never be made."),
@@ -144,7 +143,7 @@ long = [
  dict(type="photo", item="card8000", focus=[1560, 950], nf=0.5, zoom=1.15, drift=[-0.1, 0],
   say="The Texas State Historical Association puts the dead in the city at six to eight thousand, and up to twelve thousand for the whole island. And that souvenir card, sold the same year? Its eight thousand was closer than anything the papers printed in the first three days."),
  # aftermath (picture): what the city did so it wouldn't happen again
- dict(type="photo", item="seawall", focus=[1810, 1500], nf=0.5, drift=[0.15, 0], labels=[dict(at=[1810, 1000], text="The new sea-wall", sub="Galveston · published 1909")],
+ dict(type="photo", item="seawall", focus=[1810, 1500], nf=0.5, drift=[0.15, 0], labels=[dict(at=[1500, 1400], text="The new sea-wall", sub="Galveston · published 1909")],
   say="Galveston rebuilt behind a seawall, seventeen feet above the low tide line. Then it raised the ground of the city itself, by as much as seventeen feet. This photograph of the new wall was published in nineteen oh nine."),
  # ENDING: answer the opening question, then one comment question and one short like/subscribe line
  dict(type="read", item="rep9", boxes=B['r_sev1'],
@@ -157,7 +156,7 @@ short = [
   say="Several lives were lost, before eight p.m., when the cable report left."),
  # 1-5 s: the question
  dict(type="photo", item="card8000", focus=[1560, 950], nf=0.5, zoom=1.2, lead=0.5,
-  say="That was the first word from Galveston, Texas, in nineteen hundred. The real number was closer to eight thousand. So how?"),
+  say="The first word from Galveston, Texas, in nineteen hundred. The real toll was about eight thousand. How?"),
  dict(type="read", item="rep9", boxes=B['r_mid'][-2:], lead=0.4,
   say="A hurricane had cut the island off. Nothing has been heard from Galveston."),
  dict(type="read", item="hp10", boxes=B['h10_head'], card=TALLY("10 SEP 1900", "1000", "estimated", "Houston Daily Post"), lead=0.4,

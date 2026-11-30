@@ -215,16 +215,6 @@
       0.15,
       0
      ],
-     "labels": [
-      {
-       "at": [
-        1560,
-        330
-       ],
-       "text": "\"8,000 lives went out\"",
-       "sub": "caption printed on this card · 1900"
-      }
-     ],
      "say": "This souvenir card was sold in nineteen hundred. Its caption says eight thousand lives went out, in the fury of one night, in Galveston, Texas. But the first report that reached the outside world didn't say eight thousand. It said several."
     },
     {
@@ -543,7 +533,7 @@
        1894
       ]
      ],
-     "say": "Sunday night, eight o'clock, Houston. James Timmins, the superintendent of a cotton compress company, arrived from Galveston, one of the first to reach here with tidings. He had got away on a schooner about noon, crossed the bay to Morgan's Point, and caught the train."
+     "say": "It was eight o'clock on Sunday night, in Houston. James Timmins, the superintendent of a cotton compress company, arrived from Galveston, one of the first to reach here with tidings. He had got away on a schooner about noon, crossed the bay to Morgan's Point, and caught the train."
     },
     {
      "type": "read",
@@ -611,10 +601,10 @@
     {
      "type": "chapter",
      "kicker": "PART 3",
-     "title": "Thousands",
-     "chapterName": "Thousands",
+     "title": "The guesses",
+     "chapterName": "The guesses",
      "item": "trib10",
-     "say": "Part three. Thousands."
+     "say": "Part three. The guesses come in."
     },
     {
      "type": "read",
@@ -745,7 +735,7 @@
        1531
       ]
      ],
-     "say": "Its own dispatch, from Galveston, said six hundred to one thousand persons killed."
+     "say": "The Star's own dispatch, from Galveston, said six hundred to one thousand persons killed."
     },
     {
      "type": "read",
@@ -782,7 +772,7 @@
        1804
       ]
      ],
-     "say": "And then, a sentence that turned out to be the truest thing printed all week. An accurate count of the dead is impossible now. And the real number killed in the storm, will probably never be known."
+     "say": "Then came a sentence that turned out to be the truest thing printed all week. An accurate count of the dead is impossible now. And the real number killed in the storm, will probably never be known."
     },
     {
      "type": "photo",
@@ -1059,7 +1049,7 @@
       {
        "at": [
         1650,
-        700
+        1250
        ],
        "text": "Leaving the island",
        "sub": "Galveston, 1900 · stereograph"
@@ -1210,8 +1200,8 @@
      "labels": [
       {
        "at": [
-        1810,
-        1000
+        1500,
+        1400
        ],
        "text": "The new sea-wall",
        "sub": "Galveston · published 1909"
@@ -1282,7 +1272,7 @@
      "nf": 0.5,
      "zoom": 1.2,
      "lead": 0.5,
-     "say": "That was the first word from Galveston, Texas, in nineteen hundred. The real number was closer to eight thousand. So how?"
+     "say": "The first word from Galveston, Texas, in nineteen hundred. The real toll was about eight thousand. How?"
     },
     {
      "type": "read",
