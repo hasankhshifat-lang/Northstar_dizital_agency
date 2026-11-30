@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+DIFF s1 | Researchers told nervous speakers one single fact before their speech... and the audience rated their speeches better. → researchers told nervous speakers one single fact before this speech and the audience rated their speeches better 
+DIFF s2 | In two thousand three, Cornell psychologists split speakers into three groups. One got nothing. One was told, don't worry, nerves are normal. → In 2003, Cornell psychologists split speakers into three groups. One got nothing, one was told, don't worry nerves are normal. 
+OK   s3 | And one was told this. Your nerves are much less visible than you think. → And one was told this your nerves are much less visible than you think 
+OK   s4 | It's true. In earlier studies, liars thought half the room would catch them. About a quarter did. Pure chance. → It's true. In earlier studies, liars thought half the room would catch them. About a quarter did. Pure chance. 
+OK   s5 | The informed speakers felt calmer, and people watching rated their speeches higher. It's a small study, and one follow up didn't find the boost. But the illusion itself holds up. → The informed speakers felt calmer and people watching rated their speeches higher. It's a small study and one follow-up didn't find the boost but the illusion itself holds up. 
+OK   s6 | So next time... they see far less than you feel. Where do your nerves feel most obvious? → So next time, they see far less than you feel. Where do your nerves feel most obvious? 
+mismatches: 2 (lang=en, model=small.en)

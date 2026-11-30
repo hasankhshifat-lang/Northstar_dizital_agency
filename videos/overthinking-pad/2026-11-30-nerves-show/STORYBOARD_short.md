@@ -1,0 +1,12 @@
+# Storyboard (short): 2026-11-30 the illusion of transparency
+
+Per scene: purpose, what is drawn and in what order (see episode.js), camera move + why, SFX. Generated from episode.js.
+
+| # | id | line | purpose | shot (camera + why) | sfx |
+|---|---|---|---|---|---|
+| 1 | s1 | Researchers told nervous speakers one single fact before their speech... and the audience rated their speeches better. | hook in the first second (study-first): a nervous speaker gets one envelope; the audience holds up stars | opens close on the envelope in the speaker's hand from frame 0; pull back to the speaker at the podium and the stars | a paper flick on frame 0; a bright pluck on "better" |
+| 2 | s2 | In two thousand three, Cornell psychologists split speakers into three groups. One got nothing. One was told, don't worry, nerves are normal. | 2003, Cornell: three groups; nothing / "don't worry, nerves are normal" | pan right; year tag; three envelopes stacked, the first two open | pen; two paper rips |
+| 3 | s3 | And one was told this. Your nerves are much less visible than you think. | the third group's fact: "your nerves are much less visible than you think" | pan right; the third envelope opens big; the line in the yellow card; push | a paper rip; a bright pluck |
+| 4 | s4 | It's true. In earlier studies, liars thought half the room would catch them. About a quarter did. Pure chance. | proof it's true: liars expected half the room to catch them; about a quarter did = chance | pan right; the liar's card; two bars land on the chance line; push on the gap | two plucks; a soft thud |
+| 5 | s5 | The informed speakers felt calmer, and people watching rated their speeches higher. It's a small study, and one follow up didn't find the boost. But the illusion itself holds up. | result + honesty: informed speakers felt calmer, observers rated them higher; small study, one follow-up didn't find the boost; the illusion holds up | pan right; the speaker relaxes (face redraw), stars; a footnote card "small study · 1 follow-up: no boost"; push on "the illusion holds up" | a relieved pluck; a soft tap |
+| 6 | s6 | So next time... they see far less than you feel. Where do your nerves feel most obvious? | loop back: the same speaker, the line "they see far less than you feel"; the comment question | pan right; the podium again (callback to s1), calm face; the question bubble; hold | the opening paper flick (loop); a warm pluck |
