@@ -1,0 +1,479 @@
+{
+ "channel": "overthinkingpad",
+ "generated_at": "2026-11-30T18:22:05+00:00",
+ "data_through": "2026-11-28",
+ "subscribers": "2",
+ "total_views": "2364",
+ "videos": "14",
+ "periods": {
+  "7d": {
+   "range": [
+    "2026-11-22",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 699,
+     "engagedViews": 228,
+     "estimatedMinutesWatched": 93,
+     "averageViewDuration": 21,
+     "averageViewPercentage": 42.04,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 32,
+     "engagedViews": 26,
+     "estimatedMinutesWatched": 48,
+     "averageViewDuration": 112,
+     "averageViewPercentage": 17.4,
+     "subscribersGained": 1,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 146,
+    "estimatedMinutesWatched": 30,
+    "averageViewDuration": 28
+   },
+   "all": {
+    "views": 731,
+    "estimatedMinutesWatched": 142
+   }
+  },
+  "prev7d": {
+   "range": [
+    "2026-11-15",
+    "2026-11-21"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 1331,
+     "engagedViews": 739,
+     "estimatedMinutesWatched": 551,
+     "averageViewDuration": 42,
+     "averageViewPercentage": 87.23,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 139,
+     "engagedViews": 37,
+     "estimatedMinutesWatched": 51,
+     "averageViewDuration": 76,
+     "averageViewPercentage": 11.73,
+     "subscribersGained": 1,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 415,
+    "estimatedMinutesWatched": 304,
+    "averageViewDuration": 71
+   },
+   "all": {
+    "views": 1470,
+    "estimatedMinutesWatched": 603
+   }
+  },
+  "28d": {
+   "range": [
+    "2026-11-01",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 2030,
+     "engagedViews": 967,
+     "estimatedMinutesWatched": 644,
+     "averageViewDuration": 37,
+     "averageViewPercentage": 76.06,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 171,
+     "engagedViews": 63,
+     "estimatedMinutesWatched": 100,
+     "averageViewDuration": 91,
+     "averageViewPercentage": 14.05,
+     "subscribersGained": 2,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 561,
+    "estimatedMinutesWatched": 335,
+    "averageViewDuration": 63
+   },
+   "all": {
+    "views": 2201,
+    "estimatedMinutesWatched": 745
+   }
+  },
+  "prev28d": {
+   "range": [
+    "2026-10-04",
+    "2026-10-31"
+   ],
+   "by_format": {},
+   "us": {
+    "views": 0,
+    "estimatedMinutesWatched": 0,
+    "averageViewDuration": 0
+   },
+   "all": {
+    "views": 0,
+    "estimatedMinutesWatched": 0
+   }
+  },
+  "90d": {
+   "range": [
+    "2026-08-31",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 2030,
+     "engagedViews": 967,
+     "estimatedMinutesWatched": 644,
+     "averageViewDuration": 37,
+     "averageViewPercentage": 76.06,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 171,
+     "engagedViews": 63,
+     "estimatedMinutesWatched": 100,
+     "averageViewDuration": 91,
+     "averageViewPercentage": 14.05,
+     "subscribersGained": 2,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 561,
+    "estimatedMinutesWatched": 335,
+    "averageViewDuration": 63
+   },
+   "all": {
+    "views": 2201,
+    "estimatedMinutesWatched": 745
+   }
+  },
+  "lifetime": {
+   "range": [
+    "2026-11-15",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 2030,
+     "engagedViews": 967,
+     "estimatedMinutesWatched": 644,
+     "averageViewDuration": 37,
+     "averageViewPercentage": 76.06,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 171,
+     "engagedViews": 63,
+     "estimatedMinutesWatched": 100,
+     "averageViewDuration": 91,
+     "averageViewPercentage": 14.05,
+     "subscribersGained": 2,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 561,
+    "estimatedMinutesWatched": 335,
+    "averageViewDuration": 63
+   },
+   "all": {
+    "views": 2201,
+    "estimatedMinutesWatched": 745
+   }
+  }
+ },
+ "last28": {
+  "traffic_sources": [
+   {
+    "insightTrafficSourceType": "SHORTS",
+    "views": 1934,
+    "estimatedMinutesWatched": 619
+   },
+   {
+    "insightTrafficSourceType": "SUBSCRIBER",
+    "views": 108,
+    "estimatedMinutesWatched": 8
+   },
+   {
+    "insightTrafficSourceType": "YT_SEARCH",
+    "views": 58,
+    "estimatedMinutesWatched": 18
+   },
+   {
+    "insightTrafficSourceType": "RELATED_VIDEO",
+    "views": 42,
+    "estimatedMinutesWatched": 62
+   },
+   {
+    "insightTrafficSourceType": "YT_OTHER_PAGE",
+    "views": 37,
+    "estimatedMinutesWatched": 11
+   },
+   {
+    "insightTrafficSourceType": "YT_CHANNEL",
+    "views": 10,
+    "estimatedMinutesWatched": 12
+   },
+   {
+    "insightTrafficSourceType": "NO_LINK_OTHER",
+    "views": 7,
+    "estimatedMinutesWatched": 11
+   },
+   {
+    "insightTrafficSourceType": "EXT_URL",
+    "views": 4,
+    "estimatedMinutesWatched": 1
+   }
+  ],
+  "top_countries": [
+   {
+    "country": "US",
+    "views": 561,
+    "estimatedMinutesWatched": 335,
+    "averageViewDuration": 63
+   },
+   {
+    "country": "CA",
+    "views": 127,
+    "estimatedMinutesWatched": 26,
+    "averageViewDuration": 22
+   },
+   {
+    "country": "PH",
+    "views": 123,
+    "estimatedMinutesWatched": 38,
+    "averageViewDuration": 30
+   },
+   {
+    "country": "GB",
+    "views": 75,
+    "estimatedMinutesWatched": 21,
+    "averageViewDuration": 25
+   },
+   {
+    "country": "AU",
+    "views": 73,
+    "estimatedMinutesWatched": 26,
+    "averageViewDuration": 33
+   },
+   {
+    "country": "IN",
+    "views": 72,
+    "estimatedMinutesWatched": 18,
+    "averageViewDuration": 23
+   },
+   {
+    "country": "MY",
+    "views": 26,
+    "estimatedMinutesWatched": 7,
+    "averageViewDuration": 31
+   },
+   {
+    "country": "DE",
+    "views": 19,
+    "estimatedMinutesWatched": 4,
+    "averageViewDuration": 22
+   }
+  ],
+  "search_terms": [
+   {
+    "insightTrafficSourceDetail": "loki",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "shorts",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "amin",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "butters shuriken eye",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "experiment gacha",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "gt 20 pro",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "guess the guitarist",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "how to do the blanket stitch",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "how to make clear slime",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "i got so mad",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "ikan",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "kalogeras sisters controversy",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "lara mimicking sophia",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "mafumafu",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "mecha vs kaiju ragdoll",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "only overthinkers can read this",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "vitamin delicious theme park tycoon 2",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "warhammer lore",
+    "views": 1
+   }
+  ],
+  "devices": [
+   {
+    "deviceType": "DESKTOP",
+    "views": 213
+   },
+   {
+    "deviceType": "TV",
+    "views": 175
+   },
+   {
+    "deviceType": "MOBILE",
+    "views": 1446
+   },
+   {
+    "deviceType": "TABLET",
+    "views": 361
+   }
+  ],
+  "subscribed_status": [],
+  "top_videos": [
+   {
+    "video": "8GYwZB1soxo",
+    "views": 1050,
+    "engagedViews": 608,
+    "averageViewPercentage": 95.16,
+    "subscribersGained": 0
+   },
+   {
+    "video": "q4cK6ZazDEo",
+    "views": 281,
+    "engagedViews": 131,
+    "averageViewPercentage": 49.64,
+    "subscribersGained": 0
+   },
+   {
+    "video": "kyphkB4zuzc",
+    "views": 243,
+    "engagedViews": 81,
+    "averageViewPercentage": 46.54,
+    "subscribersGained": 0
+   },
+   {
+    "video": "rVtGFCEi3Ak",
+    "views": 210,
+    "engagedViews": 101,
+    "averageViewPercentage": 41.82,
+    "subscribersGained": 0
+   },
+   {
+    "video": "lMU813FS0FE",
+    "views": 181,
+    "engagedViews": 38,
+    "averageViewPercentage": 30.28,
+    "subscribersGained": 0
+   },
+   {
+    "video": "b9ReSvwwjNw",
+    "views": 107,
+    "engagedViews": 14,
+    "averageViewPercentage": 9.33,
+    "subscribersGained": 0
+   },
+   {
+    "video": "HpMzRZJs5So",
+    "views": 65,
+    "engagedViews": 8,
+    "averageViewPercentage": 53.82,
+    "subscribersGained": 0
+   },
+   {
+    "video": "VSaFr4doR0M",
+    "views": 33,
+    "engagedViews": 24,
+    "averageViewPercentage": 12.91,
+    "subscribersGained": 1
+   },
+   {
+    "video": "BbM54vNDsH8",
+    "views": 23,
+    "engagedViews": 18,
+    "averageViewPercentage": 21.47,
+    "subscribersGained": 0
+   },
+   {
+    "video": "nbM4DVNyLo8",
+    "views": 5,
+    "engagedViews": 5,
+    "averageViewPercentage": 10.89,
+    "subscribersGained": 0
+   }
+  ],
+  "us_time_zone_mix": {
+   "PT": "48 views (100%)"
+  }
+ },
+ "unavailable_in_api": [
+  "impressions",
+  "impressions CTR",
+  "returning/new viewers",
+  "when your viewers are on YouTube"
+ ]
+}

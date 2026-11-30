@@ -1,0 +1,486 @@
+{
+ "channel": "footallfc",
+ "generated_at": "2026-11-30T18:22:12+00:00",
+ "data_through": "2026-11-28",
+ "subscribers": "4",
+ "total_views": "6963",
+ "videos": "15",
+ "periods": {
+  "7d": {
+   "range": [
+    "2026-11-22",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 4188,
+     "engagedViews": 1785,
+     "estimatedMinutesWatched": 742,
+     "averageViewDuration": 21,
+     "averageViewPercentage": 39.69,
+     "subscribersGained": 3,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 547,
+    "estimatedMinutesWatched": 122,
+    "averageViewDuration": 21
+   },
+   "all": {
+    "views": 4188,
+    "estimatedMinutesWatched": 742
+   }
+  },
+  "prev7d": {
+   "range": [
+    "2026-11-15",
+    "2026-11-21"
+   ],
+   "by_format": {
+    "creatorContentTypeUnspecified": {
+     "creatorContentType": "creatorContentTypeUnspecified",
+     "views": 0,
+     "engagedViews": 0,
+     "estimatedMinutesWatched": 0,
+     "averageViewDuration": 0,
+     "averageViewPercentage": 0,
+     "subscribersGained": 0,
+     "subscribersLost": 1
+    },
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 2598,
+     "engagedViews": 1118,
+     "estimatedMinutesWatched": 613,
+     "averageViewDuration": 26,
+     "averageViewPercentage": 50.01,
+     "subscribersGained": 2,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 364,
+    "estimatedMinutesWatched": 74,
+    "averageViewDuration": 25
+   },
+   "all": {
+    "views": 2598,
+    "estimatedMinutesWatched": 613
+   }
+  },
+  "28d": {
+   "range": [
+    "2026-11-01",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "creatorContentTypeUnspecified": {
+     "creatorContentType": "creatorContentTypeUnspecified",
+     "views": 0,
+     "engagedViews": 0,
+     "estimatedMinutesWatched": 0,
+     "averageViewDuration": 0,
+     "averageViewPercentage": 0,
+     "subscribersGained": 0,
+     "subscribersLost": 1
+    },
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 6786,
+     "engagedViews": 2903,
+     "estimatedMinutesWatched": 1355,
+     "averageViewDuration": 23,
+     "averageViewPercentage": 43.63,
+     "subscribersGained": 5,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 911,
+    "estimatedMinutesWatched": 196,
+    "averageViewDuration": 22
+   },
+   "all": {
+    "views": 6786,
+    "estimatedMinutesWatched": 1355
+   }
+  },
+  "prev28d": {
+   "range": [
+    "2026-10-04",
+    "2026-10-31"
+   ],
+   "by_format": {},
+   "us": {
+    "views": 0,
+    "estimatedMinutesWatched": 0,
+    "averageViewDuration": 0
+   },
+   "all": {
+    "views": 0,
+    "estimatedMinutesWatched": 0
+   }
+  },
+  "90d": {
+   "range": [
+    "2026-08-31",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "creatorContentTypeUnspecified": {
+     "creatorContentType": "creatorContentTypeUnspecified",
+     "views": 0,
+     "engagedViews": 0,
+     "estimatedMinutesWatched": 0,
+     "averageViewDuration": 0,
+     "averageViewPercentage": 0,
+     "subscribersGained": 0,
+     "subscribersLost": 1
+    },
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 6786,
+     "engagedViews": 2903,
+     "estimatedMinutesWatched": 1355,
+     "averageViewDuration": 23,
+     "averageViewPercentage": 43.63,
+     "subscribersGained": 5,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 911,
+    "estimatedMinutesWatched": 196,
+    "averageViewDuration": 22
+   },
+   "all": {
+    "views": 6786,
+    "estimatedMinutesWatched": 1355
+   }
+  },
+  "lifetime": {
+   "range": [
+    "2026-11-15",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "creatorContentTypeUnspecified": {
+     "creatorContentType": "creatorContentTypeUnspecified",
+     "views": 0,
+     "engagedViews": 0,
+     "estimatedMinutesWatched": 0,
+     "averageViewDuration": 0,
+     "averageViewPercentage": 0,
+     "subscribersGained": 0,
+     "subscribersLost": 1
+    },
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 6786,
+     "engagedViews": 2903,
+     "estimatedMinutesWatched": 1355,
+     "averageViewDuration": 23,
+     "averageViewPercentage": 43.63,
+     "subscribersGained": 5,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 911,
+    "estimatedMinutesWatched": 196,
+    "averageViewDuration": 22
+   },
+   "all": {
+    "views": 6786,
+    "estimatedMinutesWatched": 1355
+   }
+  }
+ },
+ "last28": {
+  "traffic_sources": [
+   {
+    "insightTrafficSourceType": "SHORTS",
+    "views": 6390,
+    "estimatedMinutesWatched": 1287
+   },
+   {
+    "insightTrafficSourceType": "YT_SEARCH",
+    "views": 326,
+    "estimatedMinutesWatched": 52
+   },
+   {
+    "insightTrafficSourceType": "YT_OTHER_PAGE",
+    "views": 30,
+    "estimatedMinutesWatched": 7
+   },
+   {
+    "insightTrafficSourceType": "YT_CHANNEL",
+    "views": 25,
+    "estimatedMinutesWatched": 2
+   },
+   {
+    "insightTrafficSourceType": "SUBSCRIBER",
+    "views": 9,
+    "estimatedMinutesWatched": 1
+   },
+   {
+    "insightTrafficSourceType": "EXT_URL",
+    "views": 5,
+    "estimatedMinutesWatched": 3
+   },
+   {
+    "insightTrafficSourceType": "NO_LINK_OTHER",
+    "views": 0,
+    "estimatedMinutesWatched": 0
+   }
+  ],
+  "top_countries": [
+   {
+    "country": "US",
+    "views": 911,
+    "estimatedMinutesWatched": 196,
+    "averageViewDuration": 22
+   },
+   {
+    "country": "IN",
+    "views": 524,
+    "estimatedMinutesWatched": 110,
+    "averageViewDuration": 24
+   },
+   {
+    "country": "GB",
+    "views": 479,
+    "estimatedMinutesWatched": 156,
+    "averageViewDuration": 33
+   },
+   {
+    "country": "ID",
+    "views": 317,
+    "estimatedMinutesWatched": 36,
+    "averageViewDuration": 13
+   },
+   {
+    "country": "UZ",
+    "views": 166,
+    "estimatedMinutesWatched": 7,
+    "averageViewDuration": 10
+   },
+   {
+    "country": "MX",
+    "views": 150,
+    "estimatedMinutesWatched": 14,
+    "averageViewDuration": 9
+   },
+   {
+    "country": "KE",
+    "views": 93,
+    "estimatedMinutesWatched": 28,
+    "averageViewDuration": 23
+   },
+   {
+    "country": "MY",
+    "views": 80,
+    "estimatedMinutesWatched": 26,
+    "averageViewDuration": 32
+   },
+   {
+    "country": "ZA",
+    "views": 76,
+    "estimatedMinutesWatched": 16,
+    "averageViewDuration": 20
+   },
+   {
+    "country": "BR",
+    "views": 61,
+    "estimatedMinutesWatched": 7,
+    "averageViewDuration": 14
+   }
+  ],
+  "search_terms": [
+   {
+    "insightTrafficSourceDetail": "gta indian version",
+    "views": 4
+   },
+   {
+    "insightTrafficSourceDetail": "maradona hand of god goal",
+    "views": 4
+   },
+   {
+    "insightTrafficSourceDetail": "goalkeeper bicycle kick",
+    "views": 3
+   },
+   {
+    "insightTrafficSourceDetail": "maradona hand goal",
+    "views": 3
+   },
+   {
+    "insightTrafficSourceDetail": "avatar: the last airbender",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "countryballs",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "dfb team",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "dottin free ball",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "edit",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "fc barcelona vs feyenoord",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "free fire",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "higuita scorpion kick 1995",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "joao felix bicycle kick",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "kicked balls",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "konate vs barcelona",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "liverpool barcelona 4-0",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "liverpool fc barcelona",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "manchester united f.c.",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "maradona",
+    "views": 2
+   },
+   {
+    "insightTrafficSourceDetail": "soccer jerseys",
+    "views": 2
+   }
+  ],
+  "devices": [
+   {
+    "deviceType": "DESKTOP",
+    "views": 194
+   },
+   {
+    "deviceType": "TV",
+    "views": 893
+   },
+   {
+    "deviceType": "MOBILE",
+    "views": 4791
+   },
+   {
+    "deviceType": "TABLET",
+    "views": 897
+   }
+  ],
+  "subscribed_status": [],
+  "top_videos": [
+   {
+    "video": "Lk-o_-3DSKs",
+    "views": 1399,
+    "engagedViews": 704,
+    "averageViewPercentage": 34.74,
+    "subscribersGained": 2
+   },
+   {
+    "video": "Ouix6g_BXJc",
+    "views": 973,
+    "engagedViews": 171,
+    "averageViewPercentage": 32.62,
+    "subscribersGained": 1
+   },
+   {
+    "video": "f9hXK5PbLmg",
+    "views": 933,
+    "engagedViews": 477,
+    "averageViewPercentage": 44.51,
+    "subscribersGained": 0
+   },
+   {
+    "video": "hVYufhSqQwE",
+    "views": 861,
+    "engagedViews": 452,
+    "averageViewPercentage": 49.94,
+    "subscribersGained": 0
+   },
+   {
+    "video": "j_ApWmdOq7A",
+    "views": 630,
+    "engagedViews": 267,
+    "averageViewPercentage": 54.11,
+    "subscribersGained": 0
+   },
+   {
+    "video": "Dt9Y2USzG4c",
+    "views": 481,
+    "engagedViews": 279,
+    "averageViewPercentage": 50.31,
+    "subscribersGained": 0
+   },
+   {
+    "video": "Tw7hVywh-88",
+    "views": 318,
+    "engagedViews": 141,
+    "averageViewPercentage": 42.12,
+    "subscribersGained": 0
+   },
+   {
+    "video": "krePEx98iNA",
+    "views": 259,
+    "engagedViews": 76,
+    "averageViewPercentage": 64.03,
+    "subscribersGained": 1
+   },
+   {
+    "video": "B5Y7KOCnJ7A",
+    "views": 211,
+    "engagedViews": 83,
+    "averageViewPercentage": 39.62,
+    "subscribersGained": 0
+   },
+   {
+    "video": "tNIQekn0giI",
+    "views": 179,
+    "engagedViews": 63,
+    "averageViewPercentage": 57.879999999999995,
+    "subscribersGained": 0
+   }
+  ],
+  "us_time_zone_mix": {
+   "CT": "30 views (45%)",
+   "PT": "26 views (39%)",
+   "ET": "11 views (16%)"
+  }
+ },
+ "unavailable_in_api": [
+  "impressions",
+  "impressions CTR",
+  "returning/new viewers",
+  "when your viewers are on YouTube"
+ ]
+}

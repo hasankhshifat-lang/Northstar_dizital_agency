@@ -1,0 +1,410 @@
+{
+ "channel": "asprinted",
+ "generated_at": "2026-11-30T18:21:58+00:00",
+ "data_through": "2026-11-28",
+ "subscribers": "2",
+ "total_views": "1116",
+ "videos": "16",
+ "periods": {
+  "7d": {
+   "range": [
+    "2026-11-22",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 347,
+     "engagedViews": 161,
+     "estimatedMinutesWatched": 143,
+     "averageViewDuration": 46,
+     "averageViewPercentage": 78.5,
+     "subscribersGained": 1,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 8,
+     "engagedViews": 4,
+     "estimatedMinutesWatched": 3,
+     "averageViewDuration": 55,
+     "averageViewPercentage": 9.36,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 107,
+    "estimatedMinutesWatched": 57,
+    "averageViewDuration": 45
+   },
+   "all": {
+    "views": 355,
+    "estimatedMinutesWatched": 147
+   }
+  },
+  "prev7d": {
+   "range": [
+    "2026-11-15",
+    "2026-11-21"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 709,
+     "engagedViews": 240,
+     "estimatedMinutesWatched": 127,
+     "averageViewDuration": 29,
+     "averageViewPercentage": 54.65,
+     "subscribersGained": 1,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 47,
+     "engagedViews": 30,
+     "estimatedMinutesWatched": 101,
+     "averageViewDuration": 194,
+     "averageViewPercentage": 31.739999999999995,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 98,
+    "estimatedMinutesWatched": 31,
+    "averageViewDuration": 62
+   },
+   "all": {
+    "views": 756,
+    "estimatedMinutesWatched": 228
+   }
+  },
+  "28d": {
+   "range": [
+    "2026-11-01",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 1056,
+     "engagedViews": 401,
+     "estimatedMinutesWatched": 270,
+     "averageViewDuration": 36,
+     "averageViewPercentage": 64.83,
+     "subscribersGained": 2,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 55,
+     "engagedViews": 34,
+     "estimatedMinutesWatched": 105,
+     "averageViewDuration": 178,
+     "averageViewPercentage": 29.2,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 205,
+    "estimatedMinutesWatched": 88,
+    "averageViewDuration": 51
+   },
+   "all": {
+    "views": 1111,
+    "estimatedMinutesWatched": 376
+   }
+  },
+  "prev28d": {
+   "range": [
+    "2026-10-04",
+    "2026-10-31"
+   ],
+   "by_format": {},
+   "us": {
+    "views": 0,
+    "estimatedMinutesWatched": 0,
+    "averageViewDuration": 0
+   },
+   "all": {
+    "views": 0,
+    "estimatedMinutesWatched": 0
+   }
+  },
+  "90d": {
+   "range": [
+    "2026-08-31",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 1056,
+     "engagedViews": 401,
+     "estimatedMinutesWatched": 270,
+     "averageViewDuration": 36,
+     "averageViewPercentage": 64.83,
+     "subscribersGained": 2,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 55,
+     "engagedViews": 34,
+     "estimatedMinutesWatched": 105,
+     "averageViewDuration": 178,
+     "averageViewPercentage": 29.2,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 205,
+    "estimatedMinutesWatched": 88,
+    "averageViewDuration": 51
+   },
+   "all": {
+    "views": 1111,
+    "estimatedMinutesWatched": 376
+   }
+  },
+  "lifetime": {
+   "range": [
+    "2026-11-14",
+    "2026-11-28"
+   ],
+   "by_format": {
+    "shorts": {
+     "creatorContentType": "shorts",
+     "views": 1056,
+     "engagedViews": 401,
+     "estimatedMinutesWatched": 270,
+     "averageViewDuration": 36,
+     "averageViewPercentage": 64.83,
+     "subscribersGained": 2,
+     "subscribersLost": 0
+    },
+    "videoOnDemand": {
+     "creatorContentType": "videoOnDemand",
+     "views": 55,
+     "engagedViews": 34,
+     "estimatedMinutesWatched": 105,
+     "averageViewDuration": 178,
+     "averageViewPercentage": 29.2,
+     "subscribersGained": 0,
+     "subscribersLost": 0
+    }
+   },
+   "us": {
+    "views": 205,
+    "estimatedMinutesWatched": 88,
+    "averageViewDuration": 51
+   },
+   "all": {
+    "views": 1111,
+    "estimatedMinutesWatched": 376
+   }
+  }
+ },
+ "last28": {
+  "traffic_sources": [
+   {
+    "insightTrafficSourceType": "SHORTS",
+    "views": 1008,
+    "estimatedMinutesWatched": 261
+   },
+   {
+    "insightTrafficSourceType": "YT_SEARCH",
+    "views": 29,
+    "estimatedMinutesWatched": 3
+   },
+   {
+    "insightTrafficSourceType": "RELATED_VIDEO",
+    "views": 29,
+    "estimatedMinutesWatched": 55
+   },
+   {
+    "insightTrafficSourceType": "YT_OTHER_PAGE",
+    "views": 25,
+    "estimatedMinutesWatched": 6
+   },
+   {
+    "insightTrafficSourceType": "SUBSCRIBER",
+    "views": 14,
+    "estimatedMinutesWatched": 34
+   },
+   {
+    "insightTrafficSourceType": "EXT_URL",
+    "views": 4,
+    "estimatedMinutesWatched": 3
+   },
+   {
+    "insightTrafficSourceType": "NO_LINK_OTHER",
+    "views": 1,
+    "estimatedMinutesWatched": 11
+   },
+   {
+    "insightTrafficSourceType": "PLAYLIST",
+    "views": 1,
+    "estimatedMinutesWatched": 0
+   },
+   {
+    "insightTrafficSourceType": "YT_CHANNEL",
+    "views": 0,
+    "estimatedMinutesWatched": 0
+   }
+  ],
+  "top_countries": [
+   {
+    "country": "US",
+    "views": 205,
+    "estimatedMinutesWatched": 88,
+    "averageViewDuration": 51
+   },
+   {
+    "country": "CA",
+    "views": 86,
+    "estimatedMinutesWatched": 44,
+    "averageViewDuration": 76
+   },
+   {
+    "country": "GB",
+    "views": 71,
+    "estimatedMinutesWatched": 13,
+    "averageViewDuration": 27
+   },
+   {
+    "country": "ZA",
+    "views": 0,
+    "estimatedMinutesWatched": 0,
+    "averageViewDuration": 0
+   }
+  ],
+  "search_terms": [
+   {
+    "insightTrafficSourceDetail": "adult pranks",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "hanby",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "idaho4",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "seminole wind",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "snowman",
+    "views": 1
+   },
+   {
+    "insightTrafficSourceDetail": "suho meso",
+    "views": 1
+   }
+  ],
+  "devices": [
+   {
+    "deviceType": "DESKTOP",
+    "views": 102
+   },
+   {
+    "deviceType": "TV",
+    "views": 62
+   },
+   {
+    "deviceType": "MOBILE",
+    "views": 808
+   },
+   {
+    "deviceType": "TABLET",
+    "views": 139
+   }
+  ],
+  "subscribed_status": [],
+  "top_videos": [
+   {
+    "video": "I3uM_6UVWp0",
+    "views": 605,
+    "engagedViews": 208,
+    "averageViewPercentage": 55.88000000000001,
+    "subscribersGained": 1
+   },
+   {
+    "video": "PbeFEYKifSw",
+    "views": 165,
+    "engagedViews": 84,
+    "averageViewPercentage": 69.28,
+    "subscribersGained": 1
+   },
+   {
+    "video": "CSDLgSTq_vA",
+    "views": 136,
+    "engagedViews": 56,
+    "averageViewPercentage": 56.03,
+    "subscribersGained": 0
+   },
+   {
+    "video": "XxaVSsEPZ9Y",
+    "views": 74,
+    "engagedViews": 22,
+    "averageViewPercentage": 51.35000000000001,
+    "subscribersGained": 0
+   },
+   {
+    "video": "W-GwriXluFw",
+    "views": 45,
+    "engagedViews": 21,
+    "averageViewPercentage": 177.61,
+    "subscribersGained": 0
+   },
+   {
+    "video": "a9Hca04eBvw",
+    "views": 25,
+    "engagedViews": 11,
+    "averageViewPercentage": 35.64,
+    "subscribersGained": 0
+   },
+   {
+    "video": "BzGnyOekmnA",
+    "views": 17,
+    "engagedViews": 6,
+    "averageViewPercentage": 44.15,
+    "subscribersGained": 0
+   },
+   {
+    "video": "8h8BakYSZk0",
+    "views": 14,
+    "engagedViews": 4,
+    "averageViewPercentage": 26.94,
+    "subscribersGained": 0
+   },
+   {
+    "video": "1xyUQOa6VgM",
+    "views": 12,
+    "engagedViews": 10,
+    "averageViewPercentage": 28.59,
+    "subscribersGained": 0
+   },
+   {
+    "video": "nfI5VIM0wP8",
+    "views": 12,
+    "engagedViews": 11,
+    "averageViewPercentage": 25.53,
+    "subscribersGained": 0
+   }
+  ],
+  "us_time_zone_mix": {}
+ },
+ "unavailable_in_api": [
+  "impressions",
+  "impressions CTR",
+  "returning/new viewers",
+  "when your viewers are on YouTube"
+ ]
+}
