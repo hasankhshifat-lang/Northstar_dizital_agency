@@ -14,8 +14,9 @@ _None yet. Add a line only with the videos/metrics that support it._
 
 | Tag | Variable changed (one only) | Variants | Videos so far | Status | Result |
 |---|---|---|---|---|---|
-| EXP-overthinkingpad-001 (card: youtube-growth/overthinkingpad/experiments/experiment-log.md) | Shorts first line + frame: study set-up vs viewer's moment | study-first (control) · your-moment-first | 3 controls published (8GYwZB1soxo 59.1% engaged at 72h; q4cK6ZazDEo 46.6% lifetime to 11-21; HpMzRZJs5So pending); 11-23 Short lMU813FS0FE arm unknown (run files missing; its title reads study-first); **treatment #1: kyphkB4zuzc (2026-11-24, "You just read okay, with a period... fourteen times.")** | planned (2026-11-16) | n/a yet |
-| EXP-overthinkingpad-002 (same card file) | Long-form cold open (first 10–15 s): scene-first vs payoff-first | scene-first (control: VSaFr4doR0M, b9ReSvwwjNw, nbM4DVNyLo8) · payoff-first | 0 treatment | planned (2026-11-23) | n/a yet |
+| EXP-overthinkingpad-001 (card: youtube-growth/overthinkingpad/experiments/experiment-log.md) | Shorts first line + frame: study set-up vs viewer's moment | study-first (control) · your-moment-first | control n=4 (8GYwZB1soxo 0.591 at 72h; q4cK6ZazDEo 0.466 lifetime; HpMzRZJs5So 0.10 at 7d; rVtGFCEi3Ak lagging); treatment n=2 (kyphkB4zuzc 0.403 at 72h; jPbqoPA2ueY pending); lMU813FS0FE arm unknown | running (audit 2026-11-30) | n/a yet; both arms drop at the 7–10 s turn to the study set-up (hypothesis, 2 curves) |
+| EXP-overthinkingpad-002 (same card file) | Long-form cold open (first 10–15 s): scene-first vs payoff-first | scene-first (control: VSaFr4doR0M, b9ReSvwwjNw, nbM4DVNyLo8, qIT6XDMypN8, BbM54vNDsH8, 6zjwSdC6JgI) · payoff-first (KsNL4L1DfmE) | 1 treatment | running, unreadable (0–24 views per long video); sample rule extended to 28 d or ≥100 long views per arm (audit 2026-11-30) | n/a yet |
+| EXP-overthinkingpad-003 (same card file) | Short's related-video link to its long video (Studio, owner) set vs not set | not set (control) · set within 24 h | 0 | planned (audit 2026-11-30), needs the owner | n/a yet |
 
 ## Weekly reviews
 

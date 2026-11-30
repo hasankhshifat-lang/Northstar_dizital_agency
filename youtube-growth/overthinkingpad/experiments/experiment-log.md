@@ -32,6 +32,14 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
   Recommendation: start the treatment arm on the next episode's Short (control videos are already fixed; waiting only
   delays the test). Alternate arms from then on.
 - **Result:** none yet (control arm data incomplete; no treatment videos). **Decision:** —
+- **Weekly audit 2026-11-30:** control n=4 (8GYwZB1soxo 0.591 at 72h; q4cK6ZazDEo 0.466 lifetime; HpMzRZJs5So 0.10 at 7d;
+  rVtGFCEi3Ak lagging, 209 public views) vs treatment n=2 of 3 (kyphkB4zuzc 0.403 at 72h, 47.0% viewed, US 53/144;
+  jPbqoPA2ueY no Analytics yet, 155 public views at ~18 h). lMU813FS0FE stays "arm unknown". Retention on both sides
+  shows the same drop when the Short turns from the hook to the study set-up: kyphkB4zuzc −10 pts at 9.9 s ("Psychologists
+  tested this. Students tried to get…"), lMU813FS0FE −19/−14 pts at 6.5–8.0 s. So the first line may not be the
+  bottleneck; the 7–10 s pivot is (hypothesis, n=2 curves). Status: running; next treatment = the next alternating
+  Short (HW39Y6pWUtk 11-30 is a control by its title, "One Fact Made Nervous Speakers Better…"). Decide once treatment
+  has 3 videos with 7d data (~12-08). Confound: HpMzRZJs5So and lMU813FS0FE were retitled outside a logged run.
 
 ### EXP-overthinkingpad-002 Long-form cold open: payoff-first vs scene-first
 - **Problem:** long videos lose most viewers in the first 30 s. VSaFr4doR0M: −36 pts at 12.6 s ("That feeling has a
@@ -55,3 +63,27 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 - **Result:** — **Decision:** —
 - **Status 2026-11-29:** arms alternate: long **6zjwSdC6JgI** (negativity bias, Sun 19:06 ET) = EXP-002 control (scene-first: "Your review comes back. Nine things you did really well..."); Short **jPbqoPA2ueY** (20:03 ET) = EXP-001 treatment #2 (your-moment-first: "Think of something embarrassing from five years ago."). Confound: Sunday evening (off-schedule run, as on 11-22).
 - **Data 2026-11-30 (daily checkpoints):** treatment KsNL4L1DfmE 72h: Analytics 0 views (data_through null), public 2 at 88.8 h, no retention curve; control nbM4DVNyLo8 7d: 5 views, 5 engaged, avg 69 s (10.9%), data to 11-24, no curve. Both too small to read the cold open; repackage proposed for KsNL4L1DfmE (packaging only, cold open unchanged). Status: running, no decision (1 treatment of ≥3).
+- **Weekly audit 2026-11-30:** unreadable at this sample. Long videos get 0–24 views each (KsNL4L1DfmE 2 public,
+  6zjwSdC6JgI 0 at ~18 h), so the 30 s watch-ratio metric has 0–14 viewers per video. Treatment n=1 (KsNL4L1DfmE),
+  controls VSaFr4doR0M, b9ReSvwwjNw, nbM4DVNyLo8, qIT6XDMypN8, BbM54vNDsH8 (arm assumed scene-first), 6zjwSdC6JgI.
+  Keep alternating (the 11-30 long KiYDifpYBeU should be treatment #2), but **extend the sample rule to 28 days or until
+  each arm has ≥100 long-form views**: before that, discovery (EXP-003) is the real bottleneck. No decision.
+
+### EXP-overthinkingpad-003 Shorts → long bridge: related-video link on the Short (owner, Studio)
+- **Problem:** Shorts bring 155–1,050 views each; the long videos they come from get 0–24. 7 d to 11-28: Shorts 699
+  views vs long 32; traffic to long videos is RELATED_VIDEO/SUBSCRIBER/search only, no SHORTS-feed hand-off visible.
+  The description link alone moves almost no one.
+- **Baseline (no related-video link known):** long-form views at 7 d for the episodes 11-22…11-29: 11 / 24 / 1 / 2 / n/a,
+  median ~6.5 (public counts + growth.py). Source: growth.py snapshot + Data API.
+- **Hypothesis:** setting the Short's "related video" to its long video (YouTube Studio only) sends Short viewers to the
+  long video and gives the long video its first real audience (views and watch time to learn from).
+- **Change (one variable):** related-video link set on the Short within 24 h of publish vs not set. Topic, length, look,
+  voice, cold open, slots unchanged. Alternate episodes (the owner does it on every other Short).
+- **Control:** Shorts without the related-video link (only the description link).
+- **Expected outcome:** long-form 7 d views ≥3× the control arm; RELATED_VIDEO / SHORTS-sourced views appear on the long.
+- **Metric + checkpoint:** long video's 7 d views and traffic sources (`growth.py snapshot`), Short's views as the
+  denominator (bridge rate = long views ÷ Short views).
+- **Sample:** ≥3 episodes per arm (about 2 weeks at 4 episodes/week).
+- **Status:** planned (weekly audit 2026-11-30). **Needs the owner** (Studio-only action; the API can't set it). If the
+  owner prefers to set it on every Short instead, the card becomes a before/after read with the 11-22…11-29 baseline.
+- **Result:** — **Decision:** —

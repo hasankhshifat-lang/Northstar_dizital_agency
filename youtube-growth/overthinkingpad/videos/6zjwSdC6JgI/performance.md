@@ -1,0 +1,7 @@
+# Performance: 6zjwSdC6JgI (Negativity Bias: Why Your Brain Holds On to Criticism), The Overthinking Pad
+
+## Weekly audit 2026-11-30 (early note, no checkpoint yet)
+- Public views **0** at ~18 h (Data API 2026-11-30 ~18:30 UTC), 1 comment (our question). Status: public, processed,
+  madeForKids false, embeddable, paid promotion No: no settings issue visible through the API.
+- Too early for a diagnosis (24 h checkpoint pending). Its Short jPbqoPA2ueY had 155 views in the same time: another
+  case for EXP-overthinkingpad-003 (Short → long bridge). EXP-002 control (scene-first).
