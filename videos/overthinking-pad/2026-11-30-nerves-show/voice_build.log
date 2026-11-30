@@ -1,0 +1,56 @@
+hook1 9.2 s audio in 14.6 s
+hook2 19.867 s audio in 29.8 s
+hook3 9.63 s audio in 15.8 s
+c1a 8.292 s audio in 13.4 s
+c1b 13.237 s audio in 19.7 s
+c1c 14.643 s audio in 22.2 s
+c1d 14.428 s audio in 22.7 s
+c1d2 14.894 s audio in 23.1 s
+c1e 10.507 s audio in 16.3 s
+c1f 9.817 s audio in 15.0 s
+c1g 6.948 s audio in 10.5 s
+c1h 4.348 s audio in 6.7 s
+c2a 9.566 s audio in 15.0 s
+c2b 18.242 s audio in 28.6 s
+c2c 10.892 s audio in 16.2 s
+c2c2 14.373 s audio in 22.1 s
+c2d 12.745 s audio in 18.3 s
+c2e 6.703 s audio in 10.2 s
+c2f 9.121 s audio in 13.6 s
+c2g 23.237 s audio in 35.5 s
+c3a 13.687 s audio in 21.5 s
+c3b 7.605 s audio in 12.6 s
+c3c 7.338 s audio in 14.7 s
+c3d 18.726 s audio in 30.1 s
+c3e 13.2 s audio in 40.1 s
+c3f 12.724 s audio in 29.1 s
+c3g 10.759 s audio in 16.3 s
+c4a 7.084 s audio in 21.9 s
+c4b 9.0 s audio in 18.7 s
+c4c 8.518 s audio in 14.1 s
+c4d 19.488 s audio in 33.6 s
+c4e 17.812 s audio in 28.8 s
+c4f 13.303 s audio in 32.3 s
+c4g 11.832 s audio in 26.7 s
+ch5 21.753 s audio in 38.4 s
+c5a 17.571 s audio in 28.8 s
+c5b 14.726 s audio in 25.6 s
+c5c 14.372 s audio in 23.0 s
+c5d 9.427 s audio in 15.9 s
+c5e 11.867 s audio in 18.6 s
+end1 4.793 s audio in 7.3 s
+end2 13.2 s audio in 21.4 s
+end3 10.491 s audio in 17.5 s
+DIFF c1a | In nineteen ninety eight, three psychologists at Cornell, Thomas Gilovich, Kenneth Savitsky and Victoria Medvec, set up a simple party game. → In 1998, three psychologists at Cornell, Thomas Gilovich, Kennis Savitsky and Victoria Medvek, set up a simple party game. 
+DIFF c2d | Here's a famous demonstration of a close cousin of this. In nineteen ninety, a Stanford graduate student named Elizabeth Newton asked people to tap out the rhythm of a well known song on a table. Like Happy Birthday. → Here's a famous demonstration of a close cousin of this. In 1990, a Stanford graduate student named Elizabeth Newton asked people to tap out the rhythm of a well-known song on a table. Like Happy Birthday. 
+DIFF c2e | The tappers predicted that listeners would name about half of the songs. Out of one hundred twenty songs, listeners named three. → The tapas predicted that listeners would name about half of the songs out of 120 songs, listeners named three. 
+DIFF c2g | Psychologists have puzzled for decades over why people in a group are slow to help, ever since the famous bystander studies of the late nineteen sixties. In the same nineteen ninety eight paper, the team staged a small crisis. Groups of students were solving word puzzles together, and one person, secretly working with the researchers, kept breaking the rules and threatening to ruin the whole experiment. → Psychologists have puzzled for decades over why people in a group are slow to help, ever since the famous bystander studies of the late 1960s. In the same 1998 paper, the team staged a small crisis. Groups of students were solving word puzzles together, and one person, secretly working with the researchers, kept breaking the rules and threatening to ruin the whole experiments. 
+DIFF c3a | In the same nineteen ninety eight paper, the team staged a small crisis. Groups of students were solving word puzzles together, and one person, secretly working with the researchers, kept breaking the rules and threatening to ruin the whole experiment. → In the same 1998 paper, the team staged a small crisis. Groups of students were solving word puzzles together and one person secretly working with the researchers kept breaking the rules and threatening to ruin the whole experiment. 
+DIFF c3e | It shows up in romance too. In two thousand three, researchers in Canada found that people who feared rejection thought their small hints of interest were coming across loud and clear. To the other person, they often barely registered. → It shows up in romance too. In 2003, researchers in Canada found that people who feared rejection thought their small hints of interest were coming across loud and clear. To the other person they often barely registered. 
+DIFF c4a | In two thousand three, Savitsky and Gilovich went after the situation where this feeling hurts the most. Public speaking. → In 2003, Sovetsky and Gilovich went after the situation where this feeling hurts the most, public speaking. 
+DIFF c4g | But a small follow up in two thousand eleven, with very anxious students, did not find the same boost from the briefing. So the illusion itself is well supported. Using it as a trick is promising... not proven. → But a small follow-up in 2011 with very anxious students did not find the same boost from the briefing, so the illusion itself is well supported. Using it as a trick is promising, not proven. 
+DIFF ch5 | One. Before a speech, an interview, or a hard conversation, tell yourself the actual finding. They see far less than I feel. Not, don't be nervous. You can't really order yourself to stop being nervous. Just, the nerves are mostly on the inside. That's the version that helped in the two thousand three study, more than plain reassurance did. → One, before a speech, an interview, or a hard conversation, tell yourself the actual finding. They see far less than I feel. Not, don't be nervous. You can't really order yourself to stop being nervous. Just the nerves are mostly on the inside. That's the version that helped in the 2003 study, more than plain reassurance did. 
+DIFF end1 | So, back to that moment. Heart pounding, hands shaking, sure that everyone can see it. → So back to that moment, heart pounding, hand shaking, sure that everyone can see it. 
+DIFF end2 | Now you know what they're seeing. A person, standing there, doing fine. You hear your own melody. They hear tapping. And this is the last part of our set on why you doubt yourself, after impostor feelings and negativity bias. → Now you know what they're seeing. Person standing there, doing fine. You hear your own melody. They hear tapping. And this is the last part of our set on why you doubt yourself after imposter feelings and negativity bias. 
+mismatches: 11 (lang=en, model=small.en)
+long: 49 scenes, 236 cues, 622.7 s (10.38 min)

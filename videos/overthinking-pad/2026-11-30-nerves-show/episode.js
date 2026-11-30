@@ -408,7 +408,8 @@ function hourglass(L, cx, cy, s, t0) { const P = [[cx - 40 * s, cy - 60 * s], [c
 
 function neq(L, cx, cy, s, t0) { L.INK_(L.line(cx - 40 * s, cy - 14 * s, cx + 40 * s, cy - 14 * s), { w: 7, amp: 0.2, passes: 1 }, t0, 0.08); L.INK_(L.line(cx - 40 * s, cy + 14 * s, cx + 40 * s, cy + 14 * s), { w: 7, amp: 0.2, passes: 1 }, t0 + 0.08, 0.08); return L.INK_(L.line(cx + 22 * s, cy - 44 * s, cx - 22 * s, cy + 44 * s), { w: 7, amp: 0.2, passes: 1, col: L.YELD }, t0 + 0.16, 0.1); }
 const LONG = {};
-const def = (F, id, block, o, draw) => { F[id] = { block, ...o, draw }; };
+// visuals lead the voice a little (0.35 s), never before the scene starts
+const def = (F, id, block, o, draw) => { F[id] = { block, ...o, draw: (S, L) => { const at0 = S.at; S.at = (k, n = 1, off = 0) => Math.max(S.t0 + 0.15, at0(k, n, off) - 0.35); return draw(S, L); } }; };
 const chapter = (F, id, row, n, title) => {
   const big = title.length > 22, w = Math.max(560, title.length * (big ? 36 : 44)), B = [-200, row * GY + 180, Math.max(1400, 480 + w + 120), 560];
   def(F, id, B, { purpose: `chapter ${n} title`, shot: 'whip across the page to the numbered banner (a jump in thought)', sfx: 'paper whoosh, kalimba note', ease: 'q', move: 0.75 }, (S, L) => {
@@ -434,7 +435,7 @@ function pound(L, P, t0, o = {}) {
   const H = L.bez([hx, hy + 14 * s], [hx - 22 * s, hy - 6 * s], [hx - 8 * s, hy - 26 * s], [hx, hy - 12 * s]).concat(L.bez([hx, hy - 12 * s], [hx + 8 * s, hy - 26 * s], [hx + 22 * s, hy - 6 * s], [hx, hy + 14 * s]));
   L.FILL(H, t0); L.MRK([H], { col: L.YELD, w: 10, edge: false }, t0 + 0.04, 0.06); L.INK_(H, { closed: true, w: 2.6, amp: 0.2, passes: 1 }, t0, 0.1);
   const n = o.n ?? 3, bt = o.bt ?? t0 + 0.2;
-  for (let i = 0; i < n; i++) L.sparks(hx, hy - 4 * s, 30 * s + i * 2, 46 * s + i * 4, [-2.6, -2.0, -1.1, -0.5], bt + i * 0.55, 0.12, L.YELD);
+  for (let i = 0; i < n; i++) L.sparks(hx, hy - 2 * s, 26 * s, 38 * s, [-2.9, -2.5, -0.65, -0.25], bt + i * 0.55, 0.12, L.YELD);
   return t0 + 0.2;
 }
 // sweat drops beside a head
@@ -484,11 +485,11 @@ function chair(L, x, y, s, t0, dir = 1) { const b = [[x, y], [x, y - 90 * s], [x
 def(LONG, 'hook1', blk(0, 1), { purpose: 'payoff first: the pounding heart before a speech, and the answer straight away ("they mostly can\'t")', shot: 'opens close on "you" at the podium from frame 0 with the heart already pounding; pull back right to the audience rows, faces calm, while "they mostly can\'t" is written; slow push on the calm faces', sfx: 'heartbeat thumps from frame 0 (soft); a pen scratch on "can\'t"', noAutoCam: true }, (S, L) => {
   const B = blk(0, 1), [x, y] = B, c = S.fit(B);
   S.cam(S.t0 - 0.01, x + 420, y + 420, 1.5, 0.01); S.cam(S.at('room') - 0.4, c.x, c.y, c.z * 1.02, 1.6, 'io');
-  const pd = podium(L, x + 420, y + 860, 1.3, S.t0 - 1.0);
-  const P = L.person(x + 420, y + 860, 2.2, S.t0 - 1.4, { pose: 'hold', you: true, kind: 'worry', look: [1, 0], hair: 'tuft', k: 0.5, reach: [x + 330, pd.top + 4], reach2: [x + 510, pd.top + 4] });
-  podium(L, x + 420, y + 860, 1.3, S.t0 - 0.7);
-  pound(L, { ...P, y: y + 700, x: x + 430 }, S.t0 - 0.4, { n: 4, bt: S.t0 - 0.3 });
-  sweat(L, P, S.at('pounding') - 0.2); shake(L, x + 330, pd.top - 10, S.at('speak') - 0.2); shake(L, x + 510, pd.top - 10, S.at('speak'));
+  const ptop = y + 860 - 250 * 1.1;
+  const P = L.person(x + 420, y + 860, 2.75, S.t0 - 1.4, { pose: 'hold', you: true, kind: 'worry', look: [1, 0], hair: 'tuft', k: 0.5, reach: [x + 300, ptop + 4], reach2: [x + 540, ptop + 4] });
+  const pd = podium(L, x + 420, y + 860, 1.1, S.t0 - 0.7);
+  pound(L, P, S.t0 - 0.4, { n: 4, bt: S.t0 - 0.3 });
+  sweat(L, P, S.at('pounding') - 0.2); shake(L, x + 300, pd.top - 10, S.at('speak') - 0.2); shake(L, x + 540, pd.top - 10, S.at('speak'));
   [0, 1, 2, 3].forEach(i => { const H = L.person(x + 900 + i * 170, y + 860, 1.25, S.at('everyone') - 0.5 + i * 0.12, { pose: 'sit', kind: 'neutral', look: [-1, 0], hair: ['long', 'cap', 'bun', 'curly'][i], k: 0.35, dir: -1 }); });
   L.bubble(x + 820, y + 120, 600, 120, S.at('see') - 0.5, { text: 'they can all see it', size: 44, thought: true, tail: [P.head[0] + 40, P.head[1] - P.head[2] * 1.2], tint: 'rgba(150,150,150,0.18)' });
   L.TXT("they mostly can't.", x + 1120, y + 440, 64, { f: 'KB', align: 'center' }, S.at('mostly') - 0.3, 0.6); L.swash(x + 880, y + 470, x + 1360, S.at("can't") + 0.2);
@@ -496,7 +497,7 @@ def(LONG, 'hook1', blk(0, 1), { purpose: 'payoff first: the pounding heart befor
 def(LONG, 'hook2', blk(0, 2), { purpose: 'the promise: inside vs outside; three kinds of people all thought their feelings leaked; one fact before a speech helped', shot: 'pan right; a person split in two: the inside (storm, heart) vs the outside (a calm outline); three small icons (liar card, awful drink, podium) each get a leak arrow that stops short; an envelope with a star; push on the envelope', sfx: 'pen; three soft drips that stop; a bright pluck on "rated better"' }, (S, L) => {
   const [x, y] = blk(0, 2);
   cloud(L, x + 300, y + 230, 380, 220, S.at('nerves') - 0.4, { tint: L.GRY2, rain: true }); L.TXT('what you feel', x + 300, y + 245, 42, { f: 'KB', align: 'center' }, S.at('nerves') - 0.2, 0.4);
-  const P = L.person(x + 300, y + 820, 1.9, S.at('feel') - 0.4, { pose: 'stand', kind: 'neutral', look: [0.6, 0], hair: 'tuft', you: true, k: 0.4 });
+  const P = L.person(x + 300, y + 820, 1.9, S.t0 + 0.2, { pose: 'stand', kind: 'neutral', look: [0.6, 0], hair: 'tuft', you: true, k: 0.4 });
   L.TXT('what they see', x + 300, y + 880, 36, { f: 'PH', align: 'center', col: L.INK2 }, S.at('feel') + 0.2, 0.4);
   [[secretCard, 'lying'], [null, 'hiding'], [null, 'speech']].forEach(([fn, w], i) => {
     const cx = x + 720 + i * 250, cy = y + 300, t = S.at(w) - 0.4;
@@ -531,7 +532,7 @@ def(LONG, 'c1a', blk(1, 1), { purpose: 'who, when: Gilovich, Savitsky, Medvec, C
 });
 def(LONG, 'c1b', blk(1, 2), { purpose: 'the set-up: a circle of students, each reads a statement; one player secretly lies', shot: 'pan right; the circle drawn, a speech bubble "I have met David Letterman" from one player; a face-down LIE card slides to one head; push on the card', sfx: 'pen; a card slide on "secretly"' }, (S, L) => {
   const [x, y] = blk(1, 2);
-  const H = circle(L, x + 560, y + 470, 5, 330, S.at('circle') - 0.9, { kinds: ['neutral', 'neutral', 'smile', 'neutral', 'neutral'] });
+  const H = circle(L, x + 560, y + 470, 5, 330, S.t0 + 0.2, { kinds: ['neutral', 'neutral', 'smile', 'neutral', 'neutral'] });
   L.bubble(x + 980, y + 120, 560, 120, S.at('letterman') - 1.0, { text: '"I have met David Letterman"', size: 34, tail: [H[1][0] + 30, H[1][1] - 40] });
   secretCard(L, H[2][0] + 90, H[2][1] - 20, 1.0, S.at('secretly') - 0.2);
   L.TXT('one player lies', x + 1260, y + 600, 50, { f: 'KB', align: 'center' }, S.at('lie') - 0.3, 0.4);
@@ -555,10 +556,10 @@ def(LONG, 'c1d', blk(1, 4), { purpose: 'the result: liars expected ~half to catc
 });
 def(LONG, 'c1d2', blk(1, 5), { purpose: 'the telling detail: when the same players told the truth, they expected far fewer to point at them (34% vs 49%) → it is the lie, the feeling, that seems to show', shot: 'pan right; the same player twice: honest (calm, few arrows) vs lying (heart pounding, many arrows); push on the pounding heart', sfx: 'pen; a single heartbeat on "feeling"' }, (S, L) => {
   const [x, y] = blk(1, 5);
-  const A = L.person(x + 340, y + 820, 1.9, S.at('truth') - 0.6, { pose: 'stand', kind: 'smile', look: [0.5, 0], hair: 'cap', k: 0.4 });
+  const A = L.person(x + 340, y + 820, 1.9, S.t0 + 0.2, { pose: 'stand', kind: 'smile', look: [0.5, 0], hair: 'cap', k: 0.4 });
   L.TXT('telling the truth', x + 340, y + 160, 46, { f: 'KB', align: 'center' }, S.at('truth') - 0.3, 0.4); L.TXT('"34% will pick me"', x + 340, y + 240, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('fewer') - 0.3, 0.4);
   [0, 1].forEach(i => L.inkArrow([[x + 120 + i * 440, y + 340], [x + 260 + i * 150, y + 440]], { w: 2.4, dash: [8, 8] }, S.at('point') - 0.2 + i * 0.1, 0.2));
-  const B = L.person(x + 1160, y + 820, 1.9, S.at('lie') - 0.6, { pose: 'stand', kind: 'worry', look: [-0.5, 0], hair: 'cap', k: 0.4 });
+  const B = L.person(x + 1160, y + 820, 1.9, S.t0 + 0.4, { pose: 'stand', kind: 'worry', look: [-0.5, 0], hair: 'cap', k: 0.4 });
   L.TXT('telling the lie', x + 1160, y + 160, 46, { f: 'KB', align: 'center' }, S.at('lie') - 0.3, 0.4); L.TXT('"49% will pick me"', x + 1160, y + 240, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('lie') + 0.3, 0.4);
   [0, 1, 2, 3].forEach(i => L.inkArrow([[x + 860 + i * 200, y + 330], [x + 1080 + i * 50, y + 450]], { w: 2.8 }, S.at('feeling') - 0.3 + i * 0.08, 0.15));
   pound(L, B, S.at('feeling') - 0.2, { n: 3 });
@@ -566,10 +567,10 @@ def(LONG, 'c1d2', blk(1, 5), { purpose: 'the telling detail: when the same playe
 });
 def(LONG, 'c1e', blk(1, 6), { purpose: 'the taste test: a row of drinks on camera, most fine, a few awful; keep a straight face', shot: 'pan right; a camera on a tripod faces a taster; a row of glasses, the awful ones grey with stink lines; the taster sips with a straight face; push on the face', sfx: 'camera beep; a sip; a tiny gulp' }, (S, L) => {
   const [x, y] = blk(1, 6);
-  camera(L, x + 1340, y + 380, 1.2, S.at('camera') - 0.4, -1);
+  camera(L, x + 1340, y + 380, 1.2, S.t0 + 0.3, -1);
   for (let i = 0; i < 8; i++) glass(L, x + 140 + i * 110, y + 860, 0.9, S.at('row') - 0.3 + i * 0.06, { bad: i === 2 || i === 6 });
   L.TXT('mostly fine', x + 520, y + 640, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('fine') - 0.2, 0.4); L.TXT('a few: awful', x + 520, y + 700, 44, { f: 'KB', align: 'center' }, S.at('awful') - 0.2, 0.4);
-  const P = L.person(x + 820, y + 600, 1.6, S.at('tasted') - 0.6, { pose: 'hold', kind: 'neutral', look: [1, 0], hair: 'bun', k: 0.4 });
+  const P = L.person(x + 820, y + 600, 1.6, S.t0 + 0.1, { pose: 'hold', kind: 'neutral', look: [1, 0], hair: 'bun', k: 0.4 });
   glass(L, P.hand[1][0] + 10, P.hand[1][1] + 30, 0.8, S.at('job') - 0.4, { bad: true });
   L.react(P, S.at('awful') + 0.2, { kind: 'bored', look: [1, 0] });
   L.TXT('straight face', x + 820, y + 150, 50, { f: 'KB', align: 'center' }, S.at('straight') - 0.3, 0.4);
@@ -577,13 +578,13 @@ def(LONG, 'c1e', blk(1, 6), { purpose: 'the taste test: a row of drinks on camer
 def(LONG, 'c1f', blk(1, 7), { purpose: 'result: tasters expected ~half of watchers to spot the awful drinks (4.9 of 10); ~a third did (3.6), chance was 3.3', shot: 'pan right; ten little watcher heads; first half highlighted as the guess, then only a third highlighted; dashed chance line; push on the gap', sfx: 'pluck per head; soft thud' }, (S, L) => {
   const [x, y] = blk(1, 7);
   guessBars(L, x + 220, y + 760, 700, 640, 0.491, 0.356, 0.333, S.at('tasters') - 0.4, { tE: S.at('half') - 0.6, tA: S.at('third') - 0.5, tC: S.at('chance') - 0.4, t1: '4.9 / 10', t2: '3.6 / 10' });
-  crowd(L, x + 1150, y + 250, 10, 5, 70, S.at('watching') - 0.6, 0.05);
+  crowd(L, x + 1150, y + 250, 10, 5, 70, S.t0 + 0.2, 0.05);
   L.TXT('10 watchers per tape', x + 1290, y + 450, 36, { f: 'PH', align: 'center', col: L.INK2 }, S.at('tape') - 0.2, 0.4);
 });
 def(LONG, 'c1g', blk(1, 8), { purpose: 'the name: the illusion of transparency; we feel like a window, others see a wall', shot: 'pan right; the term lettered big; a window (storm visible inside) beside a brick wall; push on the wall', sfx: 'pen; a glassy ting on "window"; a dull knock on "wall"' }, (S, L) => {
   const [x, y] = blk(1, 8);
-  L.TXT('THE ILLUSION OF', x + 800, y + 130, 80, { f: 'KB', align: 'center' }, S.at('illusion') - 0.4, 0.5); L.TXT('TRANSPARENCY', x + 800, y + 240, 96, { f: 'KB', align: 'center' }, S.at('transparency') - 0.3, 0.5); L.swash(x + 470, y + 270, x + 1130, S.at('transparency') + 0.4);
-  windowPane(L, x + 260, y + 380, 380, 380, S.at('window') - 0.5); cloud(L, x + 450, y + 540, 220, 130, S.at('window') - 0.2, { tint: L.GRY2, rain: true });
+  windowPane(L, x + 260, y + 380, 380, 380, S.t0 + 0.2); L.TXT('THE ILLUSION OF', x + 800, y + 130, 80, { f: 'KB', align: 'center' }, S.at('illusion') - 0.4, 0.5); L.TXT('TRANSPARENCY', x + 800, y + 240, 96, { f: 'KB', align: 'center' }, S.at('transparency') - 0.3, 0.5); L.swash(x + 470, y + 270, x + 1130, S.at('transparency') + 0.4);
+  cloud(L, x + 450, y + 540, 220, 130, S.at('window') - 0.2, { tint: L.GRY2, rain: true });
   L.TXT('how you feel', x + 450, y + 830, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('feel') - 0.2, 0.4);
   wall(L, x + 960, y + 380, 380, 380, S.at('wall') - 0.6); L.TXT('what they see', x + 1150, y + 830, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('wall') - 0.2, 0.4);
 });
@@ -607,7 +608,7 @@ def(LONG, 'c2a', blk(2, 1), { purpose: 'what you can access when nervous: racing
 });
 def(LONG, 'c2b', blk(2, 2), { purpose: 'what the audience gets: a face, a voice, a pause; the storm stays inside; only a little weather reaches out', shot: 'pan right; the audience view: just the calm outline of "you" with three small labels; then a cross-section: a big storm inside a body outline, only one drop escaping through the skin line; push on the drop', sfx: 'pen; a rumble inside; one small drip' }, (S, L) => {
   const [x, y] = blk(2, 2);
-  const P = L.person(x + 300, y + 850, 2.2, S.at('audience') - 0.5, { pose: 'stand', kind: 'neutral', look: [0.3, 0], hair: 'tuft', k: 0.4 });
+  const P = L.person(x + 300, y + 850, 2.2, S.t0 + 0.2, { pose: 'stand', kind: 'neutral', look: [0.3, 0], hair: 'tuft', k: 0.4 });
   [['a face', 'face'], ['a voice', 'voice'], ['a pause', 'pause']].forEach(([t, w], i) => tag(L, x + 640, y + 260 + i * 120, t, 40, S.at(w) - 0.3));
   const body = L.ell(x + 1180, y + 470, 260, 330, 0, L.TAU, 60); L.FILL(body, S.at('storm') - 0.6); L.INK_(body, { closed: true, w: 4, amp: 0.6 }, S.at('storm') - 0.6, 0.2);
   cloud(L, x + 1180, y + 420, 320, 200, S.at('storm') - 0.3, { tint: L.GRYD, rain: true });
@@ -617,9 +618,9 @@ def(LONG, 'c2b', blk(2, 2), { purpose: 'what the audience gets: a face, a voice,
 });
 def(LONG, 'c2c', blk(2, 3), { purpose: 'the explanation: anchoring and insufficient adjustment; start from how you feel, adjust, not enough; stronger feeling = stronger anchor', shot: 'pan right; an anchor labelled "how I feel" on a seabed; a rope up to a boat "how I look"; the boat drifts toward "how they see me" but the rope stops it short; push on the gap', sfx: 'a heavy chain clank; a creak as the rope pulls tight' }, (S, L) => {
   const [x, y] = blk(2, 3);
-  L.anchor(x + 360, y + 720, 1.6, S.at('anchoring') - 0.4);
-  L.TXT('how I feel', x + 360, y + 860, 44, { f: 'KB', align: 'center' }, S.at('feel') - 0.3, 0.4);
-  L.INK_(L.quad([x + 360, y + 620], [x + 420, y + 400], [x + 640, y + 260]), { w: 3.4, amp: 0.4, passes: 1 }, S.at('guess') - 0.2, 0.3);
+  L.anchor(x + 420, y + 720, 1.6, S.t0 + 0.2);
+  L.TXT('how I feel', x + 440, y + 860, 44, { f: 'KB', align: 'center' }, S.at('feel') - 0.3, 0.4);
+  L.INK_(L.quad([x + 420, y + 620], [x + 460, y + 400], [x + 640, y + 260]), { w: 3.4, amp: 0.4, passes: 1 }, S.at('guess') - 0.2, 0.3);
   L.TXT('my guess: how I look', x + 760, y + 200, 42, { f: 'KB', align: 'center' }, S.at('look') - 0.3, 0.4); L.MST(L.bez([x + 560, y + 270], [x + 640, y + 300], [x + 760, y + 300], [x + 860, y + 270]), { w: 6, col: L.INK }, S.at('look') - 0.1, 0.3);
   L.TXT('how they really see you', x + 1280, y + 200, 42, { f: 'KB', align: 'center' }, S.at('adjust') - 0.3, 0.4); L.INK_(L.line(x + 1280, y + 230, x + 1280, y + 760), { w: 2.4, amp: 0.3, passes: 1, dash: [12, 10] }, S.at('adjust'), 0.3);
   L.inkArrow([[x + 900, y + 300], [x + 1100, y + 300]], { w: 3 }, S.at('adjust', 2) - 0.2, 0.3);
@@ -628,7 +629,7 @@ def(LONG, 'c2c', blk(2, 3), { purpose: 'the explanation: anchoring and insuffici
 });
 def(LONG, 'c2c2', blk(2, 4), { purpose: 'callback to our spotlight effect episode: noticing you (the shirt) vs reading inside you (the storm)', shot: 'pan right; left card: a spotlight on "you" in a printed shirt ("spotlight effect: what they notice"); right card: a window into a head with a storm ("transparency: what they can read"); push on the right card', sfx: 'a lamp click; a glassy ting' }, (S, L) => {
   const [x, y] = blk(2, 4);
-  L.box(x + 80, y + 120, 680, 660, S.at('spotlight') - 0.6, 0.3, { r: 20 });
+  L.box(x + 80, y + 120, 680, 660, S.t0 + 0.2, 0.3, { r: 20 });
   L.spotlight(x + 420, y + 200, x + 420, y + 640, 300, S.at('spotlight') - 0.3);
   const P = L.person(x + 420, y + 640, 1.6, S.at('notice') - 0.5, { pose: 'stand', kind: 'worry', look: [0, -0.3], hair: 'tuft', you: true, k: 0.4 });
   L.shirtPrint(x + 420, y + 560, 1.6, S.at('shirt') - 0.2, 'face');
@@ -640,7 +641,7 @@ def(LONG, 'c2c2', blk(2, 4), { purpose: 'callback to our spotlight effect episod
 });
 def(LONG, 'c2d', blk(2, 5), { purpose: 'a close cousin: Elizabeth Newton, Stanford, 1990: tap the rhythm of a well-known song (Happy Birthday)', shot: 'pan right; year tag; the tapper at a table, knuckles knocking, music notes in a thought bubble; push on the knuckles', sfx: 'three knocks on the table, in rhythm' }, (S, L) => {
   const [x, y] = blk(2, 5);
-  tag(L, x + 240, y + 110, '1990', 72, S.at('nineteen') - 0.4, { tint: L.YEL }); tag(L, x + 580, y + 110, 'Stanford', 50, S.at('stanford') - 0.4);
+  tag(L, x + 240, y + 110, '1990', 72, S.at('nineteen') - 0.4, { tint: L.YEL }); tableTop(L, x + 300, y + 680, 900, S.t0 + 0.2); tag(L, x + 580, y + 110, 'Stanford', 50, S.at('stanford') - 0.4);
   L.TXT('Elizabeth Newton', x + 400, y + 240, 46, { f: 'KB', align: 'center' }, S.at('newton') - 0.4, 0.4);
   tableTop(L, x + 300, y + 680, 900, S.at('tap') - 0.6);
   const P = L.person(x + 520, y + 860, 2.0, S.at('tap') - 0.8, { pose: 'hold', kind: 'smile', look: [1, 0.3], hair: 'long', k: 0.4, reach2: [x + 720, y + 660] });
@@ -651,7 +652,7 @@ def(LONG, 'c2d', blk(2, 5), { purpose: 'a close cousin: Elizabeth Newton, Stanfo
 });
 def(LONG, 'c2e', blk(2, 6), { purpose: 'result: tappers predicted listeners would name ~half; out of 120 songs, listeners named 3 (2.5%)', shot: 'pan right; a 12×10 grid of song dots fills in; tappers\' guess highlights half; then only 3 dots go yellow; push on the 3', sfx: 'a quick riffle of plucks; three bright notes' }, (S, L) => {
   const [x, y] = blk(2, 6);
-  for (let i = 0; i < 120; i++) { const cx = x + 160 + (i % 15) * 56, cy = y + 230 + Math.floor(i / 15) * 56; const c = L.ell(cx, cy, 14, 14, 0, L.TAU, 12); L.INK_(c, { closed: true, w: 1.8, amp: 0.1, passes: 1 }, S.at('hundred') - 1.4 + i * 0.008, 0.02); if (i % 15 < 7.5) L.MRK([c], { col: L.GRY, w: 8, edge: false }, S.at('half') - 0.2 + i * 0.002, 0.02); }
+  for (let i = 0; i < 120; i++) { const cx = x + 160 + (i % 15) * 56, cy = y + 230 + Math.floor(i / 15) * 56; const c = L.ell(cx, cy, 14, 14, 0, L.TAU, 12); L.INK_(c, { closed: true, w: 1.8, amp: 0.1, passes: 1 }, S.t0 + 0.2 + i * 0.008, 0.02); if (i % 15 < 7.5) L.MRK([c], { col: L.GRY, w: 8, edge: false }, S.at('half') - 0.2 + i * 0.002, 0.02); }
   [17, 64, 101].forEach((i, k) => { const cx = x + 160 + (i % 15) * 56, cy = y + 230 + Math.floor(i / 15) * 56; const c = L.ell(cx, cy, 16, 16, 0, L.TAU, 14); L.MRK([c], { col: L.YELD, w: 10, edge: false }, S.at('three') - 0.2 + k * 0.15, 0.06); L.loop(cx, cy, 30, 30, S.at('three') + k * 0.15, 0.2); });
   L.TXT('guess: about half', x + 1300, y + 300, 44, { f: 'KB', align: 'center' }, S.at('half') - 0.3, 0.4);
   L.TXT('120 songs', x + 1300, y + 450, 44, { f: 'PH', align: 'center', col: L.INK2 }, S.at('hundred') - 0.2, 0.4);
@@ -670,7 +671,7 @@ def(LONG, 'c2f', blk(2, 7), { purpose: 'the gap: the tapper hears the melody; th
 });
 def(LONG, 'c2g', blk(2, 8, 1300, 800), { purpose: 'bridge: sounds like good news, but the same gap has a downside', shot: 'pan right; a thumbs-up card flips to show a crack; hold', sfx: 'a light pluck; a small crack' }, (S, L) => {
   const [x, y] = blk(2, 8, 1300, 800);
-  card(L, x + 160, y + 160, 440, 420, S.at('good') - 0.4, { lines: [['good news', 54]], tint: 'rgba(255,205,40,0.25)' });
+  card(L, x + 160, y + 160, 440, 420, S.t0 + 0.2, { lines: [['good news', 54]], tint: 'rgba(255,205,40,0.25)' });
   card(L, x + 700, y + 160, 440, 420, S.at('downside') - 0.6, { lines: [['the downside', 54]] });
   L.INK_([[x + 860, y + 160], [x + 900, y + 300], [x + 860, y + 380], [x + 920, y + 580]], { w: 3, amp: 0.3, passes: 1 }, S.at('downside') - 0.1, 0.2);
 });
@@ -679,9 +680,9 @@ def(LONG, 'c2g', blk(2, 8, 1300, 800), { purpose: 'bridge: sounds like good news
 chapter(LONG, 'ch3', 3, 3, 'WHEN IT BACKFIRES');
 def(LONG, 'c3a', blk(3, 1), { purpose: 'the staged crisis (1998 study 3a): groups solving anagrams, a confederate keeps breaking the rules, threatening to ruin the study; context: the 1960s bystander studies', shot: 'pan right; a "1960s: bystander studies" tag fades in; a chalkboard with anagrams, four students facing it; the rule-breaker (grey shirt) scribbles on the board; push on the rule-breaker', sfx: 'chalk tapping; a sharp scribble on "breaking the rules"' }, (S, L) => {
   const [x, y] = blk(3, 1);
-  tag(L, x + 300, y + 90, 'late 1960s: bystander studies', 38, S.at('sixties') - 0.6);
-  chalkboard(L, x + 520, y + 170, 640, 300, S.at('puzzles') - 0.6, ['TPALEN = ?', 'RGNEAO = ?']);
-  [0, 1, 2, 3].forEach(i => L.person(x + 240 + i * 200, y + 870, 1.3, S.at('groups') - 0.4 + i * 0.1, { pose: 'sit', kind: 'neutral', look: [0.3, -0.6], hair: ['tuft', 'long', 'bun', 'curly'][i], k: 0.35 }));
+  tag(L, x + 300, y + 90, 'late 1960s: bystander studies', 38, S.at('sixties') - 0.6); L.TXT('why are groups slow to help?', x + 1250, y + 90, 38, { f: 'PH', align: 'center', col: L.INK2 }, S.at('help') - 0.4, 0.5);
+  chalkboard(L, x + 520, y + 170, 640, 300, S.t0 + 0.2, ['TPALEN = ?', 'RGNEAO = ?']);
+  [0, 1, 2, 3].forEach(i => L.person(x + 240 + i * 200, y + 870, 1.3, S.t0 + 0.6 + i * 0.15, { pose: 'sit', kind: 'neutral', look: [0.3, -0.6], hair: ['tuft', 'long', 'bun', 'curly'][i], k: 0.35 }));
   const R = L.person(x + 1300, y + 870, 1.6, S.at('person') - 0.5, { pose: 'point', kind: 'grin', look: [-1, -0.4], hair: 'messy', k: 0.4, dir: -1, shirt: 'stain' });
   L.MST(L.bez([x + 1000, y + 300], [x + 1080, y + 220], [x + 1120, y + 420], [x + 1150, y + 330]), { w: 5, col: L.INK, amp: 1.5 }, S.at('breaking') - 0.2, 0.3);
   L.TXT('breaks the rules', x + 1300, y + 560, 40, { f: 'KB', align: 'center' }, S.at('rules') - 0.3, 0.4);
@@ -702,7 +703,7 @@ def(LONG, 'c3c', blk(3, 3), { purpose: 'result: each thought their concern showe
   const [x, y] = blk(3, 3);
   [0, 1, 2, 3].forEach(i => {
     const cx = x + 230 + i * 380, t = S.at('person') - 0.4 + i * 0.15;
-    const P = L.person(cx, y + 860, 1.6, t, { pose: 'sit', kind: 'neutral', look: [i < 2 ? 1 : -1, 0], hair: ['tuft', 'long', 'bun', 'curly'][i], k: 0.35, you: i === 1 });
+    const P = L.person(cx, y + 860, 1.6, S.t0 + 0.2 + i * 0.15, { pose: 'sit', kind: 'neutral', look: [i < 2 ? 1 : -1, 0], hair: ['tuft', 'long', 'bun', 'curly'][i], k: 0.35, you: i === 1 });
     cloud(L, cx, y + 330, 220, 130, S.at('showing') - 0.4 + i * 0.1, { tint: L.GRYD });
     L.TXT('worried!', cx, y + 340, 34, { f: 'KB', align: 'center' }, S.at('showing') - 0.2 + i * 0.1, 0.3);
   });
@@ -711,18 +712,18 @@ def(LONG, 'c3c', blk(3, 3), { purpose: 'result: each thought their concern showe
 def(LONG, 'c3d', blk(3, 4), { purpose: 'how a room freezes: I\'m worried, they look relaxed, so maybe it\'s nothing; everyone thinks it → one reason groups are slow to act (one among several)', shot: 'pan right; a loop diagram: "I\'m worried" → "they look relaxed" → "maybe it\'s fine" → back; the same loop multiplied over four heads; a "one reason, not the whole story" label; push on the label', sfx: 'pen; a slow looping whoosh' }, (S, L) => {
   const [x, y] = blk(3, 4);
   const pts = [[x + 300, y + 200, "I'm worried", 'worried'], [x + 820, y + 200, 'they look relaxed', 'relaxed'], [x + 560, y + 520, "maybe it's fine", 'problem']];
-  pts.forEach(([px, py, t, w]) => tag(L, px, py, t, 42, S.at(w) - 0.4));
+  crowd(L, x + 1100, y + 180, 4, 2, 120, S.t0 + 0.2, 0.1); pts.forEach(([px, py, t, w]) => tag(L, px, py, t, 42, S.at(w) - 0.4));
   L.inkArrow([[x + 460, y + 200], [x + 640, y + 200]], { w: 3 }, S.at('relaxed') - 0.2, 0.2);
   L.inkArrow([[x + 820, y + 250], [x + 660, y + 470]], { w: 3 }, S.at('problem') - 0.2, 0.2);
   L.inkArrow([[x + 440, y + 480], [x + 300, y + 250]], { w: 3 }, S.at('same') - 0.2, 0.2);
-  crowd(L, x + 1100, y + 180, 4, 2, 120, S.at('everyone') - 0.4, 0.1); [0, 1, 2, 3].forEach(i => L.loop(x + 1100 + (i % 2) * 120, y + 180 + Math.floor(i / 2) * 120, 50, 50, S.at('thinking') - 0.2 + i * 0.1, 0.2, { col: L.GRYD, w: 3 }));
+  [0, 1, 2, 3].forEach(i => L.loop(x + 1100 + (i % 2) * 120, y + 180 + Math.floor(i / 2) * 120, 50, 50, S.at('thinking') - 0.2 + i * 0.1, 0.2, { col: L.GRYD, w: 3 }));
   L.TXT('slow to act in an emergency', x + 800, y + 720, 50, { f: 'KB', align: 'center' }, S.at('emergency') - 0.5, 0.5);
   L.TXT('one reason among several', x + 800, y + 820, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('several') - 0.4, 0.5);
 });
 def(LONG, 'c3e', blk(3, 5), { purpose: 'romance: 2003 Canadian studies, fear of rejection → people think their small hints come across loud; to the other person they barely register (signal amplification bias)', shot: 'pan right; year tag; "you" with a huge heart in a thought bubble says a tiny "hi :)"; the other person hears only a faint dot; push on the tiny bubble', sfx: 'a big heartbeat; then a tiny squeak' }, (S, L) => {
   const [x, y] = blk(3, 5);
   tag(L, x + 260, y + 100, '2003', 72, S.at('thousand') - 0.4, { tint: L.YEL });
-  const A = L.person(x + 420, y + 860, 2.0, S.at('romance') - 0.4, { pose: 'stand', kind: 'smile', look: [1, 0], hair: 'tuft', you: true, k: 0.4 });
+  const A = L.person(x + 420, y + 860, 2.0, S.t0 + 0.2, { pose: 'stand', kind: 'smile', look: [1, 0], hair: 'tuft', you: true, k: 0.4 });
   L.bubble(x + 160, y + 220, 520, 260, S.at('rejection') - 0.4, { thought: true, tail: [A.head[0], A.head[1] - 80] });
   heart(L, x + 420, y + 380, S.at('hints') - 0.4, 12); L.TXT('loud and clear!', x + 420, y + 450, 38, { f: 'KB', align: 'center' }, S.at('loud') - 0.3, 0.4);
   L.bubble(x + 640, y + 520, 110, 60, S.at('hints') - 0.1, { text: 'hi :)', size: 24, tail: [A.head[0] + 50, A.head[1] + 10] });
@@ -732,7 +733,7 @@ def(LONG, 'c3e', blk(3, 5), { purpose: 'romance: 2003 Canadian studies, fear of 
 });
 def(LONG, 'c3f', blk(3, 6), { purpose: 'negotiators: hiding goals, they thought the goals leaked out more than they did; experienced negotiators signalling preferences overestimated how well they were picked up', shot: 'pan right; a table with two negotiators, cards held close; a dashed "leak" arrow from one card that stops halfway; then a flag waved that the other side barely sees; push on the half arrow', sfx: 'card shuffle; a faint whistle that fades' }, (S, L) => {
   const [x, y] = blk(3, 6);
-  tableTop(L, x + 400, y + 640, 800, S.at('negotiators') - 0.6);
+  tableTop(L, x + 400, y + 640, 800, S.t0 + 0.2);
   const A = L.person(x + 300, y + 860, 2.0, S.at('negotiators') - 0.5, { pose: 'hold', kind: 'think', look: [1, 0], hair: 'cap', k: 0.4 });
   const B = L.person(x + 1300, y + 860, 2.0, S.at('negotiators') - 0.4, { pose: 'hold', kind: 'neutral', look: [-1, 0], hair: 'bun', k: 0.4, dir: -1 });
   secretCard(L, A.hand[1][0] + 30, A.hand[1][1] - 20, 1.0, S.at('hide') - 0.3, 'GOAL');
@@ -752,20 +753,19 @@ chapter(LONG, 'ch4', 4, 4, 'THE SPEECH EXPERIMENT');
 def(LONG, 'c4a', blk(4, 1), { purpose: '2003: Savitsky & Gilovich go after public speaking, where the feeling hurts most', shot: 'pan right; year tag, two researcher heads; a stage with an audience; push on the stage', sfx: 'pen; a murmur of an audience' }, (S, L) => {
   const [x, y] = blk(4, 1);
   tag(L, x + 260, y + 110, '2003', 72, S.at('thousand') - 0.4, { tint: L.YEL });
-  ['tuft', 'cap'].forEach((h, i) => L.head(x + 240 + i * 200, y + 330, 60, S.at('savitsky') - 0.4 + i * 0.3, { kind: 'think', look: [0.5, 0], hair: h, k: 0.4 }));
-  L.TXT('Savitsky & Gilovich', x + 340, y + 460, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('gilovich') - 0.2, 0.4);
-  L.stage(x + 700, y + 520, 800, S.at('speaking') - 0.8, { rows: 2, per: 6 });
+  L.stage(x + 700, y + 520, 800, S.t0 + 0.2, { rows: 2, per: 6 }); ['tuft', 'cap'].forEach((h, i) => L.head(x + 240 + i * 200, y + 330, 60, S.at('same') - 0.4 + i * 0.3, { kind: 'think', look: [0.5, 0], hair: h, k: 0.4 }));
+  L.TXT('Savitsky & Gilovich', x + 340, y + 460, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('researchers') - 0.2, 0.4);
   podium(L, x + 1100, y + 520, 0.7, S.at('public') - 0.4);
   L.TXT('PUBLIC SPEAKING', x + 1100, y + 160, 64, { f: 'KB', align: 'center' }, S.at('public') - 0.2, 0.4);
 });
 def(LONG, 'c4b', blk(4, 2), { purpose: 'study 1: impromptu speeches in pairs; speakers thought they looked more nervous than partners said', shot: 'pan right; two students, one speaking, the other listening; two needle gauges "how nervous I looked" (high) vs "partner\'s rating" (lower); push on the gap', sfx: 'pen; two gauge ticks' }, (S, L) => {
   const [x, y] = blk(4, 2);
-  const A = L.person(x + 260, y + 860, 1.8, S.at('pairs') - 0.6, { pose: 'wave', kind: 'worry', look: [1, 0], hair: 'tuft', k: 0.4 });
-  const B = L.person(x + 560, y + 860, 1.8, S.at('pairs') - 0.4, { pose: 'stand', kind: 'neutral', look: [-1, 0], hair: 'long', k: 0.4, dir: -1 });
+  const A = L.person(x + 260, y + 860, 1.8, S.t0 + 0.2, { pose: 'wave', kind: 'worry', look: [1, 0], hair: 'tuft', k: 0.4 });
+  const B = L.person(x + 560, y + 860, 1.8, S.t0 + 0.4, { pose: 'stand', kind: 'neutral', look: [-1, 0], hair: 'long', k: 0.4, dir: -1 });
   L.TXT('almost no time to prepare', x + 410, y + 200, 38, { f: 'PH', align: 'center', col: L.INK2 }, S.at('prepare') - 0.4, 0.5);
-  gauge(L, x + 1000, y + 480, 200, S.at('speakers') - 0.4, { v: 0.78, label: 'I looked', lo: 'calm', hi: 'nervous' });
-  gauge(L, x + 1400, y + 480, 200, S.at('partners') - 0.4, { v: 0.45, label: 'partner saw', lo: 'calm', hi: 'nervous' });
-  L.TXT('noticeably more', x + 1200, y + 720, 44, { f: 'KB', align: 'center' }, S.at('noticeably') - 0.2, 0.4);
+  gauge(L, x + 960, y + 480, 165, S.at('speakers') - 0.4, { v: 0.78, label: 'I looked', lo: 'calm', hi: 'nervous' });
+  gauge(L, x + 1360, y + 480, 165, S.at('partners') - 0.4, { v: 0.45, label: 'partner saw', lo: 'calm', hi: 'nervous' });
+  L.TXT('noticeably more', x + 1160, y + 720, 44, { f: 'KB', align: 'center' }, S.at('noticeably') - 0.2, 0.4);
 });
 def(LONG, 'c4c', blk(4, 3), { purpose: 'the self-feeding loop: nervous → they see it → more nervous → they must really see it', shot: 'pan right; a spiral tightening with four labels around it; push into the centre', sfx: 'a rising, tightening whoosh' }, (S, L) => {
   const [x, y] = blk(4, 3);
@@ -774,7 +774,7 @@ def(LONG, 'c4c', blk(4, 3), { purpose: 'the self-feeding loop: nervous → they 
 });
 def(LONG, 'c4d', blk(4, 4), { purpose: 'study 2: three briefings before a short speech: nothing / reassured ("normal, don\'t worry") / informed ("your nerves are much less visible than you think")', shot: 'pan right; three envelopes open one by one with their lines; the third gets the yellow highlight; push on the third', sfx: 'three paper rips; a bright pluck on the third' }, (S, L) => {
   const [x, y] = blk(4, 4);
-  briefing(L, x + 280, y + 340, 1.0, '(nothing)', S.at('nothing') - 0.5);
+  briefing(L, x + 280, y + 340, 1.0, '', S.t0 + 0.2); briefing(L, x + 800, y + 340, 1.0, '', S.t0 + 0.4); briefing(L, x + 1320, y + 340, 1.0, '', S.t0 + 0.6); L.TXT('(nothing)', x + 280, y + 390, 34, { f: 'KB', align: 'center' }, S.at('nothing') - 0.3, 0.3);
   briefing(L, x + 800, y + 340, 1.0, 'relax, it\'s normal', S.at('reassured') - 0.5, { size: 28 });
   briefing(L, x + 1320, y + 340, 1.0, 'they see less than you feel', S.at('illusion') - 0.5, { size: 26, tint: 'rgba(255,205,40,0.3)' });
   ['control', 'reassured', 'informed'].forEach((t, i) => L.TXT(t, x + 280 + i * 520, y + 560, 46, { f: 'KB', align: 'center' }, [S.at('nothing'), S.at('reassured'), S.at('transparency')][i] - 0.2, 0.4));
@@ -782,9 +782,8 @@ def(LONG, 'c4d', blk(4, 4), { purpose: 'study 2: three briefings before a short 
 });
 def(LONG, 'c4e', blk(4, 5), { purpose: 'results: informed felt calmer and rated their speeches higher; blind observers also rated their speeches better', shot: 'pan right; the informed speaker relaxes at the podium (face redraw); thermometer drops; then three observer heads behind a "didn\'t know who got what" blindfold strip hold up star cards; push on the stars', sfx: 'a relieved pluck; three card flips' }, (S, L) => {
   const [x, y] = blk(4, 5);
-  const pd = podium(L, x + 320, y + 860, 1.0, S.at('informed') - 0.6);
-  const P = L.person(x + 320, y + 860, 1.9, S.at('informed') - 0.8, { pose: 'hold', kind: 'worry', look: [1, 0], hair: 'tuft', you: true, k: 0.4, reach: [x + 250, pd.top + 4], reach2: [x + 390, pd.top + 4] });
-  podium(L, x + 320, y + 860, 1.0, S.at('informed') - 0.5);
+  const P = L.person(x + 320, y + 860, 2.5, S.t0 + 0.1, { pose: 'hold', kind: 'worry', look: [1, 0], hair: 'tuft', you: true, k: 0.4, reach: [x + 230, y + 614], reach2: [x + 410, y + 614] });
+  podium(L, x + 320, y + 860, 1.0, S.t0 + 0.4);
   L.react(P, S.at('calmer') - 0.2, { kind: 'smile', look: [1, 0] });
   thermo(L, x + 640, y + 560, 300, 0.35, S.at('calmer') - 0.3, { label: 'nerves' });
   [0, 1, 2].forEach(i => { const H = L.person(x + 960 + i * 200, y + 860, 1.3, S.at('watching') - 0.5 + i * 0.1, { pose: 'sit', kind: 'think', look: [-1, 0], hair: ['long', 'cap', 'bun'][i], k: 0.35, dir: -1 }); });
@@ -794,7 +793,7 @@ def(LONG, 'c4e', blk(4, 5), { purpose: 'results: informed felt calmer and rated 
 });
 def(LONG, 'c4f', blk(4, 6), { purpose: 'honest footnotes: small college samples; a later Canadian study (~100 speakers, real audiences of classmates) found the illusion again, bigger in more anxious speakers', shot: 'pan right; a small "small studies" note pinned; a classroom audience in rows with a speaker; two bars (speaker\'s guess vs audience rating) and a slope arrow labelled "more anxious → bigger gap"; push on the arrow', sfx: 'a pin tap; an audience murmur; a pluck' }, (S, L) => {
   const [x, y] = blk(4, 6);
-  card(L, x + 80, y + 80, 420, 200, S.at('footnotes') - 0.4, { lines: [['footnotes', 50], ['small studies, students', 32, 'PH']] });
+  card(L, x + 80, y + 80, 420, 200, S.t0 + 0.2, { lines: [['footnotes', 50], ['small studies, students', 32, 'PH']] });
   L.stage(x + 80, y + 470, 640, S.at('audiences') - 0.6, { rows: 2, per: 5 });
   podium(L, x + 400, y + 470, 0.6, S.at('speakers') - 0.3);
   L.TXT('~100 speakers, real classmates', x + 400, y + 760, 38, { f: 'PH', align: 'center', col: L.INK2 }, S.at('hundred') - 0.3, 0.5);
@@ -804,7 +803,7 @@ def(LONG, 'c4f', blk(4, 6), { purpose: 'honest footnotes: small college samples;
 def(LONG, 'c4g', blk(4, 7), { purpose: 'but a small 2011 follow-up with very anxious students found no boost from the briefing → illusion well supported; the trick promising, not proven', shot: 'pan right; year tag; a briefing envelope with a dashed "no boost" line; two labels: WELL SUPPORTED (yellow ring) vs PROMISING (dashed) / PROVEN (crossed); push on the labels', sfx: 'pen; a flat pluck on "did not"; a tap on "promising"' }, (S, L) => {
   const [x, y] = blk(4, 7);
   tag(L, x + 260, y + 110, '2011', 72, S.at('thousand') - 0.4, { tint: L.YEL });
-  briefing(L, x + 420, y + 400, 0.9, 'they see less...', S.at('briefing') - 0.6, { size: 30 });
+  briefing(L, x + 420, y + 400, 0.9, 'they see less...', S.t0 + 0.3, { size: 30 });
   L.TXT('very anxious students', x + 420, y + 610, 38, { f: 'PH', align: 'center', col: L.INK2 }, S.at('anxious') - 0.3, 0.4);
   stamp(L, x + 420, y + 730, 'NO BOOST', 48, S.at('boost') - 0.2);
   tag(L, x + 1150, y + 260, 'the illusion: well supported', 44, S.at('supported') - 0.4, { tint: L.YEL });
@@ -824,7 +823,7 @@ def(LONG, 'c5a', blk(5, 1, 1300, 800), { purpose: 'framing: a few things to try;
 def(LONG, 'c5b', blk(5, 2), { purpose: 'tip 1 (Savitsky & Gilovich 2003): before a speech/interview/hard talk, tell yourself the actual finding "they see far less than I feel" (not "don\'t be nervous")', shot: 'pan right; "you" holds a pocket card with the line; "don\'t be nervous" is written then crossed out; push on the card', sfx: 'a card snap; a pen strike-through' }, (S, L) => {
   const [x, y] = blk(5, 2);
   numDot(L, x + 120, y + 120, 1, S.t0 + 0.1, 56);
-  const P = L.person(x + 380, y + 880, 2.2, S.at('speech') - 0.5, { pose: 'hold', you: true, kind: 'think', look: [1, -0.2], hair: 'tuft', k: 0.4 });
+  const P = L.person(x + 380, y + 880, 2.2, S.t0 + 0.3, { pose: 'hold', you: true, kind: 'think', look: [1, -0.2], hair: 'tuft', k: 0.4 });
   const c = [[P.hand[1][0] - 10, P.hand[1][1] - 160], [P.hand[1][0] + 520, P.hand[1][1] - 180], [P.hand[1][0] + 530, P.hand[1][1] + 40], [P.hand[1][0], P.hand[1][1] + 30]];
   L.FILL(c, S.at('finding') - 0.5); L.MRK([c], { col: 'rgba(255,205,40,0.3)', w: 16 }, S.at('finding') - 0.4, 0.1); L.INK_(c, { closed: true, w: 3, amp: 0.3 }, S.at('finding') - 0.5, 0.12);
   L.TXT('They see far less', P.hand[1][0] + 260, P.hand[1][1] - 90, 44, { f: 'KB', align: 'center' }, S.at('far') - 0.3, 0.4); L.TXT('than I feel.', P.hand[1][0] + 260, P.hand[1][1] - 20, 44, { f: 'KB', align: 'center' }, S.at('feel') - 0.3, 0.4);
@@ -834,7 +833,7 @@ def(LONG, 'c5b', blk(5, 2), { purpose: 'tip 1 (Savitsky & Gilovich 2003): before
 def(LONG, 'c5c', blk(5, 3), { purpose: 'tip 2: when you want something seen, make it bigger than feels necessary; say it in plain words; shouting inside lands as a whisper', shot: 'pan right; "you" with a megaphone; a huge inner shout bubble vs the tiny bubble that reaches the other person; then the plain-words bubble at full size; push on it', sfx: 'a megaphone crackle; a tiny squeak; a clear pluck' }, (S, L) => {
   const [x, y] = blk(5, 3);
   numDot(L, x + 120, y + 120, 2, S.t0 + 0.1, 56);
-  const P = L.person(x + 300, y + 880, 2.0, S.at('bigger') - 0.5, { pose: 'hold', you: true, kind: 'grin', look: [1, 0], hair: 'tuft', k: 0.4 });
+  const P = L.person(x + 300, y + 880, 2.0, S.t0 + 0.3, { pose: 'hold', you: true, kind: 'grin', look: [1, 0], hair: 'tuft', k: 0.4 });
   megaphone(L, P.hand[1][0] + 80, P.hand[1][1] - 20, 1.0, S.at('bigger') - 0.2);
   [['interested', 'interested'], ['worried', 'worried'], ['I want it', 'job']].forEach(([t, w], i) => tag(L, x + 680 + i * 280, y + 200, t, 38, S.at(w) - 0.3));
   L.bubble(x + 640, y + 320, 820, 140, S.at('plain') - 0.4, { text: 'say it in plain words', size: 54, tint: 'rgba(255,205,40,0.25)', tail: [P.hand[1][0] + 140, P.hand[1][1] - 20] });
@@ -844,8 +843,8 @@ def(LONG, 'c5d', blk(5, 4), { purpose: 'tip 3: when a room looks calm and someth
   const [x, y] = blk(5, 4);
   numDot(L, x + 120, y + 120, 3, S.t0 + 0.1, 56);
   tableTop(L, x + 300, y + 680, 1000, S.at('room') - 0.6);
-  const F = [0, 1, 2].map(i => { const P = L.person(x + 860 + i * 210, y + 860, 1.5, S.at('calm') - 0.5 + i * 0.1, { pose: 'sit', kind: 'neutral', look: [-1, 0], hair: ['long', 'cap', 'bun'][i], k: 0.35, dir: -1 }); cloud(L, x + 860 + i * 210, y + 380, 140, 80, S.at('hidden') - 0.3 + i * 0.1, { tint: L.GRYD }); return P; });
-  const Y = L.person(x + 480, y + 860, 1.8, S.at('asks') - 0.8, { pose: 'arms_up', you: true, kind: 'think', look: [1, -0.2], hair: 'tuft', k: 0.4 });
+  const F = [0, 1, 2].map(i => { const P = L.person(x + 860 + i * 210, y + 860, 1.5, S.t0 + 0.3 + i * 0.1, { pose: 'sit', kind: 'neutral', look: [-1, 0], hair: ['long', 'cap', 'bun'][i], k: 0.35, dir: -1 }); cloud(L, x + 860 + i * 210, y + 380, 140, 80, S.at('hidden') - 0.3 + i * 0.1, { tint: L.GRYD }); return P; });
+  const Y = L.person(x + 480, y + 860, 1.8, S.t0 + 0.6, { pose: 'arms_up', you: true, kind: 'think', look: [1, -0.2], hair: 'tuft', k: 0.4 });
   L.bubble(x + 160, y + 200, 600, 120, S.at('asks') - 0.3, { text: 'is everyone okay with this?', size: 40, tint: 'rgba(255,205,40,0.25)', tail: [Y.head[0] + 20, Y.head[1] - 60] });
   F.forEach((P, i) => L.react(P, S.at('only') - 0.4 + i * 0.12, { kind: 'smile', look: [-1, 0] }));
   L.TXT('not the only one', x + 1070, y + 230, 40, { f: 'KB', align: 'center' }, S.at('only') - 0.2, 0.4);
@@ -868,8 +867,7 @@ def(LONG, 'end1', blk(0, 1), { purpose: 'payoff: whip back to the opening podium
 });
 def(LONG, 'end2', blk(0, 5), { purpose: 'what they see: a person doing fine; your melody vs their tapping; this closes the set (impostor feelings, negativity bias)', shot: 'whip right; "you" at the podium from the audience\'s view, calm face, a "doing fine" tag; melody notes vs knock marks; three set cards (1, 2, 3 ticked); push on card 3', sfx: 'whoosh; a few notes then knocks; three taps' }, (S, L) => {
   const [x, y] = blk(0, 5);
-  const pd = podium(L, x + 360, y + 860, 1.1, S.t0);
-  const P = L.person(x + 360, y + 860, 2.0, S.t0 - 0.2, { pose: 'hold', you: true, kind: 'smile', look: [1, 0], hair: 'tuft', k: 0.4, reach: [x + 280, pd.top + 4], reach2: [x + 440, pd.top + 4] });
+  const P = L.person(x + 360, y + 860, 2.75, S.t0 - 0.2, { pose: 'hold', you: true, kind: 'smile', look: [1, 0], hair: 'tuft', k: 0.4, reach: [x + 250, y + 589], reach2: [x + 470, y + 589] });
   podium(L, x + 360, y + 860, 1.1, S.t0 + 0.2);
   tag(L, x + 360, y + 160, 'doing fine', 46, S.at('fine') - 0.3, { tint: L.YEL });
   [0, 1, 2].forEach(i => note(L, x + 700 + i * 70, y + 300 - (i % 2) * 30, 1.0, S.at('melody') - 0.3 + i * 0.08));
@@ -901,9 +899,9 @@ const SHORT = {};
 def(SHORT, 's1', sblk(0), { purpose: 'hook in the first second (study-first): a nervous speaker gets one envelope; the audience holds up stars', shot: 'opens close on the envelope in the speaker\'s hand from frame 0; pull back to the speaker at the podium and the stars', sfx: 'a paper flick on frame 0; a bright pluck on "better"', noAutoCam: true }, (S, L) => {
   const B = sblk(0), [x, y] = B, c = S.fit(B);
   S.cam(S.t0, x + 600, y + 480, c.z * 1.7, 0.01); S.cam(S.at('speech') - 0.3, c.x, c.y, c.z * 1.03, 1.4, 'io');
-  const pd = podium(L, x + 330, y + 1080, 1.0, S.t0 - 1.0);
-  const P = L.person(x + 330, y + 1080, 2.0, S.t0 - 1.4, { pose: 'hold', you: true, kind: 'worry', look: [1, -0.3], hair: 'tuft', k: 0.5, reach: [x + 250, pd.top + 4] });
+  const P = L.person(x + 330, y + 1080, 2.6, S.t0 - 1.4, { pose: 'hold', you: true, kind: 'worry', look: [1, -0.3], hair: 'tuft', k: 0.5, reach: [x + 230, y + 834], reach2: [x + 490, y + 560] });
   podium(L, x + 330, y + 1080, 1.0, S.t0 - 0.7);
+  pound(L, P, S.t0 - 0.5, { n: 3, bt: S.t0 });
   briefing(L, x + 620, y + 520, 0.8, 'one fact', S.t0 - 0.5, { size: 40, tint: 'rgba(255,205,40,0.3)' });
   L.TXT('1 fact', x + 450, y + 120, 84, { f: 'KB', align: 'center' }, S.at('single') - 0.3, 0.4);
   judgeStars(L, x + 230, y + 260, 5, S.at('better') - 0.6, 0.1, 30);
@@ -936,11 +934,10 @@ def(SHORT, 's5', sblk(4), { purpose: 'result + honesty: informed speakers felt c
 });
 def(SHORT, 's6', sblk(5), { purpose: 'loop back: the same speaker, the line "they see far less than you feel"; the comment question', shot: 'pan right; the podium again (callback to s1), calm face; the question bubble; hold', sfx: 'the opening paper flick (loop); a warm pluck' }, (S, L) => {
   const [x, y] = sblk(5);
-  const pd = podium(L, x + 330, y + 1080, 1.0, S.t0);
-  const P = L.person(x + 330, y + 1080, 2.0, S.t0 - 0.2, { pose: 'hold', you: true, kind: 'smile', look: [1, -0.3], hair: 'tuft', k: 0.4, reach: [x + 250, pd.top + 4], reach2: [x + 410, pd.top + 4] });
-  podium(L, x + 330, y + 1080, 1.0, S.t0 + 0.2);
-  card(L, x + 60, y + 80, 780, 240, S.at('far') - 0.5, { lines: [['they see far less', 54], ['than you feel', 54]], tint: 'rgba(255,205,40,0.3)' });
-  L.bubble(x + 120, y + 400, 660, 200, S.at('where') - 0.4, { text: 'where do yours feel most obvious?', size: 34 });
+  const P = L.person(x + 450, y + 1080, 2.6, S.t0 - 0.2, { pose: 'hold', you: true, kind: 'smile', look: [0, -0.4], hair: 'tuft', k: 0.4, reach: [x + 340, y + 834], reach2: [x + 560, y + 834] });
+  podium(L, x + 450, y + 1080, 1.0, S.t0 + 0.2);
+  card(L, x + 60, y + 40, 780, 220, S.at('far') - 0.5, { lines: [['they see far less', 54], ['than you feel', 54]], tint: 'rgba(255,205,40,0.3)' });
+  L.bubble(x + 100, y + 310, 700, 150, S.at('where') - 0.4, { text: 'where do yours feel most obvious?', size: 36, tail: [x + 450, y + 540] });
 });
 
 export default { long: { scenes: LONG }, short: { scenes: SHORT } };

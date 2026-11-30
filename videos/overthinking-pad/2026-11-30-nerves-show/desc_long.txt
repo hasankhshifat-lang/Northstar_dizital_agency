@@ -1,0 +1,38 @@
+The illusion of transparency explained: why your nerves feel obvious, and why other people see far less of them than you think. Real research, drawn on a notepad.
+We look at the Cornell lie game and taste test, why it feels so obvious from the inside, when this illusion quietly costs you (emergencies, dating, negotiating), and the public-speaking experiment where one fact helped, with its honest footnotes.
+
+This is part 3 of 3 in the set "Why You Doubt Yourself". Part 1: https://youtu.be/KsNL4L1DfmE · Part 2: https://youtu.be/6zjwSdC6JgI
+
+Chapters
+0:00 Intro
+0:44 The liar's game
+2:37 Why it feels obvious
+4:22 When it backfires
+6:08 The speech experiment
+7:50 What you can try
+9:12 Back to the room
+
+What's in it
+• Gilovich, Savitsky & Medvec (1998): liars expected about half of the group to catch them (48.8%); 25.6% did, about chance. People hiding disgust at a foul drink thought about half of observers would spot it; about a third did (chance was a third).
+• The explanation: we anchor on how we feel inside and don't adjust enough for how little others can see.
+• A close cousin (the curse of knowledge): in Elizabeth Newton's 1990 tapping study, tappers expected listeners to name about half the songs; listeners named 3 of 120.
+• When it backfires: people thought their concern in a staged crisis showed more than it did (one proposed reason groups are slow to act, among several); people who fear rejection think their hints of interest come across loud and clear (Vorauer et al., 2003); negotiators overestimate how much their goals leak out (Van Boven, Gilovich & Medvec, 2003).
+• Savitsky & Gilovich (2003): speakers told about the illusion of transparency felt calmer and their speeches were rated better than those who got nothing or plain reassurance. A later study with real classroom audiences found the illusion again (MacInnis et al., 2010); a small 2011 follow-up with very anxious students did not find the boost. Promising, not proven.
+• What to try: remind yourself "they see far less than I feel"; say important things in plain words; when a room looks calm and something feels wrong, ask.
+
+Sources
+• Gilovich, Savitsky & Medvec (1998), JPSP: https://doi.org/10.1037/0022-3514.75.2.332 · https://pubmed.ncbi.nlm.nih.gov/9731312/
+• Savitsky & Gilovich (2003), Journal of Experimental Social Psychology: https://doi.org/10.1016/S0022-1031(03)00056-8
+• MacInnis, Mackinnon & MacIntyre (2010), Current Research in Social Psychology: https://crisp.org.uiowa.edu/sites/crisp.org.uiowa.edu/files/2020-04/15.4.pdf
+• Gloth (2011), MA thesis, Minnesota State University, Mankato: https://cornerstone.lib.mnsu.edu/etds/27
+• Vorauer, Cameron, Holmes & Pearce (2003), JPSP: https://pubmed.ncbi.nlm.nih.gov/12703649/
+• Van Boven, Gilovich & Medvec (2003), Negotiation Journal: https://doi.org/10.1111/j.1571-9979.2003.tb00771.x
+• Gilovich, Medvec & Savitsky (2000), the spotlight effect, JPSP: https://doi.org/10.1037/0022-3514.78.2.211
+• Tapping study (Newton, 1990), summary: https://en.wikipedia.org/wiki/Curse_of_knowledge
+• NIMH, social anxiety: https://www.nimh.nih.gov/health/topics/social-anxiety-disorder-more-than-just-shyness
+
+Narration voiced with AI. Drawings made in code for The Overthinking Pad.
+
+This video is for education, not a substitute for professional help. If you're struggling, talk to a doctor or a licensed therapist. In the US you can call or text 988.
+
+#psychology #illusionoftransparency #overthinking
