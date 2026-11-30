@@ -15,3 +15,5 @@ Append-only checkpoint log (growth.py snapshots).
 5. **Evidence:** retention curve only.
 6. **What can change:** every upload keeps its source and script in the repo (already the rule).
 7. **Test next:** none; excluded from comparisons where production matters.
+- 2026-11-30 · 14d (age 350.8 h) · views 61 · engagedViews/views 19/61 = 0.311 · avg % viewed 45.58% · avg duration 23 s · US share 0.0% · subs gained 0 · public views 82 · data_through 2026-11-26 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - 14d: too few videos to compare (n=2 shorts at 14d)

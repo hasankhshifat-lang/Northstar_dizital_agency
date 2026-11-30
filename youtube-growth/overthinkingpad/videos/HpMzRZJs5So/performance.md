@@ -11,3 +11,6 @@ Append-only checkpoint log (growth.py snapshots).
   - retention: no curve returned (too few views)
   - below channel median at 72h (short, n=5): views 10 vs median 73, engaged 1 vs 21
   - hypothesis (growth order topic → packaging → hook → story → satisfaction): hook: engaged 0.1 (1/10), first frame/line loses almost everyone.
+- 2026-11-30 · 7d (age 183.8 h) · views 10 · engagedViews/views 1/10 = 0.100 · avg % viewed 36.37% · avg duration 17 s · US share 0.0% · subs gained 0 · public views 66 · data_through 2026-11-25 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention: no data yet (analytics lag or too few views)
+  - 7d: too few videos to compare (n=3 shorts at 7d); numbers unchanged since 72h (data to 2026-11-25)
