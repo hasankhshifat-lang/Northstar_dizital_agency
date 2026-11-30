@@ -70,3 +70,20 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 - **Sample:** ≥6 Shorts per arm (about 4 days at 3 a day), start once ≥9 new-style videos are measured (≈ 28–30 Nov).
 - **Status:** planned (no schedule, slot or settings change needed; production direction only).
 - **Result:** — **Decision:** —
+
+### 2026-11-30 weekly audit (YouTube Analytics API via growth.py snapshots, data to 11-26/11-27)
+- **EXP-footallfc-001 (ended, inconclusive): old-style record completed.** 72 h: 22 Nov H_TO2a6Sc1Y (19:00) 54 views / 22 engaged
+  vs B5Y7KOCnJ7A (21:00) 118 / 45; 23 Nov UpEfNjwpGAw (19:00) 13 / 5 vs Ouix6g_BXJc (21:00) 883 / 159. Final medians, n=5 per
+  slot: 19:00 **141** views (13 · 54 · 141 · 171 · 196) vs 21:00 **118** (70 · 91 · 118 · 747 · 883). The earlier lean towards
+  19:00 (171 vs 91 at n=3) is gone; 21:00 holds the two biggest old-style Shorts. Decision unchanged: none. Learning confirmed:
+  topic/hook spread (13 → 883 in the same week) dwarfs any slot effect. Don't re-run a 19:00 vs 21:00 test without ≥5 per
+  slot in one steady format.
+- **EXP-footallfc-002 (planned, not started):** only 3 Night Match Toon Shorts exist (Lk-o_-3DSKs, f9hXK5PbLmg, Dt9Y2USzG4c;
+  production stopped after 25 Nov), so the ≥9-video new-style baseline isn't there. Provisional new-style baseline (n=3, 72 h,
+  partial data): engaged ÷ views median **0.520**, avg % viewed 45.9%, watch ratio at ~11 s 0.42 / 0.53 / 0.55. **Amendment:**
+  the 5–8 s beat is held constant in both arms: date/place shown as an on-screen tag while the action continues, no spoken
+  "Date. Place." line (every caricature-era Short loses its biggest chunk on that line: Higuita 5.2–7.3 s on "September 6,
+  1995. Wembley.", Panenka 5.4–7.0 s, Balotelli 5.5–8.2 s, Zidane 5.1–5.7 s; subtitles in `videos/<project>/*.srt`). Start
+  once 9 Shorts with that fix are measured; arms rotate through 12:00 / 19:00 / 21:00 ET.
+- No new card this week (002 still waiting for its sample; playbook step 7 not triggered: newest comparable Shorts are above
+  the median).

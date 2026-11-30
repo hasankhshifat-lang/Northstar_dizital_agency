@@ -15,3 +15,5 @@ Append-only checkpoint log (growth.py snapshots).
   - retention (growth.py retention): biggest drops at 11.5 s (-0.191), 9.4 s (-0.095), 13.8 s (-0.095), 8.8 s (-0.095), 6.6 s (-0.048); script social/scripts/brazil-1-7-germany.md: 6.0–12.1 s = storyboard scene 2 "Place + stakes" (stadium plan, "MINEIRÃO", "WORLD CUP SEMI-FINAL") into scene 3 (12.1–18.8 s, bench stamps INJURED/SUSPENDED); watch ratio 0.905 at 6.0 s → 0.333 at 11.5 s
   - below channel median at 7d (short, n=10): views 55 vs median 129.5, engaged 22 vs 47.5
   - hypothesis (growth order topic → packaging → hook → story → satisfaction): story/pacing: the hook pays off the "4 in 6" number at once, then two static set-up cards (stadium, bench) lose ~2/3 of viewers by 11.5 s; same scene-2 pattern as B5Y7KOCnJ7A.
+
+- 2026-11-30 weekly audit: below the week's 72 h median (377, n=7); the daily task's scene-2 diagnosis above stands (static place/stakes card after the hook). Same 5–8 s date/place pattern as the Night Match Toon Shorts; fix = on-screen tag, no spoken date line (EXP-footallfc-002 amendment). No repackage applied (repackage.md is a proposal; ≤3 rule).
