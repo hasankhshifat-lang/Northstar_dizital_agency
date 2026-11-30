@@ -27,7 +27,14 @@ On Saturday 8 September 1900 a Category 4 hurricane covered Galveston Island and
 Part of the set "How the News Got Out". Previous: Custer Was Dead. His Generals Read It in the Paper (1876) https://youtu.be/cO8WRBPAykM
 
 CHAPTERS
-{CHAPTERS}
+0:00 Eight thousand, or several?
+0:38 Several lives
+0:59 The last cable
+2:25 By schooner
+4:13 The guesses
+5:45 Sent by the mayor
+7:41 Never counted
+9:19 The record
 
 Sources (Library of Congress, Chronicling America, public domain):
 • The St. Louis Republic, 9 Sept 1900, p. 1 (LCCN sn84020274)
