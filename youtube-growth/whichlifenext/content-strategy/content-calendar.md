@@ -25,3 +25,26 @@ _Note 2026-11-23 (weekly audit):_ the 2026-11-18…11-23 rows above were planned
 nJopWLqMnJU 11-23 17:00 ET. Colter and Indianapolis were not made: carried over above. Remaining 3-a-day slots of the week
 take the topic queue in order (skip held #14 Molasses and #15 1904 marathon; see the 2026-11-23 research), never two
 Shorts of the same bucket back to back.
+
+_Note 2026-11-30 (weekly audit):_ what happened to the 11-24…11-26 rows: none of the proposed topics was made. The daily
+runs took the topic queue in order instead (Molasses HyHsDj9vsYY and 1904 marathon g4FVyyqeJkg, both "held" as crowded in
+the 2026-11-23 research; Black Bart zQ83JK9BaD8; Titanic key k-qXJ1fIzEI; Roanoke J96VCDgNvZg; Niagara 09dDXApuIGM), all at
+:00. No uploads 11-26…11-30. Doss, Colter, Indianapolis, Sultana and Opana carry over. Research: `../research/topic-opportunities/2026-11-30.md`.
+Rows below are **proposed** (all G/X: no proven format yet). Shorts publish 2–9 min after the slot; sets of three get a
+playlist when the first video uploads; never two Shorts of the same bucket back to back; Titanic rested until mid-December.
+EXP-002 (open question at 2–6 s) alternates test/control from the first Short.
+
+| Publish (ET / UTC) | Topic | Title concept | Audience + curiosity | Unique angle | Format / length | Thumbnail concept | Bucket | Topic score | Status | Video ID | Performance link |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| first free 08:00 slot (e.g. 12-01 08:04 ET / 13:04 UTC) | Desmond Doss, Okinawa 1945 · set "Unlikely Heroes of WWII" 1/3 · playlist "Unlikely Heroes of World War II" | Desmond Doss Saved 75 Men Without a Rifle | US; WWII; Hacksaw Ridge demand | the rope, "one more"; number labelled | Short / ~55 s · EXP-002 test | PD portrait + rope on Okinawa map, "NO RIFLE." | G | 90 | proposed | — | — |
+| next 13:00 slot (e.g. 12-01 13:06 ET / 18:06 UTC) | Elmer McCurdy, Long Beach 1976 · set "Wild West Lives" 1/3 · playlist "Wild West Lives You Never Heard Of" | The Funhouse Dummy Was a Real Outlaw | US; weird but true | the coin and ticket that identified him (forensic) | Short / ~50 s · EXP-002 control | ride tunnel + dummy silhouette, "IT WASN'T WAX" (non-graphic) | X | 84 | proposed | — | — |
+| next 17:00 slot (e.g. 12-01 17:03 ET / 22:03 UTC) | John Colter's run, 1808 (carry-over; standalone, survival) | Stripped and Told to Run: John Colter's 200 Miles | US frontier; survival | the real route; his own retelling as the source | Short / ~55 s · EXP-002 test | map route Jefferson Fork → Fort Raymond | G | 86 | proposed | — | — |
+| 12-02 08:00 slot | Ben Salomon, Saipan 1944 · Heroes 2/3 | Why the Army Refused His Medal for 58 Years | US; WWII; Medal of Honor | the 58-year rule, not the fight | Short / ~55 s · EXP-002 control | PD portrait + dental kit on Saipan map, "58 YEARS LATE" | G | 86 | proposed | — | — |
+| 12-02 13:00 slot | Bass Reeves · Wild West 2/3 | He Arrested Outlaws Dressed as a Tramp | US; Wild West | the disguise arrest; "Lone Ranger" claim labelled disputed | Short / ~55 s · EXP-002 test | PD photo + Indian Territory pin, "FAKE TRAMP" | G | 83 | proposed | — | — |
+| 12-02 17:00 slot | USS Indianapolis rescue pilot (carry-over) | The Pilot Who Landed on the Ocean to Save Them | US; WWII survival | Adrian Marks' PBY landing against orders | Short / ~55 s · EXP-002 control | Philippine Sea map + PBY | G | 88 | proposed | — | — |
+| 12-03 13:00 slot | Stagecoach Mary Fields · Wild West 3/3 | She Delivered the US Mail Through Montana Blizzards | US; Wild West; women | the blizzard night; legend vs record labelled | Short / ~50 s | PD photo + Cascade MT pin, "NEVER LATE?" | X | 76 | proposed | — | — |
+| 12-07 08:00 slot | Welch & Taylor, Pearl Harbor · Heroes 3/3 (85th anniversary) | Pearl Harbor: The Airfield Japan Missed | US; Dec 7 anniversary | the auxiliary strip; disputed claims labelled | Short / ~50 s | Oahu map, Haleiwa pin, "THE MISSED RUNWAY" | G | 85 | proposed | — | — |
+| first long video (owner approval first), e.g. Thu 12-03 19:04 ET / 00:04 UTC | Sultana 1865 · set "America's Forgotten Disasters" 1/3 · playlist "America's Forgotten Disasters" | The Worst Ship Disaster in US History Wasn't the Titanic | US; Civil War; search-led | built for 376; lost the headlines to Lincoln; the bribe | Long / 8–12 min, 4 acts + its own Short | PD 1865 Sultana photo + Mississippi pin, "BUILT FOR 376" | G | 85 | proposed (needs owner) | — | — |
+| Mon 12-07 19:05 ET / 00:05 UTC 12-08 | Pearl Harbor radar, Opana Point (carry-over, anniversary) | They Saw the Attack Coming on Radar | US; WWII anniversary | two privates, 7:02 am blip, "don't worry about it" | Long / 8–12 min + Short | Oahu map with radar arc, "THE 7:02 BLIP" | G | 89 | proposed (needs owner) | — | — |
+| after Sultana | Peshtigo fire 1871 · Disasters 2/3 | The Deadliest Fire in US History Happened the Same Night as Chicago | US; disasters; search | the telegraph burned, nobody heard | Long / 8–12 min | Great Lakes map, Peshtigo glow, "SAME NIGHT. WORSE." | G | 82 | proposed | — | — |
+| after Peshtigo | Iroquois Theatre 1903 · Disasters 3/3 | Why Every Exit Door Has a Push Bar | US; search-led | "absolutely fireproof" + the fire-code legacy | Long / 8–12 min | PD playbill + push-bar door, "FIREPROOF?" | X | 79 | proposed | — | — |

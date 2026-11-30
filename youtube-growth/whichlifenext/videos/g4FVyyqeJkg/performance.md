@@ -9,3 +9,14 @@ Append-only checkpoint log (growth.py snapshots).
   - impressions/CTR/stayed-to-watch: n/a (vidIQ not connected)
   - below channel median at 72h (short, n=16): views 72 vs median 99.5, engaged 35 vs 50.0
   - hypothesis (growth order topic → packaging → hook → story → satisfaction): topic/packaging: engaged 0.486 near normal, reach 72; drop at 9.6 s.
+
+
+## Diagnostic report (weekly audit 2026-11-30; YouTube Analytics + Data API via growth.py/yt.py, data to 2026-11-28; vidIQ not connected, CTR/impressions n/a)
+
+1. What went wrong: low reach (72) and a 5–15 s slide.
+2. Metric: 58.1% viewed; watch ratio 1.06 at 5.3 s → 0.69 at 10.1 s → 0.54 at 14.9 s (biggest drop 9.6 s); vs similar 0.31 → 0.24.
+3. When: 5–15 s.
+4. Likely cause: **topic crowding (hypothesis)**: the 11-23 research held the 1904 marathon (6 competitor Shorts in 10 days with the same "car / rat poison" angle) and the run made it with that same angle; then the hook gave away "rat poison" in the title.
+5. Evidence: 13:00 slot, same day the 08:00 Molasses (also a held topic) stalled.
+6. Change: follow the research's hold list; own angle when it returns.
+7. Test next: none on this video; topic-hold rule in the calendar note.

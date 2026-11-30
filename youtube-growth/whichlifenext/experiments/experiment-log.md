@@ -70,7 +70,8 @@ Card added 2026-11-16 to mirror the learning-database row (the experiment was ta
 - **Data 2026-11-25 (daily checkpoints):** 5BAbL0eYfRQ (person) 7d = 270/574 = 0.470 engaged (data_through 11-20, identical to its 72h reading, so the arm median is unchanged at 0.470); t6fR0H1yYJo (person) 48h and nJopWLqMnJU (object) 24h: Analytics not in yet (public 940 and 92). Object arm still needs one more 72h reading. Still running, no decision.
 - **Data 2026-11-29 (daily checkpoints, growth.py, own OAuth client):** t6fR0H1yYJo (person) 72h = 511/947 = 0.540 (data to 11-26); nJopWLqMnJU (object) 72h = 50/97 = 0.515 (data to 11-25); VgIgGbrvjKc (person) 7d = 156/361 = 0.432; lycDlMhOJ_M (object) 7d = 28/58 = 0.483. Latest per video: person n=6 (0.432, 0.463, 0.470, 0.540, 0.564, 0.601) median **0.505**; object n=5 (0.339, 0.483, 0.487, 0.515, 0.519) median **0.487**. **Sample reached (≥5 per arm).** Gap +1.8 pts, far from the expected ≥0.60 vs ≤0.50: the data do not support the hypothesis. Consistent with the 2026-11-29 weekly audit, which already ended this experiment with no difference (social/learning/which-life-next.md); this run adds the confirming data only.
 - **Data 2026-11-30 (daily checkpoints, growth.py, own OAuth client):** t6fR0H1yYJo (person) 7d = 511/947 = 0.540, 64.4% viewed (data to 11-26; same as its 72h); uBHrZaAZw4A (object) 14d = 585/1201 = 0.487, 74.4% viewed (data to 11-19). No new 72h data for either arm (no WLN uploads since 2026-11-25). Status: running, no decision (sample short of ≥5 per arm with comparable data).
-- **Result:** — **Decision:** —
+- **Weekly audit 2026-11-30 (final, full sample):** person n=8 engaged/views median 0.480 vs object/place n=6 median 0.501 (2026-11-29 weekly review, YouTube Analytics to 11-26); avg % viewed 64.8% vs 62.1%. Sample met (≥5 per arm).
+- **Result:** no difference on engaged/views or avg % viewed (person 0.480 vs object 0.501, n=8 vs 6). Caveat: arms span the voice change (11-16) and the 3-a-day change (11-22). **Decision:** **decided 2026-11-29/30: drop** (null result). **Learning:** the first-frame subject (person vs object/place) is not the lever for the first second on this channel; don't re-run it as a fix for low engaged ratio. Recorded so it isn't repeated.
 
 _No new experiment proposed on 2026-11-16: two are running on the same Shorts, and a third would confound both._
 
@@ -112,4 +113,19 @@ Owner moved Which Life Next to 3 Shorts a day (08:00 / 13:00 / 17:00 ET) on 2026
   (person / object) in each arm to keep EXP-firstframe clean.
 - **Status:** planned (proposed 2026-11-23). Starts when the daily Shorts task adopts it; it's a script variable within the
   owner's existing format, so no publishing change is needed. Owner may veto.
+- **2026-11-29 weekly review:** chosen as the ONE experiment (playbook step 7 triggered). Baseline for the test (9 Shorts of
+  11-23…11-25, YT Analytics to 11-26): avg % viewed median 57.5%, engaged median 0.49, watch ratio at 25% median 0.59.
+- **2026-11-30 weekly audit:** still **planned, 0 Shorts made** (no Which Life Next uploads since 2026-11-25). The week's
+  retention adds four more control-type data points with the same collapse (vs similar at 10–20%: g4FVyyqeJkg 0.31 → 0.24,
+  zQ83JK9BaD8 0.39 → 0.27, k-qXJ1fIzEI 0.25 → 0.24, J96VCDgNvZg 0.12 → 0.10), so the problem is stable and the test is
+  still the right next one. Starts with the first Shorts after production resumes: alternate test/control, ≥5 per arm.
 - **Result:** — **Decision:** —
+
+
+### 2026-11-30 weekly audit
+- EXP-whichlifenext-001: ended 2026-11-22 (inconclusive; failure recorded). Per-slot logging continues; this week's slots
+  (72 h views): 08:00 947 / 188 / 40 · 13:00 1,293 / 72 / 21 · 17:00 97 / 57 / 116: the publish date mattered more than the
+  slot (hypothesis; topics differ).
+- EXP-firstframe-person-vs-object: decided, drop (null result, see card).
+- EXP-whichlifenext-002: planned, not started (no production since 11-25).
+- **No new card this week:** EXP-002 is the one presentation experiment (playbook step 7); a second would confound it.
