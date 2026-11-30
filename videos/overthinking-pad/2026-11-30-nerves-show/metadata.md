@@ -74,10 +74,14 @@ This video is for education, not a substitute for professional help. If you're s
 ### Description
 Nervous speakers who were told one fact before their speech, "your nerves are much less visible than you think", felt calmer, and people watching rated their speeches higher (Savitsky & Gilovich, 2003, Journal of Experimental Social Psychology). It's a small study and one follow-up didn't find the boost, but the illusion of transparency itself holds up: liars expected half the room to catch them; about a quarter did (Gilovich, Savitsky & Medvec, 1998).
 
-Full video: LONG_LINK
+Full video: https://youtu.be/KiYDifpYBeU
 
 Sources: https://doi.org/10.1016/S0022-1031(03)00056-8 · https://pubmed.ncbi.nlm.nih.gov/9731312/
 Narration voiced with AI.
 This video is for education, not a substitute for professional help. If you're struggling, talk to a doctor or a licensed therapist. In the US you can call or text 988.
 
 #shorts #psychology #publicspeaking
+
+## Uploaded 2026-11-30 (~07:45 UTC)
+- Long: **KiYDifpYBeU** https://youtu.be/KiYDifpYBeU · publishAt 2026-12-01T00:05:00Z (19:05 ET Mon) · aiDisclosed false · paidPromotion false · check ready true (HD, 10:06) · thumbnail set · playlist PLGxKdwJJMObU (3/3)
+- Short: **HW39Y6pWUtk** https://youtube.com/shorts/HW39Y6pWUtk · publishAt 2026-12-01T01:08:00Z (20:08 ET Mon) · aiDisclosed false · paidPromotion false · check ready true (HD, 0:51) · thumbnail set · description links the long video

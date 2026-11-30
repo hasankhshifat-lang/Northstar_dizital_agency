@@ -1,6 +1,6 @@
 # Script: Illusion of Transparency: Why You Look Calmer Than You Feel (2026-11-30)
 
-Long video (~1,560 words, VibeVoice Frank). Short below. Sources: FACTS.md.
+Long video (KiYDifpYBeU, VibeVoice Frank, 10:05). Short (HW39Y6pWUtk) below. Sources: FACTS.md.
 
 **hook1** If your heart is pounding before you speak... and you're sure everyone in the room can see it... here's what the research actually says. They mostly can't.
 
@@ -38,7 +38,7 @@ Long video (~1,560 words, VibeVoice Frank). Short below. Sources: FACTS.md.
 
 **c2b** Now think about what the audience gets. A face. A voice. Maybe a small pause. Your whole storm happens inside... and only a little weather reaches the outside. Most of what feels huge to you never makes it past your skin.
 
-**c2c** The researchers' explanation is a kind of anchoring. To guess how you look, you start from how you feel. You know other people can't feel what you feel, so you adjust. But you don't adjust enough.
+**c2c** The researchers' explanation is a kind of anchoring. To guess how you look, you start from how you feel. You know other people can't feel what you feel, so you adjust. But you don't adjust enough. And the stronger the feeling, the stronger that anchor pulls.
 
 **c2c2** If you watched our episode on the spotlight effect, this is its sibling. The spotlight effect is about how much people notice you... your shirt, your stumble. The illusion of transparency is about how much they can read what's going on inside you.
 
@@ -48,12 +48,12 @@ Long video (~1,560 words, VibeVoice Frank). Short below. Sources: FACTS.md.
 
 **c2f** The tapper hears the melody in their head. The listener hears... knock, knock, knock. That's the gap. You hear your own melody. Everyone else hears tapping.
 
-**c2g** Psychologists have puzzled for decades over why people in a group are slow to help, ever since the famous bystander studies of the late nineteen sixties. In the same nineteen ninety eight paper, the team staged a small crisis. Groups of students were solving word puzzles together, and one person, secretly working with the researchers, kept breaking the rules and threatening to ruin the whole experiment.
+**c2g** So far, this sounds like good news. But the same gap has a downside.
 
 
 ## Chapter 3: WHEN IT BACKFIRES
 
-**c3a** In the same nineteen ninety eight paper, the team staged a small crisis. Groups of students were solving word puzzles together, and one person, secretly working with the researchers, kept breaking the rules and threatening to ruin the whole experiment.
+**c3a** Psychologists have puzzled for decades over why people in a group are slow to help, ever since the famous bystander studies of the late nineteen sixties. In the same nineteen ninety eight paper, the team staged a small crisis. Groups of students were solving word puzzles together, and one person, secretly working with the researchers, kept breaking the rules and threatening to ruin the whole experiment.
 
 **c3b** Afterwards, each student rated how concerned they had felt, how concerned they thought they looked... and how concerned everyone else looked.
 
@@ -70,30 +70,30 @@ Long video (~1,560 words, VibeVoice Frank). Short below. Sources: FACTS.md.
 
 ## Chapter 4: THE SPEECH EXPERIMENT
 
-**c4a** In two thousand three, Savitsky and Gilovich went after the situation where this feeling hurts the most. Public speaking.
+**c4a** In two thousand three, two of the same researchers went after the situation where this feeling hurts the most. Public speaking.
 
 **c4b** First, students gave short speeches in pairs, with almost no time to prepare. Speakers thought they looked noticeably more nervous than their partners said they looked.
 
 **c4c** That matters because nerves can feed on themselves. I'm nervous. They can see it. Now I'm more nervous. And now they must really see it.
 
-**c4d** Now, the honest footnotes. These were small studies with college students. A later study in Canada, with nearly a hundred speakers facing real audiences of classmates, found the illusion again. Speakers thought the audience saw more anxiety than the audience actually reported. And the more anxious people were about public speaking in general, the bigger the gap.
+**c4d** So in a second study, speakers got one of three briefings before a short speech. One group got nothing. One group was reassured, told that it's normal to feel anxious, and not to worry. And one group was told about the illusion of transparency itself. Your nerves are much less visible than you think.
 
 **c4e** The informed group felt calmer, and rated their own speeches more positively. And here's the part I like. People watching the speeches, who didn't know who got which briefing, also rated the informed group's speeches as better. So it wasn't only a nicer feeling about the same speech. Strangers could see a difference.
 
-**c4f** Now, the honest footnotes. These were small studies with college students. A later study in Canada, with real audiences of classmates, found the illusion again. Speakers thought the audience saw more anxiety than the audience actually reported.
+**c4f** Now, the honest footnotes. These were small studies with college students. A later study in Canada, with nearly a hundred speakers facing real audiences of classmates, found the illusion again. Speakers thought the audience saw more anxiety than the audience actually reported. And the more anxious people were about public speaking in general, the bigger the gap.
 
 **c4g** But a small follow up in two thousand eleven, with very anxious students, did not find the same boost from the briefing. So the illusion itself is well supported. Using it as a trick is promising... not proven.
 
 
 ## Chapter 5: WHAT YOU CAN TRY
 
-**c5a** Two. When you want something to be seen, make it bigger than feels necessary. If you're interested in someone, worried about a plan, or you really want the job... say it in plain words. What feels like shouting from the inside often lands as a whisper. Nobody can read the hint you're sure you gave.
+**c5a** So, a few things to try. None of them is a cure for anxiety, and none of them is a guarantee.
 
-**c5b** Three. When a room looks calm and something feels wrong, remember that everyone's alarm is hidden too. Their calm face might look exactly like yours. Be the one who asks, is everyone okay with this? You may find you weren't the only one.
+**c5b** One. Before a speech, an interview, or a hard conversation, tell yourself the actual finding. They see far less than I feel. Not, don't be nervous. You can't really order yourself to stop being nervous. Just, the nerves are mostly on the inside. That's the version that helped in the two thousand three study, more than plain reassurance did.
 
-**c5c** Two. When you want something to be seen, make it bigger than feels necessary. If you're interested in someone, worried about a plan, or you really want the job... say it in plain words. What feels like shouting from the inside often lands as a whisper.
+**c5c** Two. When you want something to be seen, make it bigger than feels necessary. If you're interested in someone, worried about a plan, or you really want the job... say it in plain words. What feels like shouting from the inside often lands as a whisper. Nobody can read the hint you're sure you gave.
 
-**c5d** Three. When a room looks calm and something feels wrong, remember that everyone's alarm is hidden too. Be the one who asks, is everyone okay with this?
+**c5d** Three. When a room looks calm and something feels wrong, remember that everyone's alarm is hidden too. Their calm face might look exactly like yours. Be the one who asks, is everyone okay with this? You may find you weren't the only one.
 
 **c5e** And if your nerves are so strong that they stop you from doing things you care about, that's worth talking about with a doctor or a licensed therapist. Social anxiety is common, and help works.
 

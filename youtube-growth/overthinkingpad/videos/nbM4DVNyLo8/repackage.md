@@ -10,4 +10,4 @@
 - New thumbnail concept: subject = the channel character as a judge eyeing a sandwich, clock at 11:59; headline = "NOT HUNGER?" (universal thumbnail skill, score ≥70, channel look)
 - Applies: next Overthinking Pad production run; evening ET (~8–9 PM) preferred; log a "repackage" row in social/youtube-schedule-log.md when done.
 - Recommend YouTube Studio **Test & Compare** (owner, Studio only) with the current and proposed title/thumbnail instead of a straight swap.
-- Status: proposed
+- Status: **done 2026-11-30 ~07:50 UTC** (Overthinking Pad production run; title + thumbnail, change 1/3; logged in social/youtube-schedule-log.md)
