@@ -10,4 +10,4 @@
 - New thumbnail concept: subject = real New York Journal front page (Feb 1898) blaming an enemy + the Maine wreck photo; headline = "BEFORE ANY PROOF" (universal thumbnail skill, score ≥70, channel look)
 - Applies: next As Printed production run; evening ET (~8–9 PM) preferred; log a "repackage" row in social/youtube-schedule-log.md when done.
 - Recommend YouTube Studio **Test & Compare** (owner, Studio only) with the current and proposed title/thumbnail instead of a straight swap.
-- Status: proposed (hold until the unlogged title change is confirmed/logged)
+- Status: **done 2026-11-30 ~14:45 UTC** (As Printed daily run): the unlogged change was ≥12 h earlier (between 11-25 16:49 and 11-29 16:49 UTC), so this is change 2/3. Title → "Remember the Maine: How Newspapers Blamed Spain Before the Proof (1898)"; thumbnail → videos/as-printed/2026-11-22-torpedo-hole/thumb_long_v2.jpg ("No divers yet?", 82/100; the proposed "Before any proof" would have repeated the new title, so the headline changed). Applied in the morning ET, not the preferred evening, because the run ends before then. Logged in social/youtube-schedule-log.md and experiments/experiment-log.md.

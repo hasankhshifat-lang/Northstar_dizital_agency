@@ -51,3 +51,13 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 - **Sample:** ≥3 Shorts per arm, alternating days (6 episodes), topics balanced by demand where possible.
 - **Status:** planned (proposed 2026-11-23; production change in the Short script only; owner may veto).
 - **Result:** — **Decision:** —
+
+## Repackage note — pnyrzN9UnR8 (USS Maine), 2026-11-30 (playbook step 4/8, not a controlled test)
+- **Change 2/3** (1/3 = the unlogged retitle between 11-25 and 11-29, ≥12 h earlier): title "The \"Torpedo\" Hole That
+  Started a War" → **"Remember the Maine: How Newspapers Blamed Spain Before the Proof (1898)"**; thumbnail
+  thumb_long.jpg ("Before the divers?", Sigsbee) → **thumb_long_v2.jpg** ("No divers yet?", the Journal's "TORPEDO HOLE"
+  headline ringed + the real "Divers coming up to report" stereograph, both shown in the video; Remotion archive, 82/100).
+- **Signal:** daily checkpoints 2026-11-29: engagedViews 0 at 72 h, bottom third of comparable longs (weak evidence,
+  channel-level discovery problem). Impressions/CTR n/a (vidIQ).
+- **Read at:** +72 h and +7 d after 2026-11-30 14:45 UTC with `growth.py`; no further change before 2026-12-01 02:45 UTC
+  (12 h) and at most one more in the video's lifetime.
