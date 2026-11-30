@@ -28,6 +28,14 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
   bigger problem is that long videos get almost no impressions at all (topic demand, see weekly audit), so this test
   should run on high-demand topics, or its signal will be lost in near-zero counts. pnyrzN9UnR8 (USS Maine, 11-23,
   event-first) is the next long video, also outside the test.
+- **Update 2026-11-30 (weekly audit):** still **not started** (no owner OK). New confound: between 11-25 and 11-29
+  **12 of the 14 public videos were retitled outside any logged run** (current titles differ from the upload titles in
+  the schedule log; no commit or log row; actor unknown, possibly the owner in Studio). Most new titles are event- or
+  hook-first ("The Biggest False Alarm in Newspaper History", "The 5-cent Stamp That Stole $15 Million"), so the
+  press-first control arm no longer exists on the channel. Long-form views after the retitles stay near zero (72 h: 3 / 1
+  / 0 for pnyrzN9UnR8 / 5luIUIdumTU / eJOP7pf60zw; Data API 2026-11-30: 4 / 3 / 0 public), so titles alone are not
+  moving long-form discovery (observational, not this card's sample). Recommendation: keep the card planned but run it
+  only after the owner says who changes titles; packaging changes must be logged as repackages (playbook step 8).
 - **Result:** — **Decision:** — (no data from the card's sample yet)
 
 ### EXP-asprinted-002 Short beat 2: spoken date line vs straight to the conflict
@@ -50,6 +58,16 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 - **Metric + checkpoint:** `growth.py retention` watch ratio at ~10 s, avg % viewed and engagedViews/views at 72 h and 7 d.
 - **Sample:** ≥3 Shorts per arm, alternating days (6 episodes), topics balanced by demand where possible.
 - **Status:** planned (proposed 2026-11-23; production change in the Short script only; owner may veto).
+- **Update 2026-11-30 (weekly audit):** not formally started (no alternation was declared), but the production runs
+  drifted into both arms, so here is the **observational** read (not a result; different topics, n small; `growth.py
+  retention`, YouTube Analytics API, data through 2026-11-28): spoken date/provenance line in beat 2: I3uM_6UVWp0
+  watch ratio 0.761 at 11.1 s; PbeFEYKifSw ("A New York front page, two days after the battleship Maine blew up in
+  Havana", 5.4–11.9 s) 0.571 at 12.6 s, biggest drop 8.4 s (−0.107) inside that line. No spoken date line:
+  CSDLgSTq_vA 0.532 at 12.4 s, drops at 5.3–7.1 s inside its long first sentence ("…said to have made more than nine
+  million dollars in a few months, by dealing in postal coupons", 0.9–10.3 s). W-GwriXluFw, VRdLoPiA5Rs, T24EWQ-V1RM:
+  no curve yet. Read: both versions lose about half the audience by ~12 s; the common factor is a **long first or
+  second sentence before the question**, not the date itself (hypothesis). Keep the card; when it starts, alternate
+  declared arms and keep the hook sentence ≤8 words in both arms so only beat 2 differs.
 - **Result:** — **Decision:** —
 
 ## Repackage note — pnyrzN9UnR8 (USS Maine), 2026-11-30 (playbook step 4/8, not a controlled test)
@@ -61,3 +79,27 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
   channel-level discovery problem). Impressions/CTR n/a (vidIQ).
 - **Read at:** +72 h and +7 d after 2026-11-30 14:45 UTC with `growth.py`; no further change before 2026-12-01 02:45 UTC
   (12 h) and at most one more in the video's lifetime.
+
+### EXP-asprinted-003 Long-form length: 10–12 min vs 16–20 min documentary cut (playbook step 7; needs owner OK)
+- **Problem:** long videos get almost no distribution. Last 6 longs at 72 h (growth.py snapshots / channel-report,
+  YouTube Analytics API): 6, 17, 0, 3, 1, 0 views (median 2); 7 d channel long-form views 8 (11-22…11-28) vs 47 the week
+  before; long AVD 55 s, 9.4% viewed (7 d). Shorts of the same episodes: 45, 114, 12 at 72 h and VRdLoPiA5Rs 390 public
+  in its first day. Every long video sits at or below the channel's tiny median, so per playbook step 7 we change
+  presentation instead of repeating it. Topic was checked first: Custer and Galveston had proven long-form demand (A1
+  research 2026-11-29/30) and the Custer long still had 0 views at ~18 h.
+- **Evidence for the variable:** every long-form outlier in this week's and last week's A1 research runs 15–42 min
+  (Galveston 19–42 min at 7.6–11x; Lincoln 14:30–14:58; Black Sox 25:25), none 10–12 min. Hypothesis: browse/suggested
+  surface our long videos next to longer documentaries, and a 10–12 min "explainer" length signals a lighter video than
+  viewers searching these events want.
+- **Baseline:** the 6 longs above (median 2 views at 72 h; 7 d: 10, 8, 20, 1, n/a, n/a) and AVD as reported.
+- **Change (one variable):** runtime 16–20 min (same Archive Light Table look, same voice, same 19:00 ET slot, same
+  thumbnail rules, same title framing, topics only from proven demand). The extra time = more primary sources and a
+  second act, never padding (compliance §9.2).
+- **Control:** 10–12 min longs of comparable-demand topics (alternate within the same week).
+- **Metric + checkpoint:** 7 d views + engagedViews, browse + suggested share of views, AVD vs the 3-min benchmark;
+  impressions/CTR if vidIQ/Studio becomes available.
+- **Sample:** ≥3 longs per arm (≈2 weeks), topics balanced by demand.
+- **Status:** **planned; requires owner approval** (CLAUDE.md fixes As Printed long videos at 8–12 min; this audit does
+  not change it). If not approved, the fallback presentation test is the long video's opening: start on the same
+  first 5 s as the episode's Short (the best-retained moment) instead of the title card.
+- **Result:** — **Decision:** —

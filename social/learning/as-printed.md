@@ -15,8 +15,9 @@ _None yet. Add a line only with the videos/metrics that support it._
 
 | Tag | Variable changed (one only) | Variants | Videos so far | Status | Result |
 |---|---|---|---|---|---|
-| EXP-asprinted-001 (card: youtube-growth/asprinted/experiments/experiment-log.md) | Title framing (long-form) | event-first · press-first | 0 | planned (thumbnail precondition met 2026-11-17; waiting for owner OK on title approach; 2026-11-23) | n/a |
-| EXP-asprinted-002 (card: youtube-growth/asprinted/experiments/experiment-log.md) | Short beat 2 narration | spoken date line · straight to conflict (date on screen only) | 0 | planned (proposed 2026-11-23) | n/a |
+| EXP-asprinted-001 (card: youtube-growth/asprinted/experiments/experiment-log.md) | Title framing (long-form) | event-first · press-first | 0 | planned, not started (2026-11-30: 12 of 14 videos retitled outside logged runs 11-25…11-29, control arm gone; waiting for owner OK and on who edits titles) | n/a |
+| EXP-asprinted-002 (card: youtube-growth/asprinted/experiments/experiment-log.md) | Short beat 2 narration | spoken date line · straight to conflict (date on screen only) | 0 (declared) | planned (2026-11-30: observational only: PbeFEYKifSw date line 0.571 at 12.6 s vs CSDLgSTq_vA no date line 0.532 at 12.4 s; long first sentences hurt both) | n/a |
+| EXP-asprinted-003 (card: youtube-growth/asprinted/experiments/experiment-log.md) | Long-form runtime | 10–12 min · 16–20 min | 0 | planned 2026-11-30, needs owner OK (fixed 8–12 min format) | n/a |
 
 ## Weekly reviews
 
