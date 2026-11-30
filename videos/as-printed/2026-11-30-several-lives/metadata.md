@@ -51,7 +51,7 @@ Narration voiced with AI (VibeVoice). Piano: Salamander Grand Piano (CC BY 3.0).
 ## Short description
 The first report from Galveston in September 1900 said "several lives were lost." The real toll was about 8,000. Here's how the number climbed in print, and why nobody could count.
 
-Full story: https://youtu.be/{LONG_ID}
+Full story: https://youtu.be/kg3rDCKYyQc
 
 Sources: St. Louis Republic 9 Sep 1900; Houston Daily Post 10 & 12 Sep 1900; New-York Tribune 11 & 13 Sep 1900 (Library of Congress, Chronicling America). Toll: NOAA National Hurricane Center.
 Narration voiced with AI (VibeVoice).
@@ -85,3 +85,6 @@ Short: Would you have trusted "one thousand" from the mayor's own messenger?
 
 ## Thumbnails
 thumb_long.jpg (1280×720, "Cut off at 8 P.M.", 83/100) · thumb_short.jpg (1080×1920, "Nobody could count", 81/100) · props + assets/SOURCES.md
+
+## Uploaded (2026-11-30)
+Long: kg3rDCKYyQc (19:04 ET 30 Nov = 00:04 UTC 1 Dec) · Short: T24EWQ-V1RM (20:07 ET = 01:07 UTC) · playlist How the News Got Out PLCOE3SkXfNyQ (long added) · both check: ready · aiDisclosed false · paidPromotion false
