@@ -1,0 +1,12 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "cutout", "src": "churches_cut.png", "x": 430, "y": -20, "h": 760, "grade": "mono", "glow": "rgba(255,255,255,0.8)"},
+  {"type": "image", "src": "clip_8000.jpg", "x": 930, "y": 440, "w": 320, "rotate": 2.0, "grade": "none", "aspect": 2.161},
+  {"type": "image", "src": "clip_several.jpg", "x": 30, "y": 560, "w": 900, "rotate": -1.2, "grade": "none", "aspect": 12.757},
+  {"type": "ring", "x": 205, "y": 583, "rx": 150, "ry": 28, "rotate": -1.2, "width": 8}
+ ],
+ "headline": {"lines": ["Cut off", "at 8 P.M."], "accent": ["at 8 P.M."], "x": 36, "y": 40, "size": 110, "panel": true},
+ "tags": [{"text": "ST. LOUIS REPUBLIC · 9 SEP 1900", "x": 40, "y": 500, "variant": "date", "size": 22}]
+}

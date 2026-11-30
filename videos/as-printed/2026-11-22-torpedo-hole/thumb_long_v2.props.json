@@ -1,0 +1,11 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "diversup.jpg", "x": 640, "y": 10, "w": 620, "rotate": 1.5, "grade": "mono", "aspect": 0.925, "paper": true},
+  {"type": "image", "src": "journal_head.jpg", "x": 24, "y": 400, "w": 820, "rotate": -2, "grade": "none", "aspect": 4.551},
+  {"type": "ring", "x": 330, "y": 440, "rx": 320, "ry": 46, "rotate": -2, "width": 8}
+ ],
+ "headline": {"lines": ["No divers", "yet?"], "accent": ["yet?"], "x": 36, "y": 40, "size": 112, "panel": true},
+ "tags": [{"text": "NEW YORK EVENING JOURNAL · 17 FEB 1898", "x": 40, "y": 350, "variant": "date", "size": 24}]
+}
