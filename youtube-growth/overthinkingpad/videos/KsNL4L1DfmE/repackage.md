@@ -10,4 +10,4 @@
 - Applies: next Overthinking Pad production run; evening ET (~8–9 PM) preferred; log a "repackage" row in social/youtube-schedule-log.md when done.
 - Note: the video is EXP-overthinkingpad-002 treatment #1 (payoff-first cold open). A title/thumbnail change does not touch the cold open, but record the change date on the card so its 7d/14d data is read with it.
 - Recommend YouTube Studio **Test & Compare** (owner, Studio only) with the current and proposed title/thumbnail instead of a straight swap.
-- Status: proposed
+- Status: **done 2026-12-01 06:43 UTC** (Overthinking Pad production run; title + thumbnail social/thumbnails/KsNL4L1DfmE_repack1.jpg "NOT A FRAUD", tag FRAUD?, 78/100, Remotion; change 1/3; logged in social/youtube-schedule-log.md)
