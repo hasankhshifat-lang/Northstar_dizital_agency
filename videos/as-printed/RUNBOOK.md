@@ -6,6 +6,7 @@ YouTube channel **As Printed** (`yt.py --channel asprinted`). Owner decisions (2
   at the fixed slots yourself, then send the owner the files, links, titles, descriptions and publish times as a report. (Replaces the 2026-11-15 approval-first rule.)
 - **Publish:** long video **7:00 PM US Eastern**, Short **8:00 PM US Eastern** the same day (`TZ=America/New_York`;
   daylight saving is handled by `date`). If the videos are ready after 7 PM ET, use the next free day's slots.
+- **Sound: no whoosh/swoosh, paper rustle or noise-riser transition sounds (owner, 2026-12-01: "Don't use paper whoosh sound, this feels annoying to the viewers").** `engine/mix.py` no longer makes them; keep it that way.
 - **Voice: VibeVoice, always** (`engine/voice/vv_tts.py`, the channel's narrator reference `narrator_ref.wav`).
 - **Look: the Archive Light Table template** (`engine/`), never the 3D map style.
 - **Thumbnails: archive look, made with the universal thumbnail skill** (owner, 2026-11-16:

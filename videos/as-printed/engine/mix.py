@@ -6,7 +6,8 @@ glass and bowed vibraphone (VCSL), chosen per shot type so a 10-minute film keep
   photo: strings rise from the develop, a breath before the push, a chord inside the photograph
   table: arpeggio in eighths · chapter: a single held chord · compare: low strings, near-silence, the strike on low D
   end: the figure resolves.
-Foley: table hum and starter, glass taps on loupe drops, paper on lit lines, ticks on counting cards, pen on the strike.
+Foley: table hum and starter, glass taps on loupe drops, ticks on counting cards, pen on the strike.
+No whooshes, paper rustles or noise risers (owner, 2026-12-01: "Don't use paper whoosh sound, this feels annoying to the viewers").
 Beds: hum on the table; wind and room inside photographs (sea swell when the item has "water")."""
 import sys, os, json
 import numpy as np, soundfile as sf, soxr
@@ -104,21 +105,20 @@ inside = np.zeros(N); sea = np.zeros(N)
 for s in SH:
     t0, t1, ty = s['t0'], s['t1'], s['type']
     if ty in ('read', 'photo'):
-        add(foley, glass_tap(1.0), t0 + 0.88, .6, .1); add(foley, whoosh(1.1, .7), t0 + 1.4, .3, 0)
+        add(foley, glass_tap(1.0), t0 + 0.88, .6, .1)   # no whoosh on the glide (owner, 2026-12-01)
         add(foley, glass_tap(.5, 1.2), t1 - 0.55, .25, .1)
     if ty == 'read':
         n = len(s.get('boxes') or []); span = max(.5, (t1 - 1.3) - (t0 + 2.6) - .6)
-        for j in range(n): add(foley, paper(.9, .8), t0 + 2.8 + j * span / max(1, n), .2, .25)
+        pass   # no paper rustle on lit lines (owner, 2026-12-01)
     if ty == 'table':
-        add(foley, whoosh(.7, .6), t0, .28, .2); add(foley, paper(.8, .7), t0 + 1.2, .2, -.3)
+        pass   # no whoosh/paper on table glides (owner, 2026-12-01)
     if ty == 'photo':
         it = KIND.get(s['item'], {})
         if it.get('kind') == 'negative': add(foley, swell(.8, .9), t0 + 1.25, .32, 0)
-        rd = 1.1; ns = noise(rd); riser = (bp(ns, 400, 2400) * .6 + hp(ns, 2400) * .4) * np.linspace(0, 1, len(ns)) ** 2.2
-        add(foley, (norm(riser) * .8).astype(np.float32), t0 + 2.6 - 0.3 - rd, .45, 0)
+        # no noise riser into the photograph (a whoosh; owner, 2026-12-01)
         m = seg(tt, t0 + 2.3, t0 + 2.9) * (1 - seg(tt, t1 - 1.4, t1 - 0.6))
         (sea if it.get('water') else inside)[:] = np.maximum(sea if it.get('water') else inside, m)
-    if ty == 'chapter': add(foley, whoosh(.8, .5), t0, .25, -.2)
+    # chapter cards: no whoosh (owner, 2026-12-01)
     if ty == 'compare':
         ts = t0 + (s.get('strikeAt') or (t1 - t0) * 0.62); add(foley, pen(.32, 1.0), ts, .4, -.2)
     c = s.get('card')

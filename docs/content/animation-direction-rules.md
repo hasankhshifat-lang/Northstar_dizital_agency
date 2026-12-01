@@ -208,7 +208,8 @@ keep the bottom ~400 px for captions/UI).
 - **Visual changes follow meaning:** new information, a location change, a reaction, a newly important object,
   a turning point, a change in a scientific process. Don't force a cut every few seconds without a reason.
 - **Sound design supports the picture:** footsteps on ground contact, door sounds on door movement, fitting
-  ambience, subtle object sounds, music matched to intensity, carefully timed reveal SFX. Don't overload; no
+  ambience, subtle object sounds, music matched to intensity, carefully timed reveal SFX. **Never whoosh/swoosh, paper rustle,
+  page-whip or noise-riser transition sounds** (owner, 2026-12-01: they annoy viewers). Don't overload; no
   loud effects to force attention; voice always clear.
 
 ## 7. Production workflow and quality control

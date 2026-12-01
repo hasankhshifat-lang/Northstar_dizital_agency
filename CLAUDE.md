@@ -80,6 +80,12 @@ every scheduled task, read and follow `docs/content/animation-direction-rules.md
   variable at a time for experiments; no conclusions from one video. Use real metrics only.
 - When views are low, check in this order: topic, first 1–3 s, story/retention, packaging, animation, sound.
 - A weekly scheduled task reviews both channels and updates the databases.
+- **No paper whoosh sounds** (owner, 2026-12-01: "Don't use paper whoosh sound, this feels annoying to the viewers"): in every
+  future video on every channel and Page, no whoosh/swoosh, paper rustle, page-whip or noise-riser transition sounds,
+  not even quiet ones. Camera moves, glides, chapter cards and page turns stay silent or carry the music; keep the
+  sounds that match a real action on screen (taps, ticks, pen, footsteps, crowd). Removed from the As Printed and
+  Overthinking Pad engines and the Foot All FC template projects (higuita/panenka `mix.py`); check any other engine or
+  copied project's `mix.py` before building and turn them off there too.
 
 ## Video generation: always use the lemo-opuscar skill
 

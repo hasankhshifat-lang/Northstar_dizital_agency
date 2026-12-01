@@ -74,7 +74,7 @@ cut), reuse the long video's drawings, 1080×1920, bottom ~400 px clear. Descrip
 ## 5. Storyboard and production
 
 - Storyboard first (animation rules): per scene the purpose, what is drawn, in what order, where the camera goes and
-  why, the SFX cue (pen scratch, page tap, marker squeak). Characters are simple doodle people who **react** to
+  why, the SFX cue (pen scratch, page tap, marker squeak; no whoosh/swoosh, paper rustle or noise-riser transition sounds (owner, 2026-12-01: "Don't use paper whoosh sound, this feels annoying to the viewers"); `engine/mix.py` skips `whoosh` cues). Characters are simple doodle people who **react** to
   each other and to the idea; abstract ideas become objects (a thought loop as a spiral the character walks around,
   worry as a cloud that grows with each "what if").
 - **First episode builds the channel template** in `videos/overthinking-pad/engine/` from the lemo-opuscar Sketchnote

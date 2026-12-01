@@ -38,6 +38,7 @@ sound-alikes: re-check that clip with a prompted transcription (see the Panenka 
   `wide`, `shock`, `sad`, `focus`, `happy`; `sweat: true`; `look` to aim the eyes. Never photos or photo-realistic faces.
 - Storyboard first (rules 7.2), then stills: `node stills.js` style contact sheets (render `window.render(t)` at chosen seconds) and fix framing,
   covered faces, broken contact (hands/feet points: `hands`, `feet` options), unreadable poses.
+- Sound: no whoosh/swoosh, paper rustle or noise-riser transition sounds (owner, 2026-12-01: "Don't use paper whoosh sound, this feels annoying to the viewers"). The higuita/panenka `mix.py` ignore `whoosh`/`swoosh` events; if you copy an older project, make its `mix.py` do the same and don't add `whip` events.
 - Build: `sh build.sh` (events → frames → `mix.py` synth score + foley → mux at -14 LUFS → `.srt` → readcheck → poster).
 - Checks before upload: readcheck (fix short labels by holding gags longer; moving counters `pass: true`), loudness ≈ -14 LUFS, no black frames,
   final-mix transcript matches, contact-sheet review (rules 7.3). Never upload a broken film. Keep files < 100 MB.

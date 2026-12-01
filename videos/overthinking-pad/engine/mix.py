@@ -63,7 +63,7 @@ foley *= 0.22 * (1 - 0.8 * duck)[:, None]   # owner 2026-11-16: pens well under 
 room = lp(rng.standard_normal(N), 500, 2) * 0.004; foley += np.stack([room, np.roll(room, 997)], 1)
 cues = [e for e in EV if e['type'] == 'cue']
 for e in cues:
-    if e['name'] == 'whoosh' and e['t'] < DUR - 0.5: add(foley, lp(whoosh(min(1.2, max(0.4, e.get('d', 0.7))), 1.0), 2800) * 0.07, max(0, e['t']), 1.0, 0.15)
+    if e['name'] == 'whoosh': continue   # page-whip whooshes off (owner, 2026-12-01: no paper whoosh sounds)
 
 # ---------- score ----------
 B = 0.6
