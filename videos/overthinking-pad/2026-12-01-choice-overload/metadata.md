@@ -68,9 +68,13 @@ This video is for education only, not professional, financial or medical advice.
 ### Description
 Scrolling forever and picking nothing? The famous jam study found that a 24-jam table drew more shoppers than a 6-jam table, but only about 3% of those who stopped at the big table bought, vs about 30% at the small one (Iyengar & Lepper, 2000). Later, a meta-analysis of 50 experiments found an average effect close to zero (Scheibehenne et al., 2010), and a 2015 review found when overload is real: options that are hard to compare, a hard task, not knowing what you want, and needing the best one (Chernev et al., 2015).
 
-Full video: __LONG__
+Full video: https://youtu.be/k5wOPPdYHss
 
 Sources: https://doi.org/10.1037/0022-3514.79.6.995 · https://doi.org/10.1086/651235 · https://doi.org/10.1016/j.jcps.2014.08.002
 Narration voiced with AI.
 
 #shorts #psychology #choiceoverload
+
+## Uploaded 2026-12-01 (~07:55 UTC)
+- Long: **k5wOPPdYHss** https://youtu.be/k5wOPPdYHss · publishAt 2026-12-02T00:04:00Z (19:04 ET Tue) · aiDisclosed false · paidPromotion false · check ready true (HD, 10:41) · thumbnail set · playlist PLZiSpwwB4hyo "Why Deciding Feels So Hard" (1/3)
+- Short: **lxUVKqPToNY** https://youtube.com/shorts/lxUVKqPToNY · publishAt 2026-12-02T01:06:00Z (20:06 ET Tue) · aiDisclosed false · paidPromotion false · check ready true (HD, 0:51) · thumbnail set · description links the long video

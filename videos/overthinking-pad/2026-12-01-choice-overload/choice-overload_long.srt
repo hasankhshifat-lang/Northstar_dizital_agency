@@ -1,0 +1,971 @@
+1
+00:00:00,300 --> 00:00:03,024
+It's Friday night. You open a streaming app
+
+2
+00:00:03,064 --> 00:00:05,726
+and there it is… row after row after row of
+
+3
+00:00:05,766 --> 00:00:08,176
+shows. You scroll. You watch a trailer.
+
+4
+00:00:08,216 --> 00:00:09,495
+You scroll some more.
+
+5
+00:00:09,535 --> 00:00:10,752
+Forty minutes later...
+
+6
+00:00:10,792 --> 00:00:13,391
+you're rewatching something you've already
+
+7
+00:00:13,431 --> 00:00:14,723
+seen ten times.
+
+8
+00:00:15,773 --> 00:00:18,484
+There's a famous study that seems to explain
+
+9
+00:00:18,524 --> 00:00:21,235
+this. A grocery store table with twenty four
+
+10
+00:00:21,275 --> 00:00:23,986
+jams drew a crowd… but almost nobody bought.
+
+11
+00:00:24,026 --> 00:00:26,237
+A table with just six sold far more.
+
+12
+00:00:26,277 --> 00:00:28,737
+Too many choices, the story goes, and we
+
+13
+00:00:28,777 --> 00:00:31,363
+freeze. But when scientists later added up
+
+14
+00:00:31,403 --> 00:00:32,989
+fifty experiments like it...
+
+15
+00:00:33,029 --> 00:00:35,567
+the average effect was almost zero.
+
+16
+00:00:36,617 --> 00:00:38,992
+So is choice overload real, or a myth?
+
+17
+00:00:39,032 --> 00:00:40,327
+The honest answer is...
+
+18
+00:00:40,367 --> 00:00:42,996
+sometimes. And the research now says when.
+
+19
+00:00:43,036 --> 00:00:44,966
+That's what this page is about.
+
+20
+00:00:45,006 --> 00:00:47,762
+What the jam study found, why it didn't hold
+
+21
+00:00:47,802 --> 00:00:50,559
+up the way people think, the four conditions
+
+22
+00:00:50,599 --> 00:00:53,228
+where too many options really do backfire...
+
+23
+00:00:53,268 --> 00:00:55,461
+and what you can do about it.
+
+24
+00:01:01,311 --> 00:01:03,971
+The study is from the year two thousand.
+
+25
+00:01:04,011 --> 00:01:06,807
+Two psychologists, Sheena Iyengar and Mark
+
+26
+00:01:06,847 --> 00:01:09,709
+Lepper, set up a tasting booth in a grocery
+
+27
+00:01:09,749 --> 00:01:11,870
+store in Menlo Park, California...
+
+28
+00:01:11,910 --> 00:01:14,825
+a store famous for its huge selection.
+
+29
+00:01:15,875 --> 00:01:18,981
+On two Saturdays, shoppers walked past a table
+
+30
+00:01:19,021 --> 00:01:20,486
+of fancy British jams.
+
+31
+00:01:20,526 --> 00:01:22,606
+Every hour, the table switched.
+
+32
+00:01:22,646 --> 00:01:24,658
+Sometimes it held six flavors.
+
+33
+00:01:24,698 --> 00:01:26,709
+Sometimes it held twenty four.
+
+34
+00:01:26,749 --> 00:01:29,513
+Anyone who stopped could taste, and got a
+
+35
+00:01:29,553 --> 00:01:32,092
+coupon for a dollar off any jar.
+
+36
+00:01:33,142 --> 00:01:34,489
+The design was careful.
+
+37
+00:01:34,529 --> 00:01:37,143
+The two tables took turns at different hours
+
+38
+00:01:37,183 --> 00:01:39,615
+on both days, so the time of day couldn't
+
+39
+00:01:39,655 --> 00:01:40,761
+explain the result.
+
+40
+00:01:40,801 --> 00:01:43,415
+And the researchers checked the tasting too.
+
+41
+00:01:43,455 --> 00:01:45,948
+People at the big table didn't sample more
+
+42
+00:01:45,988 --> 00:01:48,662
+jams. At both tables, most tasted just one or
+
+43
+00:01:48,702 --> 00:01:49,293
+two.
+
+44
+00:01:50,343 --> 00:01:52,051
+First, the big table won.
+
+45
+00:01:52,091 --> 00:01:55,268
+About sixty percent of the people walking past
+
+46
+00:01:55,308 --> 00:01:57,855
+the twenty four jams stopped to look.
+
+47
+00:01:57,895 --> 00:02:00,722
+At the six jam table, about forty percent
+
+48
+00:02:00,762 --> 00:02:02,260
+stopped. More variety...
+
+49
+00:02:02,300 --> 00:02:03,699
+more attention.
+
+50
+00:02:04,749 --> 00:02:06,069
+Then came the twist.
+
+51
+00:02:06,109 --> 00:02:08,856
+Among the people who stopped at the small
+
+52
+00:02:08,896 --> 00:02:11,847
+table, about thirty percent went on to buy a
+
+53
+00:02:11,887 --> 00:02:13,342
+jar. At the big table...
+
+54
+00:02:13,382 --> 00:02:14,702
+about three percent.
+
+55
+00:02:14,742 --> 00:02:17,199
+Thirty-one buyers against four.
+
+56
+00:02:18,249 --> 00:02:20,569
+The same paper ran two more studies.
+
+57
+00:02:20,609 --> 00:02:23,584
+Stanford students were offered an extra credit
+
+58
+00:02:23,624 --> 00:02:26,467
+essay, with either six topics to choose from
+
+59
+00:02:26,507 --> 00:02:29,155
+or thirty. With six, seventy four percent
+
+60
+00:02:29,195 --> 00:02:32,170
+turned one in. With thirty, sixty percent did.
+
+61
+00:02:32,210 --> 00:02:34,857
+And the essays from the smaller list were
+
+62
+00:02:34,897 --> 00:02:36,099
+rated better.
+
+63
+00:02:37,149 --> 00:02:39,864
+In the last study, people picked a chocolate
+
+64
+00:02:39,904 --> 00:02:41,492
+from either six or thirty.
+
+65
+00:02:41,532 --> 00:02:44,122
+The people facing thirty said choosing was
+
+66
+00:02:44,162 --> 00:02:46,314
+more fun… but also harder, and more
+
+67
+00:02:46,354 --> 00:02:48,944
+frustrating. After tasting, they were less
+
+68
+00:02:48,984 --> 00:02:51,135
+satisfied with the one they picked.
+
+69
+00:02:51,175 --> 00:02:53,891
+And when they were offered five dollars or a
+
+70
+00:02:53,931 --> 00:02:56,458
+box of chocolates as payment, forty eight
+
+71
+00:02:56,498 --> 00:02:59,276
+percent of the six group took the chocolates.
+
+72
+00:02:59,316 --> 00:03:02,233
+In the thirty group, just twelve percent.
+
+73
+00:03:03,283 --> 00:03:06,294
+The idea took off. For years, books, talks and
+
+74
+00:03:06,334 --> 00:03:09,079
+business advice repeated the same message.
+
+75
+00:03:09,119 --> 00:03:11,267
+More choice… makes us less happy.
+
+76
+00:03:11,307 --> 00:03:13,647
+Cut the menu, and sales go up.
+
+77
+00:03:14,697 --> 00:03:17,877
+But one study, on two Saturdays, at one store...
+
+78
+00:03:17,917 --> 00:03:20,747
+is a very small base for a very big idea.
+
+79
+00:03:20,787 --> 00:03:23,447
+So other scientists went looking.
+
+80
+00:03:27,097 --> 00:03:29,721
+In twenty ten, Benjamin Scheibehenne, Rainer
+
+81
+00:03:29,761 --> 00:03:32,264
+Greifeneder and Peter Todd collected every
+
+82
+00:03:32,304 --> 00:03:34,868
+choice overload experiment they could find.
+
+83
+00:03:34,908 --> 00:03:36,442
+Published and unpublished.
+
+84
+00:03:36,482 --> 00:03:38,743
+Fifty experiments, with more than five
+
+85
+00:03:38,783 --> 00:03:40,647
+thousand people in total.
+
+86
+00:03:41,697 --> 00:03:44,302
+Some studies found that more options made
+
+87
+00:03:44,342 --> 00:03:45,527
+people choose less.
+
+88
+00:03:45,567 --> 00:03:46,753
+Some found nothing.
+
+89
+00:03:46,793 --> 00:03:48,559
+And some found the opposite...
+
+90
+00:03:48,599 --> 00:03:51,852
+more options, more buying, more satisfaction.
+
+91
+00:03:52,902 --> 00:03:55,441
+When they averaged it all out, the overall
+
+92
+00:03:55,481 --> 00:03:58,020
+effect of adding more options was close to
+
+93
+00:03:58,060 --> 00:03:59,556
+zero. Not big, not small...
+
+94
+00:03:59,596 --> 00:04:01,788
+basically nothing, on average.
+
+95
+00:04:02,838 --> 00:04:05,103
+There's more. Members of that same team have
+
+96
+00:04:05,143 --> 00:04:07,513
+reported that their own attempts to repeat the
+
+97
+00:04:07,553 --> 00:04:09,818
+jam result, and the chocolate result, didn't
+
+98
+00:04:09,858 --> 00:04:11,046
+find the effect.
+
+99
+00:04:12,096 --> 00:04:14,672
+Look at the original numbers again with fresh
+
+100
+00:04:14,712 --> 00:04:17,230
+eyes. Thirty-one buyers on one side, four on
+
+101
+00:04:17,270 --> 00:04:19,788
+the other. Counts that small can swing a lot
+
+102
+00:04:19,828 --> 00:04:22,288
+from one day to the next, from one store to
+
+103
+00:04:22,328 --> 00:04:24,613
+another, from one crowd of shoppers to a
+
+104
+00:04:24,653 --> 00:04:25,817
+different one.
+
+105
+00:04:26,867 --> 00:04:29,325
+That doesn't mean the original study was wrong
+
+106
+00:04:29,365 --> 00:04:31,769
+or faked. Thirty-one buyers against four is a
+
+107
+00:04:31,809 --> 00:04:34,050
+real result, on those days, at that table.
+
+108
+00:04:34,090 --> 00:04:36,386
+It means the famous version, more choice is
+
+109
+00:04:36,426 --> 00:04:38,242
+always bad, was too simple.
+
+110
+00:04:39,292 --> 00:04:41,275
+And think about how we actually shop.
+
+111
+00:04:41,315 --> 00:04:43,789
+People drive across town to the store with the
+
+112
+00:04:43,829 --> 00:04:46,140
+biggest selection. They pick the restaurant
+
+113
+00:04:46,180 --> 00:04:47,179
+with the long menu.
+
+114
+00:04:47,219 --> 00:04:49,529
+If more choice always pushed us away, those
+
+115
+00:04:49,569 --> 00:04:51,122
+places wouldn't exist.
+
+116
+00:04:52,172 --> 00:04:55,039
+But here's the thing about an average near
+
+117
+00:04:55,079 --> 00:04:58,016
+zero. It can hide two opposite effects that
+
+118
+00:04:58,056 --> 00:04:59,539
+cancel each other out.
+
+119
+00:04:59,579 --> 00:05:01,477
+Overload in some situations...
+
+120
+00:05:01,517 --> 00:05:03,485
+and more-is-better in others.
+
+121
+00:05:03,525 --> 00:05:05,423
+So the real question became...
+
+122
+00:05:05,463 --> 00:05:06,159
+when?
+
+123
+00:05:09,809 --> 00:05:12,103
+In twenty fifteen, Alexander Chernev, Ulf
+
+124
+00:05:12,143 --> 00:05:14,323
+Böckenholt and Joseph Goodman ran a new
+
+125
+00:05:14,363 --> 00:05:16,600
+review. Ninety nine results from earlier
+
+126
+00:05:16,640 --> 00:05:18,934
+studies, more than seven thousand people.
+
+127
+00:05:18,974 --> 00:05:21,382
+This time, they asked what the studies that
+
+128
+00:05:21,422 --> 00:05:23,423
+found overload had in common.
+
+129
+00:05:24,473 --> 00:05:25,894
+They found four conditions.
+
+130
+00:05:25,934 --> 00:05:28,167
+The first is a complicated set of options.
+
+131
+00:05:28,207 --> 00:05:30,440
+When the choices are hard to compare, with
+
+132
+00:05:30,480 --> 00:05:32,929
+lots of features and no obvious best one, more
+
+133
+00:05:32,969 --> 00:05:34,023
+options hurt.
+
+134
+00:05:35,073 --> 00:05:37,027
+Picture choosing a phone plan.
+
+135
+00:05:37,067 --> 00:05:40,085
+Data, minutes, contract length, price, extras...
+
+136
+00:05:40,125 --> 00:05:42,810
+every plan wins on something and loses on
+
+137
+00:05:42,850 --> 00:05:45,668
+something else. Twelve plans like that feel
+
+138
+00:05:45,708 --> 00:05:48,726
+much heavier than twelve flavors of ice cream
+
+139
+00:05:48,766 --> 00:05:51,717
+where you can simply pick the one that sounds
+
+140
+00:05:51,757 --> 00:05:52,439
+good.
+
+141
+00:05:53,489 --> 00:05:55,123
+The second is a hard task.
+
+142
+00:05:55,163 --> 00:05:58,084
+Little time, a lot of effort, options laid out
+
+143
+00:05:58,124 --> 00:05:59,697
+in a confusing way.
+
+144
+00:06:00,747 --> 00:06:03,236
+The third is not knowing what you want.
+
+145
+00:06:03,276 --> 00:06:06,090
+If you walk in with no clear favorite, every
+
+146
+00:06:06,130 --> 00:06:08,684
+extra option is one more thing to weigh.
+
+147
+00:06:08,724 --> 00:06:11,667
+But if you already know you love strawberry, a
+
+148
+00:06:11,707 --> 00:06:14,586
+big table just makes it easier to find.
+
+149
+00:06:15,636 --> 00:06:16,951
+And the fourth is your goal.
+
+150
+00:06:16,991 --> 00:06:19,128
+If you're trying to pick the one best option
+
+151
+00:06:19,168 --> 00:06:21,161
+more choices hurt more than if you're just
+
+152
+00:06:21,201 --> 00:06:21,986
+browsing.
+
+153
+00:06:23,036 --> 00:06:24,846
+Now look back at the jam table.
+
+154
+00:06:24,886 --> 00:06:27,531
+Twenty four unusual flavors from a brand most
+
+155
+00:06:27,571 --> 00:06:28,785
+shoppers didn't know.
+
+156
+00:06:28,825 --> 00:06:30,336
+No time to taste them all.
+
+157
+00:06:30,376 --> 00:06:33,022
+And most people walking by had no favorite in
+
+158
+00:06:33,062 --> 00:06:36,157
+mind. That's most of the recipe, in one booth.
+
+159
+00:06:37,207 --> 00:06:39,770
+It also shows up where the stakes are higher.
+
+160
+00:06:39,810 --> 00:06:42,257
+A study of retirement plans covering nearly
+
+161
+00:06:42,297 --> 00:06:44,860
+eight hundred thousand workers found that for
+
+162
+00:06:44,900 --> 00:06:47,405
+every ten extra funds on the menu, the share
+
+163
+00:06:47,445 --> 00:06:50,066
+of people who signed up at all fell by roughly
+
+164
+00:06:50,106 --> 00:06:51,728
+two percentage points.
+
+165
+00:06:52,778 --> 00:06:55,534
+That's not a jam. That's people's savings for
+
+166
+00:06:55,574 --> 00:06:58,206
+old age. A longer list of funds didn't just
+
+167
+00:06:58,246 --> 00:06:59,635
+make the choice harder...
+
+168
+00:06:59,675 --> 00:07:02,306
+for some people, it seems to have made them
+
+169
+00:07:02,346 --> 00:07:04,374
+skip the choice altogether.
+
+170
+00:07:08,024 --> 00:07:10,601
+So what does overload actually feel like?
+
+171
+00:07:10,641 --> 00:07:13,283
+The 2015 review found four signs, and they
+
+172
+00:07:13,323 --> 00:07:14,815
+tend to travel together.
+
+173
+00:07:14,855 --> 00:07:16,858
+You feel less sure of your pick.
+
+174
+00:07:16,898 --> 00:07:18,199
+You feel more regret.
+
+175
+00:07:18,239 --> 00:07:19,667
+You put the choice off.
+
+176
+00:07:19,707 --> 00:07:22,866
+Or you switch to something else, or nothing.
+
+177
+00:07:23,916 --> 00:07:25,696
+And here's the strange part.
+
+178
+00:07:25,736 --> 00:07:28,361
+In the chocolate study, the people facing
+
+179
+00:07:28,401 --> 00:07:31,092
+thirty options said choosing was more fun.
+
+180
+00:07:31,132 --> 00:07:32,912
+We're drawn to the big menu...
+
+181
+00:07:32,952 --> 00:07:36,292
+and only pay for it later, after we've picked.
+
+182
+00:07:37,342 --> 00:07:39,422
+Delaying is the Friday night scroll.
+
+183
+00:07:39,462 --> 00:07:42,013
+Every row you scroll past makes the next one
+
+184
+00:07:42,053 --> 00:07:43,191
+harder to commit to...
+
+185
+00:07:43,231 --> 00:07:45,841
+so you leave the decision for later, and pick
+
+186
+00:07:45,881 --> 00:07:47,762
+the familiar show instead.
+
+187
+00:07:48,812 --> 00:07:50,464
+Regret is the chocolate result.
+
+188
+00:07:50,504 --> 00:07:52,811
+With thirty options, it's easier to imagine
+
+189
+00:07:52,851 --> 00:07:55,267
+that one of the other twenty nine was better...
+
+190
+00:07:55,307 --> 00:07:57,505
+and that small doubt follows you into the
+
+191
+00:07:57,545 --> 00:07:58,495
+first bite.
+
+192
+00:07:59,545 --> 00:08:02,177
+And responsibility grows with the menu.
+
+193
+00:08:02,217 --> 00:08:05,261
+If there were only two options and you picked
+
+194
+00:08:05,301 --> 00:08:07,385
+the wrong one, that's bad luck.
+
+195
+00:08:07,425 --> 00:08:08,824
+If there were thirty...
+
+196
+00:08:08,864 --> 00:08:10,927
+it feels like your fault.
+
+197
+00:08:11,977 --> 00:08:13,871
+But remember, this isn't fate.
+
+198
+00:08:13,911 --> 00:08:15,611
+Change the four conditions...
+
+199
+00:08:15,651 --> 00:08:17,222
+and the overload shrinks.
+
+200
+00:08:17,262 --> 00:08:20,190
+Which brings us to the part you can use.
+
+201
+00:08:23,840 --> 00:08:26,645
+This is information, not a prescription, and
+
+202
+00:08:26,685 --> 00:08:28,327
+none of it is a magic fix.
+
+203
+00:08:28,367 --> 00:08:31,433
+But each idea comes from those conditions.
+
+204
+00:08:32,483 --> 00:08:35,278
+One. Decide what you want before you look.
+
+205
+00:08:35,318 --> 00:08:38,384
+Write down two must haves, a genre, a price, a
+
+206
+00:08:38,424 --> 00:08:41,286
+feature. In the research, people with clear
+
+207
+00:08:41,326 --> 00:08:44,122
+preferences were the least bothered by big
+
+208
+00:08:44,162 --> 00:08:47,347
+menus. You're turning condition three off.
+
+209
+00:08:48,397 --> 00:08:50,485
+Two. Sort before you choose.
+
+210
+00:08:50,525 --> 00:08:53,297
+In a two thousand eight study, Cassie
+
+211
+00:08:53,337 --> 00:08:56,488
+Mogilner, Tamar Rudnick and Sheena Iyengar
+
+212
+00:08:56,528 --> 00:08:59,832
+showed that simply grouping the same options
+
+213
+00:08:59,872 --> 00:09:02,720
+under category labels made people more
+
+214
+00:09:02,760 --> 00:09:05,151
+satisfied with what they picked.
+
+215
+00:09:05,191 --> 00:09:06,975
+If a menu has no groups...
+
+216
+00:09:07,015 --> 00:09:10,101
+make your own. Comedy, drama, short.
+
+217
+00:09:11,151 --> 00:09:13,110
+Three. Cut it down, then decide.
+
+218
+00:09:13,150 --> 00:09:15,797
+Pick three, compare only those, and let the
+
+219
+00:09:15,837 --> 00:09:18,296
+rest go. For small choices, aim for good
+
+220
+00:09:18,336 --> 00:09:19,982
+enough instead of the best.
+
+221
+00:09:20,022 --> 00:09:22,684
+Changing that goal is condition four.
+
+222
+00:09:23,734 --> 00:09:26,130
+Put together on a Friday night, that might
+
+223
+00:09:26,170 --> 00:09:28,392
+look like this. Before opening the app
+
+224
+00:09:28,432 --> 00:09:30,712
+decide… funny, and under thirty minutes.
+
+225
+00:09:30,752 --> 00:09:31,988
+Look only in that row.
+
+226
+00:09:32,028 --> 00:09:34,018
+Pick from the first three that fit.
+
+227
+00:09:34,058 --> 00:09:37,076
+Then press play, and let the other options go.
+
+228
+00:09:38,126 --> 00:09:40,163
+That last one, chasing the best versus
+
+229
+00:09:40,203 --> 00:09:42,678
+settling for good enough, is so important that
+
+230
+00:09:42,718 --> 00:09:44,762
+it gets its own page next time.
+
+231
+00:09:45,812 --> 00:09:47,452
+So, back to Friday night.
+
+232
+00:09:47,492 --> 00:09:50,475
+The problem probably isn't that there are too
+
+233
+00:09:50,515 --> 00:09:51,604
+many shows.
+
+234
+00:09:52,654 --> 00:09:55,209
+It's a giant menu you can't compare, with no
+
+235
+00:09:55,249 --> 00:09:57,156
+idea what you're in the mood for...
+
+236
+00:09:57,196 --> 00:09:59,220
+while hunting for the perfect pick.
+
+237
+00:09:59,260 --> 00:10:01,875
+Change one of those, and the scrolling gets a
+
+238
+00:10:01,915 --> 00:10:04,470
+lot shorter. This page starts a new set, why
+
+239
+00:10:04,510 --> 00:10:06,217
+deciding feels so hard.
+
+240
+00:10:07,267 --> 00:10:10,442
+So tell me… what's the choice that freezes you
+
+241
+00:10:10,482 --> 00:10:13,587
+every time? Food, shows, or something bigger?
+
+242
+00:10:13,627 --> 00:10:16,523
+And if you want the next page in this set
+
+243
+00:10:16,563 --> 00:10:20,128
+subscribe. It's psychology, with the receipts.
