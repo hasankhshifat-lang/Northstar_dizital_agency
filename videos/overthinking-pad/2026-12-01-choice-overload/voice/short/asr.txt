@@ -1,0 +1,7 @@
+OK   s1 | You've been scrolling for twenty minutes... and you still haven't picked anything. → you've been scrolling for 20 minutes and you still haven't picked anything 
+OK   s2 | A famous study says that's choice overload. At a grocery store, a table with twenty four jams drew more shoppers than a table with six. → A famous study says that's choice overload. At a grocery store, a table with 24 jams drew more shoppers than a table with six. 
+DIFF s3 | But only about three percent of the people who stopped at the big table bought a jar. At the small table, about thirty percent did. → But only about 3% of the people who stopped at the big table bought a jar. At the small table about 30% did. 
+OK   s4 | Case closed? Not quite. When researchers pooled fifty experiments, the average effect was almost zero. → Case closed? Not quite. When researchers pooled 50 experiments, the average effect was almost zero. 
+OK   s5 | A later review found when it's real. Options that are hard to compare. A hard task. Not knowing what you want. And needing the very best one. → A later review found when it's real, options that are hard to compare, a hard task, not knowing what you want and needing the very best one. 
+OK   s6 | So before you scroll, decide what you want first. Then the menu shrinks. What choice freezes you every time? → So before you scroll, decide what you want first. Then the menu shrinks. What choice freezes you every time? 
+mismatches: 1 (lang=en, model=small.en)

@@ -25,7 +25,7 @@
   },
   {
    "id": "c1a",
-   "say": "The study is from the year two thousand. Psychologists Sheena Iyengar and Mark Lepper set up a tasting booth in a grocery store in Menlo Park, California... a store famous for its huge selection."
+   "say": "The study is from the year two thousand. Two psychologists, Sheena Iyengar and Mark Lepper, set up a tasting booth in a grocery store in Menlo Park, California... a store famous for its huge selection."
   },
   {
    "id": "c1b",
@@ -33,7 +33,7 @@
   },
   {
    "id": "c1b2",
-   "say": "The design was careful. The two tables took turns at different hours on both days, so the time of day couldn't explain the result. And the researchers checked the tasting too. People at the big table didn't sample more jams. Either way, most tasted just one or two."
+   "say": "The design was careful. The two tables took turns at different hours on both days, so the time of day couldn't explain the result. And the researchers checked the tasting too. People at the big table didn't sample more jams. At both tables, most tasted just one or two."
   },
   {
    "id": "c1c",
@@ -41,7 +41,7 @@
   },
   {
    "id": "c1d",
-   "say": "Then came the twist. Of the people who stopped at the small table, about thirty percent went on to buy a jar. At the big table... about three percent. Thirty-one buyers against four."
+   "say": "Then came the twist. Among the people who stopped at the small table, about thirty percent went on to buy a jar. At the big table... about three percent. Thirty-one buyers against four."
   },
   {
    "id": "c1e",
@@ -53,7 +53,7 @@
   },
   {
    "id": "c1g",
-   "say": "The idea took off. Books, talks and business advice repeated it for years. More choice... makes us less happy. Cut the menu, and sales go up."
+   "say": "The idea took off. For years, books, talks and business advice repeated the same message. More choice... makes us less happy. Cut the menu, and sales go up."
   },
   {
    "id": "c1h",
@@ -79,7 +79,7 @@
   },
   {
    "id": "c2d",
-   "say": "And there's more. Members of that same team have reported that their own attempts to repeat the jam result, and the chocolate result, didn't find the effect."
+   "say": "There's more. Members of that same team have reported that their own attempts to repeat the jam result, and the chocolate result, didn't find the effect."
   },
   {
    "id": "c2d2",
@@ -155,7 +155,7 @@
   },
   {
    "id": "c4b",
-   "say": "Putting it off is the Friday night scroll. Every row you scroll past makes the next one harder to commit to... so you leave the decision for later, and pick the familiar show instead."
+   "say": "Delaying is the Friday night scroll. Every row you scroll past makes the next one harder to commit to... so you leave the decision for later, and pick the familiar show instead."
   },
   {
    "id": "c4c",
@@ -214,7 +214,8 @@
   },
   {
    "id": "card",
-   "type": "end"
+   "type": "end",
+   "min": 20
   }
  ],
  "short": [

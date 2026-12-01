@@ -661,7 +661,7 @@ def(LONG, 'c1g', blk(1, 8), { purpose: 'the idea took off: books, talks, busines
   L.sheet(x + 940, y + 200, 260, 400, S.at('advice') - 0.4, { lines: 12 }); L.TXT('MENU', x + 1070, y + 180, 40, { f: 'KB', align: 'center' }, S.at('advice') - 0.2, 0.3);
   L.INK_(L.line(x + 930, y + 420, x + 1210, y + 420), { w: 3, amp: 0.3, passes: 1, dash: [12, 10] }, S.at('cut') - 0.3, 0.2);
   L.TXT('more choice = less happy', x + 800, y + 790, 58, { f: 'KB', align: 'center' }, S.at('happy') - 1.0, 0.8);
-  L.TXT('sales ↑?', x + 1360, y + 420, 50, { f: 'KB', align: 'center' }, S.at('sales') - 0.2, 0.3);
+  L.TXT('sales up?', x + 1380, y + 430, 46, { f: 'KB', align: 'center' }, S.at('sales') - 0.2, 0.3);
 });
 def(LONG, 'c1h', blk(1, 9, 1300, 800), { purpose: 'bridge: one study, two Saturdays, one store = a small base for a big idea; others went looking', shot: 'pan right; a tiny table balancing a huge idea balloon; a magnifier arrives; hold', sfx: 'a wobble creak; a rising pluck' }, (S, L) => {
   const [x, y] = blk(1, 9, 1300, 800);
@@ -698,7 +698,7 @@ def(LONG, 'c2c', blk(2, 3), { purpose: 'averaged: the overall effect of more opt
   const ys = [-180, 120, -60, 220, -240, 40, 160, -110, 260, -200, 80, -30, 190, -150, 10, -260, 230, -90, 140, -40];
   ys.forEach((v, i) => dot(L, x + 260 + i * 60, y + 470 + v, 11, S.at('averaged') - 0.3 + i * 0.04));
   L.MST(L.line(x + 200, y + 470, x + 1440, y + 470), { w: 16, col: L.YEL }, S.at('zero') - 0.5, 0.5);
-  L.TXT('average ≈ 0', x + 1180, y + 410, 64, { f: 'KB', align: 'center' }, S.at('zero') - 0.2, 0.4);
+  L.TXT('average ≈ 0', x + 1180, y + 150, 64, { f: 'KB', align: 'center' }, S.at('zero') - 0.2, 0.4);
   L.TXT('basically nothing, on average', x + 800, y + 870, 44, { f: 'KB', align: 'center' }, S.at('basically') - 0.3, 0.6);
 });
 def(LONG, 'c2d', blk(2, 4), { purpose: 'members of that team reported their own attempts to repeat the jam and chocolate results didn\'t find the effect', shot: 'pan right; a jar card and a chocolate card, each with "tried again" and a cross; push on the crosses', sfx: 'pen; two soft taps on the crosses' }, (S, L) => {
@@ -712,7 +712,7 @@ def(LONG, 'c2d', blk(2, 4), { purpose: 'members of that team reported their own 
 def(LONG, 'c2d2', blk(2, 5), { purpose: 'the counts were small: 31 vs 4 can swing from day to day, store to store, crowd to crowd', shot: 'pan right; "31 vs 4" small; three little day cards with a wobbling scale; push on "small counts swing"', sfx: 'pen; a light wobble creak' }, (S, L) => {
   const [x, y] = blk(2, 5);
   L.TXT('31 buyers vs 4', x + 800, y + 140, 70, { f: 'KB', align: 'center' }, S.at('buyers') - 0.4, 0.4);
-  seesaw(L, x + 800, y + 560, 700, -0.6, S.at('small') - 0.4, {}); seesaw(L, x + 800, y + 560, 700, 0.6, S.at('swing') - 0.2, {});
+  seesaw(L, x + 800, y + 560, 700, -0.6, S.at('small') - 0.4, {});
   [['next day', 'day'], ['another store', 'store'], ['new crowd', 'crowd']].forEach(([s, k], i) => { card(L, x + 180 + i * 440, y + 640, 360, 150, S.at(k) - 0.4, { lines: [[s, 40, 'PH'], ['?', 50]] }); });
   L.TXT('small counts swing', x + 800, y + 300, 50, { f: 'PH', align: 'center', col: L.INK2 }, S.at('swing') - 0.3, 0.4);
 });
@@ -885,7 +885,7 @@ def(LONG, 'c5c', blk(5, 3), { purpose: 'tip 2: sort before you choose; Mogilner,
   numDot(L, x + 140, y + 140, 2, S.t0 + 0.1, 60); L.TXT('sort before you choose', x + 700, y + 160, 60, { f: 'KB', align: 'center' }, S.at('sort') - 0.3, 0.5);
   tag(L, x + 360, y + 300, '2008 · Mogilner, Rudnick, Iyengar', 38, S.at('eight') - 0.6);
   L.TXT('just adding categories', x + 360, y + 420, 40, { f: 'PH', align: 'center', col: L.INK2 }, S.at('grouping') - 0.3, 0.4); L.TXT('→ more satisfied', x + 360, y + 490, 46, { f: 'KB', align: 'center' }, S.at('satisfied') - 0.3, 0.4);
-  [['comedy', 'comedy'], ['drama', 'drama'], ['short', 'short']].forEach(([s, k], i) => catBox(L, x + 760 + i * 280, y + 340 + (i % 2) * 40, 240, 230, s, S.at(k) - 0.6, 6, 0.04));
+  [['comedy', 'comedy'], ['drama', 'drama'], ['short', 'short']].forEach(([s, k], i) => catBox(L, x + 760 + i * 280, y + 340 + (i % 2) * 40, 240, 230, s, S.at('labels') - 0.4 + i * 0.35, 6, 0.04));
   L.TXT('make your own groups', x + 1060, y + 760, 46, { f: 'KB', align: 'center' }, S.at('own') - 0.4, 0.5);
 });
 def(LONG, 'c5d', blk(5, 4), { purpose: 'tip 3: cut it down, then decide (a shortlist of three); for small choices aim for good enough, not the best (condition 4)', shot: 'pan right; numbered dot 3; a grid of tiles, three get yellow rings and the rest fade grey; "good enough ✓" vs the BEST medal crossed; push on "good enough"', sfx: 'three plucks for the shortlist; a tick' }, (S, L) => {
@@ -954,7 +954,7 @@ const SBW = 900, SBH = 1150, sblk = i => [i * 1050, 0, SBW, SBH];
 const SHORT = {};
 def(SHORT, 's1', sblk(0), { purpose: 'hook in the first second (your moment): 20 minutes of scrolling, nothing picked', shot: 'opens close on the TV grid with the scroll arrows from frame 0; pull back to "you" on the couch with the remote and the 20-min clock', sfx: 'remote clicks from frame 0; a clock tick on "twenty"', noAutoCam: true }, (S, L) => {
   const B = sblk(0), [x, y] = B, c = S.fit(B);
-  S.cam(S.t0, x + 450, y + 330, c.z * 1.6, 0.01); S.cam(S.at('minutes') - 0.2, c.x, c.y, c.z * 1.03, 1.4, 'io');
+  S.cam(S.t0, x + 470, y + 420, c.z * 1.25, 0.01); S.cam(S.at('minutes') - 0.2, c.x, c.y, c.z * 1.03, 1.4, 'io');
   tvGrid(L, x + 90, y + 100, 720, 460, S.t0 - 1.5, { dt: 0.015, play: true });
   scrollMarks(L, x + 830, y + 140, 320, S.t0 - 0.3, 2); scrollMarks(L, x + 830, y + 140, 320, S.at('scrolling') + 0.2, 2);
   couch(L, x + 150, y + 1090, 600, S.t0 - 0.6);
