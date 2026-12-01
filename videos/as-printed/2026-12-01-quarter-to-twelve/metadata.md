@@ -28,7 +28,14 @@ We read ten numbered dispatches in the New-York Tribune, the hour-stamped dispat
 Part of the set "How the News Got Out". Previous: Galveston 1900: How "Several Lives Lost" Became 8,000 https://youtu.be/kg3rDCKYyQc
 
 CHAPTERS
-{{CHAPTERS}}
+0:00 The fourth dispatch
+0:28 A quarter to twelve
+0:42 The first dispatch
+2:11 Ten dispatches
+5:13 The official telegrams
+7:08 Seven twenty-two
+8:50 Signed, Stanton
+9:57 The record
 
 Sources (Library of Congress, Chronicling America, public domain):
 • New-York Daily Tribune, 15 April 1865, p. 4 (LCCN sn83030213)
