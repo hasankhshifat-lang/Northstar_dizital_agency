@@ -1,0 +1,11 @@
+{
+ "width": 1080, "height": 1920, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "cutout", "src": "lincoln_cut.png", "x": 60, "y": 440, "h": 1080, "grade": "mono", "glow": "rgba(255,255,255,0.8)"},
+  {"type": "image", "src": "clip_1145.jpg", "x": 40, "y": 1240, "w": 1000, "rotate": -1.5, "grade": "none", "aspect": 4.621},
+  {"type": "ring", "x": 722, "y": 1410, "rx": 326, "ry": 42, "rotate": -1.5, "width": 10}
+ ],
+ "headline": {"lines": ["Seven hours", "too early"], "accent": ["too early"], "x": 60, "y": 100, "size": 140, "panel": true},
+ "tags": [{"text": "NEW-YORK TRIBUNE · APRIL 1865", "x": 60, "y": 1180, "variant": "date", "size": 30}]
+}

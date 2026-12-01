@@ -1,0 +1,11 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "cutout", "src": "lincoln_cut.png", "x": 610, "y": -10, "h": 900, "grade": "mono", "glow": "rgba(255,255,255,0.8)"},
+  {"type": "image", "src": "clip_1145.jpg", "x": 24, "y": 462, "w": 720, "rotate": -1.2, "grade": "none", "aspect": 4.621},
+  {"type": "ring", "x": 515, "y": 584, "rx": 232, "ry": 32, "rotate": -1.2, "width": 8}
+ ],
+ "headline": {"lines": ["He was", "still alive"], "accent": ["still alive"], "x": 36, "y": 40, "size": 110, "panel": true},
+ "tags": [{"text": "NEW-YORK TRIBUNE · 15 APR 1865", "x": 40, "y": 410, "variant": "date", "size": 22}]
+}

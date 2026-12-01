@@ -1,0 +1,1716 @@
+{
+ "slug": "quarter-to-twelve",
+ "title": "A Quarter to Twelve",
+ "indexTitle": "Lincoln · April 1865",
+ "seed": 31,
+ "items": [
+  {
+   "id": "trib",
+   "kind": "paper",
+   "src": "raw/trib15d.jpg",
+   "label": "NEW-YORK DAILY TRIBUNE · SAT 15 APR 1865 · P. 4",
+   "short": "New-York Daily Tribune, 15 April 1865, p. 4",
+   "catalog": "LCCN sn83030213",
+   "row": "\"expired at a quarter to twelve\""
+  },
+  {
+   "id": "lincoln",
+   "kind": "print",
+   "src": "raw/pic_2018672528.tif",
+   "crop": [
+    450,
+    450,
+    7000,
+    8400
+   ],
+   "horizon": 6500,
+   "nomask": true,
+   "inches": 7,
+   "label": "ABRAHAM LINCOLN · 5 FEB 1865 · ALEXANDER GARDNER",
+   "short": "Abraham Lincoln, 5 February 1865 (Alexander Gardner)",
+   "catalog": "LC-DIG-ppmsca-19469",
+   "credit": "Alexander Gardner"
+  },
+  {
+   "id": "fords",
+   "kind": "print",
+   "src": "raw/pic_2018667098.tif",
+   "crop": [
+    150,
+    200,
+    7400,
+    5900
+   ],
+   "horizon": 5350,
+   "nomask": true,
+   "inches": 7,
+   "label": "FORD'S THEATRE · TENTH STREET · APRIL 1865",
+   "short": "Ford's Theatre, with crepe on the windows, April 1865",
+   "catalog": "LC-DIG-cwpb-04202",
+   "credit": "Civil War glass negative"
+  },
+  {
+   "id": "herald",
+   "kind": "paper",
+   "src": "raw/herald15.jpg",
+   "label": "THE NEW YORK HERALD · SAT 15 APR 1865",
+   "short": "The New York Herald, 15 April 1865",
+   "catalog": "LCCN sn83030313",
+   "row": "\"about 9:30 P.M.\""
+  },
+  {
+   "id": "box",
+   "kind": "print",
+   "src": "raw/pic_2018671198.tif",
+   "crop": [
+    150,
+    200,
+    7200,
+    7300
+   ],
+   "horizon": 0,
+   "nomask": true,
+   "inches": 7,
+   "label": "THE PRESIDENT'S BOX · FORD'S THEATRE · APRIL 1865",
+   "short": "The President's box at Ford's Theatre, April 1865",
+   "catalog": "LC-DIG-cwpb-02961",
+   "credit": "Civil War glass negative"
+  },
+  {
+   "id": "herald16",
+   "kind": "paper",
+   "src": "raw/herald16.jpg",
+   "label": "THE NEW YORK HERALD · SUN 16 APR 1865",
+   "short": "The New York Herald, 16 April 1865",
+   "catalog": "LCCN sn83030313",
+   "row": "\"the telegraph… was interrupted\""
+  },
+  {
+   "id": "wagon",
+   "kind": "print",
+   "src": "raw/pic_2018666639.tif",
+   "crop": [
+    200,
+    250,
+    7300,
+    5900
+   ],
+   "horizon": 3100,
+   "nomask": true,
+   "inches": 7,
+   "label": "U.S. MILITARY TELEGRAPH BATTERY WAGON · PETERSBURG · JUNE 1864",
+   "short": "U.S. Military Telegraph battery wagon, Petersburg, June 1864",
+   "catalog": "LC-DIG-cwpb-04330",
+   "credit": "Civil War glass negative"
+  },
+  {
+   "id": "stanton",
+   "kind": "print",
+   "src": "raw/pic_2017896364.tif",
+   "crop": [
+    400,
+    700,
+    5300,
+    7300
+   ],
+   "horizon": 0,
+   "nomask": true,
+   "inches": 6,
+   "label": "EDWIN M. STANTON · SECRETARY OF WAR",
+   "short": "Edwin M. Stanton, Secretary of War (Brady-Handy)",
+   "catalog": "LC-DIG-cwpbh-00960",
+   "credit": "Brady-Handy Collection"
+  },
+  {
+   "id": "star",
+   "kind": "paper",
+   "src": "raw/star15a.jpg",
+   "label": "EVENING STAR · WASHINGTON · SAT 15 APR 1865",
+   "short": "Evening Star, 15 April 1865, p. 1",
+   "catalog": "LCCN sn83045462",
+   "row": "\"at 10.30 p. m.\""
+  },
+  {
+   "id": "intel",
+   "kind": "paper",
+   "src": "raw/intel15.jpg",
+   "label": "DAILY NATIONAL INTELLIGENCER · WASHINGTON · 15 APR 1865",
+   "short": "Daily National Intelligencer, 15 April 1865, p. 2",
+   "catalog": "LCCN sn83026172",
+   "row": "\"Up to this hour—2 A.M.\""
+  },
+  {
+   "id": "petersen",
+   "kind": "print",
+   "src": "raw/pic_2017648011.tif",
+   "crop": [
+    470,
+    270,
+    2880,
+    2700
+   ],
+   "horizon": 2300,
+   "nomask": true,
+   "inches": 6,
+   "label": "HOUSE IN WHICH LINCOLN DIED · KEYSTONE STEREOGRAPH · c1909",
+   "short": "House in which Lincoln died (Keystone stereograph, c1909)",
+   "catalog": "LC-DIG-stereo-1s05874",
+   "credit": "Keystone View Co., c1909"
+  },
+  {
+   "id": "star2",
+   "kind": "paper",
+   "src": "raw/star15b.jpg",
+   "label": "EVENING STAR · EXTRA · SAT 15 APR 1865 · P. 2",
+   "short": "Evening Star, 15 April 1865, p. 2 (extra)",
+   "catalog": "LCCN sn83045462",
+   "row": "\"7.22—Death.\""
+  },
+  {
+   "id": "gold",
+   "kind": "paper",
+   "src": "raw/gold15.jpg",
+   "label": "GOLD HILL DAILY NEWS · NEVADA · SAT 15 APR 1865",
+   "short": "Gold Hill Daily News (Nevada), 15 April 1865, p. 2",
+   "catalog": "LCCN sn84022046",
+   "row": "\"Contradictory reports\""
+  },
+  {
+   "id": "argus",
+   "kind": "paper",
+   "src": "raw/argus15.jpg",
+   "label": "THE EVENING ARGUS · ROCK ISLAND, ILL. · 15 APR 1865",
+   "short": "The Evening Argus (Rock Island), 15 April 1865, p. 2",
+   "catalog": "LCCN sn84038628",
+   "row": "\"Sec'y Seward died at 9:45\""
+  },
+  {
+   "id": "seward",
+   "kind": "print",
+   "src": "raw/pic_2018666383.tif",
+   "crop": [
+    150,
+    700,
+    4700,
+    7300
+   ],
+   "horizon": 0,
+   "nomask": true,
+   "inches": 6,
+   "label": "WILLIAM H. SEWARD · SECRETARY OF STATE",
+   "short": "William H. Seward, Secretary of State (Brady)",
+   "catalog": "LC-DIG-cwpb-04948",
+   "credit": "Civil War glass negative"
+  },
+  {
+   "id": "reward",
+   "kind": "print",
+   "src": "raw/pic_96521960.tif",
+   "crop": [
+    950,
+    330,
+    3740,
+    5960
+   ],
+   "horizon": 0,
+   "nomask": true,
+   "inches": 6,
+   "label": "WAR DEPARTMENT BROADSIDE · 20 APRIL 1865",
+   "short": "$100,000 reward broadside, War Department, 20 April 1865",
+   "catalog": "LC-USZC4-5341",
+   "credit": "Library of Congress, Rare Book & Special Collections"
+  },
+  {
+   "id": "funeral",
+   "kind": "print",
+   "src": "raw/pic_2018667101.tif",
+   "crop": [
+    100,
+    350,
+    7400,
+    3150
+   ],
+   "horizon": 900,
+   "nomask": true,
+   "inches": 8,
+   "label": "FUNERAL PROCESSION · PENNSYLVANIA AVENUE · 19 APRIL 1865",
+   "short": "Lincoln's funeral procession on Pennsylvania Avenue, 19 April 1865",
+   "catalog": "LC-DIG-cwpb-00593",
+   "credit": "Civil War glass negative"
+  }
+ ],
+ "end": {
+  "sub": "The night Lincoln was shot, as printed, 14–15 April 1865",
+  "credits": [
+   "Library of Congress · Chronicling America",
+   "Library of Congress · Prints & Photographs",
+   "Times: National Park Service, Ford's Theatre",
+   "Narration: VibeVoice · Piano: Salamander Grand (CC BY 3.0)"
+  ]
+ },
+ "films": {
+  "long": {
+   "size": "1920x1080",
+   "shots": [
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       985,
+       918,
+       1425,
+       950
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · 15 APR 1865",
+      "value": "11:45",
+      "unit": "p.m. \"expired\"",
+      "source": "New-York Daily Tribune"
+     },
+     "say": "On Saturday morning, April fifteenth, eighteen sixty five, the New York Tribune told its readers that President Lincoln was dead. The President expired, it said, at a quarter to twelve."
+    },
+    {
+     "type": "table",
+     "item": "trib",
+     "zoom": 0.75,
+     "say": "At a quarter to twelve, Abraham Lincoln was still breathing. He would live seven and a half more hours. And that line sat in a column of ten telegrams, printed in the order they arrived."
+    },
+    {
+     "type": "title",
+     "item": "trib",
+     "title": "A Quarter to Twelve",
+     "sub": "LINCOLN · APRIL 1865 · AS PRINTED",
+     "chapterName": "A quarter to twelve",
+     "say": "Some were right. Some were wrong. One ordered another stopped. So how did the news that Lincoln had been shot travel that night? And how much of what America read the next morning was true?"
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 1",
+     "title": "The first dispatch",
+     "chapterName": "The first dispatch",
+     "item": "fords",
+     "say": "Part one. The first dispatch."
+    },
+    {
+     "type": "photo",
+     "item": "lincoln",
+     "focus": [
+      4050,
+      2700
+     ],
+     "nf": 0.45,
+     "zoom": 1.05,
+     "drift": [
+      0,
+      0.1
+     ],
+     "labels": [
+      {
+       "at": [
+        5300,
+        3700
+       ],
+       "text": "Abraham Lincoln",
+       "sub": "5 February 1865 · Alexander Gardner"
+      }
+     ],
+     "say": "This is Lincoln on February fifth, eighteen sixty five, photographed by Alexander Gardner. Ten weeks later, the war was almost over. Robert E. Lee had surrendered on April ninth."
+    },
+    {
+     "type": "photo",
+     "item": "fords",
+     "focus": [
+      2300,
+      3300
+     ],
+     "nf": 0.4,
+     "drift": [
+      0.15,
+      0
+     ],
+     "labels": [
+      {
+       "at": [
+        2300,
+        2500
+       ],
+       "text": "Ford's Theatre",
+       "sub": "Tenth Street, Washington · April 1865"
+      }
+     ],
+     "say": "Five days later, on Good Friday night, the President and Mrs. Lincoln went to Ford's Theatre, to see a comedy. This photograph was taken that April, with black crepe on the windows. At about a quarter past ten, John Wilkes Booth shot him, in the back of the head."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       980,
+       90,
+       1430,
+       165
+      ],
+      [
+       985,
+       190,
+       1430,
+       268
+      ],
+      [
+       985,
+       300,
+       1430,
+       350
+      ]
+     ],
+     "say": "In New York, the Tribune's headline went up in three lines. Highly important. The President shot. Secretary Seward attacked."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       985,
+       480,
+       1425,
+       512
+      ],
+      [
+       985,
+       513,
+       1425,
+       545
+      ]
+     ],
+     "say": "The first dispatch, to the Associated Press. The President was shot in a theater tonight, and perhaps mortally wounded."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       990,
+       578,
+       1425,
+       610
+      ],
+      [
+       980,
+       612,
+       1425,
+       645
+      ],
+      [
+       980,
+       647,
+       1425,
+       680
+      ],
+      [
+       980,
+       683,
+       1100,
+       710
+      ]
+     ],
+     "say": "And right under it, the second. To editors. Our Washington agent orders the dispatch about the President, stopped. Nothing is said about the truth or falsity of that dispatch."
+    },
+    {
+     "type": "table",
+     "item": "trib",
+     "zoom": 0.8,
+     "ring": [
+      980,
+      612,
+      1425,
+      645
+     ],
+     "say": "Stopped. Nobody told the editors why. Was the first report false? Too early? The Tribune didn't know. So it printed both, and left the question to the reader."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 2",
+     "title": "Ten dispatches",
+     "chapterName": "Ten dispatches",
+     "item": "trib",
+     "say": "Part two. Ten dispatches."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       985,
+       768,
+       1425,
+       800
+      ],
+      [
+       980,
+       802,
+       1425,
+       832
+      ],
+      [
+       980,
+       833,
+       1425,
+       860
+      ]
+     ],
+     "say": "The third, from the Tribune's own correspondent. The President was just shot at Ford's Theater. The ball entered his neck. It is not known whether the wound is mortal."
+    },
+    {
+     "type": "photo",
+     "item": "box",
+     "focus": [
+      2950,
+      4000
+     ],
+     "nf": 0.5,
+     "zoom": 1.1,
+     "drift": [
+      0.1,
+      -0.1
+     ],
+     "labels": [
+      {
+       "at": [
+        3280,
+        4700
+       ],
+       "text": "The President's box",
+       "sub": "Ford's Theatre · photographed April 1865"
+      }
+     ],
+     "say": "This is the President's box, photographed that April, with the flags still on it. The ball had not entered his neck. The Secretary of War's own telegram put it in the back of the head."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       985,
+       918,
+       1425,
+       950
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · 15 APR 1865",
+      "value": "11:45",
+      "unit": "p.m. \"expired\"",
+      "source": "New-York Daily Tribune"
+     },
+     "say": "Then the fourth dispatch. The President expired at a quarter to twelve."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       985,
+       1038,
+       1425,
+       1068
+      ],
+      [
+       980,
+       1070,
+       1425,
+       1097
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · 15 APR 1865",
+      "value": "12:30",
+      "unit": "a.m. \"perhaps mortally\"",
+      "source": "Associated Press"
+     },
+     "say": "And the fifth, timed half past midnight. Forty five minutes after that death, it said: The President was shot in a theater tonight, and is perhaps mortally wounded."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       975,
+       1116,
+       1425,
+       1145
+      ],
+      [
+       975,
+       1146,
+       1425,
+       1175
+      ],
+      [
+       990,
+       1176,
+       1425,
+       1205
+      ],
+      [
+       990,
+       1209,
+       1425,
+       1238
+      ]
+     ],
+     "say": "The President is not expected to live through the night. He was shot at a theater. Secretary Seward was also assassinated. No arteries were cut."
+    },
+    {
+     "type": "read",
+     "item": "herald",
+     "boxes": [
+      [
+       1259,
+       1092,
+       1525,
+       1121
+      ],
+      [
+       1090,
+       1120,
+       1551,
+       1148
+      ],
+      [
+       1077,
+       1148,
+       1351,
+       1173
+      ],
+      [
+       1090,
+       1175,
+       1550,
+       1201
+      ],
+      [
+       1074,
+       1207,
+       1161,
+       1224
+      ]
+     ],
+     "say": "Assassinated. And no arteries were cut. In two lines, a man is both killed and only wounded. The New York Herald printed the same message, with its hour. One a.m. Thirty minutes after, perhaps mortally wounded."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       975,
+       1371,
+       1425,
+       1403
+      ],
+      [
+       975,
+       1405,
+       1425,
+       1435
+      ],
+      [
+       975,
+       1436,
+       1425,
+       1468
+      ],
+      [
+       975,
+       1532,
+       1425,
+       1563
+      ],
+      [
+       975,
+       1565,
+       1425,
+       1597
+      ]
+     ],
+     "say": "The sixth dispatch had an eyewitness. Like a clap of thunder out of a clear sky, spread the announcement that President Lincoln was shot, while sitting in his box at Ford's Theater. At about ten and a half o'clock, in the midst of one of the acts, a pistol shot was heard."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       975,
+       1792,
+       1425,
+       1822
+      ],
+      [
+       975,
+       1825,
+       1425,
+       1855
+      ],
+      [
+       975,
+       1857,
+       1425,
+       1887
+      ]
+     ],
+     "say": "So sudden was the whole thing, that most persons in the theater supposed it a part of the play. It was some minutes before the fearful tragedy was comprehended."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       975,
+       2298,
+       1425,
+       2328
+      ],
+      [
+       975,
+       2330,
+       1425,
+       2360
+      ],
+      [
+       975,
+       2362,
+       1425,
+       2392
+      ]
+     ],
+     "say": "The seventh dispatch put the shot at about ten o'clock. An assassin entered his private box, and shot him in the back of the head."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       975,
+       2490,
+       1425,
+       2520
+      ],
+      [
+       975,
+       2522,
+       1425,
+       2552
+      ]
+     ],
+     "say": "And it carried a name. Laura Keene, the star of the play, claims to have recognized the assassin as the actor, J. Wilkes Booth."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       975,
+       3173,
+       1425,
+       3203
+      ],
+      [
+       975,
+       3204,
+       1425,
+       3234
+      ],
+      [
+       975,
+       3235,
+       1425,
+       3265
+      ]
+     ],
+     "say": "By the eighth dispatch, the correspondent was describing the confusion itself. Ten thousand rumors are afloat, and the most intense and painful excitement pervades the city."
+    },
+    {
+     "type": "read",
+     "item": "herald16",
+     "boxes": [
+      [
+       1532,
+       3119,
+       1983,
+       3144
+      ],
+      [
+       1519,
+       3142,
+       1974,
+       3166
+      ],
+      [
+       1516,
+       3163,
+       1976,
+       3186
+      ],
+      [
+       1520,
+       3186,
+       1982,
+       3205
+      ],
+      [
+       1517,
+       3199,
+       1917,
+       3228
+      ]
+     ],
+     "say": "Part of the reason was the wire. The Herald reported it the next day. The telegraph, at the same time with the attack upon the President and Secretary Seward, was interrupted. Couriers were sent in all directions, until the wires were restored."
+    },
+    {
+     "type": "photo",
+     "item": "wagon",
+     "focus": [
+      3600,
+      3300
+     ],
+     "nf": 0.5,
+     "zoom": 1.05,
+     "drift": [
+      -0.15,
+      0
+     ],
+     "labels": [
+      {
+       "at": [
+        3600,
+        2150
+       ],
+       "text": "U.S. Military Telegraph",
+       "sub": "battery wagon · Petersburg, Virginia · June 1864"
+      }
+     ],
+     "say": "By eighteen sixty five, the telegraph ran the war. This is a United States Military Telegraph wagon, near Petersburg, the year before. And that night, the Secretary of War was in a house across the street from the theater, writing telegrams."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 3",
+     "title": "The official telegrams",
+     "chapterName": "The official telegrams",
+     "item": "stanton",
+     "say": "Part three. The official telegrams."
+    },
+    {
+     "type": "photo",
+     "item": "stanton",
+     "focus": [
+      3080,
+      3100
+     ],
+     "nf": 0.45,
+     "zoom": 1.0,
+     "drift": [
+      0,
+      0.1
+     ],
+     "labels": [
+      {
+       "at": [
+        4150,
+        3000
+       ],
+       "text": "Edwin M. Stanton",
+       "sub": "Secretary of War"
+      }
+     ],
+     "say": "Edwin Stanton, Secretary of War. Through the night, he sent telegrams to General John Dix, in New York. The papers printed them under one heading. The official despatch."
+    },
+    {
+     "type": "read",
+     "item": "herald",
+     "boxes": [
+      [
+       249,
+       2303,
+       558,
+       2330
+      ],
+      [
+       104,
+       2356,
+       580,
+       2386
+      ],
+      [
+       94,
+       2384,
+       583,
+       2411
+      ],
+      [
+       107,
+       2412,
+       580,
+       2440
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · HERALD · 15 APR 1865",
+      "value": "9:30",
+      "unit": "p.m., \"about\"",
+      "source": "E. M. Stanton, 1:30 a.m."
+     },
+     "say": "The first is timed one thirty a.m. This evening, at about nine thirty p.m., at Ford's Theatre, the President, while sitting in his private box with Mrs. Lincoln, Mrs. Harris, and Major Rathburn, was shot by an assassin, who suddenly entered the box, and approached behind the President."
+    },
+    {
+     "type": "read",
+     "item": "star",
+     "boxes": [
+      [
+       1680,
+       887,
+       1962,
+       913
+      ],
+      [
+       1525,
+       906,
+       1960,
+       936
+      ],
+      [
+       1509,
+       939,
+       1890,
+       968
+      ],
+      [
+       1533,
+       965,
+       1984,
+       993
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · EVENING STAR · 15 APR 1865",
+      "value": "10:30",
+      "unit": "p.m.",
+      "source": "E. M. Stanton, same telegram"
+     },
+     "say": "Now the same telegram, as Washington's Evening Star printed it that afternoon. Last evening, at ten thirty p.m., at Ford's Theater. Same message, same sender, one hour apart."
+    },
+    {
+     "type": "table",
+     "item": "star",
+     "zoom": 0.8,
+     "ring": [
+      1533,
+      965,
+      1984,
+      993
+     ],
+     "say": "Nine thirty, in the Herald. Ten thirty, in the Star. About ten, or ten and a half, in the Tribune. The National Park Service puts it at about ten fifteen. That night, even the time was a guess."
+    },
+    {
+     "type": "read",
+     "item": "star",
+     "boxes": [
+      [
+       1705,
+       2042,
+       1928,
+       2070
+      ],
+      [
+       1542,
+       2062,
+       1966,
+       2090
+      ],
+      [
+       1514,
+       2090,
+       1779,
+       2115
+      ],
+      [
+       1529,
+       2114,
+       1987,
+       2144
+      ],
+      [
+       1517,
+       2145,
+       1986,
+       2170
+      ],
+      [
+       1526,
+       2238,
+       1990,
+       2266
+      ],
+      [
+       1510,
+       2260,
+       1990,
+       2287
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · 15 APR 1865",
+      "value": "3:00",
+      "unit": "a.m. \"still breathes\"",
+      "source": "E. M. Stanton to Grant"
+     },
+     "say": "Three a.m., to General Grant. The President still breathes, but is quite insensible. And this: Mr. Seward has rallied, and it is hoped he may live. Remember that line."
+    },
+    {
+     "type": "read",
+     "item": "intel",
+     "boxes": [
+      [
+       431,
+       819,
+       612,
+       845
+      ],
+      [
+       156,
+       848,
+       613,
+       871
+      ],
+      [
+       157,
+       879,
+       523,
+       897
+      ],
+      [
+       177,
+       968,
+       611,
+       991
+      ],
+      [
+       158,
+       999,
+       611,
+       1020
+      ],
+      [
+       157,
+       1029,
+       588,
+       1050
+      ],
+      [
+       159,
+       1056,
+       563,
+       1077
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · 15 APR 1865",
+      "value": "2:00",
+      "unit": "a.m. \"no assurance\"",
+      "source": "National Intelligencer"
+     },
+     "say": "The National Intelligencer, a Washington morning paper, went to press in the middle of it. Up to this hour, two a.m., we have no assurance that the perpetrators of this terrible crime have been arrested. Rumors are so thick and contradictory, that we rely entirely upon our reporters."
+    },
+    {
+     "type": "read",
+     "item": "star",
+     "boxes": [
+      [
+       1690,
+       2631,
+       1964,
+       2658
+      ],
+      [
+       1524,
+       2648,
+       1965,
+       2680
+      ],
+      [
+       1514,
+       2672,
+       1825,
+       2701
+      ],
+      [
+       1531,
+       2694,
+       1988,
+       2722
+      ],
+      [
+       1517,
+       2723,
+       1988,
+       2751
+      ],
+      [
+       1516,
+       2747,
+       1990,
+       2778
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · 15 APR 1865",
+      "value": "4:10",
+      "unit": "a.m. \"sinking\"",
+      "source": "E. M. Stanton to Dix"
+     },
+     "say": "At ten past four in the morning. The President continues insensible, and is sinking. Secretary Seward remains without change."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 4",
+     "title": "Seven twenty-two",
+     "chapterName": "Seven twenty-two",
+     "item": "star2",
+     "say": "Part four. Seven twenty two."
+    },
+    {
+     "type": "photo",
+     "item": "petersen",
+     "focus": [
+      1700,
+      1400
+     ],
+     "nf": 0.45,
+     "drift": [
+      0.15,
+      0
+     ],
+     "labels": [
+      {
+       "at": [
+        1700,
+        1500
+       ],
+       "text": "The house across the street",
+       "sub": "Tenth Street · Keystone stereograph, c1909"
+      }
+     ],
+     "say": "Lincoln had been carried across Tenth Street, to a boarding house owned by William Petersen. This stereograph of it was sold years later, around nineteen oh nine."
+    },
+    {
+     "type": "read",
+     "item": "star2",
+     "boxes": [
+      [
+       60,
+       1341,
+       512,
+       1369
+      ],
+      [
+       46,
+       1374,
+       513,
+       1401
+      ],
+      [
+       45,
+       1404,
+       303,
+       1432
+      ],
+      [
+       68,
+       1433,
+       274,
+       1456
+      ]
+     ],
+     "say": "In that house, a doctor kept minutes, and the Evening Star printed them. The following minutes, taken by Doctor Abbott, show the condition of the President throughout the night. Eleven o'clock. Pulse forty one."
+    },
+    {
+     "type": "read",
+     "item": "star2",
+     "boxes": [
+      [
+       64,
+       1645,
+       323,
+       1673
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · DR. ABBOTT'S MINUTES",
+      "value": "11:45",
+      "unit": "p.m. · pulse 45",
+      "source": "Evening Star, 15 April 1865"
+     },
+     "say": "Eleven forty five. Pulse forty five. Respiration twenty two. That is the minute the Tribune's fourth dispatch said he expired. In the doctor's own minutes, he is breathing."
+    },
+    {
+     "type": "table",
+     "item": "star2",
+     "zoom": 0.8,
+     "ring": [
+      64,
+      1645,
+      323,
+      1673
+     ],
+     "say": "So where did a quarter to twelve come from? The page doesn't say. It went into type, and out into New York, and nothing came in to stop it."
+    },
+    {
+     "type": "read",
+     "item": "star2",
+     "boxes": [
+      [
+       54,
+       2357,
+       468,
+       2386
+      ],
+      [
+       54,
+       2383,
+       461,
+       2423
+      ],
+      [
+       54,
+       2411,
+       185,
+       2435
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · DR. ABBOTT'S MINUTES",
+      "value": "7:22",
+      "unit": "a.m. · death",
+      "source": "Evening Star, 15 April 1865"
+     },
+     "say": "Six thirty. Still failing, and labored breathing. Seven. Symptoms of immediate dissolution. Seven twenty two. Death."
+    },
+    {
+     "type": "read",
+     "item": "gold",
+     "boxes": [
+      [
+       824,
+       584,
+       1116,
+       609
+      ],
+      [
+       816,
+       605,
+       1119,
+       640
+      ],
+      [
+       817,
+       627,
+       1022,
+       653
+      ],
+      [
+       862,
+       647,
+       1083,
+       677
+      ],
+      [
+       966,
+       668,
+       1099,
+       693
+      ]
+     ],
+     "say": "Then Stanton sent the telegram the country was waiting for. Abraham Lincoln died this morning, at twenty two minutes past seven o'clock. This copy was printed that same Saturday, in Gold Hill, Nevada, more than two thousand miles from Washington."
+    },
+    {
+     "type": "read",
+     "item": "gold",
+     "boxes": [
+      [
+       826,
+       412,
+       1118,
+       441
+      ],
+      [
+       813,
+       432,
+       1117,
+       460
+      ],
+      [
+       810,
+       454,
+       1120,
+       484
+      ],
+      [
+       815,
+       476,
+       1115,
+       504
+      ],
+      [
+       816,
+       496,
+       1116,
+       523
+      ],
+      [
+       816,
+       522,
+       993,
+       544
+      ]
+     ],
+     "say": "The same page carried a note from the Associated Press in Chicago. Contradictory reports are in circulation, in regard to Seward's condition. As soon as we get anything reliable, we will inform you."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 5",
+     "title": "Signed, Stanton",
+     "chapterName": "Signed, Stanton",
+     "item": "argus",
+     "say": "Part five. Signed, Stanton."
+    },
+    {
+     "type": "read",
+     "item": "argus",
+     "boxes": [
+      [
+       1195,
+       3251,
+       1446,
+       3275
+      ],
+      [
+       1058,
+       3274,
+       1201,
+       3294
+      ],
+      [
+       1077,
+       3298,
+       1438,
+       3317
+      ],
+      [
+       1057,
+       3319,
+       1273,
+       3337
+      ],
+      [
+       1109,
+       3344,
+       1179,
+       3366
+      ],
+      [
+       1292,
+       3347,
+       1311,
+       3362
+      ],
+      [
+       1317,
+       3348,
+       1433,
+       3367
+      ],
+      [
+       1331,
+       3367,
+       1455,
+       3387
+      ]
+     ],
+     "say": "In Rock Island, Illinois, the Evening Argus printed the death telegram too. Abraham Lincoln died this a.m., at twenty two minutes after seven o'clock. Signed, E. M. Stanton."
+    },
+    {
+     "type": "read",
+     "item": "argus",
+     "boxes": [
+      [
+       1235,
+       3394,
+       1454,
+       3417
+      ],
+      [
+       1076,
+       3418,
+       1412,
+       3440
+      ],
+      [
+       1086,
+       3438,
+       1431,
+       3460
+      ],
+      [
+       1328,
+       3460,
+       1453,
+       3480
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · 15 APR 1865",
+      "value": "9:45",
+      "unit": "a.m. \"Seward died\"",
+      "source": "The Evening Argus"
+     },
+     "say": "And right under it, another telegram, with the same signature. Washington, April fifteenth. Secretary Seward died at nine forty five this a.m. Signed, E. M. Stanton."
+    },
+    {
+     "type": "photo",
+     "item": "seward",
+     "focus": [
+      2800,
+      2700
+     ],
+     "nf": 0.45,
+     "zoom": 1.0,
+     "drift": [
+      0.1,
+      0.05
+     ],
+     "labels": [
+      {
+       "at": [
+        3750,
+        2900
+       ],
+       "text": "William H. Seward",
+       "sub": "Secretary of State"
+      }
+     ],
+     "say": "William Henry Seward, Secretary of State. On Friday night, a man got into his house claiming to bring a prescription, and stabbed him in his sick bed."
+    },
+    {
+     "type": "table",
+     "item": "argus",
+     "zoom": 0.8,
+     "ring": [
+      1076,
+      3418,
+      1412,
+      3440
+     ],
+     "say": "But Seward did not die at nine forty five. Stanton's three a.m. telegram had said he had rallied. William Seward lived seven more years, and died at home in Auburn, New York, in October eighteen seventy two. The page doesn't say who sent that line, or how it got Stanton's name."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 6",
+     "title": "The record",
+     "chapterName": "The record",
+     "item": "trib",
+     "say": "Part six. The record."
+    },
+    {
+     "type": "compare",
+     "a": {
+      "label": "NEW-YORK DAILY TRIBUNE · 15 APR 1865",
+      "quote": "\"The President expired at a quarter to twelve.\"",
+      "value": "11:45",
+      "unit": "p.m., 14 April"
+     },
+     "b": {
+      "label": "THE RECORD · NATIONAL PARK SERVICE",
+      "quote": "died at 7:22 am on April 15, 1865",
+      "value": "7:22",
+      "unit": "a.m., 15 April",
+      "source": "NPS, Ford's Theatre"
+     },
+     "strike": "a",
+     "say": "So, the record. The Tribune printed: expired at a quarter to twelve. The National Park Service, and the doctor's own minutes: Lincoln died at seven twenty two, on the morning of April fifteenth, about nine hours after the shot. The Tribune's death came seven and a half hours early."
+    },
+    {
+     "type": "read",
+     "item": "star",
+     "boxes": [
+      [
+       1511,
+       3389,
+       1982,
+       3414
+      ],
+      [
+       1531,
+       3412,
+       1968,
+       3440
+      ],
+      [
+       1786,
+       3431,
+       1970,
+       3460
+      ],
+      [
+       1527,
+       3456,
+       1982,
+       3483
+      ],
+      [
+       1509,
+       3480,
+       1978,
+       3509
+      ],
+      [
+       1515,
+       3503,
+       1982,
+       3531
+      ],
+      [
+       1509,
+       3527,
+       1987,
+       3556
+      ],
+      [
+       1511,
+       3548,
+       1842,
+       3576
+      ]
+     ],
+     "say": "By Saturday afternoon, the official word had caught up with the rumors, and the hunt had begun. Ten thousand dollars reward, for the murderer of the President, and the assassin of the Secretary of State, and his son."
+    },
+    {
+     "type": "photo",
+     "item": "reward",
+     "focus": [
+      2340,
+      2000
+     ],
+     "nf": 0.5,
+     "zoom": 1.0,
+     "drift": [
+      0,
+      0.15
+     ],
+     "say": "Five days later, the War Department put up a broadside. One hundred thousand dollars. The murderer of our late beloved President, Abraham Lincoln, is still at large."
+    },
+    {
+     "type": "photo",
+     "item": "funeral",
+     "focus": [
+      3700,
+      1800
+     ],
+     "nf": 0.5,
+     "drift": [
+      0.2,
+      0
+     ],
+     "labels": [
+      {
+       "at": [
+        3700,
+        1100
+       ],
+       "text": "Pennsylvania Avenue",
+       "sub": "funeral procession · 19 April 1865"
+      }
+     ],
+     "say": "On April nineteenth, the funeral procession moved down Pennsylvania Avenue. By then, every paper had the same facts. But on Saturday morning, the country had read all of them at once. The true ones and the false ones, in the order they came off the wire."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       985,
+       480,
+       1425,
+       512
+      ],
+      [
+       985,
+       513,
+       1425,
+       545
+      ],
+      [
+       985,
+       918,
+       1425,
+       950
+      ]
+     ],
+     "say": "So how did America learn that Lincoln had been shot? One telegram at a time. Each paper printed each piece as it arrived, and left the readers to work out which ones were true. Here's my question for you. If you had read this column on Saturday morning, which dispatch would you have believed? Tell me in the comments."
+    },
+    {
+     "type": "end",
+     "say": "If you like history read from the original pages, like this video, and subscribe to As Printed. What the papers said, and what the archive says."
+    }
+   ]
+  },
+  "short": {
+   "size": "1080x1920",
+   "shots": [
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       985,
+       918,
+       1425,
+       950
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · 15 APR 1865",
+      "value": "11:45",
+      "unit": "p.m. \"expired\"",
+      "source": "New-York Daily Tribune"
+     },
+     "say": "The President expired, at a quarter to twelve. So said the New York Tribune, in April eighteen sixty five."
+    },
+    {
+     "type": "photo",
+     "item": "lincoln",
+     "focus": [
+      4050,
+      2700
+     ],
+     "nf": 0.5,
+     "zoom": 1.2,
+     "lead": 0.5,
+     "say": "But at a quarter to twelve, Abraham Lincoln was alive."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       985,
+       480,
+       1425,
+       512
+      ],
+      [
+       985,
+       513,
+       1425,
+       545
+      ]
+     ],
+     "lead": 0.4,
+     "say": "The first telegram: perhaps mortally wounded."
+    },
+    {
+     "type": "read",
+     "item": "trib",
+     "boxes": [
+      [
+       990,
+       578,
+       1425,
+       610
+      ],
+      [
+       980,
+       612,
+       1425,
+       645
+      ]
+     ],
+     "lead": 0.4,
+     "say": "The second ordered the first one stopped."
+    },
+    {
+     "type": "read",
+     "item": "star2",
+     "boxes": [
+      [
+       64,
+       1645,
+       323,
+       1673
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · DR. ABBOTT'S MINUTES",
+      "value": "11:45",
+      "unit": "p.m. · pulse 45",
+      "source": "Evening Star"
+     },
+     "lead": 0.4,
+     "say": "The doctor's minutes at eleven forty five: pulse forty five."
+    },
+    {
+     "type": "read",
+     "item": "star2",
+     "boxes": [
+      [
+       54,
+       2411,
+       185,
+       2435
+      ]
+     ],
+     "lead": 0.4,
+     "say": "He died at seven twenty two the next morning."
+    },
+    {
+     "type": "read",
+     "item": "argus",
+     "boxes": [
+      [
+       1076,
+       3418,
+       1412,
+       3440
+      ]
+     ],
+     "card": {
+      "label": "AS PRINTED · 15 APR 1865",
+      "value": "9:45",
+      "unit": "a.m. \"Seward died\"",
+      "source": "The Evening Argus"
+     },
+     "lead": 0.4,
+     "say": "Another paper printed that Seward died at nine forty five. He lived seven more years."
+    },
+    {
+     "type": "compare",
+     "lead": 0.4,
+     "a": {
+      "label": "NEW-YORK TRIBUNE · 15 APR 1865",
+      "quote": "\"…expired at a quarter to twelve.\"",
+      "value": "11:45",
+      "unit": "p.m."
+     },
+     "b": {
+      "label": "THE RECORD",
+      "quote": "died at 7:22 am, April 15",
+      "value": "7:22",
+      "unit": "a.m.",
+      "source": "National Park Service"
+     },
+     "strike": "a",
+     "say": "The papers printed every telegram, true or not. Which would you have believed? A quarter to twelve?"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,9 @@
+DIFF short_000 | The President expired, at a quarter to twelve. So said the New York Tribune, in April eighteen sixty five. → The president expired at a quarter to twelve. So said the New York Tribune in April 1865. 
+OK   short_001 | But at a quarter to twelve, Abraham Lincoln was alive. → But at a quarter to 12, Abraham Lincoln was alive. 
+OK   short_002 | The first telegram: perhaps mortally wounded. → The first telegram, perhaps mortally wounded. 
+OK   short_003 | The second ordered the first one stopped. → The second ordered the first one stopped. 
+DIFF short_004 | The doctor's minutes at eleven forty five: pulse forty five. → The doctor's minutes at 11.45. Pulse 45. 
+DIFF short_005 | He died at seven twenty two the next morning. → He died at 7.22 the next morning. 
+DIFF short_006 | Another paper printed that Seward died at nine forty five. He lived seven more years. → Another paper printed that Seward died at 945. He lived seven more years. 
+OK   short_007 | The papers printed every telegram, true or not. Which would you have believed? A quarter to twelve? → The papers printed every telegram true or not. Which would you have believed? A quarter to twelve. 
+mismatches: 4 (lang=en, model=small.en)
