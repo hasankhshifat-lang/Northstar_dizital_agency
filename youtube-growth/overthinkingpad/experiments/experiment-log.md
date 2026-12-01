@@ -87,3 +87,4 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 - **Status:** planned (weekly audit 2026-11-30). **Needs the owner** (Studio-only action; the API can't set it). If the
   owner prefers to set it on every Short instead, the card becomes a before/after read with the 11-22…11-29 baseline.
 - **Result:** — **Decision:** —
+- **Status 2026-11-30:** long **KiYDifpYBeU** (illusion of transparency, Mon 19:05 ET) = EXP-002 treatment #2 (payoff-first: "If your heart is pounding before you speak... here's what the research actually says. They mostly can't."); Short **HW39Y6pWUtk** (20:08 ET) = EXP-001 control (study-first: "Researchers told nervous speakers one single fact before their speech..."). Confound for EXP-002 controls: repackages applied 2026-11-30 to nbM4DVNyLo8 and qIT6XDMypN8 (title + thumbnail; packaging only, the cold opens are unchanged, but discovery after 11-30 is not comparable to their first week).

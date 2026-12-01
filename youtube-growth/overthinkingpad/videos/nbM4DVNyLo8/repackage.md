@@ -10,5 +10,4 @@
 - New thumbnail concept: subject = the channel character as a judge eyeing a sandwich, clock at 11:59; headline = "NOT HUNGER?" (universal thumbnail skill, score ≥70, channel look)
 - Applies: next Overthinking Pad production run; evening ET (~8–9 PM) preferred; log a "repackage" row in social/youtube-schedule-log.md when done.
 - Recommend YouTube Studio **Test & Compare** (owner, Studio only) with the current and proposed title/thumbnail instead of a straight swap.
-- Status: proposed
-- Status update 2026-11-30 (daily checkpoints): the title now reads the proposed one ("The \"Hungry Judges\" Study Everyone Quotes Has a Big Problem"), first seen in the 2026-11-30 16:49 UTC snapshot (11-29 16:50 UTC still had the old title). No "repackage" row in social/youtube-schedule-log.md and thumbnail change unknown: treat as **applied (unlogged), change 1/3**, next change not before 2026-12-01 ~05:00 UTC and only if the 14d checkpoint still sits in the bottom third. The production run that changed it should add the log row.
+- Status: **done 2026-11-30 ~07:50 UTC** (Overthinking Pad production run; title + thumbnail, change 1/3; logged in social/youtube-schedule-log.md)
