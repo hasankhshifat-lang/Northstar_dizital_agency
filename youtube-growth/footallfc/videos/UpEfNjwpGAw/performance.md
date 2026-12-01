@@ -19,3 +19,7 @@ Append-only checkpoint log (growth.py snapshots).
 5. Evidence: same week, same old style, Zidane (21:00) got 883 views; the difference is the opening image and topic type.
 6. What can change? Open on a character in motion (keeper, ball boy ducking) rather than a diagram; keep diagrams after 3 s.
 7. Test next: EXP-footallfc-002 (first frame) covers this in the new style; no repackage (≤3 rule; effort goes to new videos).
+- 2026-12-01 · 7d (age 184.8 h) · views 13 · engagedViews/views 5/13 = 0.385 · avg % viewed 17.96% · avg duration 10 s · US share 0% · subs gained 0 · public views 18 · data_through 2026-11-26 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - below channel median at 7d (short, n=12): views 13 vs median 129.5; rank 1/12 bottom third; engaged median 47.5
+  - retention (growth.py retention, 7d): no curve returned (too few views); script social/scripts/roberto-carlos-1997-free-kick.md
+  - caveat: the 7d analytics window ends at data_through (API lag), only 1–4 days after publish; partial 7d data, compare with care

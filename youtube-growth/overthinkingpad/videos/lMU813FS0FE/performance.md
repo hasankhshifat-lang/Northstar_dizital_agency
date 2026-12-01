@@ -19,3 +19,7 @@ Append-only checkpoint log (growth.py snapshots).
 6. **What can change:** keep a second viewer-moment beat or a concrete number before naming the study; no study set-up
    before ~10 s.
 7. **Test next:** fold into EXP-001 reading (arm unknown, excluded from the result).
+- 2026-12-01 · 7d (age 183.8 h) · views 74 · engagedViews/views 21/74 = 0.284 · avg % viewed 29.45% · avg duration 14 s · US share 0% · subs gained 0 · public views 181 · data_through 2026-11-27 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - too few videos to compare at 7d (short, n=4)
+  - retention (growth.py retention, 7d): unchanged from 72h (same data_through): biggest drops at 6.5 s (-0.191), 8.0 s (-0.143), 7.5 s (-0.095); no script file in social/scripts/, not mapped
+  - caveat: the 7d analytics window ends at data_through (API lag), only 1–4 days after publish; partial 7d data, compare with care

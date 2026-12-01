@@ -19,3 +19,5 @@ Append-only checkpoint log (growth.py snapshots).
 - 2026-11-24 · 7d (age 182.8 h) · views 70 · engagedViews/views 16/70 = 0.229 · avg % viewed 47.8% · avg duration 26 s · US share 0.0% · subs gained 0 · data_through 2026-11-19 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
   - retention (growth.py retention): same curve as 72h (data_through 2026-11-19): drops 9.5 s, 12.3 s (-0.125), 5.0 s (-0.062); script messi-napkin-contract.md: 5.0 s = scene 2 "smallest boy" (4.9–9.7 s), 9.5/12.3 s = scene 3 diagnosis (9.7–14.1 s).
   - Compare at 7d: too few videos to compare (n=4 Shorts with 7d analytics). Earlier 72h flag (hook/first frame) stands.
+- 2026-12-01 · 14d (age 350.8 h) · views 72 · engagedViews/views 17/72 = 0.236 · avg % viewed 45% · avg duration 25 s · US share 0% · subs gained 0 · public views 148 · data_through 2026-11-26 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - too few videos to compare at 14d (short, n=4)

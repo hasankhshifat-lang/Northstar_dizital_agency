@@ -87,3 +87,7 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 - **Status:** planned (weekly audit 2026-11-30). **Needs the owner** (Studio-only action; the API can't set it). If the
   owner prefers to set it on every Short instead, the card becomes a before/after read with the 11-22…11-29 baseline.
 - **Result:** — **Decision:** —
+
+### 2026-12-01 daily checkpoints (growth.py, own OAuth client)
+- **EXP-overthinkingpad-001:** control 8GYwZB1soxo 14d = 377/638 = 0.591, 59.4% viewed (data to 11-19, same as its 72h/7d); lMU813FS0FE (arm unknown) 7d = 21/74 = 0.284, 29.5% viewed (data to 11-27; drops 6.5–8.0 s, unchanged). Treatment #2 jPbqoPA2ueY 24h: Analytics not in yet (public 160 at ~40 h). Status: running; sample not met (≥3 per arm with comparable checkpoints), no decision.
+- **EXP-overthinkingpad-002:** controls VSaFr4doR0M 14d = 23 views, 17 engaged, 15.9% viewed, 100 s (data to 11-28); BbM54vNDsH8 (arm unrecorded) 7d = 18 views, 112 s, 17.3% (data to 11-25); 6zjwSdC6JgI 24h: Analytics not in yet (public 0 at ~41 h). Treatment KsNL4L1DfmE no new checkpoint. Status: running, unreadable (28-day / ≥100-views-per-arm rule from the 11-30 audit).

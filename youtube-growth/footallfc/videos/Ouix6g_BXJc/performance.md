@@ -21,3 +21,7 @@ Append-only checkpoint log (growth.py snapshots).
 6. What can change? Hold back the payoff (ask "why would the best player in the world do that in his last game?"), show date
    and place as an on-screen tag only.
 7. Test next: EXP-footallfc-002 with the date-line amendment; no repackage proposed (a 5-second-question comment is already up).
+- 2026-12-01 · 7d (age 182.8 h) · views 883 · engagedViews/views 159/883 = 0.18 · avg % viewed 33.45% · avg duration 19 s · US share 0% · subs gained 1 · public views 973 · data_through 2026-11-26 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - at/above channel median at 7d (short, n=12): views 883 vs median 129.5; rank 12/12 ; engaged median 47.5
+  - retention (growth.py retention, 7d): biggest drops at 5.1 s (-0.132), 5.7 s (-0.082), 9.1 s (-0.069). Mapped to social/scripts/zidane-2006-final-red-card.md: 5.1–5.7 s = end of scene 1 (0–6.4 s), right after the hook line pays off "...walked off with a red card" and before scene 2's place card (OLYMPIASTADION · BERLIN · 9 JULY 2006); 9.1 s = inside the scene 2 place/date card. Hypothesis: the hook gives away the ending with no open question, then a static info card
+  - caveat: the 7d analytics window ends at data_through (API lag), only 1–4 days after publish; partial 7d data, compare with care
