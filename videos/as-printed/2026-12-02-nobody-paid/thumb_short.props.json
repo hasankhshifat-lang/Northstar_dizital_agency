@@ -1,0 +1,11 @@
+{
+ "width": 1080, "height": 1920, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "dam_src.jpg", "x": 40, "y": 470, "w": 1000, "rotate": 1.2, "grade": "mono", "aspect": 1.308, "paper": true},
+  {"type": "image", "src": "clip_verdict.jpg", "x": 110, "y": 1150, "w": 860, "rotate": -1.4, "grade": "none", "aspect": 2.119},
+  {"type": "ring", "x": 535, "y": 1388, "rx": 250, "ry": 34, "rotate": -1.4, "width": 10}
+ ],
+ "headline": {"lines": ["Blamed in", "print only"], "accent": ["print only"], "x": 60, "y": 110, "size": 140, "panel": true},
+ "tags": [{"text": "JOHNSTOWN · JULY 1889", "x": 60, "y": 1090, "variant": "date", "size": 30}]
+}

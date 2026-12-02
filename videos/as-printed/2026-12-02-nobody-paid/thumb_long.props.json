@@ -1,0 +1,12 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "dam_src.jpg", "x": 470, "y": 34, "w": 790, "rotate": 1.4, "grade": "mono", "aspect": 1.308, "paper": true},
+  {"type": "image", "src": "clip_verdict.jpg", "x": 28, "y": 430, "w": 600, "rotate": -1.0, "grade": "none", "aspect": 2.119},
+  {"type": "ring", "x": 330, "y": 594, "rx": 178, "ry": 26, "rotate": -1.0, "width": 8},
+  {"type": "arrow", "from": [520, 560], "to": [905, 380], "bend": -0.2, "width": 9}
+ ],
+ "headline": {"lines": ["\"Not bothered", "by it\""], "accent": ["by it\""], "x": 34, "y": 40, "size": 92, "panel": true},
+ "tags": [{"text": "PITTSBURG DISPATCH · 7 JULY 1889", "x": 36, "y": 380, "variant": "date", "size": 22}]
+}
