@@ -29,7 +29,13 @@ We read a club member's own words the morning after ("a sword of Damocles"), two
 Part of the set "Who the Papers Blamed" (1/3). Previous As Printed episode: Lincoln Was Shot. The Tribune Said He Died at 11:45 (1865) https://youtu.be/3FxuIJoSX7U
 
 CHAPTERS
-{{CHAPTERS}}
+0:00 Woken at the window
+0:30 It will go no further
+0:46 A sword of Damocles
+2:22 The owners of the dam
+4:41 A terrible feeling
+6:25 The verdict
+9:04 The record
 
 Sources (Library of Congress, Chronicling America, public domain):
 • Pittsburg Dispatch, 1 June 1889, p. 1; 5 June 1889, p. 4; 15 June 1889, p. 1; 7 July 1889, p. 1 (LCCN sn84024546)

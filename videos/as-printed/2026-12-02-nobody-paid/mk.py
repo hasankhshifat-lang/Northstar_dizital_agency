@@ -105,7 +105,7 @@ long = [
  dict(type="read", item="d0605", boxes=B['bond'], card=EX("C", "Pittsburg Dispatch, 5 June 1889", "$2,000,000", "a bond, said to exist"),
   say="The people around here say, he explained, that when the club built the dam, its members gave a bond of two million dollars, to pay for all damage if it ever broke. If that is so, it will come very handy to a good many people."),
  dict(type="table", item="d0605", zoom=0.8, ring=B['bond'][2],
-  say="It was hearsay, and the paper printed it as hearsay. We found nothing to show that such a bond ever existed. Remember that promise."),
+  say="It was only what people said. We found nothing to show that such a bond ever existed. Remember that promise."),
  # the town below; the papers' own numbers were wrong too (one beat)
  dict(type="photo", item="town", focus=[2400, 1700], nf=0.4, drift=[-0.12, 0], labels=[dict(at=[2400, 1300], text="Johnstown", sub="from Prospect Hill · June 1889")],
   say="Below, nobody yet knew how many were gone. The Evening World put the dead at twelve to fifteen thousand. The photographer who took these pictures printed his own number on every card."),
