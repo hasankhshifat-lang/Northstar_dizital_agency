@@ -18,3 +18,6 @@ Append-only checkpoint log (growth.py snapshots).
 5. **Evidence:** engaged ratio and avg % viewed both below median, so this isn't distribution alone; drops cluster where the hook line ends and the balloon reveal starts. One video: hypothesis only.
 6. **What can change:** put the odd object (paper balloon) in the first frame and first line for strange-weapon topics.
 7. **Test next:** already covered by EXP-firstframe-person-vs-object (this video is in the person arm); don't open a new test.
+- 2026-12-02 · 14d (age 354.8 h) · views 574 · engagedViews/views 270/574 = 0.470 · avg % viewed 57.52% · avg duration 32 s · US share 27.0% · subs gained 0 · public views 574 · data_through 2026-11-20 · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - below channel median at 14d (short, n=18): views 574 vs median 889.5, engaged 270 vs 479.5
+  - hypothesis (growth order topic → packaging → hook → story → satisfaction): not a weakness call: 14d sample is mostly the 11-09…11-16 08:00 ET Shorts with >1k views; 574 is mid-table (eng rank 7/18, not bottom third). Stalled since day 4 (strong start, then a stall: reached its natural Shorts-feed audience).

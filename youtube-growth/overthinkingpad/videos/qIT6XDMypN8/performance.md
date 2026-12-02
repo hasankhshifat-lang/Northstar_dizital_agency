@@ -22,3 +22,7 @@ Append-only checkpoint log (growth.py snapshots).
    proposed repackage (repackage.md) only after the owner confirms impressions > 0 in Studio.
 7. **Test next:** EXP-overthinkingpad-003 (related-video link); owner Studio Reach export (impressions) to split
    discovery from packaging.
+- 2026-12-02 · 7d (age 184.8 h) · views 1 · engagedViews/views 1/1 = 1.000 · avg % viewed 5.21% · avg duration 33 s · US share 0.0% · subs gained 1 · public views 2 · data_through 2026-11-25 · impressions/CTR n/a (not in API) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention (growth.py retention): no curve returned (too few views)
+  - below channel median at 7d (long, n=5): views 1 vs median 18, engaged 1 vs 11
+  - hypothesis (growth order topic → packaging → hook → story → satisfaction): topic/package at channel level (unchanged): 1 view, data only to publish day (data_through 2026-11-25); long-form discovery near zero; recheck at 14d.

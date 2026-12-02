@@ -20,3 +20,7 @@ Append-only checkpoint log (growth.py snapshots).
 5. Evidence: early drop at 1.7 s (first frame/line), weakest reach of the 08:00 slot this week (947 / 188 / 40).
 6. Change: no more Titanic Shorts until mid-December, and never a title already used by a recent competitor (A2 check).
 7. Test next: none on this video (no repackage: 40 views give no signal); bucket rotation rule in the calendar.
+- 2026-12-02 · 7d (age 171.8 h) · views 40 · engagedViews/views 22/40 = 0.550 · avg % viewed 55.68% · avg duration 32 s · US share 0.0% · subs gained 0 · public views 41 · data_through 2026-11-26 · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention (growth.py retention): biggest drops at 1.7 s (-0.136), 5.2 s (-0.136), 13.9 s (-0.091), 29.0 s (-0.091), 3.5 s (-0.091); no script file in social/scripts/ for this video, not mapped (curve unchanged from 72h, data to 11-26)
+  - below channel median at 7d (short, n=22): views 40 vs median 311.0, engaged 22 vs 166.5
+  - hypothesis (growth order topic → packaging → hook → story → satisfaction): topic (unchanged from the 72h diagnosis): third Titanic Short in 17 days; engaged 0.55 is normal, reach is the problem. Repackage proposal already open (repackage.md, owner).

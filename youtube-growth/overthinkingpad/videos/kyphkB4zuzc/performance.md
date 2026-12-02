@@ -14,3 +14,6 @@ Append-only checkpoint log (growth.py snapshots).
   Students tried to get…" (srt cues 5–6, 7.6–10.5 s), i.e. the turn from "you read okay fourteen times" to the study.
 - Why it worked (hypothesis): a universal, concrete moment (the "ok." text) in the first frame; relative retention vs
   similar Shorts is still low (0.22–0.43), so the pivot at ~10 s is the fix to test.
+- 2026-12-02 · 7d (age 183.8 h) · views 142 · engagedViews/views 58/142 = 0.408 · avg % viewed 46.95% · avg duration 24 s · US share 37.3% · subs gained 0 · public views 243 · data_through 2026-11-26 · impressions/CTR n/a (not in API) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention (growth.py retention): biggest drops at 9.9 s (-0.104), 51.5 s (-0.069, end card/loop), 8.3 s, 10.4 s, 6.8 s (-0.052); script social/scripts/2026-11-24-overthinkingpad-text-message.md "Short (0:51)": 7–17 s = [0:07] "Psychologists tested this. Students tried to get sarcastic or serious sentences across..." (turn from the viewer's moment to the study set-up), same 7–10 s turn as the control arm (EXP-overthinkingpad-001)
+  - at/above channel median at 7d (short, n=5): views 142 vs median 74

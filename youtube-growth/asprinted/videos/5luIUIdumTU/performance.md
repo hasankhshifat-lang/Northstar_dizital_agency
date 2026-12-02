@@ -22,3 +22,7 @@ Append-only checkpoint log (growth.py snapshots).
 6. **What can change:** presentation of long videos (EXP-asprinted-003, length) and Short → long links (owner: set the
    Short's related video in Studio).
 7. **Test next:** EXP-asprinted-003 (owner OK needed); owner Test & Compare once impressions exist.
+- 2026-12-02 · 7d (age 184.8 h) · views 3 · engagedViews/views 1/3 = 0.333 · avg % viewed 15.44% · avg duration 105 s · US share 0.0% · subs gained 0 · public views 3 · data_through 2026-11-28 · impressions/CTR n/a (not in API) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention (growth.py retention): no curve returned (too few views)
+  - below channel median at 7d (long, n=6): views 3 vs median 6.0, engaged 1 vs 3.5
+  - hypothesis (growth order topic → packaging → hook → story → satisfaction): topic/package at channel level (unchanged): 3 views at 7d, As Printed long-form discovery is near zero (channel 7d long median 6). AVD 105 s from 3 viewers is not readable.

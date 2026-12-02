@@ -22,3 +22,5 @@ Retention curve: not available yet ("no retention data yet").
 7. **Test next:** EXP-overthinkingpad-001 treatment arm (viewer's-moment first line).
 - 2026-11-25 · 7d (age 183.8 h) · views 7 · engagedViews/views 3/7 = 0.429 · avg % viewed 77.3% · avg duration 37 s · US share 0.0% · subs gained 0 · data_through 2026-11-20 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
   - retention: no data yet (analytics lag or too few views)
+- 2026-12-02 · 14d (age 351.8 h) · views 7 · engagedViews/views 3/7 = 0.429 · avg % viewed 77.26% · avg duration 37 s · US share 0.0% · subs gained 0 · public views 281 · data_through 2026-11-20 · impressions/CTR n/a (not in API) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - too few videos to compare at 14d (short, n=2)

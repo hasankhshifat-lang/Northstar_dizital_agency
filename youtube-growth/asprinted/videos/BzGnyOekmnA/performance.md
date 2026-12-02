@@ -16,3 +16,5 @@ Append-only checkpoint log (growth.py snapshots).
    6. Change: higher-demand topics; cut the spoken date line. 7. Test: EXP-asprinted-002.
 - 2026-11-25 · 7d (age 183.8 h) · views 1 · engagedViews/views 0/1 = 0.0 · avg % viewed 0% · avg duration 0 s · US share 0.0% · subs gained 0 · data_through 2026-11-19 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
   - retention: no data yet (analytics lag or too few views)
+- 2026-12-02 · 14d (age 351.8 h) · views 2 · engagedViews/views 0/2 = 0.000 · avg % viewed 0.00% · avg duration 0 s · US share 0.0% · subs gained 0 · public views 17 · data_through 2026-11-23 · impressions/CTR n/a (not in API) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - too few videos to compare at 14d (short, n=2)

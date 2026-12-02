@@ -20,3 +20,7 @@ Append-only checkpoint log (growth.py snapshots).
 5. Evidence: 13:00 slot, same day the 08:00 Molasses (also a held topic) stalled.
 6. Change: follow the research's hold list; own angle when it returns.
 7. Test next: none on this video; topic-hold rule in the calendar note.
+- 2026-12-02 · 7d (age 190.8 h) · views 72 · engagedViews/views 35/72 = 0.486 · avg % viewed 58.06% · avg duration 27 s · US share 0.0% · subs gained 0 · public views 72 · data_through 2026-11-26 · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention (growth.py retention): biggest drops at 9.6 s (-0.086), 1.0 s, 3.4 s, 14.4 s, 2.4 s (-0.057 each); no script file in social/scripts/, not mapped (unchanged from 72h)
+  - below channel median at 7d (short, n=22): views 72 vs median 311.0, engaged 35 vs 166.5
+  - hypothesis (growth order topic → packaging → hook → story → satisfaction): topic crowding (unchanged): same car/rat-poison angle as 6 competitor Shorts. Repackage proposal open (owner).
