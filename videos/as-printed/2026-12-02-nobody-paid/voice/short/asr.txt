@@ -1,0 +1,8 @@
+OK   short_000 | It casts censure on us. That is all. But it will go no further. → It casts censure on us. That is all, but it will go no further. 
+DIFF short_001 | A club member said that in eighteen eighty nine, the night a jury blamed his club for the Johnstown Flood. Was he right? → A club member said that in 1889, the night a jury blamed his club for the Johnstown flood. Was he right? 
+DIFF short_002 | The club's dam had burst, and two thousand two hundred and nine people died. One paper called the dam solid stone. → The club's dam had burst and 2,209 people died, one paper called The Dam Solid Stone. 
+OK   short_003 | Another called it a dam of dirt, and asked if the owners would be held responsible. → Another called it a dam of dirt and asked if the owners would be held responsible. 
+OK   short_004 | In July, a coroner's jury answered. We hold that the owners are responsible. → In July, a coroner's jury answered. We hold that the owners are responsible. 
+OK   short_005 | The club's agent replied: the verdict does not amount to much. → The club's agent replied, the verdict does not amount to much. 
+OK   short_006 | The National Park Service says the club was never held legally responsible. So he was right. It went no further. Except in print. → The National Park Service says the club was never held legally responsible, so he was right. It went no further, except in print. 
+mismatches: 2 (lang=en, model=small.en)

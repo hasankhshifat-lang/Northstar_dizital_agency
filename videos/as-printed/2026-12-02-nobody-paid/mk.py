@@ -68,14 +68,14 @@ long = [
   say="His club owned the dam above Johnstown, Pennsylvania. Five weeks earlier, that dam had burst. The official list would later count two thousand two hundred and nine dead."),
  # title: the question, no answer
  dict(type="title", item="d0707", title="It Will Go No Further", sub="JOHNSTOWN · 1889 · AS PRINTED", chapterName="It will go no further",
-  say="Within a week, the papers had named the owners of the dam. Within six weeks, a jury called them responsible. So was Irwin right? Did blame in print ever become blame in court?"),
+  say="Within a week, the papers had printed the names of the dam's owners. Within six weeks, a jury called them responsible. So was Irwin right? Did blame in print ever become blame in court?"),
  dict(type="chapter", kicker="PART 1", title="A sword of Damocles", chapterName="A sword of Damocles", item="valley", say="Part one. A sword of Damocles."),
  # the place: a narrow valley below a lake
  dict(type="photo", item="valley", focus=[2700, 1900], nf=0.4, drift=[0.15, -0.05], labels=[dict(at=[2900, 1350], text="The Conemaugh Valley", sub="looking upstream · June 1889 · Histed, Pittsburgh")],
   say="Johnstown was a steel town in a narrow valley, where two rivers meet. Up the valley, in the hills, an old canal reservoir had become a private lake, held back by an old dam."),
  # the first night: a member's own words (EXHIBIT A)
  dict(type="read", item="d0601", boxes=B['lhead'],
-  say="On the first of June, the morning after the flood, the Pittsburg Dispatch ran a column headed: Knowing its terrors. A reporter had found James V. Long, a member of the club that owned the lake."),
+  say="On the first of June, the morning after the flood, the Pittsburg Dispatch ran a column headed: Knowing its terrors. A reporter had found James Long, a member of the club that owned the lake."),
  dict(type="read", item="d0601", boxes=B['long'], card=EX("A", "Pittsburg Dispatch, 1 June 1889", "Damocles", "a member, on the dam"),
   say="Long was not surprised. It is not unexpected to me, he said, nor to many members of the South Fork Fishing Club. It has always been a sword of Damocles. Time and again the dam has been examined, and every time it was pronounced safe. But no one knew when it would break."),
  # who the members were
@@ -105,7 +105,7 @@ long = [
  dict(type="read", item="d0605", boxes=B['bond'], card=EX("C", "Pittsburg Dispatch, 5 June 1889", "$2,000,000", "a bond, said to exist"),
   say="The people around here say, he explained, that when the club built the dam, its members gave a bond of two million dollars, to pay for all damage if it ever broke. If that is so, it will come very handy to a good many people."),
  dict(type="table", item="d0605", zoom=0.8, ring=B['bond'][2],
-  say="The paper printed it as hearsay. We found nothing to show that such a bond ever existed. Hold on to that promise."),
+  say="It was hearsay, and the paper printed it as hearsay. We found nothing to show that such a bond ever existed. Remember that promise."),
  # the town below; the papers' own numbers were wrong too (one beat)
  dict(type="photo", item="town", focus=[2400, 1700], nf=0.4, drift=[-0.12, 0], labels=[dict(at=[2400, 1300], text="Johnstown", sub="from Prospect Hill · June 1889")],
   say="Below, nobody yet knew how many were gone. The Evening World put the dead at twelve to fifteen thousand. The photographer who took these pictures printed his own number on every card."),
@@ -121,7 +121,7 @@ long = [
   say="Those who had always stood as members, the paper said, now declare that it is a thing of the past, and no one will admit his membership. The cottages stood empty. Their owners were waiting for legal action."),
  # EXHIBIT D: the first coroner
  dict(type="read", item="w0608", boxes=B['hammer'], card=EX("D", "The Evening World, 8 June 1889", "Coroner", "Westmoreland County"),
-  say="And a first verdict was on its way. Coroner Hammer of Westmoreland County had taken his jury to the dam. The verdict, the paper said, would throw the burden of blame on the club, because of gross, if not criminal, negligence, and carelessness in making repairs."),
+  say="And a first verdict was on its way. The coroner of Westmoreland County, a man named Hammer, had taken his jury to the dam. The verdict, the paper said, would throw the burden of blame on the club, because of gross, if not criminal, negligence, and carelessness in making repairs."),
  # plant the railroad (pays off in Part 5)
  dict(type="read", item="w0608", boxes=B['prr'],
   say="It also raised a second question. Should the Pennsylvania Railroad, which had once owned the old dam, be held jointly responsible? Remember that railroad."),
@@ -170,16 +170,16 @@ long = [
   say="And the railroad? According to the Park Service, the only successful cases from the Johnstown Flood were against the Pennsylvania Railroad Company. It lost two cases, over the loss of property."),
  # payoff of the bond and why the record is thin
  dict(type="photo", item="mills", focus=[2600, 2300], nf=0.45, drift=[-0.1, 0], labels=[dict(at=[2600, 1300], text="Cambria Iron mills", sub="from the stone bridge · June 1889")],
-  say="And the two million dollar bond? Nothing in the record shows it ever paid anyone. The club's own papers may be gone too. The Park Service says many may have been thrown out in nineteen seventeen."),
+  say="As for the bond of two million dollars, nothing in the record shows it ever paid anyone. The club's own papers may be gone too. The Park Service says many may have been thrown out in nineteen seventeen."),
  # what the dam really showed: the record vs both papers
  dict(type="photo", item="dam", focus=[2600, 2700], nf=0.5, zoom=1.15, drift=[-0.1, 0.05],
   say="What the Park Service does describe is the dam. The club patched an old break poorly, never replaced the drain pipes at its base, lowered its top, and put fish screens over the spillway. On May thirty first, those screens clogged, and the water went over the top."),
  dict(type="photo", item="camp", focus=[2600, 1900], nf=0.4, drift=[0.1, 0], labels=[dict(at=[2600, 1400], text="Camp of the relief corps", sub="Johnstown · June 1889")],
-  say="So the papers named the right dam, and a coroner's jury agreed with them. What no newspaper could do was turn a verdict in print into a judgment in court."),
+  say="So the papers blamed the right dam, and a coroner's jury agreed. What no newspaper could do was turn a verdict in print into a judgment in court."),
  # ENDING: the answer to the opening, the question, one like/subscribe line
  dict(type="read", item="d0707", boxes=B['irwin'],
   say="On that July night, Irwin said the verdict would go no further. In court, he was right. In print, it never went away. If you had sat on that jury, what would you have wanted to happen next? Tell me in the comments."),
- dict(type="end", say="If you like history read from the original pages, like this video, and subscribe to As Printed. What the papers said, and what the archive says."),
+ dict(type="end", say="If you like history read from the original pages, like this video and subscribe to As Printed."),
 ]
 short = [
  # 0-1 s: the printed line, mid-action

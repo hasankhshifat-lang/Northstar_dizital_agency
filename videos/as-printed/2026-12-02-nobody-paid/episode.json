@@ -251,7 +251,7 @@
      "title": "It Will Go No Further",
      "sub": "JOHNSTOWN · 1889 · AS PRINTED",
      "chapterName": "It will go no further",
-     "say": "Within a week, the papers had named the owners of the dam. Within six weeks, a jury called them responsible. So was Irwin right? Did blame in print ever become blame in court?"
+     "say": "Within a week, the papers had printed the names of the dam's owners. Within six weeks, a jury called them responsible. So was Irwin right? Did blame in print ever become blame in court?"
     },
     {
      "type": "chapter",
@@ -326,7 +326,7 @@
        1156
       ]
      ],
-     "say": "On the first of June, the morning after the flood, the Pittsburg Dispatch ran a column headed: Knowing its terrors. A reporter had found James V. Long, a member of the club that owned the lake."
+     "say": "On the first of June, the morning after the flood, the Pittsburg Dispatch ran a column headed: Knowing its terrors. A reporter had found James Long, a member of the club that owned the lake."
     },
     {
      "type": "read",
@@ -727,7 +727,7 @@
       2142,
       1665
      ],
-     "say": "The paper printed it as hearsay. We found nothing to show that such a bond ever existed. Hold on to that promise."
+     "say": "It was hearsay, and the paper printed it as hearsay. We found nothing to show that such a bond ever existed. Remember that promise."
     },
     {
      "type": "photo",
@@ -1028,7 +1028,7 @@
       "unit": "Westmoreland County",
       "source": "The Evening World, 8 June 1889"
      },
-     "say": "And a first verdict was on its way. Coroner Hammer of Westmoreland County had taken his jury to the dam. The verdict, the paper said, would throw the burden of blame on the club, because of gross, if not criminal, negligence, and carelessness in making repairs."
+     "say": "And a first verdict was on its way. The coroner of Westmoreland County, a man named Hammer, had taken his jury to the dam. The verdict, the paper said, would throw the burden of blame on the club, because of gross, if not criminal, negligence, and carelessness in making repairs."
     },
     {
      "type": "read",
@@ -1862,7 +1862,7 @@
        "sub": "from the stone bridge · June 1889"
       }
      ],
-     "say": "And the two million dollar bond? Nothing in the record shows it ever paid anyone. The club's own papers may be gone too. The Park Service says many may have been thrown out in nineteen seventeen."
+     "say": "As for the bond of two million dollars, nothing in the record shows it ever paid anyone. The club's own papers may be gone too. The Park Service says many may have been thrown out in nineteen seventeen."
     },
     {
      "type": "photo",
@@ -1901,7 +1901,7 @@
        "sub": "Johnstown · June 1889"
       }
      ],
-     "say": "So the papers named the right dam, and a coroner's jury agreed with them. What no newspaper could do was turn a verdict in print into a judgment in court."
+     "say": "So the papers blamed the right dam, and a coroner's jury agreed. What no newspaper could do was turn a verdict in print into a judgment in court."
     },
     {
      "type": "read",
@@ -1924,7 +1924,7 @@
     },
     {
      "type": "end",
-     "say": "If you like history read from the original pages, like this video, and subscribe to As Printed. What the papers said, and what the archive says."
+     "say": "If you like history read from the original pages, like this video and subscribe to As Printed."
     }
    ]
   },
