@@ -169,7 +169,7 @@ long = [
  dict(type="read", item="w0608", boxes=B['prr'],
   say="And the railroad? According to the Park Service, the only successful cases from the Johnstown Flood were against the Pennsylvania Railroad Company. It lost two cases, over the loss of property."),
  # payoff of the bond and why the record is thin
- dict(type="photo", item="mills", focus=[2600, 2300], nf=0.45, drift=[-0.1, 0], labels=[dict(at=[2600, 1300], text="Cambria Iron mills", sub="from the stone bridge · June 1889")],
+ dict(type="photo", item="mills", focus=[2600, 2300], nf=0.45, drift=[-0.1, 0], labels=[dict(at=[2300, 2700], text="Cambria Iron mills", sub="from the stone bridge · June 1889")],
   say="As for the bond of two million dollars, nothing in the record shows it ever paid anyone. The club's own papers may be gone too. The Park Service says many may have been thrown out in nineteen seventeen."),
  # what the dam really showed: the record vs both papers
  dict(type="photo", item="dam", focus=[2600, 2700], nf=0.5, zoom=1.15, drift=[-0.1, 0.05],
