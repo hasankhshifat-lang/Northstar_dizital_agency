@@ -21,7 +21,7 @@ Short title: **A Jury Blamed the Johnstown Club. It Said the Verdict Meant Nothi
 Johnstown Flood 1889: A Jury Blamed the Club. The Courts Didn't
 
 ## Long description
-After the Johnstown Flood of 31 May 1889, the newspapers named the owners of the dam, and a coroner's jury found the members of the South Fork Fishing and Hunting Club responsible. The club said the verdict "does not amount to much." The courts never held it legally responsible.
+After the Johnstown Flood of 31 May 1889, the newspapers named the owners of the dam, and a coroner's jury found the members of the South Fork Fishing and Hunting Club responsible. The club's purchasing agent said the verdict "does not amount to much." The courts never held it legally responsible.
 What the papers printed about the Johnstown Flood dam and the club that owned it, June–July 1889, against the record.
 
 We read a club member's own words the morning after ("a sword of Damocles"), two papers describing the same dam as "solid stone masonry" and "a dam of dirt", the list of members printed under "Will they be held responsible?", a rumoured $2,000,000 bond, two coroners, the engineers' "awful responsibility", and the verdict of 6 July 1889 — then the club's answer, printed the same night ("it will go no further"). The record: the National Park Service, Johnstown Flood National Memorial.
