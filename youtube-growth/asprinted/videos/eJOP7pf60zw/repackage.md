@@ -12,3 +12,4 @@
 - Applies: next As Printed production run; evening ET (~8–9 PM) preferred; log a "repackage" row in social/youtube-schedule-log.md when done.
 - Recommend YouTube Studio **Test & Compare** (owner, Studio only) with the current and proposed title/thumbnail instead of a straight swap.
 - Status: **proposed**
+- 2026-12-02 (As Printed daily run): **deferred** — the new thumbnail needs the LoC Broad Street photo (LC-USZ62-57370), and www.loc.gov answered HTTP 403 to every request from this session after the episode research (rate limit); no honest new subject was available locally, and the rule is one title + thumbnail change together. Still proposed for the next run.
