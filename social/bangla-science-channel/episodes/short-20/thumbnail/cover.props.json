@@ -1,0 +1,16 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "style": "toon",
+ "background": { "src": "bg_figma.png", "crop": [0.0, 0.05, 1.0, 0.9], "grade": "none", "blur": 0, "darken": 0.0, "side": "top" },
+ "layers": [
+  { "type": "cutout", "src": "ice.png", "x": 400, "y": 560, "h": 1000, "outline": "#fff" },
+  { "type": "cutout", "src": "bithi.png", "x": -20, "y": 600, "h": 880, "outline": "#fff" }
+ ],
+ "headline": { "lines": ["বরফে কি", "বেলুন ভরা?!"], "accent": ["বেলুন ভরা?!"], "align": "center", "x": 0, "y": 110, "size": 140 },
+ "tags": [
+  { "text": "চাপ দিলেও ভেসে ওঠে!", "x": 430, "y": 1150, "variant": "date", "size": 52, "rotate": -4 },
+  { "text": "সাইন্টিফিক বিথী", "x": 760, "y": 1530, "variant": "label", "size": 44 }
+ ],
+ "guides": false
+}
