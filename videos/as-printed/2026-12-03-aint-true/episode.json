@@ -1,0 +1,1886 @@
+{
+ "slug": "aint-true",
+ "title": "It Ain't True, Is It, Joe?",
+ "indexTitle": "The Black Sox · 1920",
+ "seed": 41,
+ "items": [
+  {
+   "id": "gf",
+   "kind": "paper",
+   "src": "raw/gf0929.jpg",
+   "label": "GREAT FALLS DAILY TRIBUNE · MONTANA · WED 29 SEPT 1920 · P. 1",
+   "short": "Great Falls Daily Tribune, 29 Sept 1920, p. 1",
+   "catalog": "LCCN sn84024808",
+   "row": "\"It ain't true, is it, Joe?\""
+  },
+  {
+   "id": "j13",
+   "kind": "print",
+   "src": "raw/pic_2016884164.tif",
+   "crop": [
+    100,
+    100,
+    4980,
+    3560
+   ],
+   "horizon": 2000,
+   "nomask": true,
+   "inches": 8,
+   "label": "JOE JACKSON · CLEVELAND · 1913 · HARRIS & EWING",
+   "short": "\"Shoeless\" Joe Jackson, Cleveland AL, 1913 (Harris & Ewing)",
+   "catalog": "LC-DIG-hec-02792",
+   "credit": "Harris & Ewing"
+  },
+  {
+   "id": "com",
+   "kind": "print",
+   "src": "raw/pic_2014695361.tif",
+   "crop": [
+    760,
+    220,
+    4800,
+    6900
+   ],
+   "horizon": 4300,
+   "nomask": true,
+   "inches": 7,
+   "label": "CHARLES COMISKEY · OWNER, CHICAGO AL · 1914 · BAIN",
+   "short": "Charles Comiskey, owner, Chicago AL, 1914 (Bain News Service)",
+   "catalog": "LC-DIG-ggbain-15387",
+   "credit": "Bain News Service"
+  },
+  {
+   "id": "ew19",
+   "kind": "paper",
+   "src": "raw/ew1215.jpg",
+   "label": "THE EVENING WORLD · NEW YORK · MON 15 DEC 1919 · P. 3",
+   "short": "The Evening World (New York), 15 Dec 1919, p. 3",
+   "catalog": "LCCN sn83030193",
+   "row": "\"being run for gamblers?\""
+  },
+  {
+   "id": "coin",
+   "kind": "print",
+   "src": "raw/pic_2016852884.tif",
+   "crop": [
+    150,
+    320,
+    6880,
+    5200
+   ],
+   "horizon": 2500,
+   "nomask": true,
+   "inches": 8,
+   "label": "TOSSING FOR THE OPENING OF THE 1919 WORLD SERIES · NATIONAL PHOTO CO.",
+   "short": "Louis Comiskey tossing a coin to decide the opening of the World Series, 1919 (National Photo Co.)",
+   "catalog": "LC-DIG-npcc-33394",
+   "credit": "National Photo Company"
+  },
+  {
+   "id": "cic",
+   "kind": "negative",
+   "src": "raw/pic_2014705563.tif",
+   "crop": [
+    90,
+    130,
+    3300,
+    4800
+   ],
+   "horizon": 1900,
+   "nomask": true,
+   "inches": 7,
+   "label": "EDDIE CICOTTE · CHICAGO AL · 1917 · BAIN",
+   "short": "Eddie Cicotte, Chicago AL, 1917 (Bain News Service)",
+   "catalog": "LC-DIG-ggbain-25381",
+   "credit": "Bain News Service"
+  },
+  {
+   "id": "j20",
+   "kind": "negative",
+   "src": "raw/pic_2014711114.tif",
+   "crop": [
+    90,
+    260,
+    3290,
+    4800
+   ],
+   "horizon": 2000,
+   "nomask": true,
+   "inches": 7,
+   "label": "SHOELESS JOE JACKSON · CHICAGO AL · 1920 · BAIN",
+   "short": "Shoeless Joe Jackson, Chicago AL, 1920 (Bain News Service)",
+   "catalog": "LC-DIG-ggbain-30958",
+   "credit": "Bain News Service"
+  },
+  {
+   "id": "bt",
+   "kind": "paper",
+   "src": "raw/bt0929.jpg",
+   "label": "THE BRIDGEPORT TIMES · CONN. · WED 29 SEPT 1920 · P. 10",
+   "short": "The Bridgeport Times and Evening Farmer, 29 Sept 1920, p. 10",
+   "catalog": "LCCN sn92051227",
+   "row": "\"It isn't true, is it, Joe?\""
+  },
+  {
+   "id": "fans",
+   "kind": "print",
+   "src": "raw/pic_2001704385.tif",
+   "crop": [
+    1260,
+    1120,
+    6850,
+    5900
+   ],
+   "horizon": 3300,
+   "nomask": true,
+   "inches": 8,
+   "label": "BASEBALL FANS · CHICAGO DAY AT WHITE SOX PARK · c. 1910–13",
+   "short": "Baseball Fans, Chicago Day at White Sox Park, c. 1910–1913 (Bain Collection)",
+   "catalog": "LC-DIG-ppmsca-53869",
+   "credit": "Bain Collection"
+  },
+  {
+   "id": "ew",
+   "kind": "paper",
+   "src": "raw/ew0930.jpg",
+   "label": "THE EVENING WORLD · NEW YORK · THU 30 SEPT 1920 · P. 2",
+   "short": "The Evening World (New York), 30 Sept 1920, p. 2 (Hugh S. Fullerton)",
+   "catalog": "LCCN sn83030193",
+   "row": "\"It ain't so, Joe, is it?\""
+  },
+  {
+   "id": "nyh",
+   "kind": "paper",
+   "src": "raw/nyh1001.jpg",
+   "label": "THE NEW YORK HERALD · FRI 1 OCT 1920 · P. 10 · EDITORIAL",
+   "short": "The New York Herald, 1 Oct 1920, p. 10 (editorial)",
+   "catalog": "LCCN sn83045774",
+   "row": "Spartacus, Hercules, Richard"
+  },
+  {
+   "id": "cd",
+   "kind": "paper",
+   "src": "raw/cd1006.jpg",
+   "label": "THE COLUMBUS DISPATCH · MISSISSIPPI · WED 6 OCT 1920 · P. 4",
+   "short": "The Columbus Dispatch (Columbus, Miss.), 6 Oct 1920, p. 4",
+   "catalog": "LCCN sn87065031",
+   "row": "\"Joe, tell us it ain't so.\""
+  },
+  {
+   "id": "ew21",
+   "kind": "paper",
+   "src": "raw/ew0803.jpg",
+   "label": "THE EVENING WORLD · NEW YORK · WED 3 AUG 1921 · P. 1",
+   "short": "The Evening World (New York), 3 Aug 1921, p. 1",
+   "catalog": "LCCN sn83030193",
+   "row": "\"Regardless of the verdict\""
+  },
+  {
+   "id": "landis",
+   "kind": "print",
+   "src": "raw/pic_2016837552.tif",
+   "crop": [
+    120,
+    520,
+    4150,
+    4900
+   ],
+   "horizon": 2400,
+   "nomask": true,
+   "inches": 7,
+   "label": "JUDGE KENESAW MOUNTAIN LANDIS · 2 MAY 1924 · NATIONAL PHOTO CO.",
+   "short": "Judge Landis, 2 May 1924 (National Photo Company)",
+   "catalog": "LC-DIG-npcc-11282",
+   "credit": "National Photo Company"
+  }
+ ],
+ "end": {
+  "sub": "Five versions of one sentence, Chicago 1920",
+  "credits": [
+   "Library of Congress · Chronicling America",
+   "Library of Congress · Prints & Photographs (Bain, Harris & Ewing, National Photo Co.)",
+   "Record: Jackson to Furman Bisher, Sport, 1949 (via SABR)",
+   "Narration: VibeVoice · Piano: Salamander Grand (CC BY 3.0)"
+  ]
+ },
+ "films": {
+  "long": {
+   "size": "1920x1080",
+   "shots": [
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2096,
+       1929,
+       2332,
+       1944
+      ],
+      [
+       2096,
+       1946,
+       2402,
+       1960
+      ]
+     ],
+     "say": "It ain't true, is it, Joe? Yes, kid, I'm afraid it is. That is how a newspaper in Montana printed it, the morning after a boy stopped Shoeless Joe Jackson outside a Chicago courthouse."
+    },
+    {
+     "type": "table",
+     "item": "gf",
+     "zoom": 0.75,
+     "ring": [
+      2076,
+      1912,
+      2177,
+      1925
+     ],
+     "say": "You probably know the line differently. Say it ain't so, Joe. It is the most famous sentence in baseball. But that is not what this page says. And it is not what the next four papers said either."
+    },
+    {
+     "type": "title",
+     "item": "gf",
+     "title": "It Ain't True, Is It, Joe?",
+     "sub": "THE BLACK SOX · 1920 · AS PRINTED",
+     "chapterName": "It ain't true, is it, Joe?",
+     "say": "In nine days, the boy's question was printed five different ways. So what did he really say? Did anyone say anything at all? And why did one of the reporters admit, in the same column, that a good story can outlive the truth?"
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 1",
+     "title": "The idol",
+     "chapterName": "The idol",
+     "item": "j13",
+     "say": "Part one. The idol."
+    },
+    {
+     "type": "photo",
+     "item": "j13",
+     "focus": [
+      2900,
+      1250
+     ],
+     "nf": 0.45,
+     "drift": [
+      0.1,
+      -0.04
+     ],
+     "labels": [
+      {
+       "at": [
+        2950,
+        600
+       ],
+       "text": "Joe Jackson",
+       "sub": "Cleveland · 1913 · Harris & Ewing"
+      }
+     ],
+     "say": "Joe Jackson grew up in a mill town in South Carolina. He went to work in a mill at six or seven, and he never learned to read or write much. But he could hit. His lifetime average, three fifty six, is among the highest ever."
+    },
+    {
+     "type": "photo",
+     "item": "com",
+     "focus": [
+      2600,
+      1400
+     ],
+     "nf": 0.4,
+     "drift": [
+      0,
+      0.08
+     ],
+     "labels": [
+      {
+       "at": [
+        2600,
+        700
+       ],
+       "text": "Charles Comiskey",
+       "sub": "owner of the White Sox · 1914 · Bain"
+      }
+     ],
+     "say": "By nineteen nineteen he played for the Chicago White Sox, owned by Charles Comiskey. That October, the White Sox played Cincinnati in the World Series, and lost, five games to three."
+    },
+    {
+     "type": "photo",
+     "item": "coin",
+     "focus": [
+      3700,
+      2400
+     ],
+     "nf": 0.4,
+     "drift": [
+      -0.1,
+      0
+     ],
+     "labels": [
+      {
+       "at": [
+        3300,
+        1300
+       ],
+       "text": "The coin toss",
+       "sub": "deciding where the 1919 Series opens · National Photo Co."
+      }
+     ],
+     "say": "Here, the owner's son tosses the coin that decided where that Series would open. After the last game, a rumor spread that it had not been played straight."
+    },
+    {
+     "type": "read",
+     "item": "ew19",
+     "boxes": [
+      [
+       98,
+       98,
+       610,
+       176
+      ],
+      [
+       110,
+       196,
+       672,
+       284
+      ],
+      [
+       126,
+       292,
+       710,
+       372
+      ]
+     ],
+     "say": "In December nineteen nineteen, the New York Evening World put the whisper in print. Is big league baseball being run for gamblers, with players in the deal?"
+    },
+    {
+     "type": "read",
+     "item": "ew19",
+     "boxes": [
+      [
+       139,
+       1905,
+       720,
+       1920
+      ],
+      [
+       106,
+       1926,
+       720,
+       1940
+      ],
+      [
+       107,
+       1945,
+       713,
+       1962
+      ],
+      [
+       107,
+       1967,
+       705,
+       1980
+      ],
+      [
+       107,
+       1985,
+       713,
+       2000
+      ],
+      [
+       107,
+       2005,
+       713,
+       2020
+      ],
+      [
+       107,
+       2027,
+       178,
+       2040
+      ]
+     ],
+     "say": "The writer was Hugh Fullerton, a famous baseball reporter. Seven White Sox players, it was charged, had conspired with gamblers to throw the series. I have steadfastly refused to believe this possible, he wrote. Remember his name."
+    },
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2075,
+       968,
+       2751,
+       1019
+      ],
+      [
+       2127,
+       1031,
+       2798,
+       1080
+      ],
+      [
+       2186,
+       1094,
+       2825,
+       1143
+      ],
+      [
+       2072,
+       1172,
+       2824,
+       1211
+      ],
+      [
+       2109,
+       1212,
+       2820,
+       1248
+      ],
+      [
+       2107,
+       1252,
+       2822,
+       1286
+      ],
+      [
+       2108,
+       1290,
+       2636,
+       1327
+      ]
+     ],
+     "say": "On September twenty eighth, nineteen twenty, a Cook County grand jury indicted eight White Sox players. In Montana, the Great Falls Daily Tribune led with it the next morning. Confessions obtained from Cicotte, and Jackson."
+    },
+    {
+     "type": "photo",
+     "item": "cic",
+     "focus": [
+      1800,
+      1300
+     ],
+     "nf": 0.45,
+     "drift": [
+      0.06,
+      0.05
+     ],
+     "labels": [
+      {
+       "at": [
+        1800,
+        600
+       ],
+       "text": "Eddie Cicotte",
+       "sub": "pitcher · Chicago · 1917 · Bain"
+      }
+     ],
+     "say": "Eddie Cicotte was the team's best pitcher."
+    },
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2458,
+       2389,
+       2804,
+       2409
+      ],
+      [
+       2438,
+       2407,
+       2804,
+       2426
+      ],
+      [
+       2436,
+       2424,
+       2804,
+       2446
+      ],
+      [
+       2436,
+       2442,
+       2804,
+       2460
+      ],
+      [
+       2436,
+       2460,
+       2804,
+       2478
+      ],
+      [
+       2436,
+       2476,
+       2804,
+       2495
+      ],
+      [
+       2436,
+       2494,
+       2803,
+       2514
+      ],
+      [
+       2436,
+       2512,
+       2561,
+       2530
+      ]
+     ],
+     "say": "According to court attaches, he told the grand jury he received ten thousand dollars from the gamblers, and found the money under the pillow in his hotel room, the night before the first game."
+    },
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2454,
+       2530,
+       2803,
+       2548
+      ],
+      [
+       2436,
+       2548,
+       2803,
+       2566
+      ],
+      [
+       2434,
+       2566,
+       2802,
+       2586
+      ],
+      [
+       2434,
+       2583,
+       2781,
+       2602
+      ]
+     ],
+     "card": {
+      "label": "THE GRAND JURY",
+      "value": "$5,000",
+      "unit": "received",
+      "note": "promised $20,000",
+      "source": "Great Falls Daily Tribune, 29 Sept 1920"
+     },
+     "say": "Jackson, it was said, testified he was promised twenty thousand dollars by Chick Gandil, the first baseman, but received only five thousand."
+    },
+    {
+     "type": "photo",
+     "item": "j20",
+     "focus": [
+      1250,
+      2300
+     ],
+     "nf": 0.45,
+     "drift": [
+      0.08,
+      0
+     ],
+     "labels": [
+      {
+       "at": [
+        1450,
+        1350
+       ],
+       "text": "Shoeless Joe Jackson",
+       "sub": "Chicago · 1920 · Bain"
+      }
+     ],
+     "say": "Yet in that Series, Jackson batted three seventy five, with twelve hits and the only home run. Fans still argue about that. This story is about something else: what happened when he walked out of the grand jury room."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 2",
+     "title": "Version one",
+     "chapterName": "Version one",
+     "item": "gf",
+     "say": "Part two. Version one."
+    },
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2078,
+       1578,
+       2379,
+       1618
+      ],
+      [
+       2114,
+       1623,
+       2396,
+       1656
+      ],
+      [
+       2151,
+       1668,
+       2414,
+       1708
+      ]
+     ],
+     "say": "Right beside the confessions, the Great Falls paper ran a short piece. Just kids, and they had to hear idol's story to believe."
+    },
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2098,
+       1737,
+       2414,
+       1754
+      ],
+      [
+       2076,
+       1754,
+       2412,
+       1769
+      ],
+      [
+       2077,
+       1772,
+       2414,
+       1788
+      ],
+      [
+       2078,
+       1790,
+       2413,
+       1806
+      ],
+      [
+       2078,
+       1807,
+       2413,
+       1824
+      ],
+      [
+       2077,
+       1824,
+       2414,
+       1840
+      ],
+      [
+       2076,
+       1842,
+       2413,
+       1858
+      ],
+      [
+       2098,
+       1860,
+       2334,
+       1876
+      ]
+     ],
+     "card": {
+      "label": "VERSION 1",
+      "value": "100s",
+      "unit": "of kids, aged 6 to 16",
+      "source": "Great Falls Daily Tribune, 29 Sept 1920"
+     },
+     "say": "Chicago, September twenty eighth. When Joe Jackson left the criminal courts building in custody of a sheriff, after telling his story to the grand jury, he found several hundred youngsters, ranging in age from six to sixteen, waiting for a glimpse of their former idol."
+    },
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2096,
+       1876,
+       2412,
+       1893
+      ],
+      [
+       2076,
+       1894,
+       2412,
+       1911
+      ],
+      [
+       2076,
+       1912,
+       2177,
+       1925
+      ],
+      [
+       2096,
+       1929,
+       2332,
+       1944
+      ],
+      [
+       2096,
+       1946,
+       2402,
+       1960
+      ],
+      [
+       2075,
+       1964,
+       2176,
+       1980
+      ]
+     ],
+     "say": "One little urchin stepped up to the outfielder and, grabbing his coat sleeve, said: It ain't true, is it, Joe? Yes, kid, I'm afraid it is, Jackson replied."
+    },
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2096,
+       1981,
+       2411,
+       1998
+      ],
+      [
+       2086,
+       1998,
+       2411,
+       2016
+      ],
+      [
+       2075,
+       2016,
+       2276,
+       2032
+      ],
+      [
+       2095,
+       2033,
+       2410,
+       2050
+      ],
+      [
+       2074,
+       2050,
+       2410,
+       2067
+      ],
+      [
+       2073,
+       2068,
+       2148,
+       2082
+      ]
+     ],
+     "say": "The boys opened a path for the ball player, and stood in silence until he passed out of sight. Well, I'd never have thought it, sighed the lad who had stopped Jackson."
+    },
+    {
+     "type": "table",
+     "item": "gf",
+     "zoom": 0.8,
+     "ring": [
+      2096,
+      1876,
+      2412,
+      1893
+     ],
+     "say": "Look at what is missing. No name for the boy. No name for the reporter. Other papers ran the same words that week. Jackson would later name the man he said wrote it first: Charley Owens, of the Chicago Daily News."
+    },
+    {
+     "type": "photo",
+     "item": "fans",
+     "focus": [
+      4300,
+      3500
+     ],
+     "nf": 0.4,
+     "drift": [
+      -0.1,
+      0
+     ],
+     "labels": [
+      {
+       "at": [
+        4400,
+        2300
+       ],
+       "text": "White Sox fans",
+       "sub": "Chicago Day at White Sox Park · c. 1910–13"
+      }
+     ],
+     "say": "Chicago really did love the White Sox. These are fans at their park a few years earlier. But several hundred children at a criminal court, and one perfect sentence? Jackson would remember it very differently."
+    },
+    {
+     "type": "read",
+     "item": "bt",
+     "boxes": [
+      [
+       1210,
+       1385,
+       1547,
+       1401
+      ],
+      [
+       1211,
+       1399,
+       1547,
+       1412
+      ],
+      [
+       1210,
+       1413,
+       1526,
+       1428
+      ],
+      [
+       1231,
+       1431,
+       1466,
+       1441
+      ],
+      [
+       1231,
+       1441,
+       1540,
+       1456
+      ],
+      [
+       1211,
+       1456,
+       1497,
+       1470
+      ]
+     ],
+     "card": {
+      "label": "VERSION 2",
+      "value": "isn't",
+      "unit": "not \"ain't\"",
+      "source": "The Bridgeport Times, 29 Sept 1920"
+     },
+     "say": "The same day, in Connecticut, the Bridgeport Times printed it another way. A crowd of small boys asked: It isn't true, is it, Joe? And Jackson answered not one kid, but all of them. Yes, boys, I'm afraid it is."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 3",
+     "title": "Version three",
+     "chapterName": "Version three",
+     "item": "ew",
+     "say": "Part three. Version three."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       785,
+       314,
+       1394,
+       360
+      ],
+      [
+       785,
+       358,
+       1397,
+       406
+      ],
+      [
+       832,
+       418,
+       1398,
+       464
+      ],
+      [
+       786,
+       494,
+       1400,
+       522
+      ],
+      [
+       870,
+       526,
+       1314,
+       554
+      ],
+      [
+       958,
+       560,
+       1222,
+       585
+      ]
+     ],
+     "say": "The next day, the New York Evening World gave the story a long feature column. Joe Jackson, idol of the kids, fell from his throne when he told them it's true. The writer was Hugh Fullerton. The same man who had refused to believe it in December."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       1130,
+       1759,
+       1384,
+       1773
+      ],
+      [
+       1159,
+       1778,
+       1386,
+       1792
+      ],
+      [
+       1114,
+       1795,
+       1386,
+       1810
+      ],
+      [
+       1113,
+       1814,
+       1387,
+       1830
+      ],
+      [
+       1114,
+       1832,
+       1386,
+       1846
+      ],
+      [
+       1116,
+       1852,
+       1387,
+       1864
+      ],
+      [
+       1116,
+       1870,
+       1387,
+       1882
+      ],
+      [
+       1116,
+       1888,
+       1387,
+       1903
+      ],
+      [
+       1116,
+       1906,
+       1388,
+       1921
+      ],
+      [
+       1115,
+       1924,
+       1388,
+       1942
+      ],
+      [
+       1116,
+       1944,
+       1388,
+       1958
+      ],
+      [
+       1117,
+       1962,
+       1388,
+       1976
+      ],
+      [
+       1117,
+       1980,
+       1332,
+       1995
+      ]
+     ],
+     "say": "In Fullerton's telling, it is no longer several hundred youngsters. It is a group of boys outside the big stone building. A great fear and a great hope fought for mastery within each kid's heart."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       1128,
+       1999,
+       1390,
+       2014
+      ],
+      [
+       1114,
+       2016,
+       1390,
+       2032
+      ],
+      [
+       1114,
+       2035,
+       1384,
+       2050
+      ],
+      [
+       1116,
+       2053,
+       1390,
+       2068
+      ],
+      [
+       1116,
+       2071,
+       1390,
+       2086
+      ],
+      [
+       1116,
+       2090,
+       1390,
+       2104
+      ],
+      [
+       1115,
+       2108,
+       1391,
+       2123
+      ],
+      [
+       1116,
+       2126,
+       1386,
+       2141
+      ]
+     ],
+     "say": "After an hour, a man emerged, guarded like a felon. He did not swagger. He slunk along. And one boy, bolder than the others, pressed forward."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       1130,
+       2144,
+       1330,
+       2159
+      ]
+     ],
+     "card": {
+      "label": "VERSION 3",
+      "value": "so",
+      "unit": "not \"true\"",
+      "source": "The Evening World, 30 Sept 1920 (Fullerton)"
+     },
+     "say": "It ain't so, Joe, is it? Not true, now. So. The word everyone remembers appears for the first time in the pages we read."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       1128,
+       2162,
+       1391,
+       2177
+      ],
+      [
+       1116,
+       2180,
+       1392,
+       2194
+      ],
+      [
+       1116,
+       2198,
+       1390,
+       2212
+      ],
+      [
+       1132,
+       2234,
+       1356,
+       2250
+      ]
+     ],
+     "say": "And this time we learn how Jackson felt. He gulped back a sob. The shame of utter shame flushed his brown face. He choked an instant. Yes, kid, I'm afraid it is."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       1134,
+       2254,
+       1390,
+       2267
+      ],
+      [
+       1120,
+       2272,
+       1390,
+       2285
+      ],
+      [
+       1118,
+       2290,
+       1390,
+       2305
+      ],
+      [
+       1118,
+       2308,
+       1390,
+       2323
+      ],
+      [
+       1120,
+       2327,
+       1390,
+       2342
+      ],
+      [
+       1120,
+       2346,
+       1248,
+       2358
+      ]
+     ],
+     "say": "And the world of faith crashed around the heads of the kids. Nothing was true, nothing was honest. There was no Santa Claus."
+    },
+    {
+     "type": "table",
+     "item": "ew",
+     "zoom": 0.8,
+     "ring": [
+      1128,
+      2162,
+      1391,
+      2177
+     ],
+     "say": "The Montana version had no sob and no shame. Fullerton's column does not say he was in Chicago that afternoon, or who told him. But higher up, he wrote something that explains a lot."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       817,
+       1733,
+       1072,
+       1747
+      ],
+      [
+       800,
+       1755,
+       1072,
+       1772
+      ],
+      [
+       800,
+       1778,
+       1072,
+       1794
+      ],
+      [
+       800,
+       1801,
+       1072,
+       1814
+      ],
+      [
+       800,
+       1822,
+       1073,
+       1837
+      ],
+      [
+       801,
+       1846,
+       1074,
+       1860
+      ],
+      [
+       801,
+       1868,
+       1073,
+       1883
+      ],
+      [
+       802,
+       1890,
+       1073,
+       1906
+      ],
+      [
+       802,
+       1912,
+       1074,
+       1928
+      ],
+      [
+       802,
+       1936,
+       952,
+       1952
+      ]
+     ],
+     "say": "He retold the old tale that a scout found Jackson playing barefoot, and had to hog-tie him to get shoes on him."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       816,
+       1954,
+       1074,
+       1970
+      ],
+      [
+       802,
+       1973,
+       1074,
+       1986
+      ],
+      [
+       803,
+       1990,
+       1074,
+       2006
+      ]
+     ],
+     "say": "Then Fullerton wrote this. The story, perhaps, was untrue. But it survived, and its fame grew."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 4",
+     "title": "Spartacus and Hercules",
+     "chapterName": "Spartacus and Hercules",
+     "item": "nyh",
+     "say": "Part four. Spartacus and Hercules."
+    },
+    {
+     "type": "read",
+     "item": "nyh",
+     "boxes": [
+      [
+       888,
+       3517,
+       1220,
+       3542
+      ],
+      [
+       887,
+       3551,
+       1246,
+       3577
+      ],
+      [
+       869,
+       3576,
+       1250,
+       3602
+      ],
+      [
+       869,
+       3601,
+       1250,
+       3628
+      ],
+      [
+       870,
+       3624,
+       1251,
+       3650
+      ],
+      [
+       870,
+       3649,
+       1250,
+       3678
+      ]
+     ],
+     "say": "On October first, the New York Herald turned the boy into an editorial. The boy and the broken idol. It is easy, it said, to picture the army of small boys outside the prosecutor's offices in Chicago."
+    },
+    {
+     "type": "read",
+     "item": "nyh",
+     "boxes": [
+      [
+       1268,
+       623,
+       1566,
+       650
+      ],
+      [
+       1254,
+       647,
+       1566,
+       671
+      ],
+      [
+       1251,
+       671,
+       1566,
+       696
+      ]
+     ],
+     "card": {
+      "label": "VERSION 4",
+      "value": "Myth",
+      "unit": "Spartacus · Hercules",
+      "source": "The New York Herald, 1 Oct 1920"
+     },
+     "say": "One of the boys stepped out of the throng and touched Jackson's sleeve. It ain't true, is it, Joe? Back to true again."
+    },
+    {
+     "type": "read",
+     "item": "nyh",
+     "boxes": [
+      [
+       1246,
+       812,
+       1566,
+       868
+      ],
+      [
+       1252,
+       865,
+       1566,
+       891
+      ],
+      [
+       1249,
+       889,
+       1566,
+       917
+      ],
+      [
+       1246,
+       913,
+       1566,
+       938
+      ],
+      [
+       1248,
+       933,
+       1566,
+       990
+      ],
+      [
+       1246,
+       985,
+       1566,
+       1012
+      ],
+      [
+       1251,
+       1009,
+       1566,
+       1037
+      ],
+      [
+       1252,
+       1034,
+       1566,
+       1058
+      ],
+      [
+       1245,
+       1058,
+       1566,
+       1084
+      ],
+      [
+       1250,
+       1082,
+       1469,
+       1109
+      ]
+     ],
+     "say": "Then the editorial reached for legends. It was an urchin asking Spartacus to deny that he had quailed before the gladiator. An admiring infant of Olympus begging Hercules. A squire in the Crusades pleading with Richard."
+    },
+    {
+     "type": "read",
+     "item": "nyh",
+     "boxes": [
+      [
+       1266,
+       1107,
+       1566,
+       1134
+      ],
+      [
+       1250,
+       1131,
+       1566,
+       1158
+      ],
+      [
+       1250,
+       1155,
+       1566,
+       1180
+      ],
+      [
+       1251,
+       1180,
+       1566,
+       1207
+      ],
+      [
+       1249,
+       1201,
+       1566,
+       1262
+      ],
+      [
+       1253,
+       1254,
+       1566,
+       1282
+      ],
+      [
+       1254,
+       1280,
+       1566,
+       1305
+      ],
+      [
+       1249,
+       1303,
+       1566,
+       1331
+      ]
+     ],
+     "say": "The narrative ends with the reply, it says. Yes, kid, I'm afraid it is. And then, in its own words: We can imagine what the lad felt and thought. Easy to picture. We can imagine. Three days after a short dispatch, a boy with no name had become a legend."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 5",
+     "title": "Tell us it ain't so",
+     "chapterName": "Tell us it ain't so",
+     "item": "cd",
+     "say": "Part five. Tell us it ain't so."
+    },
+    {
+     "type": "read",
+     "item": "cd",
+     "boxes": [
+      [
+       520,
+       183,
+       866,
+       403
+      ]
+     ],
+     "say": "A week later, a small paper in Columbus, Mississippi, reprinted an editorial from the Jackson Daily News. Read it, it told its readers. It is intensely human."
+    },
+    {
+     "type": "read",
+     "item": "cd",
+     "boxes": [
+      [
+       520,
+       413,
+       866,
+       487
+      ]
+     ],
+     "say": "Up in Chicago the other day, a crowd of small boys stood outside the grand jury room."
+    },
+    {
+     "type": "read",
+     "item": "cd",
+     "boxes": [
+      [
+       520,
+       752,
+       866,
+       798
+      ],
+      [
+       540,
+       800,
+       866,
+       822
+      ]
+     ],
+     "card": {
+      "label": "VERSION 5",
+      "value": "tell us",
+      "unit": "\"Joe, tell us it ain't so.\"",
+      "source": "The Columbus Dispatch (Miss.), 6 Oct 1920"
+     },
+     "say": "A leader of the band stepped forward and said: Joe, tell us it ain't so."
+    },
+    {
+     "type": "read",
+     "item": "cd",
+     "boxes": [
+      [
+       520,
+       830,
+       866,
+       903
+      ],
+      [
+       540,
+       911,
+       866,
+       933
+      ]
+     ],
+     "say": "Now the sob has become a crooked grimace. A crooked grimace contorted the features of the crooked ball player, when he replied: Boys, I'm afraid it's so."
+    },
+    {
+     "type": "table",
+     "item": "cd",
+     "zoom": 0.85,
+     "ring": [
+      540,
+      800,
+      866,
+      822
+     ],
+     "say": "Five versions in nine days. Ain't true. Isn't true. Ain't so. True again. Tell us it ain't so. One urchin, then a crowd, then a leader of the band. And still, not once, the words say it ain't so, Joe."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 6",
+     "title": "The record",
+     "chapterName": "The record",
+     "item": "ew21",
+     "say": "Part six. The record."
+    },
+    {
+     "type": "read",
+     "item": "ew21",
+     "boxes": [
+      [
+       398,
+       726,
+       962,
+       812
+      ],
+      [
+       426,
+       822,
+       990,
+       900
+      ],
+      [
+       478,
+       922,
+       1014,
+       1000
+      ]
+     ],
+     "say": "The trial came the next summer. On August second, nineteen twenty one, a Chicago jury acquitted the players. By the next morning it did not matter. Acquitted players barred from organized baseball forever by Judge Landis."
+    },
+    {
+     "type": "photo",
+     "item": "landis",
+     "focus": [
+      2200,
+      2700
+     ],
+     "nf": 0.45,
+     "drift": [
+      0.06,
+      0
+     ],
+     "labels": [
+      {
+       "at": [
+        2200,
+        1700
+       ],
+       "text": "Judge Kenesaw Mountain Landis",
+       "sub": "commissioner of baseball · 1924 · National Photo Co."
+      }
+     ],
+     "say": "Kenesaw Mountain Landis was a federal judge and baseball's new commissioner."
+    },
+    {
+     "type": "read",
+     "item": "ew21",
+     "boxes": [
+      [
+       434,
+       1786,
+       686,
+       1804
+      ],
+      [
+       417,
+       1804,
+       686,
+       1824
+      ],
+      [
+       418,
+       1822,
+       685,
+       1841
+      ],
+      [
+       418,
+       1970,
+       686,
+       1988
+      ],
+      [
+       494,
+       1990,
+       561,
+       2004
+      ]
+     ],
+     "say": "Regardless of the verdict of juries, he wrote, no player who throws a ball game will ever play professional baseball. Joe Jackson never played in the major leagues again."
+    },
+    {
+     "type": "photo",
+     "item": "j13",
+     "focus": [
+      2900,
+      1250
+     ],
+     "nf": 0.5,
+     "zoom": 1.15,
+     "drift": [
+      -0.06,
+      0
+     ],
+     "say": "So did a boy ask him anything? For the answer, there is only one other witness on record: Jackson himself. In nineteen forty nine, two years before he died, he told Furman Bisher of Sport magazine: There wasn't a bit of truth in it."
+    },
+    {
+     "type": "photo",
+     "item": "j20",
+     "focus": [
+      1250,
+      2300
+     ],
+     "nf": 0.5,
+     "zoom": 1.1,
+     "drift": [
+      0.06,
+      0
+     ],
+     "say": "As he came out of the building, he said, a deputy asked him where he was going, and he told him the South Side. There was a big crowd. But nobody else said anything to me, he said. Charley Owens just made up a good story."
+    },
+    {
+     "type": "compare",
+     "a": {
+      "label": "THE LEGEND · TODAY",
+      "quote": "\"Say it ain't so, Joe\"",
+      "value": "0",
+      "unit": "of 5 versions"
+     },
+     "b": {
+      "label": "AS PRINTED · 29 SEPT 1920",
+      "quote": "\"It ain't true, is it, Joe?\"",
+      "value": "1st",
+      "unit": "version",
+      "source": "Great Falls Daily Tribune"
+     },
+     "strike": "a",
+     "say": "Here is what the record lets us say. The famous words, say it ain't so, Joe, are not in any of the five versions we found from that fall. The first printed version was, it ain't true, is it, Joe?"
+    },
+    {
+     "type": "table",
+     "item": "gf",
+     "zoom": 0.8,
+     "ring": [
+      2096,
+      1929,
+      2332,
+      1944
+     ],
+     "say": "What it cannot tell us is whether a boy spoke at all. On one side, an unsigned dispatch from the same day. On the other, Jackson, twenty nine years later, with every reason to deny it. Each retelling made it bigger."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       816,
+       1954,
+       1074,
+       1970
+      ],
+      [
+       802,
+       1973,
+       1074,
+       1986
+      ],
+      [
+       803,
+       1990,
+       1074,
+       2006
+      ]
+     ],
+     "say": "Hugh Fullerton had already written the rule for stories like this one. The story, perhaps, was untrue. But it survived, and its fame grew."
+    },
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2096,
+       1929,
+       2332,
+       1944
+      ],
+      [
+       2096,
+       1946,
+       2402,
+       1960
+      ]
+     ],
+     "say": "It ain't true, is it, Joe? Maybe a boy asked it. Maybe a reporter wished one had. Jackson died on December fifth, nineteen fifty one. Seventy five years later, which version do you believe? The reporter's, or Jackson's? Tell me in the comments."
+    },
+    {
+     "type": "end",
+     "say": "If you like history read from the original pages, like this video and subscribe to As Printed."
+    }
+   ]
+  },
+  "short": {
+   "size": "1080x1920",
+   "shots": [
+    {
+     "type": "read",
+     "item": "gf",
+     "boxes": [
+      [
+       2096,
+       1929,
+       2332,
+       1944
+      ]
+     ],
+     "say": "It ain't true, is it, Joe?"
+    },
+    {
+     "type": "photo",
+     "item": "j20",
+     "focus": [
+      1250,
+      2300
+     ],
+     "nf": 0.5,
+     "zoom": 1.2,
+     "lead": 0.5,
+     "say": "A boy asked Shoeless Joe Jackson that in nineteen twenty, the papers said. So why do we remember, say it ain't so?"
+    },
+    {
+     "type": "read",
+     "item": "bt",
+     "boxes": [
+      [
+       1210,
+       1413,
+       1526,
+       1428
+      ],
+      [
+       1231,
+       1431,
+       1466,
+       1441
+      ]
+     ],
+     "lead": 0.4,
+     "say": "The same day, another paper printed: it isn't true."
+    },
+    {
+     "type": "read",
+     "item": "ew",
+     "boxes": [
+      [
+       1130,
+       2144,
+       1330,
+       2159
+      ],
+      [
+       1128,
+       2162,
+       1391,
+       2177
+      ]
+     ],
+     "lead": 0.4,
+     "say": "The next day, a New York column: it ain't so, Joe, is it? Now Jackson gulped back a sob."
+    },
+    {
+     "type": "read",
+     "item": "nyh",
+     "boxes": [
+      [
+       1251,
+       1009,
+       1566,
+       1037
+      ],
+      [
+       1252,
+       1034,
+       1566,
+       1058
+      ],
+      [
+       1245,
+       1058,
+       1566,
+       1084
+      ]
+     ],
+     "lead": 0.4,
+     "say": "Then an editorial compared the boy to a squire in the Crusades."
+    },
+    {
+     "type": "read",
+     "item": "cd",
+     "boxes": [
+      [
+       540,
+       800,
+       866,
+       822
+      ]
+     ],
+     "lead": 0.4,
+     "say": "A week later, in Mississippi: Joe, tell us it ain't so."
+    },
+    {
+     "type": "photo",
+     "item": "j13",
+     "focus": [
+      2900,
+      1250
+     ],
+     "nf": 0.5,
+     "zoom": 1.2,
+     "lead": 0.4,
+     "say": "In nineteen forty nine, Jackson said: there wasn't a bit of truth in it."
+    },
+    {
+     "type": "compare",
+     "lead": 0.4,
+     "a": {
+      "label": "THE LEGEND",
+      "quote": "\"Say it ain't so, Joe\"",
+      "value": "0",
+      "unit": "of 5 versions"
+     },
+     "b": {
+      "label": "AS PRINTED · 1920",
+      "quote": "\"It ain't true, is it, Joe?\"",
+      "value": "1st",
+      "unit": "version",
+      "source": "Great Falls Daily Tribune"
+     },
+     "strike": "a",
+     "say": "Five versions. None says, say it ain't so. So which words were real? It ain't true, is it, Joe?"
+    }
+   ]
+  }
+ }
+}

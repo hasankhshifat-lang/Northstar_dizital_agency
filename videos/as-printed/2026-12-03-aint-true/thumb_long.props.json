@@ -1,0 +1,13 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "clip_kidshead.jpg", "x": 40, "y": 548, "w": 330, "rotate": 2.0, "grade": "none", "aspect": 2.431},
+  {"type": "cutout", "src": "jackson1913_cut.png", "x": 590, "y": 20, "h": 700, "grade": "mono"},
+  {"type": "image", "src": "clip_v1.jpg", "x": 24, "y": 400, "w": 700, "rotate": -1.5, "grade": "none", "aspect": 10.417},
+  {"type": "ring", "x": 372, "y": 432, "rx": 362, "ry": 56, "rotate": -1.5, "width": 9},
+  {"type": "arrow", "from": [600, 380], "to": [800, 250], "bend": -0.25, "width": 9}
+ ],
+ "headline": {"lines": ["\"It just didn't", "happen\""], "accent": ["happen\""], "x": 34, "y": 40, "size": 96, "panel": true},
+ "tags": [{"text": "GREAT FALLS DAILY TRIBUNE · 29 SEPT 1920", "x": 34, "y": 348, "variant": "date", "size": 22}]
+}
