@@ -1,0 +1,13 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "broad_src.jpg", "x": 540, "y": 40, "w": 700, "rotate": 1.4, "grade": "mono", "aspect": 1.156, "paper": true},
+  {"type": "image", "src": "clipdanger.jpg", "x": 40, "y": 330, "w": 470, "rotate": -2, "grade": "none", "aspect": 1.4367},
+  {"type": "ring", "x": 275, "y": 420, "rx": 230, "ry": 70, "rotate": -2, "width": 9},
+  {"type": "arrow", "from": [500, 470], "to": [760, 560], "bend": 0.2, "width": 9}
+ ],
+ "headline": {"lines": ["Deaths hadn't", "peaked yet"], "accent": ["peaked yet"], "x": 34, "y": 34, "size": 88, "panel": true},
+ "tags": [{"text": "EVENING PUBLIC LEDGER · 30 SEP 1918", "x": 40, "y": 290, "variant": "date", "size": 22},
+          {"text": "BROAD STREET · PHILADELPHIA · c1906", "x": 760, "y": 650, "variant": "date", "size": 20}]
+}
