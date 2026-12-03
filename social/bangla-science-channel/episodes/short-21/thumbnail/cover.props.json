@@ -1,0 +1,16 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "style": "toon",
+ "background": { "src": "bg_figma.png", "crop": [0.0, 0.0, 1.0, 0.92], "grade": "none", "blur": 0, "darken": 0.0, "side": "top" },
+ "layers": [
+  { "type": "cutout", "src": "cooker.png", "x": 360, "y": 570, "h": 900, "outline": "#fff" },
+  { "type": "cutout", "src": "bithi.png", "x": -40, "y": 620, "h": 860, "outline": "#fff" }
+ ],
+ "headline": { "lines": ["সিটিতে কি", "রান্না হয়?!"], "accent": ["রান্না হয়?!"], "align": "center", "x": 0, "y": 110, "size": 140 },
+ "tags": [
+  { "text": "ভেতরে ১২০° গরম!", "x": 470, "y": 1330, "variant": "date", "size": 56, "rotate": -4 },
+  { "text": "সাইন্টিফিক বিথী", "x": 760, "y": 1530, "variant": "label", "size": 44 }
+ ],
+ "guides": false
+}
