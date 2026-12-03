@@ -198,7 +198,7 @@
   "sub": "Five versions of one sentence, Chicago 1920",
   "credits": [
    "Library of Congress · Chronicling America",
-   "Library of Congress · Prints & Photographs (Bain, Harris & Ewing, National Photo Co.)",
+   "LoC Prints & Photographs (Bain, Harris & Ewing, National Photo)",
    "Record: Jackson to Furman Bisher, Sport, 1949 (via SABR)",
    "Narration: VibeVoice · Piano: Salamander Grand (CC BY 3.0)"
   ]
@@ -464,8 +464,8 @@
      "labels": [
       {
        "at": [
-        1800,
-        600
+        2350,
+        1450
        ],
        "text": "Eddie Cicotte",
        "sub": "pitcher · Chicago · 1917 · Bain"
@@ -581,8 +581,8 @@
      "labels": [
       {
        "at": [
-        1450,
-        1350
+        2100,
+        2750
        ],
        "text": "Shoeless Joe Jackson",
        "sub": "Chicago · 1920 · Bain"
@@ -797,8 +797,8 @@
      "labels": [
       {
        "at": [
-        4400,
-        2300
+        4300,
+        3500
        ],
        "text": "White Sox fans",
        "sub": "Chicago Day at White Sox Park · c. 1910–13"
@@ -1585,11 +1585,12 @@
      "labels": [
       {
        "at": [
-        2200,
-        1700
+        2340,
+        3080
        ],
        "text": "Judge Kenesaw Mountain Landis",
-       "sub": "commissioner of baseball · 1924 · National Photo Co."
+       "sub": "commissioner of baseball · 1924 · National Photo Co.",
+       "align": "right"
       }
      ],
      "say": "Kenesaw Mountain Landis was a federal judge and baseball's new commissioner."

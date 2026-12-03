@@ -92,14 +92,14 @@ long = [
  # the confession, ten months later
  dict(type="read", item="gf", boxes=B['g_head'],
   say="On September twenty eighth, nineteen twenty, a Cook County grand jury indicted eight White Sox players. In Montana, the Great Falls Daily Tribune led with it the next morning. Confessions obtained from Cicotte, and Jackson."),
- dict(type="photo", item="cic", focus=[1800, 1300], nf=0.45, drift=[0.06, 0.05], labels=[dict(at=[1800, 600], text="Eddie Cicotte", sub="pitcher · Chicago · 1917 · Bain")],
+ dict(type="photo", item="cic", focus=[1800, 1300], nf=0.45, drift=[0.06, 0.05], labels=[dict(at=[2350, 1450], text="Eddie Cicotte", sub="pitcher · Chicago · 1917 · Bain")],
   say="Eddie Cicotte was the team's best pitcher."),
  dict(type="read", item="gf", boxes=B['g_cic'],
   say="According to court attaches, he told the grand jury he received ten thousand dollars from the gamblers, and found the money under the pillow in his hotel room, the night before the first game."),
  dict(type="read", item="gf", boxes=B['g_j5k'], card=dict(label="THE GRAND JURY", value="$5,000", unit="received", note="promised $20,000", source="Great Falls Daily Tribune, 29 Sept 1920"),
   say="Jackson, it was said, testified he was promised twenty thousand dollars by Chick Gandil, the first baseman, but received only five thousand."),
  # the argument that never ended (one beat, then back to the story)
- dict(type="photo", item="j20", focus=[1250, 2300], nf=0.45, drift=[0.08, 0], labels=[dict(at=[1450, 1350], text="Shoeless Joe Jackson", sub="Chicago · 1920 · Bain")],
+ dict(type="photo", item="j20", focus=[1250, 2300], nf=0.45, drift=[0.08, 0], labels=[dict(at=[2100, 2750], text="Shoeless Joe Jackson", sub="Chicago · 1920 · Bain")],
   say="Yet in that Series, Jackson batted three seventy five, with twelve hits and the only home run. Fans still argue about that. This story is about something else: what happened when he walked out of the grand jury room."),
  dict(type="chapter", kicker="PART 2", title="Versions one and two", chapterName="Versions one and two", item="gf", say="Part two. Versions one and two."),
  dict(type="read", item="gf", boxes=B['k_head'],
@@ -113,7 +113,7 @@ long = [
  # what the piece does not tell us
  dict(type="table", item="gf", zoom=0.8, ring=B['k_b'][0],
   say="Look at what is missing. No name for the boy. No name for the reporter. Other papers ran the same words that week. Jackson would later name the man he said wrote it first: Charley Owens, of the Chicago Daily News."),
- dict(type="photo", item="fans", focus=[4300, 3500], nf=0.4, drift=[-0.1, 0], labels=[dict(at=[4400, 2300], text="White Sox fans", sub="Chicago Day at White Sox Park · c. 1910–13")],
+ dict(type="photo", item="fans", focus=[4300, 3500], nf=0.4, drift=[-0.1, 0], labels=[dict(at=[4300, 3500], text="White Sox fans", sub="Chicago Day at White Sox Park · c. 1910–13")],
   say="Chicago really did love the White Sox. These are fans at their park a few years earlier. But several hundred children at a criminal court, and one perfect sentence? Jackson would remember it very differently."),
  # the same day, a second wording
  dict(type="read", item="bt", boxes=B['bt'], card=V(2, "The Bridgeport Times, 29 Sept 1920", "isn't", "not \"ain't\""),
@@ -163,7 +163,7 @@ long = [
  dict(type="chapter", kicker="PART 6", title="The record", chapterName="The record", item="ew21", say="Part six. The record."),
  dict(type="read", item="ew21", boxes=B['a_head'],
   say="The trial came the next summer. On August second, nineteen twenty one, a Chicago jury acquitted the players. By the next morning it did not matter. Acquitted players barred from organized baseball forever by Judge Landis."),
- dict(type="photo", item="landis", focus=[2200, 2700], nf=0.45, drift=[0.06, 0], labels=[dict(at=[2200, 1700], text="Judge Kenesaw Mountain Landis", sub="commissioner of baseball · 1924 · National Photo Co.")],
+ dict(type="photo", item="landis", focus=[2200, 2700], nf=0.45, drift=[0.06, 0], labels=[dict(at=[2340, 3080], text="Judge Kenesaw Mountain Landis", sub="commissioner of baseball · 1924 · National Photo Co.", align="right")],
   say="Kenesaw Mountain Landis was a federal judge and baseball's new commissioner."),
  dict(type="read", item="ew21", boxes=B['a_landis'],
   say="Regardless of the verdict of juries, he wrote, no player who throws a ball game will ever play professional baseball. Joe Jackson never played in the major leagues again."),
@@ -207,7 +207,7 @@ short = [
   say="Five versions. None says, say it ain't so. So, is it true, Joe?"),
 ]
 ep = dict(slug="aint-true", title="It Ain't True, Is It, Joe?", indexTitle="The Black Sox · 1920", seed=41, items=items,
- end=dict(sub="Five versions of one sentence, Chicago 1920", credits=["Library of Congress · Chronicling America", "Library of Congress · Prints & Photographs (Bain, Harris & Ewing, National Photo Co.)", "Record: Jackson to Furman Bisher, Sport, 1949 (via SABR)", "Narration: VibeVoice · Piano: Salamander Grand (CC BY 3.0)"]),
+ end=dict(sub="Five versions of one sentence, Chicago 1920", credits=["Library of Congress · Chronicling America", "LoC Prints & Photographs (Bain, Harris & Ewing, National Photo)", "Record: Jackson to Furman Bisher, Sport, 1949 (via SABR)", "Narration: VibeVoice · Piano: Salamander Grand (CC BY 3.0)"]),
  films=dict(long=dict(size="1920x1080", shots=long), short=dict(size="1080x1920", shots=short)))
 json.dump(ep, open(f'{H}/episode.json', 'w'), indent=1, ensure_ascii=False)
 w = lambda f: sum(len(s.get('say', '').split()) for s in f)
