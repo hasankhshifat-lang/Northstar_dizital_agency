@@ -11,3 +11,4 @@
 - Applies: next Overthinking Pad production run; evening ET (~8–9 PM) preferred; log a "repackage" row in social/youtube-schedule-log.md when done.
 - Recommend YouTube Studio **Test & Compare** (owner, Studio only) with the current and proposed title/thumbnail instead of a straight swap.
 - Status: proposed
+- Status update 2026-12-03 (Overthinking Pad production run): the live title already reads the proposed one ("Why "Ok." Feels Angry (and Usually Isn't)", Data API videos.list 2026-12-03 ~06:45 UTC); no repackage row in social/youtube-schedule-log.md, thumbnail change unknown. Treated as **applied (unlogged), change 1/3**; not re-applied. A later change needs ≥12 h and a new signal.

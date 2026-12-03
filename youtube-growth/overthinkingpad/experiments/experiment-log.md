@@ -95,3 +95,8 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 ### 2026-12-02 daily checkpoints (growth.py, own OAuth client)
 - **EXP-overthinkingpad-001:** treatment #1 kyphkB4zuzc 7d = 58/142 = 0.408, 46.95% viewed, 24 s, US 37.3% (data to 11-26; same as its 72h); biggest drop 9.9 s = the [0:07] turn to the study set-up ("Psychologists tested this..."), the same 7–10 s pivot as the control arm. Treatment #2 jPbqoPA2ueY 48h: Analytics not in yet (161 public). Arms with readable 72h+ data: control 3 (0.591 / 0.466 / 0.10), treatment 1 (0.403–0.408). Status: running, no decision (below the card's sample).
 - **EXP-overthinkingpad-002:** control qIT6XDMypN8 7d = 1 view, avg 33 s (data still only to publish day 11-25); control b9ReSvwwjNw 14d = 104 views, 11 engaged, avg 77 s (11.2%), data to 11-21 (unchanged); control 6zjwSdC6JgI 48h: Analytics not in yet (0 public). Treatment KsNL4L1DfmE: no new checkpoint (7d due 12-03). Status: running, no decision.
+
+### 2026-12-03 production run (The Overthinking Pad)
+- **EXP-overthinkingpad-002:** new **treatment** (payoff-first cold open): 3S8yp57vQLI (19:07 ET 12-03). Arms of 11-30 KiYDifpYBeU and 12-01 k5wOPPdYHss are unrecorded (those runs' files never reached the repo).
+- **EXP-overthinkingpad-001:** new **control** (study set-up first, line 1 = "Researchers followed five hundred and forty eight students through their first job hunt."): HA1igaHtb-k (20:04 ET). Note: the study set-up starts at 0 s here, so the 7–10 s "turn to the study" drop seen in both arms can't happen at that point.
+- Repackages: none applied; KsNL4L1DfmE and qIT6XDMypN8 already carry their proposed titles (applied unlogged by an earlier run, see their repackage.md).

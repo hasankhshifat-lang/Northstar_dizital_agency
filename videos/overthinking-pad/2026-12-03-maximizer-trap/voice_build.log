@@ -1,0 +1,74 @@
+hook1 9.149 s audio in 22.7 s
+hook2 11.822 s audio in 25.7 s
+hook3 19.794 s audio in 40.5 s
+c1a 12.416 s audio in 27.9 s
+c1b 18.304 s audio in 40.8 s
+c1c 15.582 s audio in 31.5 s
+c1d 11.786 s audio in 24.3 s
+c1e 17.905 s audio in 36.5 s
+c1f 9.943 s audio in 20.2 s
+c1g 17.373 s audio in 40.5 s
+c1h 7.495 s audio in 18.9 s
+c2a 14.464 s audio in 33.4 s
+c2b 18.445 s audio in 41.8 s
+c2c 15.771 s audio in 34.8 s
+c2d 14.636 s audio in 29.6 s
+c2e 15.064 s audio in 40.2 s
+c2f 23.113 s audio in 82.3 s
+c2g 15.478 s audio in 44.7 s
+c2h 5.555 s audio in 13.3 s
+c3a 20.456 s audio in 45.9 s
+c3b 18.234 s audio in 52.3 s
+c3c 10.884 s audio in 23.1 s
+c3d 20.284 s audio in 46.7 s
+c3e 12.974 s audio in 28.7 s
+c3f 5.84 s audio in 13.0 s
+c4a 11.87 s audio in 24.6 s
+c4b 8.968 s audio in 19.5 s
+c4c 9.2 s audio in 19.6 s
+c4d 11.196 s audio in 23.8 s
+c4e 18.667 s audio in 38.7 s
+c4f 14.787 s audio in 31.7 s
+c4g 5.286 s audio in 10.6 s
+c5a 14.0 s audio in 28.4 s
+c5b 18.229 s audio in 37.9 s
+c5c 17.835 s audio in 36.1 s
+c5d 15.669 s audio in 34.1 s
+c5e 20.858 s audio in 42.2 s
+end1 9.53 s audio in 19.4 s
+end2 12.502 s audio in 26.5 s
+end3 8.87 s audio in 18.0 s
+DIFF hook2 | People who always hunt for the very best option often do get better results. In one study, about twenty percent better, measured in dollars. And they often feel worse about those results than people who simply stop at good enough. → People who always hunt for the very best option often do get better results. In one study about 20% better, measured in dollars, and they often feel worse about those results than people who simply stop at good enough. 
+DIFF c1a | In nineteen fifty six, the economist and psychologist Herbert Simon pointed out something that sounds obvious now. Nobody can check every option in the world before deciding. We don't have the time, or the brain power. → In 1956, the economist and psychologist Herbert Simon pointed out something that sounds obvious now. Nobody can check every option in the world before deciding. We don't have the time or the brain power. 
+DIFF c1c | Decades later, psychologist Barry Schwartz and his colleagues asked a new question. What if people differ in how they choose? What if some of us are natural satisficers... and some of us are maximizers, who feel they have to find the best? → Decades later, psychologist Barry Schwartz and his colleagues asked a new question. What if people differ in how they choose? What if some of us are natural satisficers and some of us are maximisers who feel they have to find the best? 
+DIFF c1d | In two thousand two, they published a short questionnaire to measure it. Statements like... when I watch TV, I channel surf, even while I'm watching something. Or... I often find it difficult to shop for a gift for a friend. → In 2002 they published a short questionnaire to measure it, statements like when I watch TV I channel surf even while I'm watching something or I often find it difficult to shop for a gift for a friend. 
+DIFF c1e | They gave it to seven groups of people, more than seventeen hundred in total. Students, and adults they found in places like a train station. And a pattern showed up. The higher people scored as maximizers, the lower they tended to score on happiness, optimism and life satisfaction... and the more regret they reported. → They gave it to seven groups of people, more than 1,700 in total, students and adults they found in places like a train station and a pattern showed up. The higher people scored as maximizers, the lower they tended to score on happiness, optimism and life satisfaction and the more regret they reported. 
+DIFF c1f | In other studies in the same paper, maximizers were less satisfied with things they had bought. And they compared themselves with other people more... and felt worse when someone else did better. → In other studies in the same paper, maximisers were less satisfied with things they had bought, and they compared themselves with other people more and felt worse when someone else did better. 
+DIFF c1g | Now, an important warning. Most of this is correlation. It shows that maximizing and unhappiness travel together. It doesn't prove that one causes the other. Maybe unhappy people chase the best to feel better. Or maybe both come from something else, like perfectionism. So researchers needed something closer to real life. → Now, an important warning, most of this is correlation. It shows that maximising and unhappiness travel together. It doesn't prove that one causes the other. Maybe unhappy people chase the best to feel better. Or maybe both come from something else, like perfectionism. So researchers needed something closer to real life. 
+DIFF c2a | In the fall of two thousand one, Sheena Iyengar, Rachael Wells and Barry Schwartz recruited five hundred and forty eight students who were about to graduate, from eleven colleges across the United States. All of them were just starting to look for their first real job. → In the fall of 2001 Sheena Iyengar, Rachel Wells and Barry Schwartz recruited 548 students who were about to graduate from 11 colleges across the United States. All of them were just starting to look for their first real job. 
+DIFF c2b | First, the students filled in the maximizing questionnaire. Then the researchers checked in again in February, during applications and interviews... and in May, when students were accepting offers. Each time, they also asked how the students felt about the search... and, at the end, about the job they'd accepted. → First, the students filled in the maximising questionnaire. Then the researchers checked in again in February, during applications and interviews, and in May when students were accepting offers. Each time, they also asked how the students felt about the search, and at the end, about the job they had accepted. 
+DIFF c2c | Here's the first result. The maximizers did better. The average starting salary for students who scored high on maximizing was about forty four and a half thousand dollars. For the satisficers, about thirty seven thousand. Roughly twenty percent more. → Here's the first result. The maximisers did better. The average starting salary for students who scored high on maximising was about $44,500. For the satisficers, about $37,000. Roughly 20% more. 
+DIFF c2f | The authors called the paper... Doing better but feeling worse. And they found two things that seemed to explain the gap. The maximizers leaned more on outside sources, what parents, friends and other people thought. And they kept fixating on the options they didn't take. They often daydreamed about jobs quite different from the ones they were actually going after. → The authors called the paper, doing better but feeling worse, and they found two things that seemed to explain the gap. The maximisers leaned more on outside sources, what parents, friends and other people thought, and they kept fixating on the options they didn't take. They often daydreamed about jobs quite different from the ones they were actually going after. 
+DIFF c3a | In two thousand eight, a team of researchers looked hard at the original questionnaire. They found it mixed several different things together. And when they built a cleaner measure, focused just on the drive to get the best, it wasn't linked to lower life satisfaction at all. Their paper's title asked the question directly. Are maximizers really unhappy? → In 2008 a team of researchers looked hard at the original questionnaire. They found it mixed several different things together and when they built a cleaner measure focused just on the drive to get the best it wasn't linked to lower life satisfaction at all. Their paper's title asked the question directly, Are maximizers really unhappy? 
+DIFF c3b | Other studies kept splitting maximizing into parts. And in two thousand sixteen, Schwartz himself, with researcher Nathan Cheek, proposed a cleaner picture. Maximizing is really two things. A goal... wanting the best option. And a strategy... searching through alternatives to find it. → Other studies kept splitting, maximising into parts and in 2016 Schwartz himself with researcher Nathan Cheek proposed a cleaner picture. Maximising is really two things, a goal wanting the best option and a strategy searching through alternatives to find it. 
+DIFF c4a | In two thousand two, psychologists Daniel Gilbert and Jane Ebert ran a study with students in a photography class. Each student printed their two favorite photos... and then had to give one of them up and keep the other. → In 2002, psychologist Daniel Gilbert and Jane Ebert ran a study with students in a photography class. Each student printed their two favourite photos and then had to give one of them up and keep the other. 
+DIFF c4e | The authors' explanation is that once a choice is final, the mind gets to work making peace with it. We start noticing what's good about the thing we picked. But while the door stays open, that process doesn't really start. Gilbert has described this as a kind of psychological immune system... one that works best when there's nothing left to undo. → The author's explanation is that once a choice is final, the mind gets to work making peace with it. We start noting what's good about the thing we picked, but while the door stays open, that process doesn't really start. Gilbert has described this as a kind of psychological immune system, one that works best when there's nothing left to undo. 
+DIFF c4f | Now picture a maximizer. Even after they choose, they keep the door open in their head. Still checking reviews. Still wondering about the other sweater. The search never really ends... so the settling never really begins. → Now picture a maximiser. Even after they choose, they keep the door open in their head, still checking reviews, still wondering about the other sweater. The search never really ends, so the settling never really begins. 
+DIFF c5a | A quick note first. These are ideas based on the research, not a cure, and not a guarantee. And if deciding feels so overwhelming that it's getting in the way of your daily life, that's worth talking about with a doctor or a licensed therapist. → A quick note first, that these are ideas based on the research, not a cure and not a guarantee. And if deciding feels so overwhelming that it's getting in the way of your daily life, that's worth talking about with a doctor or a licensed therapist. 
+DIFF c5b | Idea one. Decide what good enough means before you start looking. Write down two or three things the choice really needs. A jacket that's warm, under a hundred dollars, and in a color you'll wear. The first option that ticks all three wins. That's Simon's idea of satisficing, turned into a rule. → Idea one, decide what good enough means before you start looking. Write down two or three things the choice really needs. A jacket that's warm, under $100, and in a color you'll wear. The first option that ticks all three wins. That's Simon's idea of satisficing turned into a rule. 
+DIFF c5e | And idea four. Save your maximizing for what matters. High standards weren't the problem. So keep them for the few choices that really shape your life. A job, a home, a big purchase you'll live with for years... and let the coffee, the sweater and the movie for tonight be good enough. → An idea for save your maximizing for what matters. High standards weren't the problem so keep them for the few choices that really shape your life. A job, a home, a big purchase you'll live with for years and let the coffee, the sweater and the movie for tonight be good enough. 
+DIFF end3 | So tell me in the comments... what's the smallest thing you've ever spent way too long choosing? And if you like psychology with the receipts, subscribe for the next page. → So tell me in the comments what's the smallest thing you've ever spent way too long choosing and if you like psychology with receipts, subscribe for the next page. 
+mismatches: 20 (lang=en, model=small.en)
+long: 47 scenes, 259 cues, 643.3 s (10.72 min)
+s1 5.067 s audio in 14.1 s
+s2 6.387 s audio in 14.7 s
+s3 4.098 s audio in 9.7 s
+s4 7.09 s audio in 14.0 s
+s5 10.667 s audio in 22.9 s
+s6 12.324 s audio in 26.8 s
+s7 3.947 s audio in 9.5 s
+DIFF s2 | Some were maximizers. They had to find the best job. Others were satisficers. They stopped at good enough. → Some were maximisers, they had to find the best job, others were satisficers, they stopped at good enough. 
+DIFF s3 | By the end, the maximizers had landed starting salaries about twenty percent higher. → By the end, the maximizers had landed starting salaries about 20% higher. 
+mismatches: 2 (lang=en, model=small.en)
+short: 7 scenes, 31 cues, 55.3 s (0.92 min)
+VOICEDONE

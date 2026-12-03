@@ -21,3 +21,4 @@ FACTS.md. Mark used topics `done YYYY-MM-DD (VIDEO_ID)`. Add new finds at the bo
 | 14 | Why Praise Doesn't Stick But Criticism Does | Baumeister et al. 2001; Rozin & Royzman 2001 (merge with #6) | Set "Why You Doubt Yourself" 2/3 with #6 | done 2026-11-29 (6zjwSdC6JgI, merged into #6) |
 | 15 | Why We Remember Bad Moments Less Painfully Over Time | Walker et al. 2003 fading affect bias; later FAB studies (find and verify) | Touched in the 11-29 episode (ch4 + the Short); only with a new angle | open |
 | 16 | Older and Happier? The Positivity Effect | Mather & Carstensen 2005; Reed, Chan & Mikels 2014 meta-analysis | Check the meta-analysis before scoring | open |
+| 17 | Maximizer vs Satisficer: Why Chasing the Best Feels Worse | Simon 1956; Schwartz et al. 2002; Iyengar, Wells & Schwartz 2006; Diab et al. 2008; Cheek & Schwartz 2016; Gilbert & Ebert 2002 | Set "Why Deciding Feels So Hard" 2/3 | done 2026-12-03 (3S8yp57vQLI, Short HA1igaHtb-k) |

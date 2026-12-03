@@ -11,3 +11,4 @@
 - Note: the video is EXP-overthinkingpad-002 treatment #1 (payoff-first cold open). A title/thumbnail change does not touch the cold open, but record the change date on the card so its 7d/14d data is read with it.
 - Recommend YouTube Studio **Test & Compare** (owner, Studio only) with the current and proposed title/thumbnail instead of a straight swap.
 - Status: proposed
+- Status update 2026-12-03 (Overthinking Pad production run): the live title already reads the proposed one ("Feel Like a Fraud at Work? What Impostor Research Actually Found", Data API videos.list 2026-12-03 ~06:45 UTC); no repackage row in social/youtube-schedule-log.md, thumbnail change unknown. Treated as **applied (unlogged), change 1/3**; not re-applied. A later change needs ≥12 h and a new signal.
