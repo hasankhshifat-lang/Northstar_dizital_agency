@@ -100,3 +100,7 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 - **EXP-overthinkingpad-002:** new **treatment** (payoff-first cold open): 3S8yp57vQLI (19:07 ET 12-03). Arms of 11-30 KiYDifpYBeU and 12-01 k5wOPPdYHss are unrecorded (those runs' files never reached the repo).
 - **EXP-overthinkingpad-001:** new **control** (study set-up first, line 1 = "Researchers followed five hundred and forty eight students through their first job hunt."): HA1igaHtb-k (20:04 ET). Note: the study set-up starts at 0 s here, so the 7–10 s "turn to the study" drop seen in both arms can't happen at that point.
 - Repackages: none applied; KsNL4L1DfmE and qIT6XDMypN8 already carry their proposed titles (applied unlogged by an earlier run, see their repackage.md).
+
+### 2026-12-03 daily checkpoints (growth.py, own OAuth client)
+- **EXP-overthinkingpad-001:** treatment #2 jPbqoPA2ueY 72h = 4/7 = 0.571, 37.66% viewed, 21 s, but Analytics only covers the publish day (data_through 2026-11-30; 162 public views), no retention curve. Arms with readable 72h+ data unchanged: control 3, treatment 1. Status: running, no decision (below the card's sample).
+- **EXP-overthinkingpad-002:** control 6zjwSdC6JgI 72h = 0 views (data_through null; 0 public at ~89 h), no curve. Repackage 1/3 proposed (youtube-growth/overthinkingpad/videos/6zjwSdC6JgI/repackage.md): if applied, read its later checkpoints with the change date. Treatment KsNL4L1DfmE 7d not due until 12-04. Status: running, no decision (no arm has readable cold-open data; the longs aren't getting views at all).
