@@ -9,7 +9,7 @@
    "kind": "paper",
    "src": "raw/gf0929.jpg",
    "label": "GREAT FALLS DAILY TRIBUNE · MONTANA · WED 29 SEPT 1920 · P. 1",
-   "short": "Great Falls Daily Tribune, 29 Sept 1920, p. 1",
+   "short": "Great Falls Tribune, 29 Sept 1920",
    "catalog": "LCCN sn84024808",
    "row": "\"It ain't true, is it, Joe?\""
   },
@@ -54,9 +54,9 @@
    "kind": "paper",
    "src": "raw/ew1215.jpg",
    "label": "THE EVENING WORLD · NEW YORK · MON 15 DEC 1919 · P. 3",
-   "short": "The Evening World (New York), 15 Dec 1919, p. 3",
+   "short": "Evening World, 15 Dec 1919",
    "catalog": "LCCN sn83030193",
-   "row": "\"being run for gamblers?\""
+   "row": "\"run for gamblers?\""
   },
   {
    "id": "coin",
@@ -117,7 +117,7 @@
    "kind": "paper",
    "src": "raw/bt0929.jpg",
    "label": "THE BRIDGEPORT TIMES · CONN. · WED 29 SEPT 1920 · P. 10",
-   "short": "The Bridgeport Times and Evening Farmer, 29 Sept 1920, p. 10",
+   "short": "Bridgeport Times, 29 Sept 1920",
    "catalog": "LCCN sn92051227",
    "row": "\"It isn't true, is it, Joe?\""
   },
@@ -144,7 +144,7 @@
    "kind": "paper",
    "src": "raw/ew0930.jpg",
    "label": "THE EVENING WORLD · NEW YORK · THU 30 SEPT 1920 · P. 2",
-   "short": "The Evening World (New York), 30 Sept 1920, p. 2 (Hugh S. Fullerton)",
+   "short": "Evening World, 30 Sept 1920",
    "catalog": "LCCN sn83030193",
    "row": "\"It ain't so, Joe, is it?\""
   },
@@ -153,7 +153,7 @@
    "kind": "paper",
    "src": "raw/nyh1001.jpg",
    "label": "THE NEW YORK HERALD · FRI 1 OCT 1920 · P. 10 · EDITORIAL",
-   "short": "The New York Herald, 1 Oct 1920, p. 10 (editorial)",
+   "short": "New York Herald, 1 Oct 1920",
    "catalog": "LCCN sn83045774",
    "row": "Spartacus, Hercules, Richard"
   },
@@ -162,7 +162,7 @@
    "kind": "paper",
    "src": "raw/cd1006.jpg",
    "label": "THE COLUMBUS DISPATCH · MISSISSIPPI · WED 6 OCT 1920 · P. 4",
-   "short": "The Columbus Dispatch (Columbus, Miss.), 6 Oct 1920, p. 4",
+   "short": "Columbus Dispatch, 6 Oct 1920",
    "catalog": "LCCN sn87065031",
    "row": "\"Joe, tell us it ain't so.\""
   },
@@ -171,7 +171,7 @@
    "kind": "paper",
    "src": "raw/ew0803.jpg",
    "label": "THE EVENING WORLD · NEW YORK · WED 3 AUG 1921 · P. 1",
-   "short": "The Evening World (New York), 3 Aug 1921, p. 1",
+   "short": "Evening World, 3 Aug 1921",
    "catalog": "LCCN sn83030193",
    "row": "\"Regardless of the verdict\""
   },
@@ -593,10 +593,10 @@
     {
      "type": "chapter",
      "kicker": "PART 2",
-     "title": "Version one",
-     "chapterName": "Version one",
+     "title": "Versions one and two",
+     "chapterName": "Versions one and two",
      "item": "gf",
-     "say": "Part two. Version one."
+     "say": "Part two. Versions one and two."
     },
     {
      "type": "read",
@@ -1878,7 +1878,7 @@
       "source": "Great Falls Daily Tribune"
      },
      "strike": "a",
-     "say": "Five versions. None says, say it ain't so. So which words were real? It ain't true, is it, Joe?"
+     "say": "Five versions. None says, say it ain't so. So, is it true, Joe?"
     }
    ]
   }

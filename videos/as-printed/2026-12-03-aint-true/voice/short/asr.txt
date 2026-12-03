@@ -1,0 +1,9 @@
+OK   short_000 | It ain't true, is it, Joe? → It ain't true, is it Joe? 
+DIFF short_001 | A boy asked Shoeless Joe Jackson that in nineteen twenty, the papers said. So why do we remember, say it ain't so? → A boy asked Shoeless Joe Jackson that, in 1920, the paper said, So, why do we remember, say, it ain't so? 
+OK   short_002 | The same day, another paper printed: it isn't true. → The same day, another paper printed. It isn't true. 
+OK   short_003 | The next day, a New York column: it ain't so, Joe, is it? Now Jackson gulped back a sob. → The next day, a New York column. It ain't so, Joe, is it? Now Jackson gulped back a sob. 
+OK   short_004 | Then an editorial compared the boy to a squire in the Crusades. → Then an editorial compared the boy to a squire in the Crusades. 
+OK   short_005 | A week later, in Mississippi: Joe, tell us it ain't so. → A week later in Mississippi, Joe, tell us it ain't so. 
+DIFF short_006 | In nineteen forty nine, Jackson said: there wasn't a bit of truth in it. → In 1949, Jackson said there wasn't a bit of truth in it. 
+OK   short_007 | Five versions. None says, say it ain't so. So, is it true, Joe? → five versions none says say it ain't so so is it true Joe 
+mismatches: 2 (lang=en, model=small.en)

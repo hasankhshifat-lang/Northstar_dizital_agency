@@ -29,19 +29,19 @@ def L(item, *ranges):
 RAW = dict(gf='gf0929', bt='bt0929', ew='ew0930', nyh='nyh1001', cd='cd1006', ew19='ew1215', ew21='ew0803')
 P = lambda n: f"raw/pic_{n}.tif"
 items = [
- dict(id="gf", kind="paper", src="raw/gf0929.jpg", label="GREAT FALLS DAILY TRIBUNE · MONTANA · WED 29 SEPT 1920 · P. 1", short="Great Falls Daily Tribune, 29 Sept 1920, p. 1", catalog="LCCN sn84024808", row="\"It ain't true, is it, Joe?\""),
+ dict(id="gf", kind="paper", src="raw/gf0929.jpg", label="GREAT FALLS DAILY TRIBUNE · MONTANA · WED 29 SEPT 1920 · P. 1", short="Great Falls Tribune, 29 Sept 1920", catalog="LCCN sn84024808", row="\"It ain't true, is it, Joe?\""),
  dict(id="j13", kind="print", src=P(2016884164), crop=[100, 100, 4980, 3560], horizon=2000, nomask=True, inches=8, label="JOE JACKSON · CLEVELAND · 1913 · HARRIS & EWING", short="\"Shoeless\" Joe Jackson, Cleveland AL, 1913 (Harris & Ewing)", catalog="LC-DIG-hec-02792", credit="Harris & Ewing"),
  dict(id="com", kind="print", src=P(2014695361), crop=[760, 220, 4800, 6900], horizon=4300, nomask=True, inches=7, label="CHARLES COMISKEY · OWNER, CHICAGO AL · 1914 · BAIN", short="Charles Comiskey, owner, Chicago AL, 1914 (Bain News Service)", catalog="LC-DIG-ggbain-15387", credit="Bain News Service"),
- dict(id="ew19", kind="paper", src="raw/ew1215.jpg", label="THE EVENING WORLD · NEW YORK · MON 15 DEC 1919 · P. 3", short="The Evening World (New York), 15 Dec 1919, p. 3", catalog="LCCN sn83030193", row="\"being run for gamblers?\""),
+ dict(id="ew19", kind="paper", src="raw/ew1215.jpg", label="THE EVENING WORLD · NEW YORK · MON 15 DEC 1919 · P. 3", short="Evening World, 15 Dec 1919", catalog="LCCN sn83030193", row="\"run for gamblers?\""),
  dict(id="coin", kind="print", src=P(2016852884), crop=[150, 320, 6880, 5200], horizon=2500, nomask=True, inches=8, label="TOSSING FOR THE OPENING OF THE 1919 WORLD SERIES · NATIONAL PHOTO CO.", short="Louis Comiskey tossing a coin to decide the opening of the World Series, 1919 (National Photo Co.)", catalog="LC-DIG-npcc-33394", credit="National Photo Company"),
  dict(id="cic", kind="negative", src=P(2014705563), crop=[90, 130, 3300, 4800], horizon=1900, nomask=True, inches=7, label="EDDIE CICOTTE · CHICAGO AL · 1917 · BAIN", short="Eddie Cicotte, Chicago AL, 1917 (Bain News Service)", catalog="LC-DIG-ggbain-25381", credit="Bain News Service"),
  dict(id="j20", kind="negative", src=P(2014711114), crop=[90, 260, 3290, 4800], horizon=2000, nomask=True, inches=7, label="SHOELESS JOE JACKSON · CHICAGO AL · 1920 · BAIN", short="Shoeless Joe Jackson, Chicago AL, 1920 (Bain News Service)", catalog="LC-DIG-ggbain-30958", credit="Bain News Service"),
- dict(id="bt", kind="paper", src="raw/bt0929.jpg", label="THE BRIDGEPORT TIMES · CONN. · WED 29 SEPT 1920 · P. 10", short="The Bridgeport Times and Evening Farmer, 29 Sept 1920, p. 10", catalog="LCCN sn92051227", row="\"It isn't true, is it, Joe?\""),
+ dict(id="bt", kind="paper", src="raw/bt0929.jpg", label="THE BRIDGEPORT TIMES · CONN. · WED 29 SEPT 1920 · P. 10", short="Bridgeport Times, 29 Sept 1920", catalog="LCCN sn92051227", row="\"It isn't true, is it, Joe?\""),
  dict(id="fans", kind="print", src=P(2001704385), crop=[1260, 1120, 6850, 5900], horizon=3300, nomask=True, inches=8, label="BASEBALL FANS · CHICAGO DAY AT WHITE SOX PARK · c. 1910–13", short="Baseball Fans, Chicago Day at White Sox Park, c. 1910–1913 (Bain Collection)", catalog="LC-DIG-ppmsca-53869", credit="Bain Collection"),
- dict(id="ew", kind="paper", src="raw/ew0930.jpg", label="THE EVENING WORLD · NEW YORK · THU 30 SEPT 1920 · P. 2", short="The Evening World (New York), 30 Sept 1920, p. 2 (Hugh S. Fullerton)", catalog="LCCN sn83030193", row="\"It ain't so, Joe, is it?\""),
- dict(id="nyh", kind="paper", src="raw/nyh1001.jpg", label="THE NEW YORK HERALD · FRI 1 OCT 1920 · P. 10 · EDITORIAL", short="The New York Herald, 1 Oct 1920, p. 10 (editorial)", catalog="LCCN sn83045774", row="Spartacus, Hercules, Richard"),
- dict(id="cd", kind="paper", src="raw/cd1006.jpg", label="THE COLUMBUS DISPATCH · MISSISSIPPI · WED 6 OCT 1920 · P. 4", short="The Columbus Dispatch (Columbus, Miss.), 6 Oct 1920, p. 4", catalog="LCCN sn87065031", row="\"Joe, tell us it ain't so.\""),
- dict(id="ew21", kind="paper", src="raw/ew0803.jpg", label="THE EVENING WORLD · NEW YORK · WED 3 AUG 1921 · P. 1", short="The Evening World (New York), 3 Aug 1921, p. 1", catalog="LCCN sn83030193", row="\"Regardless of the verdict\""),
+ dict(id="ew", kind="paper", src="raw/ew0930.jpg", label="THE EVENING WORLD · NEW YORK · THU 30 SEPT 1920 · P. 2", short="Evening World, 30 Sept 1920", catalog="LCCN sn83030193", row="\"It ain't so, Joe, is it?\""),
+ dict(id="nyh", kind="paper", src="raw/nyh1001.jpg", label="THE NEW YORK HERALD · FRI 1 OCT 1920 · P. 10 · EDITORIAL", short="New York Herald, 1 Oct 1920", catalog="LCCN sn83045774", row="Spartacus, Hercules, Richard"),
+ dict(id="cd", kind="paper", src="raw/cd1006.jpg", label="THE COLUMBUS DISPATCH · MISSISSIPPI · WED 6 OCT 1920 · P. 4", short="Columbus Dispatch, 6 Oct 1920", catalog="LCCN sn87065031", row="\"Joe, tell us it ain't so.\""),
+ dict(id="ew21", kind="paper", src="raw/ew0803.jpg", label="THE EVENING WORLD · NEW YORK · WED 3 AUG 1921 · P. 1", short="Evening World, 3 Aug 1921", catalog="LCCN sn83030193", row="\"Regardless of the verdict\""),
  dict(id="landis", kind="print", src=P(2016837552), crop=[120, 520, 4150, 4900], horizon=2400, nomask=True, inches=7, label="JUDGE KENESAW MOUNTAIN LANDIS · 2 MAY 1924 · NATIONAL PHOTO CO.", short="Judge Landis, 2 May 1924 (National Photo Company)", catalog="LC-DIG-npcc-11282", credit="National Photo Company"),
 ]
 B = dict(
@@ -101,7 +101,7 @@ long = [
  # the argument that never ended (one beat, then back to the story)
  dict(type="photo", item="j20", focus=[1250, 2300], nf=0.45, drift=[0.08, 0], labels=[dict(at=[1450, 1350], text="Shoeless Joe Jackson", sub="Chicago · 1920 · Bain")],
   say="Yet in that Series, Jackson batted three seventy five, with twelve hits and the only home run. Fans still argue about that. This story is about something else: what happened when he walked out of the grand jury room."),
- dict(type="chapter", kicker="PART 2", title="Version one", chapterName="Version one", item="gf", say="Part two. Version one."),
+ dict(type="chapter", kicker="PART 2", title="Versions one and two", chapterName="Versions one and two", item="gf", say="Part two. Versions one and two."),
  dict(type="read", item="gf", boxes=B['k_head'],
   say="Right beside the confessions, the Great Falls paper ran a short piece. Just kids, and they had to hear idol's story to believe."),
  dict(type="read", item="gf", boxes=B['k_a'], card=V(1, "Great Falls Daily Tribune, 29 Sept 1920", "100s", "of kids, aged 6 to 16"),
@@ -204,7 +204,7 @@ short = [
   say="In nineteen forty nine, Jackson said: there wasn't a bit of truth in it."),
  dict(type="compare", lead=0.4, a=dict(label="THE LEGEND", quote="\"Say it ain't so, Joe\"", value="0", unit="of 5 versions"),
   b=dict(label="AS PRINTED · 1920", quote="\"It ain't true, is it, Joe?\"", value="1st", unit="version", source="Great Falls Daily Tribune"), strike="a",
-  say="Five versions. None says, say it ain't so. So which words were real? It ain't true, is it, Joe?"),
+  say="Five versions. None says, say it ain't so. So, is it true, Joe?"),
 ]
 ep = dict(slug="aint-true", title="It Ain't True, Is It, Joe?", indexTitle="The Black Sox · 1920", seed=41, items=items,
  end=dict(sub="Five versions of one sentence, Chicago 1920", credits=["Library of Congress · Chronicling America", "Library of Congress · Prints & Photographs (Bain, Harris & Ewing, National Photo Co.)", "Record: Jackson to Furman Bisher, Sport, 1949 (via SABR)", "Narration: VibeVoice · Piano: Salamander Grand (CC BY 3.0)"]),
