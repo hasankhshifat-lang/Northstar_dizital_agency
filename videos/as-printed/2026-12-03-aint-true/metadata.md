@@ -29,7 +29,14 @@ We follow one sentence through five newspapers in nine days: a dispatch with "se
 Part of the set "Who the Papers Blamed" (2/3). Previous: Johnstown Flood 1889: A Jury Blamed the Club. The Courts Didn't https://youtu.be/afAuicgLSGQ
 
 CHAPTERS
-{{CHAPTERS}}
+0:00 A boy at the courthouse
+0:28 It ain't true, is it, Joe?
+0:45 The idol
+3:09 Versions one and two
+4:56 Version three
+6:55 Spartacus and Hercules
+8:02 Tell us it ain't so
+9:06 The record
 
 Sources (Library of Congress, Chronicling America, public domain):
 • Great Falls Daily Tribune (Montana), 29 Sept 1920, p. 1 (LCCN sn84024808)
