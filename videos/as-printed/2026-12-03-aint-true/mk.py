@@ -163,7 +163,7 @@ long = [
  dict(type="chapter", kicker="PART 6", title="The record", chapterName="The record", item="ew21", say="Part six. The record."),
  dict(type="read", item="ew21", boxes=B['a_head'],
   say="The trial came the next summer. On August second, nineteen twenty one, a Chicago jury acquitted the players. By the next morning it did not matter. Acquitted players barred from organized baseball forever by Judge Landis."),
- dict(type="photo", item="landis", focus=[2200, 2700], nf=0.45, drift=[0.06, 0], labels=[dict(at=[2340, 3080], text="Judge Kenesaw Mountain Landis", sub="commissioner of baseball · 1924 · National Photo Co.", align="right")],
+ dict(type="photo", item="landis", focus=[2200, 2700], nf=0.45, drift=[0.06, 0], labels=[dict(at=[2340, 3080], text="Judge Kenesaw Mountain Landis", sub="1924 · National Photo Co.", align="right")],
   say="Kenesaw Mountain Landis was a federal judge and baseball's new commissioner."),
  dict(type="read", item="ew21", boxes=B['a_landis'],
   say="Regardless of the verdict of juries, he wrote, no player who throws a ball game will ever play professional baseball. Joe Jackson never played in the major leagues again."),
