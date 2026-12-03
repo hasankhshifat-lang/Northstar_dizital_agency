@@ -103,3 +103,6 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
   not change it). If not approved, the fallback presentation test is the long video's opening: start on the same
   first 5 s as the episode's Short (the best-retained moment) instead of the title card.
 - **Result:** — **Decision:** —
+
+## 2026-12-03 · repackage eJOP7pf60zw (2/3)
+- Change: title "1918 Pandemic \"Ended\" Four Times in Print" → "Philadelphia's 1918 Flu Parade: The Papers Said the Worst Was Over" + new thumbnail (Broad Street + "Danger passing" clipping, "Deaths hadn't peaked yet"). One variable bundle (title + thumbnail together, playbook step 4). Signal: 0 views at ~137 h (daily checkpoints 2026-12-01). Read at the next checkpoints (24 h / 72 h after the change); impressions/CTR only from vidIQ/Studio. **Result:** — **Decision:** —

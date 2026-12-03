@@ -54,7 +54,7 @@ Narration voiced with AI (VibeVoice). Piano: Salamander Grand Piano (CC BY 3.0).
 ## Short description
 "Say it ain't so, Joe"? In September 1920 the papers printed the boy's question five different ways: "It ain't true, is it, Joe?", "It isn't true", "It ain't so, Joe, is it?", Spartacus and Hercules, "Joe, tell us it ain't so." In 1949 Jackson said: "There wasn't a bit of truth in it."
 
-Full story: {{LONG_URL}}
+Full story: https://youtu.be/FTstFNwpYJo
 
 Sources: Great Falls Daily Tribune and Bridgeport Times 29 Sept 1920; The Evening World 30 Sept 1920; New York Herald 1 Oct 1920; Columbus Dispatch 6 Oct 1920 (Library of Congress, Chronicling America). Jackson 1949: Sport magazine, via SABR.
 Narration voiced with AI (VibeVoice).
