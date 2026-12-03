@@ -9,3 +9,5 @@ Append-only checkpoint log (growth.py snapshots).
 - 2026-11-29 · 7d (age 256.8 h) · views 200 · engagedViews/views 85/200 = 0.425 · avg % viewed 44.08% · avg duration 25 s · US share 11.0% · subs gained 0 · public views 318 · data_through 2026-11-26 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
   - retention (growth.py retention): biggest drops at 8.0 s (-0.119), 8.5 s (-0.059), 10.8 s (-0.059); no script file in social/scripts/ for this video, not mapped
   - at/above channel median at 7d (short, n=8): views 200 vs median 157.0
+- 2026-12-03 · 14d (age 352.8 h) · views 200 · engagedViews/views 85/200 = 0.425 · avg % viewed 44.08% · avg duration 25 s · US share 11.0% · subs gained 0 · public views 318 · data_through 2026-11-26 · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - at/above channel median at 14d (short, n=8): views 200 vs median 159.0, engaged 85 vs 53.0

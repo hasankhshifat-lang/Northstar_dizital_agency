@@ -20,3 +20,7 @@ Append-only checkpoint log (growth.py snapshots).
    in day 1; CSDLgSTq_vA Ponzi "nine million dollars": 114 at 72 h).
 6. **What can change:** first frame with a person/number + the stakes in the first sentence (≤8 words).
 7. **Test next:** fold into EXP-asprinted-002 when it starts (keep hook sentence short in both arms).
+- 2026-12-03 · 7d (age 183.8 h) · views 12 · engagedViews/views 3/12 = 0.250 · avg % viewed 46.09% · avg duration 26 s · US share 0.0% · subs gained 0 · public views 45 · data_through 2026-11-26 · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention: no data yet (growth.py: too few views, 12)
+  - **below channel median at 7d** (short, n=7): views 12 vs median 24, engaged 3 vs 6
+  - hypothesis: topic/packaging: Analytics still only to 11-26 (publish day, 12 of 45 public views); engaged 0.25 = most viewers swiped in the first second (first frame/line)

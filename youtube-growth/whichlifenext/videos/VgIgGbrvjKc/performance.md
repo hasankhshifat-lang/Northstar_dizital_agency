@@ -20,3 +20,6 @@ Append-only checkpoint log (growth.py snapshots).
   - impressions/CTR/stayed-to-watch: n/a (vidIQ not connected)
   - below channel median at 7d (short, n=15): views 361 vs median 574, engaged 156 vs 270
   - hypothesis (growth order topic → packaging → hook → story → satisfaction): hook: engaged 0.432 with drops at 1.0–1.6 s (first frame).
+- 2026-12-03 · 14d (age 354.8 h) · views 362 · engagedViews/views 157/362 = 0.434 · avg % viewed 53.11% · avg duration 27 s · US share 10.8% · subs gained 0 · public views 362 · data_through 2026-11-28 · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - **below channel median at 14d** (short, n=19): views 362 vs median 811, engaged 157 vs 476
+  - hypothesis: topic/distribution: stalled since ~day 4 (361 at 7d, 362 at 14d) with mid hold (53% viewed): reached its natural Shorts-feed audience; packaging not the first suspect without CTR

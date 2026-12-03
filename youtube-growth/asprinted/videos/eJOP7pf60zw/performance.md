@@ -19,3 +19,7 @@ Append-only checkpoint log (growth.py snapshots).
    Shorts got 114 and 45.
 6. **What can change:** choose sets only from A1-proven demand (done from 11-29 on); EXP-asprinted-003 for long videos.
 7. **Test next:** no packaging change proposed (0 impressions means a repackage can't be read).
+- 2026-12-03 · 7d (age 184.8 h) · views 0 · engagedViews/views 0/0 = n/a · avg % viewed 0% · avg duration 0 s · US share 0.0% · subs gained 0 · public views 0 · data_through None · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention: no data yet (growth.py: 0 views)
+  - **below channel median at 7d** (long, n=7): views 0 vs median 4, engaged 0 vs 1
+  - hypothesis: channel-level long-form discovery (public 0 at ~185 h); repackage 2/3 already proposed 2026-12-01, deferred 12-02 (LoC 403), still open

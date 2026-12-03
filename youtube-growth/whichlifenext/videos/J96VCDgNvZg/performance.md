@@ -20,3 +20,7 @@ Append-only checkpoint log (growth.py snapshots).
 5. Evidence: lowest engaged/views and lowest vs-similar of the week; FB 1 play (not distributed on either platform → also check for a restriction).
 6. Change: the 2026-11-29 repackage proposal (repackage.md: "They Vanished and Carved CROATOAN on a Post" + "NO DISTRESS CROSS") stands: owner/production task to apply in an evening slot; owner to check Studio for a restriction.
 7. Test next: counts as a 1/3 repackage when applied; compare 72 h after the change.
+- 2026-12-03 · 7d (age 190.8 h) · views 23 · engagedViews/views 16/23 = 0.696 · avg % viewed 36.25% · avg duration 21 s · US share 0.0% · subs gained 0 · public views 23 · data_through 2026-11-27 · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention (growth.py retention, 16-view sample): biggest drops at 4.7 s (-0.125), 1.2 s, 5.3 s, 6.5 s, 7.1 s (-0.062 each); watch ratio 0.81 at 10% → 0.38 at 20% → 0.25 from 30%; no script file in social/scripts/, not mapped (hook line ends ~5 s: the drop sits on the cut from the hook to the background)
+  - **below channel median at 7d** (short, n=24): views 23 vs median 224.5, engaged 16 vs 126.5
+  - hypothesis: topic demand + packaging (Roanoke is heavily covered, generic title); lowest of 24 at 7d; the 2026-11-29 repackage proposal (repackage.md) is still open: owner/production run to apply
