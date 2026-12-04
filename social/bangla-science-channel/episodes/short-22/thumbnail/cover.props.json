@@ -1,0 +1,67 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "style": "toon",
+ "background": {
+  "src": "bg_figma.png",
+  "crop": [
+   0.04,
+   0.08,
+   0.96,
+   1.0
+  ],
+  "grade": "none",
+  "blur": 0,
+  "darken": 0.0,
+  "side": "top"
+ },
+ "layers": [
+  {
+   "type": "cutout",
+   "src": "needle.png",
+   "x": 300,
+   "y": 1172,
+   "h": 82,
+   "outline": "#fff"
+  },
+  {
+   "type": "cutout",
+   "src": "bithi.png",
+   "x": -60,
+   "y": 600,
+   "h": 880,
+   "outline": "#fff"
+  }
+ ],
+ "headline": {
+  "lines": [
+   "পানির কি",
+   "চামড়া আছে?!"
+  ],
+  "accent": [
+   "চামড়া আছে?!"
+  ],
+  "align": "center",
+  "x": 0,
+  "y": 110,
+  "size": 140
+ },
+ "tags": [
+  {
+   "text": "লোহা, তবু ডোবে না!",
+   "x": 560,
+   "y": 960,
+   "variant": "date",
+   "size": 56,
+   "rotate": -4
+  },
+  {
+   "text": "সাইন্টিফিক বিথী",
+   "x": 760,
+   "y": 1530,
+   "variant": "label",
+   "size": 44
+  }
+ ],
+ "guides": false
+}
