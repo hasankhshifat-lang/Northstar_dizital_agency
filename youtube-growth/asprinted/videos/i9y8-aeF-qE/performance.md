@@ -28,3 +28,5 @@ data to 2026-11-21; public count 0 at ~90 h, Data API 2026-11-23 18:23 UTC).
 - 2026-11-29 · 7d (age 232.8 h) · views 1 · engagedViews/views 1/1 = 1.000 · avg % viewed 6.64% · avg duration 44 s · US share 0.0% · subs gained 0 · public views 2 · data_through 2026-11-26 · source: YouTube Data API + YouTube Analytics API (own OAuth client)
   - retention: no curve returned (too few views)
   - too few videos to compare (4 long at 7d)
+- 2026-12-04 · 14d (age 352.9 h) · views 2 · engagedViews/views 1/2 = 0.500 · avg % viewed 6.64% · avg duration 44 s · US share 0.0% · subs gained 0 · public views 2 · data_through 2026-11-27 · impressions/CTR n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - too few videos to compare at 14d (long, n=4); views 2 → reach, not satisfaction, is the issue

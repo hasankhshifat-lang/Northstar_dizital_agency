@@ -16,3 +16,5 @@ This: 17 views, engaged 6 (0.35), avg 37.9% viewed (low against the channel's 54
    6. Change: lead with the human stakes ("In 1910, Americans bought pills to survive a comet"). 7. Test: EXP-asprinted-002.
 - 2026-11-29 · 7d (age 231.8 h) · Analytics n/a (no rows returned, data_through null; public views 14) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
   - no comparison (Analytics not in)
+- 2026-12-04 · 14d (age 351.9 h) · views 0 · engagedViews/views 0/0 = n/a · avg % viewed 0% · avg duration 0 s · US share n/a · subs gained 0 · public views 15 · data_through None · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - too few videos to compare at 14d (short, n=4); Analytics still 0 (data_through null) against 15 public views: no call

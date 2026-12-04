@@ -21,3 +21,6 @@ Append-only checkpoint log (growth.py snapshots).
   - impressions/CTR/stayed-to-watch: n/a (vidIQ not connected)
   - below channel median at 7d (short, n=15): views 58 vs median 574, engaged 28 vs 270
   - hypothesis (growth order topic → packaging → hook → story → satisfaction): topic/distribution: 108.8% avg viewed (loops) and engaged 0.483 are fine, reach 58: satisfaction is not the problem, topic demand is.
+- 2026-12-04 · 14d (age 354.9 h) · views 59 · engagedViews/views 28/59 = 0.475 · avg % viewed 108.78% · avg duration 58 s · US share 0.0% · subs gained 0 · public views 59 · data_through 2026-11-27 · impressions/CTR/stayed-to-watch n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - **below channel median at 14d** (short, n=20): views 59 vs median 807.5, engaged 28 vs 423.5
+  - hypothesis (topic → packaging → hook → story → satisfaction): topic/distribution: loops (108.8% viewed) and engaged 0.475 are fine; reach stalled at ~59 since 7d, so satisfaction is not the problem, topic demand is.

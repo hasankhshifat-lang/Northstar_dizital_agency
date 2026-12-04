@@ -21,3 +21,7 @@ Append-only checkpoint log (growth.py snapshots).
 6. **What can change:** related-video link on rVtGFCEi3Ak (owner), playlist "Why You Doubt Yourself" end screens;
    repackage proposal ("NOT A FRAUD") stays on hold until impressions are known (repackage 0/3 so far).
 7. **Test next:** EXP-overthinkingpad-003.
+- 2026-12-04 · 7d (age 184.9 h) · views 1 · engagedViews/views 1/1 = 1.000 · avg % viewed 3.42% · avg duration 22 s · US share 0.0% · subs gained 0 · public views 3 · data_through 2026-12-01 · impressions/CTR n/a (vidIQ not connected) · source: YouTube Data API + YouTube Analytics API (own OAuth client)
+  - retention: no curve (growth.py: too few views)
+  - **below channel median at 7d** (long, n=6): views 1 vs median 11.5, engaged 1 vs 8
+  - hypothesis: topic/packaging (reach): 3 public views in ~7.7 d; it already carries its proposed title "Feel Like a Fraud at Work? What Impostor Research Actually Found" (applied unlogged by an earlier run, see repackage.md and the experiment log 12-02), so these 7d numbers mostly predate or straddle the change; now past the 7-day repackage window, read it again at 14d.

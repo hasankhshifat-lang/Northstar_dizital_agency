@@ -106,3 +106,7 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 
 ## 2026-12-03 · repackage eJOP7pf60zw (2/3)
 - Change: title "1918 Pandemic \"Ended\" Four Times in Print" → "Philadelphia's 1918 Flu Parade: The Papers Said the Worst Was Over" + new thumbnail (Broad Street + "Danger passing" clipping, "Deaths hadn't peaked yet"). One variable bundle (title + thumbnail together, playbook step 4). Signal: 0 views at ~137 h (daily checkpoints 2026-12-01). Read at the next checkpoints (24 h / 72 h after the change); impressions/CTR only from vidIQ/Studio. **Result:** — **Decision:** —
+
+## 2026-12-04 daily checkpoints (growth.py, own OAuth client)
+- **EXP-asprinted-002 (still planned; observational only):** T24EWQ-V1RM (Galveston Short, spoken date line in beat 2 "The first word from Galveston, Texas, in nineteen hundred.") now has a curve (data to 2026-12-01, 19 of 37 public views): biggest drop 8.3 s (−0.1) at the start of that date line; watch ratio 1.3 at 6.5 s → 1.2 at 12.4 s → 1.0 at 18.3 s → 0.7 at 24.2 s (more drops 18–24 s on the background beat "A hurricane had cut the island off…"), then flat to 48 s. Fits the 11-30 read (the loss sits in the long beats before the question/conflict), n=1 more, not a result.
+- **EXP-asprinted-001 / 003:** no new data. Repackage 1/3 proposed for kg3rDCKYyQc (youtube-growth/asprinted/videos/kg3rDCKYyQc/repackage.md).
