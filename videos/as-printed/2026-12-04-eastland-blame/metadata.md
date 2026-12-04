@@ -30,7 +30,14 @@ In three days the papers blamed six culprits: the water ballast ("rendered top-h
 Part of the set "Who the Papers Blamed" (3/3). Previous: "Say It Ain't So, Joe": What the 1920 Papers Actually Printed https://youtu.be/FTstFNwpYJo · First: Johnstown Flood 1889: A Jury Blamed the Club. The Courts Didn't https://youtu.be/afAuicgLSGQ
 
 CHAPTERS
-(from out/long/chapters.txt)
+0:00 Somebody must have been to blame
+0:42 Tied to the dock
+2:15 The water in the tanks
+3:41 A law not yet in force
+5:15 The inspectors
+6:37 A family on board
+7:25 The owners and the picnic
+9:16 The courts
 
 Sources (Library of Congress, Chronicling America, public domain):
 • The Washington Herald, 25 July 1915, p. 1 (LCCN sn83045433)
@@ -48,7 +55,7 @@ Narration voiced with AI (VibeVoice). Piano: Salamander Grand Piano (CC BY 3.0).
 #EastlandDisaster #ChicagoHistory #History #OldNewspapers #AsPrinted
 
 ## Short description
-"Somebody must have been to blame." In July 1915 the Eastland rolled over in the Chicago River, still tied to the dock, and 844 people died. In three days the papers blamed the ballast, a new law, the inspectors, a family and the picnic itself. Six men were indicted. In 1916: "Eastland men not to blame." No one was ever convicted.
+"Somebody must have been to blame." In July 1915 the Eastland rolled over in the Chicago River, still tied to the dock, and 844 people died. In three days the papers blamed the ballast, a new law, the inspectors and even a family. Six men were indicted. In 1916: "Eastland men not to blame." No one was ever convicted.
 
 Full story: (long video link, added after upload)
 
@@ -72,7 +79,7 @@ long video = the end card (no key info or captions there). Short: related video 
 
 ## Question comments (playbook step 5)
 Long: Six men were charged and none convicted. Who do you think should have answered for the Eastland: the engineer, the inspector who signed the license, the owners, or the law?
-Short: The ballast, a new law, the inspectors, a family, the owners or the picnic: which one would you have blamed in 1915?
+Short: The ballast, a new law, the inspectors or a family: which one would you have blamed in 1915?
 
 ## Thumbnails (A3)
 Long `thumb_long.jpg` (1280×720): the Eastland upright (Detroit Publishing Co., LC-D4-22668; dominant subject) + the overturned

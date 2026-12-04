@@ -80,10 +80,10 @@ long = [
  # title: the question, no answer
  dict(type="title", item="wh", title="Somebody Must Have Been to Blame", sub="THE EASTLAND · CHICAGO · 1915 · AS PRINTED", chapterName="Somebody must have been to blame",
   say="Six men were charged. So who did the courts blame in the end? It took them twenty years to say, and the answer was not the one the papers expected."),
- dict(type="chapter", kicker="PART 1", title="Tied to the dock", chapterName="Tied to the dock", item="up", say="Part one. Tied to the dock."),
+ dict(type="chapter", kicker="PART 1", title="Tied to the dock", chapterName="Tied to the dock", item="up", say="Part one: tied to the dock."),
  # the ship before (photo: what she looked like upright)
  dict(type="photo", item="up", focus=[1700, 1450], nf=0.4, drift=[0.1, 0], labels=[dict(at=[1700, 1200], text="The steamer Eastland", sub="Cleveland · c. 1911 · Detroit Publishing Co.")],
-  say="This is the Eastland, a few years earlier, on Lake Erie. A long, narrow excursion steamer, built in nineteen oh three, with decks stacked high above the water. Look at how much of her stands above the waterline."),
+  say="Here is the Eastland, a few years earlier, on Lake Erie. A long, narrow excursion steamer, built in nineteen oh three, with decks stacked high above the water. Look at how much of her stands above the waterline."),
  dict(type="photo", item="card", focus=[1600, 1000], nf=0.4, drift=[-0.08, 0.03], labels=[dict(at=[1500, 650], text="\"Eastland in River, Chicago\"", sub="postcard · 1907")],
   say="By nineteen fifteen she carried day trips out of Chicago. On July twenty fourth, the Western Electric Company's employees had chartered a fleet of steamers for their yearly picnic across the lake, at Michigan City, Indiana."),
  # the event, plainly, no graphic detail
@@ -91,7 +91,7 @@ long = [
   say="The Eastland boarded first, at the dock between Clark and LaSalle Streets. Around two thousand five hundred people climbed aboard. At about seven twenty eight, she leaned toward the river, and rolled onto her side. Hundreds were trapped below the decks."),
  # what the papers first printed about the toll (it kept changing)
  dict(type="read", item="wh", boxes=B['w_head'],
-  say="The papers had no count, so they guessed. More than fourteen hundred Chicago picnickers die, said the Herald's headline."),
+  say="The papers had no count, so they guessed. The Herald's headline said: more than fourteen hundred Chicago picnickers die."),
  dict(type="read", item="wh", boxes=B['w_blame'][1:3], card=dict(label="THE HERALD'S OWN STORY", value="2,000", unit="picnickers", note="the headline said 1,400", source="Washington Herald, 25 July 1915"),
   say="Its own story, on the same page, said two thousand. The same morning, another Washington paper printed: Eastland dead may reach eighteen hundred."),
  # the real count, early, so the rest of the film is about blame, not numbers
@@ -130,19 +130,19 @@ long = [
  dict(type="chapter", kicker="PART 4", title="The inspectors", chapterName="The inspectors", item="wt", say="Part four. The inspectors."),
  # blamed #3: the federal inspection service
  dict(type="read", item="wt", boxes=B['t_insp'], card=BL(3, "The Washington Times, 25 July 1915", "Inspectors", "the federal service"),
-  say="By Sunday, the blame had reached Washington. Inspection service held responsible for river disaster."),
+  say="On Sunday, the blame reached Washington. Inspection service held responsible for river disaster."),
  dict(type="read", item="wt", boxes=B['t_hann'],
   say="The charge came from Colonel John Hannan, secretary to Senator La Follette, the author of the seamen's bill. A scathing arraignment of the United States steamboat inspection service, which is declared largely responsible."),
  dict(type="read", item="wt", boxes=B['t_cert'],
   say="The boat was greatly overloaded, he asserted, by authority of a certificate issued by the inspection service. The government had signed off on the number of passengers."),
  # the man in charge of the inspectors orders an inquiry
  dict(type="photo", item="red", focus=[1050, 1150], nf=0.45, drift=[0.05, -0.03], labels=[dict(at=[1650, 1700], text="William C. Redfield", sub="Secretary of Commerce · Bain")],
-  say="That service answered to the Secretary of Commerce, William Redfield."),
+  say="The inspection service answered to the Secretary of Commerce, William Redfield."),
  dict(type="read", item="wt8", boxes=B['r_tel'],
   say="Redfield sent a telegram to his steamboat inspection office in Chicago. Leave nothing undone to determine cause of disaster, and fix responsibility for same. Inquire strictly and fearlessly whether any official neglect or incompetence. Go to the bottom of the matter."),
  dict(type="read", item="ml26", boxes=B['n_union'],
   say="The union went further. The federal inspection service is charged with the direct responsibility for conditions that made the Eastland disaster inevitable. This inspection, they said, has long been a farce."),
- dict(type="chapter", kicker="PART 5", title="A family on board", chapterName="A family on board", item="ml26", say="Part five. A family on board."),
+ dict(type="chapter", kicker="PART 5", title="A family on board", chapterName="A family on board", item="ml26", say="Part five: a family on board."),
  # blamed #4: the inspector and his son-in-law (the ballast man gets a name)
  dict(type="read", item="ml26", boxes=B['n_reid'],
   say="On Monday, the papers named the inspector. One of the first matters the state's attorney went into was the permission given by Robert Reid, federal inspector of hulls, for the Eastland to carry passengers on Lake Michigan."),
@@ -160,9 +160,9 @@ long = [
   say="In Idaho, the same front page that printed the arrest ran this. Federal inspectors accused. The Cook County state's attorney, Maclay Hoyne, maintains their neglect is responsible for the disaster."),
  # blamed #6: the employer and the tickets
  dict(type="read", item="es", boxes=B['h_tix'], card=BL(6, "Evening Star, 27 July 1915", "The picnic", "\"forced to buy tickets\""),
-  say="By Tuesday, even the picnic was on trial. Forced to buy tickets. Hoyne seized letters between the Western Electric employees' organization, which gave the picnic, and the company that ran the steamers."),
+  say="On Tuesday, even the picnic was on trial. Forced to buy tickets. The state's attorney seized letters between the Western Electric employees' organization, which gave the picnic, and the company that ran the steamers."),
  dict(type="read", item="es", boxes=B['h_comp'],
-  say="Employees complained they had been almost compelled to buy tickets. Those who refused in earlier years, they said, got less paid work or were discharged, although probably without the sanction of the company's executives."),
+  say="Some employees said they had been almost compelled to buy tickets. Those who refused in earlier years, they said, got less paid work or were discharged, although probably without the sanction of the company's executives."),
  dict(type="read", item="es", boxes=B['h_hoyne'],
   say="Hoyne put it simply. If more passengers were taken on the boat than her papers permitted, certain individuals must be responsible. If the boat was not in shape to receive passengers, other individuals are responsible for that."),
  dict(type="table", item="es", zoom=0.8, ring=B['h_tix'][0],
@@ -199,7 +199,7 @@ short = [
   say="Somebody must have been to blame."),
  # 1-5 s: the event and the question
  dict(type="photo", item="over", focus=[2300, 1200], nf=0.5, zoom=1.2, lead=0.5,
-  say="In July nineteen fifteen, the steamer Eastland rolled over in the Chicago River, still tied to the dock. Eight hundred and forty four people died. So who did the papers blame?"),
+  say="In nineteen fifteen, the steamer Eastland rolled over in the Chicago River, still tied to the dock. Who did the papers blame?"),
  dict(type="read", item="top", boxes=B['p_theory'][2:6], lead=0.4,
   say="Day one: the water in her ballast tanks. Top-heavy, it was thought."),
  dict(type="read", item="epl", boxes=B['e_head'], lead=0.4,
@@ -208,13 +208,11 @@ short = [
   say="Day two, the government. Inspection service held responsible."),
  dict(type="read", item="ml26", boxes=B['n_son'][:2], lead=0.4,
   say="Day three, a family. The inspector's son-in-law was the chief engineer."),
- dict(type="read", item="es", boxes=B['h_tix'][:1], lead=0.4,
-  say="Then the picnic itself. Forced to buy tickets."),
  dict(type="read", item="ml16", boxes=B['g_head'], lead=0.4,
-  say="Six men were indicted. In nineteen sixteen: Eastland men not to blame."),
+  say="Six men were indicted. Then, in nineteen sixteen: Eastland men not to blame."),
  dict(type="compare", lead=0.4, a=dict(label="AS PRINTED · 1915", quote="\"Somebody must have been to blame\"", value="6", unit="indicted"),
   b=dict(label="THE RECORD · 1916", quote="\"fails to establish probable cause\"", value="0", unit="convicted", source="Judge Sessions"), strike="a",
-  say="No one was ever convicted. Twenty years later, a court blamed the ballast. So, somebody must have been to blame. Who?"),
+  say="Eight hundred and forty four died. Nobody was convicted. Who was to blame?"),
 ]
 ep = dict(slug="eastland-blame", title="Somebody Must Have Been to Blame", indexTitle="The Eastland · 1915", seed=53, items=items,
  end=dict(sub="Six suspects in three days, Chicago 1915", credits=["Library of Congress · Chronicling America", "LoC Prints & Photographs (Bain, Detroit Publishing Co.)", "Record: U.S. v. Arnold et al. (1916); The Eastland, 78 F.2d 984 (7th Cir. 1935)", "Narration: VibeVoice · Piano: Salamander Grand (CC BY 3.0)"]),

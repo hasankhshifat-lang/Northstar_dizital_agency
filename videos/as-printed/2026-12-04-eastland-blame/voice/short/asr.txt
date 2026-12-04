@@ -1,0 +1,9 @@
+OK   short_000 | Somebody must have been to blame. → Somebody must have been to blame. 
+DIFF short_001 | In nineteen fifteen, the steamer Eastland rolled over in the Chicago River, still tied to the dock. Who did the papers blame? → In 1915, the steamer Eastland rolled over in the Chicago River still tied to the dock. Who did the papers blame? 
+OK   short_002 | Day one: the water in her ballast tanks. Top-heavy, it was thought. → Day 1. The water in her ballast tanks. Top-heavy it was thought. 
+DIFF short_003 | The same day, a new law. Seaman's labor law blamed for catastrophe. → The same day a new law, C-man's labor law, blamed for catastrophe. 
+OK   short_004 | Day two, the government. Inspection service held responsible. → Day two, the government inspection service held responsible. 
+OK   short_005 | Day three, a family. The inspector's son-in-law was the chief engineer. → Day three, a family. The inspector's son-in-law was the chief engineer. 
+DIFF short_006 | Six men were indicted. Then, in nineteen sixteen: Eastland men not to blame. → Six men were indicted. Then in 1916 Eastland men not to blame. 
+OK   short_007 | Eight hundred and forty four died. Nobody was convicted. Who was to blame? → 844. Died nobody was convicted. Who was to blame? 
+mismatches: 3 (lang=en, model=small.en)

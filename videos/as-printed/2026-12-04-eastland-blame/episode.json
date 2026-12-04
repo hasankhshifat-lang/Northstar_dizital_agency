@@ -242,7 +242,7 @@
      "title": "Tied to the dock",
      "chapterName": "Tied to the dock",
      "item": "up",
-     "say": "Part one. Tied to the dock."
+     "say": "Part one: tied to the dock."
     },
     {
      "type": "photo",
@@ -266,7 +266,7 @@
        "sub": "Cleveland · c. 1911 · Detroit Publishing Co."
       }
      ],
-     "say": "This is the Eastland, a few years earlier, on Lake Erie. A long, narrow excursion steamer, built in nineteen oh three, with decks stacked high above the water. Look at how much of her stands above the waterline."
+     "say": "Here is the Eastland, a few years earlier, on Lake Erie. A long, narrow excursion steamer, built in nineteen oh three, with decks stacked high above the water. Look at how much of her stands above the waterline."
     },
     {
      "type": "photo",
@@ -333,7 +333,7 @@
        606
       ]
      ],
-     "say": "The papers had no count, so they guessed. More than fourteen hundred Chicago picnickers die, said the Herald's headline."
+     "say": "The papers had no count, so they guessed. The Herald's headline said: more than fourteen hundred Chicago picnickers die."
     },
     {
      "type": "read",
@@ -873,7 +873,7 @@
       "unit": "the federal service",
       "source": "The Washington Times, 25 July 1915"
      },
-     "say": "By Sunday, the blame had reached Washington. Inspection service held responsible for river disaster."
+     "say": "On Sunday, the blame reached Washington. Inspection service held responsible for river disaster."
     },
     {
      "type": "read",
@@ -965,7 +965,7 @@
        "sub": "Secretary of Commerce · Bain"
       }
      ],
-     "say": "That service answered to the Secretary of Commerce, William Redfield."
+     "say": "The inspection service answered to the Secretary of Commerce, William Redfield."
     },
     {
      "type": "read",
@@ -1119,7 +1119,7 @@
      "title": "A family on board",
      "chapterName": "A family on board",
      "item": "ml26",
-     "say": "Part five. A family on board."
+     "say": "Part five: a family on board."
     },
     {
      "type": "read",
@@ -1421,7 +1421,7 @@
       "unit": "\"forced to buy tickets\"",
       "source": "Evening Star, 27 July 1915"
      },
-     "say": "By Tuesday, even the picnic was on trial. Forced to buy tickets. Hoyne seized letters between the Western Electric employees' organization, which gave the picnic, and the company that ran the steamers."
+     "say": "On Tuesday, even the picnic was on trial. Forced to buy tickets. The state's attorney seized letters between the Western Electric employees' organization, which gave the picnic, and the company that ran the steamers."
     },
     {
      "type": "read",
@@ -1494,7 +1494,7 @@
        1612
       ]
      ],
-     "say": "Employees complained they had been almost compelled to buy tickets. Those who refused in earlier years, they said, got less paid work or were discharged, although probably without the sanction of the company's executives."
+     "say": "Some employees said they had been almost compelled to buy tickets. Those who refused in earlier years, they said, got less paid work or were discharged, although probably without the sanction of the company's executives."
     },
     {
      "type": "read",
@@ -1875,7 +1875,7 @@
      "nf": 0.5,
      "zoom": 1.2,
      "lead": 0.5,
-     "say": "In July nineteen fifteen, the steamer Eastland rolled over in the Chicago River, still tied to the dock. Eight hundred and forty four people died. So who did the papers blame?"
+     "say": "In nineteen fifteen, the steamer Eastland rolled over in the Chicago River, still tied to the dock. Who did the papers blame?"
     },
     {
      "type": "read",
@@ -1989,20 +1989,6 @@
     },
     {
      "type": "read",
-     "item": "es",
-     "boxes": [
-      [
-       1531,
-       1025,
-       1852,
-       1056
-      ]
-     ],
-     "lead": 0.4,
-     "say": "Then the picnic itself. Forced to buy tickets."
-    },
-    {
-     "type": "read",
      "item": "ml16",
      "boxes": [
       [
@@ -2037,7 +2023,7 @@
       ]
      ],
      "lead": 0.4,
-     "say": "Six men were indicted. In nineteen sixteen: Eastland men not to blame."
+     "say": "Six men were indicted. Then, in nineteen sixteen: Eastland men not to blame."
     },
     {
      "type": "compare",
@@ -2056,7 +2042,7 @@
       "source": "Judge Sessions"
      },
      "strike": "a",
-     "say": "No one was ever convicted. Twenty years later, a court blamed the ballast. So, somebody must have been to blame. Who?"
+     "say": "Eight hundred and forty four died. Nobody was convicted. Who was to blame?"
     }
    ]
   }
