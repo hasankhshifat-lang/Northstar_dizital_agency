@@ -1,0 +1,13 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "overturned_print.jpg", "x": 36, "y": 300, "w": 450, "rotate": -3.0, "grade": "mono", "aspect": 1.222},
+  {"type": "image", "src": "eastland1911_print.jpg", "x": 560, "y": 36, "w": 690, "rotate": 1.5, "grade": "mono", "aspect": 2.043},
+  {"type": "image", "src": "clip_dock.jpg", "x": 500, "y": 420, "w": 760, "rotate": -1.0, "grade": "none", "aspect": 26.163},
+  {"type": "ring", "x": 1142, "y": 433, "rx": 132, "ry": 32, "rotate": -1.0, "width": 9},
+  {"type": "arrow", "from": [700, 468], "to": [492, 520], "bend": 0.2, "width": 9}
+ ],
+ "headline": {"lines": ["Six accused.", "None convicted."], "accent": ["None convicted."], "x": 30, "y": 36, "size": 62, "panel": true},
+ "tags": [{"text": "CHICAGO RIVER · 24 JULY 1915", "x": 610, "y": 560, "variant": "date", "size": 24}]
+}

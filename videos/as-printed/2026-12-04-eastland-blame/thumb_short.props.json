@@ -1,0 +1,12 @@
+{
+ "width": 1080, "height": 1920, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "eastland1911_print.jpg", "x": 30, "y": 470, "w": 1020, "rotate": 1.5, "grade": "mono", "aspect": 2.043},
+  {"type": "image", "src": "overturned_print.jpg", "x": 300, "y": 990, "w": 520, "rotate": -3.0, "grade": "mono", "aspect": 1.222},
+  {"type": "image", "src": "clip_blame.jpg", "x": 40, "y": 1440, "w": 1000, "rotate": -1.0, "grade": "none", "aspect": 18.818},
+  {"type": "ring", "x": 540, "y": 1466, "rx": 520, "ry": 56, "rotate": -1.0, "width": 11}
+ ],
+ "headline": {"lines": ["Never left", "the dock"], "accent": ["the dock"], "x": 60, "y": 110, "size": 130, "panel": true},
+ "tags": [{"text": "CHICAGO · 24 JULY 1915", "x": 60, "y": 400, "variant": "date", "size": 30}]
+}
