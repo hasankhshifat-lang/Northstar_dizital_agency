@@ -29,7 +29,14 @@ Experts gave it centuries: the State Geologist said it had been "inhumed a long 
 First video of the new set "Hoaxes in Print" (1/3).
 
 CHAPTERS
-(from out/long/chapters.txt after the render)
+0:00 Proofs of a giant race
+0:41 Two feet down
+2:01 A high order of sculpture
+3:19 The wonder of the century
+4:26 The iron-bound box
+5:58 Fort Dodge, Iowa
+6:40 Hair would not petrify
+8:18 The partner talks
 
 Sources (Library of Congress, Chronicling America, public domain):
 • Ashtabula Weekly Telegraph (Ohio), 30 Oct 1869, p. 2 (LCCN sn83035216)
