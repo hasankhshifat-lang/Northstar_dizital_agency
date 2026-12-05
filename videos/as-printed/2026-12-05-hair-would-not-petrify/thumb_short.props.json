@@ -1,0 +1,62 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "style": "archive",
+ "background": {
+  "color": "#dfe2e5",
+  "side": "none"
+ },
+ "layers": [
+  {
+   "type": "image",
+   "src": "giant1869_print.jpg",
+   "x": 40,
+   "y": 520,
+   "w": 1000,
+   "rotate": 1.5,
+   "grade": "mono",
+   "aspect": 1.43
+  },
+  {
+   "type": "image",
+   "src": "clip_race.jpg",
+   "x": 60,
+   "y": 1230,
+   "w": 960,
+   "rotate": -1.0,
+   "grade": "none",
+   "aspect": 5.4
+  },
+  {
+   "type": "ring",
+   "x": 800,
+   "y": 1296,
+   "rx": 205,
+   "ry": 34,
+   "rotate": -1.0,
+   "width": 10
+  }
+ ],
+ "headline": {
+  "lines": [
+   "Proof of",
+   "giants?"
+  ],
+  "accent": [
+   "giants?"
+  ],
+  "x": 60,
+  "y": 110,
+  "size": 140,
+  "panel": true
+ },
+ "tags": [
+  {
+   "text": "CARDIFF, N.Y. \u00b7 1869",
+   "x": 60,
+   "y": 430,
+   "variant": "date",
+   "size": 30
+  }
+ ]
+}

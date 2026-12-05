@@ -1,0 +1,94 @@
+{
+ "width": 1280,
+ "height": 720,
+ "style": "archive",
+ "background": {
+  "color": "#dfe2e5",
+  "side": "none"
+ },
+ "layers": [
+  {
+   "type": "image",
+   "src": "sherman_print.jpg",
+   "x": 800,
+   "y": 40,
+   "w": 450,
+   "rotate": 2.0,
+   "grade": "sepia",
+   "aspect": 0.86
+  },
+  {
+   "type": "image",
+   "src": "clip_exaggerated.jpg",
+   "x": 30,
+   "y": 300,
+   "w": 740,
+   "rotate": -1.5,
+   "grade": "none",
+   "aspect": 4.864
+  },
+  {
+   "type": "image",
+   "src": "clip_telegram.jpg",
+   "x": 60,
+   "y": 490,
+   "w": 700,
+   "rotate": 1.0,
+   "grade": "none",
+   "aspect": 3.83
+  },
+  {
+   "type": "ring",
+   "x": 178,
+   "y": 378,
+   "rx": 150,
+   "ry": 24,
+   "rotate": -1.5,
+   "width": 8
+  },
+  {
+   "type": "ring",
+   "x": 568,
+   "y": 561,
+   "rx": 112,
+   "ry": 24,
+   "rotate": 1.0,
+   "width": 8
+  },
+  {
+   "type": "arrow",
+   "from": [
+    740,
+    470
+   ],
+   "to": [
+    830,
+    430
+   ],
+   "bend": -0.2,
+   "width": 8
+  }
+ ],
+ "headline": {
+  "lines": [
+   "Confirmed",
+   "mid-interview"
+  ],
+  "accent": [
+   "mid-interview"
+  ],
+  "x": 30,
+  "y": 30,
+  "size": 76,
+  "panel": true
+ },
+ "tags": [
+  {
+   "text": "NEW YORK HERALD \u00b7 7 JULY 1876",
+   "x": 800,
+   "y": 640,
+   "variant": "date",
+   "size": 22
+  }
+ ]
+}

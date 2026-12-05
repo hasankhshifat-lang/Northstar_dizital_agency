@@ -1,0 +1,12 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "giant1869_figure.jpg", "x": 30, "y": 190, "w": 1220, "rotate": -1.2, "grade": "mono", "aspect": 3.286},
+  {"type": "image", "src": "clip_ages.jpg", "x": 300, "y": 585, "w": 820, "rotate": 1.0, "grade": "none", "aspect": 7.425},
+  {"type": "ring", "x": 975, "y": 654, "rx": 122, "ry": 25, "rotate": 1.0, "width": 8},
+  {"type": "arrow", "from": [960, 618], "to": [760, 480], "bend": -0.2, "width": 8}
+ ],
+ "headline": {"lines": ["Hair would", "not petrify"], "accent": ["not petrify"], "x": 30, "y": 26, "size": 66, "panel": true},
+ "tags": [{"text": "10 FEET · CARDIFF, N.Y. · 1869", "x": 790, "y": 120, "variant": "date", "size": 24}]
+}
