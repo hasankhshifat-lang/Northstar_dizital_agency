@@ -128,7 +128,7 @@ long = [
  dict(type="read", item="bf", boxes=B['b_lent'],
   say="And since Newell came into his fortune, he has lent Hull some ten thousand dollars, without any particular reason known."),
  # the scientist who read the stone
- dict(type="photo", item="marsh", focus=[1535, 1900], nf=0.5, drift=[0.04, -0.03], labels=[dict(at=[1535, 3300], text="Othniel C. Marsh", sub="Yale College · Brady-Handy")],
+ dict(type="photo", item="marsh", focus=[2175, 2900], nf=0.5, drift=[0.04, -0.03], labels=[dict(at=[2950, 1500], text="Othniel C. Marsh", sub="Yale College · Brady-Handy")],
   say="Then the paper turned to Yale. Othniel Marsh was a young professor of paleontology, soon one of America's best known fossil hunters."),
  dict(type="read", item="bf", boxes=B['b_marsh'],
   say="In a letter to the Buffalo Courier, Marsh said the statue was cut out of a piece of gypsum, already water-worn on three of its sides before the sculptor began."),
@@ -174,7 +174,7 @@ long = [
  # VERDICT: printed age against the record, the printed one struck
  dict(type="compare", a=dict(label="AS PRINTED · 17 NOV 1869", quote="\"It has been there for ages.\"", value="250", unit="years (Boynton)"),
   b=dict(label="THE RECORD", quote="buried Nov 1868 · found 16 Oct 1869", value="11", unit="months in the ground", source="Franco, New York History (1969); Buffalo Courier (1870)"), strike="a",
-  say="So, the age. As printed: for ages, or two hundred and fifty years. The record: carved in Chicago in the summer of eighteen sixty eight, buried on Newell's farm that November, and dug up eleven months later."),
+  say="So, how old was it? As printed, it had been there for ages, or two hundred and fifty years. The record: carved in Chicago in the summer of eighteen sixty eight, buried on Newell's farm that November, and dug up eleven months later."),
  # why it went so far: it sold, and copies multiplied
  dict(type="read", item="her22", boxes=B['h_spec'],
   say="Why did the papers carry it so far? Partly because it sold. The Herald even ran this joke notice. I am now negotiating for a farm in the town of Cardiff, and shall be prepared to exhume petrifactions of gypsum, to order, for exhibition to scientific men."),
@@ -192,7 +192,7 @@ long = [
   say="These are proofs of a giant race on this continent. Printed two weeks after the stone came out of the ground. It took the papers until December to name the man behind it, and until March to print what the acid cost."),
  dict(type="table", item="ash", zoom=0.8, ring=B['a_race'][-2],
   say="If you had stood at that pit in eighteen sixty nine, what would you have believed? Tell me in the comments. And if you like history read from the original pages, like this video and subscribe to As Printed."),
- dict(type="end", say="This was the first story in our new set, Hoaxes in Print."),
+ dict(type="end", say="This was the first story in our new set of famous hoaxes, as the papers printed them."),
 ]
 short = [
  # 0-1 s: the printed line, mid-action

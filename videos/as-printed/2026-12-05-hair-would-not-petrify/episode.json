@@ -924,8 +924,8 @@
      "type": "photo",
      "item": "marsh",
      "focus": [
-      1535,
-      1900
+      2175,
+      2900
      ],
      "nf": 0.5,
      "drift": [
@@ -935,8 +935,8 @@
      "labels": [
       {
        "at": [
-        1535,
-        3300
+        2950,
+        1500
        ],
        "text": "Othniel C. Marsh",
        "sub": "Yale College · Brady-Handy"
@@ -1736,7 +1736,7 @@
       "source": "Franco, New York History (1969); Buffalo Courier (1870)"
      },
      "strike": "a",
-     "say": "So, the age. As printed: for ages, or two hundred and fifty years. The record: carved in Chicago in the summer of eighteen sixty eight, buried on Newell's farm that November, and dug up eleven months later."
+     "say": "So, how old was it? As printed, it had been there for ages, or two hundred and fifty years. The record: carved in Chicago in the summer of eighteen sixty eight, buried on Newell's farm that November, and dug up eleven months later."
     },
     {
      "type": "read",
@@ -1963,7 +1963,7 @@
     },
     {
      "type": "end",
-     "say": "This was the first story in our new set, Hoaxes in Print."
+     "say": "This was the first story in our new set of famous hoaxes, as the papers printed them."
     }
    ]
   },

@@ -1,0 +1,9 @@
+OK   short_000 | These are proofs of a giant race on this continent. → These are proofs of a giant race on this continent. 
+DIFF short_001 | Ohio, eighteen sixty nine, about a ten foot stone man dug up in New York. How old was he? → Ohio 1869. About a 10-foot stone man dug up in New York. How old was he? 
+OK   short_002 | The state geologist said: inhumed a long time. → The state geologist said inhumed a long time. 
+OK   short_003 | A sculptor said: it has been there for ages. → A sculptor said, it has been there for ages. 
+OK   short_004 | Then a Yale professor saw fresh tool marks. Very recently buried. → Then a Yale professor saw fresh tool marks, very recently buried. 
+DIFF short_005 | Iowa found the quarry and a hotel register. George Hull, eighteen sixty eight. → Iowa found the quarry and a hotel register. George Hull, 1868. 
+OK   short_006 | Chicago found the barn. The carver gave him a beard. Hair would not petrify. → Chicago found the barn. The carver gave him a beard. Hair would not petrify. 
+OK   short_007 | Two hundred and fifty years in print. Eleven months in the ground. Proof of a giant race? → 250 years in print, 11 months in the ground. Proof of a giant race? 
+mismatches: 2 (lang=en, model=small.en)
