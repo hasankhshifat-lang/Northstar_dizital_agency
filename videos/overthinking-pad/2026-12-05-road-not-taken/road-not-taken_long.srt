@@ -1,0 +1,1003 @@
+1
+00:00:00,300 --> 00:00:01,817
+It's late. You're scrolling...
+
+2
+00:00:01,857 --> 00:00:03,875
+and there's someone you used to know.
+
+3
+00:00:03,915 --> 00:00:06,266
+Standing in front of the little bakery they
+
+4
+00:00:06,306 --> 00:00:07,824
+always talked about opening.
+
+5
+00:00:07,864 --> 00:00:10,271
+The one you always talked about opening too.
+
+6
+00:00:10,311 --> 00:00:12,273
+And a quiet voice in your head says...
+
+7
+00:00:12,313 --> 00:00:14,109
+why didn't I at least try?
+
+8
+00:00:15,159 --> 00:00:16,449
+Here's the strange part.
+
+9
+00:00:16,489 --> 00:00:18,831
+When people look back on the past week, the
+
+10
+00:00:18,871 --> 00:00:21,213
+mistakes that sting are usually things they
+
+11
+00:00:21,253 --> 00:00:23,596
+did. But when they look back on their whole
+
+12
+00:00:23,636 --> 00:00:25,978
+life, many of them say it's the things they
+
+13
+00:00:26,018 --> 00:00:27,975
+didn't do that hurt the most.
+
+14
+00:00:29,025 --> 00:00:31,480
+Psychologists have studied that flip for more
+
+15
+00:00:31,520 --> 00:00:33,365
+than thirty years. Why it happens...
+
+16
+00:00:33,405 --> 00:00:35,860
+what a very public test of it found in twenty
+
+17
+00:00:35,900 --> 00:00:38,299
+twenty three… and what it means for the next
+
+18
+00:00:38,339 --> 00:00:40,131
+choice you're putting off.
+
+19
+00:00:45,981 --> 00:00:48,028
+Let's start with the side of the story that
+
+20
+00:00:48,068 --> 00:00:50,114
+came first. In the early nineteen eighties
+
+21
+00:00:50,154 --> 00:00:52,346
+Daniel Kahneman and Amos Tversky gave people a
+
+22
+00:00:52,386 --> 00:00:54,289
+short story about two investors.
+
+23
+00:00:55,339 --> 00:00:56,936
+Paul owns shares in company A.
+
+24
+00:00:56,976 --> 00:00:59,391
+During the year, he thinks about switching to
+
+25
+00:00:59,431 --> 00:01:00,809
+company B… but he doesn't.
+
+26
+00:01:00,849 --> 00:01:02,937
+Now he learns he would have been twelve
+
+27
+00:01:02,977 --> 00:01:05,837
+hundred dollars better off if he had switched.
+
+28
+00:01:06,887 --> 00:01:08,582
+George owned shares in company B.
+
+29
+00:01:08,622 --> 00:01:10,791
+During the year, he switched to company A.
+
+30
+00:01:10,831 --> 00:01:12,842
+Now he learns he would have been twelve
+
+31
+00:01:12,882 --> 00:01:15,208
+hundred dollars better off if he had kept his
+
+32
+00:01:15,248 --> 00:01:16,650
+shares in company B.
+
+33
+00:01:17,700 --> 00:01:19,428
+Same loss. Same amount.
+
+34
+00:01:19,468 --> 00:01:20,889
+So who feels worse?
+
+35
+00:01:20,929 --> 00:01:24,194
+Ninety two percent of the people asked said
+
+36
+00:01:24,234 --> 00:01:26,583
+George. The one who acted.
+
+37
+00:01:27,633 --> 00:01:29,138
+That makes intuitive sense.
+
+38
+00:01:29,178 --> 00:01:31,656
+When you act and it goes wrong, it's easy to
+
+39
+00:01:31,696 --> 00:01:34,060
+picture the version where you just didn't.
+
+40
+00:01:34,100 --> 00:01:36,635
+You moved the pieces, so the mistake has your
+
+41
+00:01:36,675 --> 00:01:37,722
+fingerprints on it.
+
+42
+00:01:37,762 --> 00:01:40,401
+Researchers call this the action effect.
+
+43
+00:01:41,451 --> 00:01:44,337
+And for a while, that looked like the rule.
+
+44
+00:01:44,377 --> 00:01:46,514
+Doing hurts more than not doing.
+
+45
+00:01:46,554 --> 00:01:49,149
+So the safe move… is to stay put.
+
+46
+00:01:50,199 --> 00:01:51,531
+But there was a problem.
+
+47
+00:01:51,571 --> 00:01:54,105
+When researchers stopped asking about made up
+
+48
+00:01:54,145 --> 00:01:56,621
+investors… and asked real people about their
+
+49
+00:01:56,661 --> 00:01:58,955
+own lives… the answers didn't fit.
+
+50
+00:02:02,605 --> 00:02:04,887
+In the early nineteen nineties, Cornell
+
+51
+00:02:04,927 --> 00:02:07,329
+psychologist Thomas Gilovich and Victoria
+
+52
+00:02:07,369 --> 00:02:08,520
+Medvec simply asked.
+
+53
+00:02:08,560 --> 00:02:11,259
+They called sixty adults picked at random from
+
+54
+00:02:11,299 --> 00:02:13,078
+the Syracuse phone book.
+
+55
+00:02:14,128 --> 00:02:15,496
+The question was simple.
+
+56
+00:02:15,536 --> 00:02:18,076
+When you look back on your life, what do you
+
+57
+00:02:18,116 --> 00:02:20,656
+regret more? The things you did but wish you
+
+58
+00:02:20,696 --> 00:02:23,237
+hadn't… or the things you didn't do but wish
+
+59
+00:02:23,277 --> 00:02:24,096
+you had?
+
+60
+00:02:25,146 --> 00:02:26,648
+Forty five of the sixty...
+
+61
+00:02:26,688 --> 00:02:28,447
+that's seventy five percent...
+
+62
+00:02:28,487 --> 00:02:30,829
+said the things they didn't do.
+
+63
+00:02:31,879 --> 00:02:34,781
+Then they collected people's biggest regrets
+
+64
+00:02:34,821 --> 00:02:36,052
+in their own words.
+
+65
+00:02:36,092 --> 00:02:38,927
+From Cornell students, office and custodial
+
+66
+00:02:38,967 --> 00:02:40,666
+staff, retired professors...
+
+67
+00:02:40,706 --> 00:02:42,739
+and residents of nursing homes.
+
+68
+00:02:42,779 --> 00:02:44,143
+Seventy seven people.
+
+69
+00:02:44,183 --> 00:02:46,350
+Two hundred and thirteen regrets.
+
+70
+00:02:46,390 --> 00:02:49,292
+Judges who didn't know the hypothesis sorted
+
+71
+00:02:49,332 --> 00:02:50,284
+each one.
+
+72
+00:02:51,334 --> 00:02:53,440
+Regrets about things people didn't do
+
+73
+00:02:53,480 --> 00:02:55,991
+outnumbered regrets about things they did by
+
+74
+00:02:56,031 --> 00:02:58,543
+nearly two to one. The most common ones were
+
+75
+00:02:58,583 --> 00:02:59,993
+missed chances at school...
+
+76
+00:03:00,033 --> 00:03:01,849
+and failing to seize the moment.
+
+77
+00:03:01,889 --> 00:03:04,342
+Missed chances at romance, and not spending
+
+78
+00:03:04,382 --> 00:03:06,894
+enough time with the people they loved, came
+
+79
+00:03:06,934 --> 00:03:08,038
+up often too.
+
+80
+00:03:09,088 --> 00:03:10,685
+And one detail is lovely.
+
+81
+00:03:10,725 --> 00:03:13,501
+Nobody regretted the time they'd spent on a
+
+82
+00:03:13,541 --> 00:03:16,054
+hobby, like learning golf or collecting
+
+83
+00:03:16,094 --> 00:03:18,936
+stamps… even if they'd given it up long ago.
+
+84
+00:03:18,976 --> 00:03:21,817
+But eleven regrets were about never pursuing
+
+85
+00:03:21,857 --> 00:03:23,451
+an interest at all.
+
+86
+00:03:24,501 --> 00:03:25,647
+And then the key study.
+
+87
+00:03:25,687 --> 00:03:27,915
+They stopped people at bus stops and laundry
+
+88
+00:03:27,955 --> 00:03:30,183
+rooms in Ithaca, New York, and asked them to
+
+89
+00:03:30,223 --> 00:03:31,677
+think about two time periods.
+
+90
+00:03:31,717 --> 00:03:33,923
+The last week… and their whole life.
+
+91
+00:03:34,973 --> 00:03:37,343
+For the last week, people split almost evenly.
+
+92
+00:03:37,383 --> 00:03:39,595
+A little over half regretted something they
+
+93
+00:03:39,635 --> 00:03:41,848
+did most. But looking back over their whole
+
+94
+00:03:41,888 --> 00:03:44,153
+life… eighty four percent said their biggest
+
+95
+00:03:44,193 --> 00:03:46,429
+regret was something they didn't do.
+
+96
+00:03:47,479 --> 00:03:49,317
+Same people. Same afternoon.
+
+97
+00:03:49,357 --> 00:03:51,060
+Just a different distance.
+
+98
+00:03:51,100 --> 00:03:52,804
+So what changes with time?
+
+99
+00:03:52,844 --> 00:03:55,353
+Why would a regret about doing shrink...
+
+100
+00:03:55,393 --> 00:03:58,224
+while a regret about not doing grows?
+
+101
+00:04:01,874 --> 00:04:04,778
+Gilovich and Medvec suggested several reasons.
+
+102
+00:04:04,818 --> 00:04:06,251
+Here are three of them.
+
+103
+00:04:06,291 --> 00:04:09,009
+First… we tend to repair our actions.
+
+104
+00:04:10,059 --> 00:04:12,682
+If you take the wrong job, you can quit.
+
+105
+00:04:12,722 --> 00:04:15,479
+If you buy the wrong car, you can sell it.
+
+106
+00:04:15,519 --> 00:04:18,542
+A mistake you made gives you something to fix.
+
+107
+00:04:18,582 --> 00:04:20,939
+But a chance you skipped often just...
+
+108
+00:04:20,979 --> 00:04:23,593
+closes. There's nothing to repair.
+
+109
+00:04:24,643 --> 00:04:27,473
+Second… we explain our actions to ourselves.
+
+110
+00:04:27,513 --> 00:04:30,408
+When something we did goes wrong, we look for
+
+111
+00:04:30,448 --> 00:04:33,277
+the lesson, the silver lining, the reason it
+
+112
+00:04:33,317 --> 00:04:34,647
+made sense back then.
+
+113
+00:04:34,687 --> 00:04:36,538
+At least I learned something.
+
+114
+00:04:36,578 --> 00:04:39,343
+A skipped chance gives us much less to work
+
+115
+00:04:39,383 --> 00:04:40,059
+with.
+
+116
+00:04:41,109 --> 00:04:43,071
+Third, and this one is sneaky...
+
+117
+00:04:43,111 --> 00:04:45,339
+time makes us braver in hindsight.
+
+118
+00:04:45,379 --> 00:04:48,208
+Years later, the fears that stopped us look
+
+119
+00:04:48,248 --> 00:04:51,211
+small. The reasons we had for not acting feel
+
+120
+00:04:51,251 --> 00:04:53,146
+weaker. So we start to think...
+
+121
+00:04:53,186 --> 00:04:55,281
+I probably would have been fine.
+
+122
+00:04:55,321 --> 00:04:56,615
+And that turns into...
+
+123
+00:04:56,655 --> 00:04:58,940
+so why didn't I at least try?
+
+124
+00:04:59,990 --> 00:05:02,336
+Later research added a clue about which
+
+125
+00:05:02,376 --> 00:05:05,149
+regrets last. In twenty eighteen, Shai Davidai
+
+126
+00:05:05,189 --> 00:05:07,718
+and Thomas Gilovich asked people about two
+
+127
+00:05:07,758 --> 00:05:10,471
+kinds of regret. Failing at what you felt you
+
+128
+00:05:10,511 --> 00:05:12,000
+ought to do, your duties.
+
+129
+00:05:12,040 --> 00:05:14,753
+And failing to become the person you hoped to
+
+130
+00:05:14,793 --> 00:05:16,366
+be, your ideal self.
+
+131
+00:05:17,416 --> 00:05:20,204
+When people named the single biggest regret of
+
+132
+00:05:20,244 --> 00:05:22,971
+their life, about three in four described the
+
+133
+00:05:23,011 --> 00:05:25,430
+ideal self kind. The book never written.
+
+134
+00:05:25,470 --> 00:05:27,090
+The language never learned.
+
+135
+00:05:27,130 --> 00:05:28,381
+The trip never taken.
+
+136
+00:05:28,421 --> 00:05:29,611
+One possible reason...
+
+137
+00:05:29,651 --> 00:05:32,132
+we act fast to fix broken duties, but our
+
+138
+00:05:32,172 --> 00:05:33,936
+hopes can wait forever.
+
+139
+00:05:34,986 --> 00:05:37,639
+And a review by Neal Roese and Amy Summerville
+
+140
+00:05:37,679 --> 00:05:39,981
+found that the areas people regret most
+
+141
+00:05:40,021 --> 00:05:42,675
+things like education, career and romance, are
+
+142
+00:05:42,715 --> 00:05:45,193
+often the places where they felt they had a
+
+143
+00:05:45,233 --> 00:05:47,476
+real chance. Regret seems to grow where
+
+144
+00:05:47,516 --> 00:05:48,803
+opportunity was.
+
+145
+00:05:49,853 --> 00:05:52,950
+At this point, the story sounds settled.
+
+146
+00:05:52,990 --> 00:05:55,146
+Act now, or regret it later.
+
+147
+00:05:55,186 --> 00:05:58,675
+Except… that's not quite what the newest test
+
+148
+00:05:58,715 --> 00:05:59,536
+found.
+
+149
+00:06:03,186 --> 00:06:05,570
+In twenty twenty three, Thomas Gilovich and a
+
+150
+00:06:05,610 --> 00:06:08,049
+Cornell colleague published a replication with
+
+151
+00:06:08,089 --> 00:06:10,473
+a twist. It was run at an interactive science
+
+152
+00:06:10,513 --> 00:06:12,318
+museum in downtown Chicago.
+
+153
+00:06:13,368 --> 00:06:14,733
+Visitors got a card.
+
+154
+00:06:14,773 --> 00:06:17,754
+Some were asked about regrets from the last
+
+155
+00:06:17,794 --> 00:06:20,635
+few days. Others, from their life so far.
+
+156
+00:06:20,675 --> 00:06:23,446
+They wrote down a regret of action and a
+
+157
+00:06:23,486 --> 00:06:24,781
+regret of inaction...
+
+158
+00:06:24,821 --> 00:06:26,748
+then hung the card on a peg.
+
+159
+00:06:26,788 --> 00:06:28,153
+Action, or inaction...
+
+160
+00:06:28,193 --> 00:06:30,651
+whichever they regretted more.
+
+161
+00:06:31,701 --> 00:06:34,147
+After the first year, the museum had two
+
+162
+00:06:34,187 --> 00:06:36,261
+thousand six hundred usable cards.
+
+163
+00:06:36,301 --> 00:06:39,120
+That's about eighty times more people than the
+
+164
+00:06:39,160 --> 00:06:40,318
+Ithaca study.
+
+165
+00:06:41,368 --> 00:06:43,630
+For the last few days, fifty eight percent
+
+166
+00:06:43,670 --> 00:06:46,095
+picked an action. So actions still stung more
+
+167
+00:06:46,135 --> 00:06:48,616
+in the short run. The flip in direction showed
+
+168
+00:06:48,656 --> 00:06:50,979
+up again… it was statistically real.
+
+169
+00:06:52,029 --> 00:06:55,084
+But for their whole lives, it was fifty one
+
+170
+00:06:55,124 --> 00:06:58,251
+percent action… forty nine percent inaction.
+
+171
+00:06:58,291 --> 00:07:01,274
+Basically a tie. Not the big majority from
+
+172
+00:07:01,314 --> 00:07:03,175
+nineteen ninety four.
+
+173
+00:07:04,225 --> 00:07:07,209
+The authors called it a partial replication.
+
+174
+00:07:07,249 --> 00:07:10,164
+They suggested reasons, like the noise of a
+
+175
+00:07:10,204 --> 00:07:13,326
+busy museum, or a younger crowd who hasn't had
+
+176
+00:07:13,366 --> 00:07:16,350
+as much time to collect regrets of inaction.
+
+177
+00:07:16,390 --> 00:07:19,099
+Back in nineteen ninety four, a group of
+
+178
+00:07:19,139 --> 00:07:21,711
+teenagers had also split about evenly.
+
+179
+00:07:21,751 --> 00:07:24,666
+But for the museum, those are only guesses.
+
+180
+00:07:24,706 --> 00:07:27,599
+The study didn't record anyone's age.
+
+181
+00:07:28,649 --> 00:07:31,388
+And another line of research adds a condition.
+
+182
+00:07:31,428 --> 00:07:33,986
+Marcel Zeelenberg and colleagues found that
+
+183
+00:07:34,026 --> 00:07:36,523
+when things have already been going badly
+
+184
+00:07:36,563 --> 00:07:39,000
+people judge not acting more harshly than
+
+185
+00:07:39,040 --> 00:07:41,477
+acting. If your team keeps losing and the
+
+186
+00:07:41,517 --> 00:07:42,806
+coach changes nothing...
+
+187
+00:07:42,846 --> 00:07:45,250
+that's the decision people regret.
+
+188
+00:07:46,300 --> 00:07:48,178
+So here's the honest version.
+
+189
+00:07:48,218 --> 00:07:51,154
+In the short run, actions tend to sting more.
+
+190
+00:07:51,194 --> 00:07:54,064
+As time passes, regrets about what we didn't
+
+191
+00:07:54,104 --> 00:07:56,709
+do hold on, and they hold on better than
+
+192
+00:07:56,749 --> 00:07:58,429
+regrets about what we did.
+
+193
+00:07:58,469 --> 00:08:00,875
+Whether they actually win in the end...
+
+194
+00:08:00,915 --> 00:08:02,264
+depends on the study.
+
+195
+00:08:02,304 --> 00:08:04,447
+Which leaves the useful question.
+
+196
+00:08:04,487 --> 00:08:06,490
+What do you do with this?
+
+197
+00:08:10,140 --> 00:08:12,473
+Here are four ideas from the research.
+
+198
+00:08:12,513 --> 00:08:15,361
+They're information, not a prescription.
+
+199
+00:08:16,411 --> 00:08:19,120
+One. Your fear of regret is often bigger than
+
+200
+00:08:19,160 --> 00:08:21,563
+the regret itself. In two thousand four
+
+201
+00:08:21,603 --> 00:08:24,129
+Daniel Gilbert and colleagues asked subway
+
+202
+00:08:24,169 --> 00:08:26,755
+riders how bad they'd feel if they missed a
+
+203
+00:08:26,795 --> 00:08:28,282
+train by just one minute.
+
+204
+00:08:28,322 --> 00:08:30,176
+They predicted a lot of regret.
+
+205
+00:08:30,216 --> 00:08:32,680
+Riders who had actually just missed it by
+
+206
+00:08:32,720 --> 00:08:35,429
+about a minute felt much less than predicted.
+
+207
+00:08:35,469 --> 00:08:38,239
+Later studies found this doesn't hold in every
+
+208
+00:08:38,279 --> 00:08:40,866
+situation. But very often, the regret we're
+
+209
+00:08:40,906 --> 00:08:42,966
+afraid of turns out smaller.
+
+210
+00:08:44,016 --> 00:08:46,246
+Two. Ask the question at two distances.
+
+211
+00:08:46,286 --> 00:08:48,399
+How will I feel about this next week?
+
+212
+00:08:48,439 --> 00:08:50,843
+And how will I feel about it in ten years?
+
+213
+00:08:50,883 --> 00:08:53,404
+The first question tends to protect you from
+
+214
+00:08:53,444 --> 00:08:54,626
+mistakes you can fix.
+
+215
+00:08:54,666 --> 00:08:57,187
+The second points you toward the chances you
+
+216
+00:08:57,227 --> 00:08:58,450
+can't get back.
+
+217
+00:08:59,500 --> 00:09:02,126
+Three. Notice where a regret points.
+
+218
+00:09:02,166 --> 00:09:05,532
+If it's about something that's still possible
+
+219
+00:09:05,572 --> 00:09:08,790
+like the course, the call, the conversation
+
+220
+00:09:08,830 --> 00:09:11,604
+it may be less a verdict on your past...
+
+221
+00:09:11,644 --> 00:09:14,714
+and more a note about what you still want.
+
+222
+00:09:14,754 --> 00:09:17,918
+A small first step is enough to start.
+
+223
+00:09:18,968 --> 00:09:21,413
+Four. Be kind to yourself about the ones you
+
+224
+00:09:21,453 --> 00:09:24,011
+can't change. In twenty sixteen, Jia Wei Zhang
+
+225
+00:09:24,051 --> 00:09:26,271
+and Serena Chen asked people to recall a
+
+226
+00:09:26,311 --> 00:09:28,700
+regret. Those who were guided to look at it
+
+227
+00:09:28,740 --> 00:09:31,241
+with self compassion, the way you'd talk to a
+
+228
+00:09:31,281 --> 00:09:33,614
+friend, reported more acceptance, and more
+
+229
+00:09:33,654 --> 00:09:35,811
+sense that they'd grown from it.
+
+230
+00:09:36,861 --> 00:09:38,989
+And if regret ever feels heavy for a long
+
+231
+00:09:39,029 --> 00:09:41,211
+time, or starts getting in the way of your
+
+232
+00:09:41,251 --> 00:09:43,643
+days, that's a good moment to talk to a doctor
+
+233
+00:09:43,683 --> 00:09:44,913
+or a licensed therapist.
+
+234
+00:09:44,953 --> 00:09:47,048
+You don't have to carry it alone.
+
+235
+00:09:48,198 --> 00:09:49,634
+So… back to that bakery.
+
+236
+00:09:49,674 --> 00:09:52,095
+The pang you felt isn't proof you ruined
+
+237
+00:09:52,135 --> 00:09:54,924
+anything. It's your mind showing you something
+
+238
+00:09:54,964 --> 00:09:56,216
+you still care about.
+
+239
+00:09:56,256 --> 00:09:58,184
+Some of those doors have closed.
+
+240
+00:09:58,224 --> 00:10:01,158
+Some of them are only closed in your head.
+
+241
+00:10:02,208 --> 00:10:04,984
+Mistakes you made tend to fade, because you
+
+242
+00:10:05,024 --> 00:10:07,079
+fix them and make sense of them.
+
+243
+00:10:07,119 --> 00:10:09,895
+The chances you skip get more time to grow.
+
+244
+00:10:09,935 --> 00:10:11,532
+Now you know the pattern...
+
+245
+00:10:11,572 --> 00:10:14,541
+and which way to lean when you're stuck.
+
+246
+00:10:15,591 --> 00:10:16,760
+So here's my question.
+
+247
+00:10:16,800 --> 00:10:19,232
+What's one small thing you've been meaning to
+
+248
+00:10:19,272 --> 00:10:21,429
+try… that you could still do this month?
+
+249
+00:10:21,469 --> 00:10:22,748
+Tell me in the comments.
+
+250
+00:10:22,788 --> 00:10:25,220
+And if you like psychology with the receipts
+
+251
+00:10:25,260 --> 00:10:27,478
+subscribe to The Overthinking Pad.

@@ -12,4 +12,5 @@
 - Experiment note: this video is the EXP-overthinkingpad-002 control (scene-first cold open). A title/thumbnail change doesn't touch the cold open; record the change date on the card so later checkpoints are read with it.
 - Applies: next Overthinking Pad production run; evening ET (~8–9 PM) preferred; log a "repackage" row in social/youtube-schedule-log.md when done.
 - Recommend YouTube Studio **Test & Compare** (owner, Studio only) with the current and proposed title/thumbnail instead of a straight swap.
-- Status: **proposed**
+- Status: **done 2026-12-05** (see the update below)
+- Status update 2026-12-05 (Overthinking Pad production run): **done**, change 1/3 applied 06:40 UTC (title + thumbnail `repack1/thumb.jpg`, props + art in `repack1/`). Next change not before 2026-12-05 18:40 UTC and only with a new signal.

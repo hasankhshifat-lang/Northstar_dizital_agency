@@ -108,3 +108,8 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 ### 2026-12-04 daily checkpoints (growth.py, own OAuth client)
 - **EXP-overthinkingpad-001:** control HW39Y6pWUtk 72h = 8/19 = 0.421, 52.45% viewed, 26 s (data to 2026-12-01; 14 of 19 views from YouTube search), no retention curve yet. Control rVtGFCEi3Ak 7d = 2/3, 20.7% viewed (Analytics still only to 2026-11-29 against 209 public views: not comparable). No decision (sample rule not met).
 - **EXP-overthinkingpad-002:** treatment KsNL4L1DfmE 7d = 1 view, 1 engaged, 22 s (3.4%), data to 2026-12-01, no curve; arm of KiYDifpYBeU still unrecorded, its 72h = 0 views (0 public at ~89 h). Repackage 1/3 proposed for KiYDifpYBeU (youtube-growth/overthinkingpad/videos/KiYDifpYBeU/repackage.md): if applied, read its later checkpoints with the change date. Longs too small to read; no decision.
+
+### 2026-12-05 production run (The Overthinking Pad)
+- **Repackages applied (06:40 UTC):** 6zjwSdC6JgI (EXP-002 control) → "Why One Criticism Outweighs Ten Compliments (What the Research Says)" + "ONLY THIS ONE" thumbnail; KiYDifpYBeU (arm unrecorded) → "Your Nerves Show Less Than You Think (Illusion of Transparency)" + "THEY SEE LESS" thumbnail. Both change 1/3. Read later checkpoints of both videos with this change date; packaging, not the cold open, changed.
+- **EXP-overthinkingpad-002:** new **control** (scene-first cold open): today's long video (regret, 19:05 ET 12-05).
+- **EXP-overthinkingpad-001:** new **treatment** (your moment first, line 1 = "That thing you didn't do years ago... still bugs you more than your actual mistakes?"): today's Short (20:08 ET).

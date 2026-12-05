@@ -1,0 +1,81 @@
+hook1 13.459 s audio in 24.2 s
+hook2 12.466 s audio in 23.6 s
+hook3 10.756 s audio in 17.9 s
+c1a 7.958 s audio in 12.5 s
+c1b 10.148 s audio in 17.3 s
+c1c 9.413 s audio in 19.6 s
+c1d 8.533 s audio in 41.0 s
+c1e 12.418 s audio in 27.3 s
+c1f 7.348 s audio in 18.5 s
+c1g 8.406 s audio in 14.9 s
+c2a 10.123 s audio in 17.0 s
+c2b 9.618 s audio in 18.1 s
+c2c 5.333 s audio in 10.2 s
+c2d 18.055 s audio in 31.8 s
+c2e 16.354 s audio in 37.8 s
+c2e2 14.013 s audio in 26.3 s
+c2f 9.072 s audio in 17.4 s
+c2g 11.106 s audio in 21.1 s
+c2h 10.395 s audio in 20.3 s
+c3a 6.785 s audio in 12.4 s
+c3b 13.184 s audio in 25.5 s
+c3c 15.066 s audio in 30.4 s
+c3d 17.481 s audio in 32.1 s
+c3e 16.026 s audio in 27.5 s
+c3f 16.17 s audio in 29.9 s
+c3g 13.467 s audio in 25.2 s
+c3h 7.811 s audio in 14.4 s
+c4a 8.782 s audio in 18.5 s
+c4b 16.933 s audio in 33.0 s
+c4c 8.267 s audio in 16.6 s
+c4d 9.261 s audio in 16.7 s
+c4e 10.796 s audio in 17.8 s
+c4f 19.713 s audio in 32.7 s
+c4g 16.251 s audio in 31.5 s
+c4h 19.84 s audio in 36.2 s
+c5a 4.871 s audio in 11.2 s
+c5b 26.205 s audio in 47.0 s
+c5c 14.084 s audio in 24.5 s
+c5d 18.068 s audio in 32.5 s
+c5e 16.493 s audio in 29.8 s
+c5f 9.837 s audio in 17.7 s
+end1 12.61 s audio in 19.7 s
+end2 11.983 s audio in 21.4 s
+end3 11.537 s audio in 21.5 s
+DIFF hook3 | Psychologists have studied that flip for more than thirty years. Why it happens... what a very public test of it found in twenty twenty three... and what it means for the next choice you're putting off. → Psychologists have studied that flip for more than 30 years. Why it happens, what a very public test of it found in 2023 and what it means for the next choice you're putting off. 
+DIFF c1a | Let's start with the side of the story that came first. In the early nineteen eighties, Daniel Kahneman and Amos Tversky gave people a short story about two investors. → Let's start with the side of the story that came first. In the early 1980s, Daniel Kahneman and Amos Tversky gave people a short story about two investors. 
+DIFF c1b | Paul owns shares in company A. During the year, he thinks about switching to company B... but he doesn't. Now he learns he would have been twelve hundred dollars better off if he had switched. → Paul owns shares in company A. During the year he thinks about switching to company B, but he doesn't. Now he learns he would have been $1,200 better off if he had switched. 
+DIFF c1c | George owned shares in company B. During the year, he switched to company A. Now he learns he would have been twelve hundred dollars better off if he had kept his shares in company B. → George owned shares in Company B. During the year he switched to Company A. Now he learns he would have been $1200 better off if he had kept his shares in Company B. 
+DIFF c1d | Same loss. Same amount. So who feels worse? Ninety two percent of the people asked said George. The one who acted. → Same loss, same amount. So who feels worse? 92% of the people asked said George, the one who acted. 
+DIFF c1e | That makes intuitive sense. When you act and it goes wrong, it's easy to picture the version where you just didn't. You moved the pieces, so the mistake has your fingerprints on it. Researchers call this the action effect. → That makes intuitive sense. When you act and it goes wrong it's easy to picture the version where you just didn't. You move the pieces so the mistake has your fingerprints on it. Researchers call this the action effect. 
+DIFF c2a | In the early nineteen nineties, Cornell psychologist Thomas Gilovich and Victoria Medvec simply asked. They called sixty adults picked at random from the Syracuse phone book. → In the early 1990s, Cornell psychologist Thomas Gilovich and Victoria Medvex simply asked. They called 60 adults picked at random from the Syracuse phone book. 
+DIFF c2g | For the last week, people split almost evenly. A little over half regretted something they did most. But looking back over their whole life... eighty four percent said their biggest regret was something they didn't do. → For the last week, people split almost evenly. A little over half regretted something they did most, but looking back over their whole life, 84% said their biggest regret was something they didn't do. 
+DIFF c3a | Gilovich and Medvec suggested several reasons. Here are three of them. First... we tend to repair our actions. → Giladic and Medvex suggested several reasons. Here are three of them. First, we tend to repair our actions. 
+DIFF c3c | Second... we explain our actions to ourselves. When something we did goes wrong, we look for the lesson, the silver lining, the reason it made sense back then. At least I learned something. A skipped chance gives us much less to work with. → Second, we explain our actions to ourselves. When something we did goes wrong, we look for the lesson, the silver lining, the reason it made sense back then. At least I learned something. A skip chance gives us much less to work with. 
+DIFF c3e | Later research added a clue about which regrets last. In twenty eighteen, Shai Davidai and Thomas Gilovich asked people about two kinds of regret. Failing at what you felt you ought to do, your duties. And failing to become the person you hoped to be, your ideal self. → Later research added a clue about which regrets last. In 2018 Shai Davidai and Thomas Gilovich asked people about two kinds of regret. Failing at what you felt you ought to do, your duties and failing to become the person you hope to be, your ideal self. 
+DIFF c3f | When people named the single biggest regret of their life, about three in four described the ideal self kind. The book never written. The language never learned. The trip never taken. One possible reason... we act fast to fix broken duties, but our hopes can wait forever. → When people named the single biggest regret of their life, about three and four describe the ideal self-kind. The book never written, the language never learned, the trip never taken. One possible reason we act fast to fix broken duties but our hopes can wait forever. 
+DIFF c3g | And a review by Neal Roese and Amy Summerville found that the areas people regret most, things like education, career and romance, are often the places where they felt they had a real chance. Regret seems to grow where opportunity was. → and a review by Neil Rose and Amy Somerville found that the areas people regret most, things like education, career and romance, are often the places where they felt they had a real chance. Regret seems to grow where opportunity was. 
+DIFF c3h | So the story sounds settled. Act now, or regret it later. Except... that's not quite what the newest test found. → Suda's story sounds settled. Act now or regret it later. Except that's not quite what the newest test found. 
+DIFF c4a | In twenty twenty three, Thomas Gilovich and a Cornell colleague published a replication with a twist. It was run at an interactive science museum in downtown Chicago. → In 2023, Thomas Gilovich and a Cornell colleague published a replication with a twist. It was run at an interactive science museum in downtown Chicago. 
+DIFF c4c | After the first year, the museum had two thousand six hundred usable cards. That's about eighty times more people than the Ithaca study. → After the first year, the museum had 2,600 usable cards. That's about 80 times more people than the Ithaca study. 
+DIFF c4d | For the last few days, fifty eight percent picked an action. So actions still stung more in the short run. The flip in direction showed up again... it was statistically real. → For the last few days 58% picked an action so actions still stung more in the short run. The flip in direction showed up again it was statistically real. 
+DIFF c4e | But for their whole lives, it was fifty one percent action... forty nine percent inaction. Basically a tie. Not the big majority from nineteen ninety four. → But for their whole lives it was 51% action, 49% inaction, basically a tie. Not the big majority from 1994. 
+DIFF c4f | The authors called it a partial replication. They suggested reasons, like the noise of a busy museum, or a younger crowd who hasn't had as much time to collect regrets of inaction. Back in nineteen ninety four, a group of teenagers had also split about evenly. But for the museum, those are guesses. Nobody asked the visitors' ages. → The authors called it a partial replication. They suggested reasons like the noise of a busy museum or a younger crowd who hasn't had as much time to collect regrets of inaction. Back in 1994 a group of teenagers had also split about evenly but for the museum those are guesses. Nobody asked the visitors 
+DIFF c4g | And another line of research adds a condition. Marcel Zeelenberg and colleagues found that when things have already been going badly, people judge not acting more harshly than acting. If your team keeps losing and the coach changes nothing... that's the decision people regret. → And another line of research adds a condition. Marcel Zillemberg and colleagues found that when things have already been going badly, people judge not acting more harshly than acting. If your team keeps losing and the coach changes nothing, that's the decision people regret. 
+DIFF c5b | One. Your fear of regret is often bigger than the regret itself. In two thousand four, Daniel Gilbert and colleagues asked subway riders how bad they'd feel if they missed a train by just one minute. They predicted a lot of regret. Riders who had actually just missed it by about a minute felt much less than predicted. Later studies found this doesn't hold in every situation. But very often, the regret we're afraid of turns out smaller. → One, your fear of regret is often bigger than the regret itself. In 2004, Daniel Gilbert and colleagues asked subway riders how bad they'd feel if they missed a train by just one minute. They predicted a lot of regret. Riders who had actually just missed it by about a minute felt much less than predicted. Later studies found this doesn't hold in every situation, but very often the regret we're afraid of turns out smaller. 
+DIFF c5e | Four. Be kind to yourself about the ones you can't change. In twenty sixteen, Jia Wei Zhang and Serena Chen asked people to recall a regret. Those who were guided to look at it with self compassion, the way you'd talk to a friend, reported more acceptance, and more sense that they'd grown from it. → 4. Be kind to yourself about the ones you can't change. In 2016, Jia Weijiang and Serena Chen asked people to recall a regret. Those who were guided to look at it with self-compassion, the way you'd talk to a friend, reported more acceptance and more sense that they'd grown from it. 
+DIFF end2 | Mistakes you made tend to fade, because you fix them and make sense of them. The chances you skip get more time to grow. Now you know the pattern... and which way to lean when you're stuck. → Mistakes you made tend to fade because you fix them and make sense of them. The chances you skipped get more time to grow. Now you know the pattern and which way to lean when you're stuck. 
+mismatches: 23 (lang=en, model=small.en)
+long: 51 scenes, 251 cues, 630.3 s (10.50 min)
+s1 5.714 s audio in 12.4 s
+s2 7.568 s audio in 121.8 s
+s3 6.925 s audio in 248.3 s
+s4 14.241 s audio in 519.8 s
+s5 8.514 s audio in 225.4 s
+s6 4.667 s audio in 10.7 s
+DIFF s2 | Psychologists stopped people at bus stops and laundry rooms, and asked them about two time periods. The last week... and their whole life. → Psychologists stop people at bus stops and laundry rooms and ask them about two time periods, the last week and their whole life. 
+DIFF s3 | For the last week, people split about evenly. But for their whole life, eighty four percent said their biggest regret was something they didn't do. → For the last week people split about evenly but for the whole life 84% said their biggest regret was something they didn't do. 
+DIFF s4 | Now the twist. In twenty twenty three, the same researcher ran it again with two thousand six hundred museum visitors. For the short run, actions still stung more. But for a whole life, it was close to a tie. → Now the twist. In 2023, the same researcher ran it again with 2,600 museum visitors. For the short run, action still stung more, but for a whole life, it was close to a tie. 
+mismatches: 3 (lang=en, model=small.en)
+short: 6 scenes, 34 cues, 52.5 s (0.88 min)
+exit 0

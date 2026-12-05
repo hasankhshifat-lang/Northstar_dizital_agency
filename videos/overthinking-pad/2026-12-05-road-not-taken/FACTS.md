@@ -1,0 +1,31 @@
+# FACTS: regret, action vs inaction (2026-12-05)
+
+Every claim in the scripts, with its source. "Read" = full text read for this episode.
+
+| # | Claim (as narrated) | Source |
+|---|---|---|
+| 1 | Early 1980s, Kahneman & Tversky: Paul (considered switching from A to B, didn't) vs George (switched from B to A); both $1,200 worse off; 92% said George feels more regret | Kahneman & Tversky (1982), "The psychology of preferences", Scientific American 246; figure as reported in Gilovich & Medvec 1994, JPSP 67(3):357–365, p. 357 (read): "A rather stunning 92% of the respondents thought that Mr. George...". Some later papers cite 95%; we use the 92% Gilovich & Medvec report. https://pubmed.ncbi.nlm.nih.gov/7965599/ |
+| 2 | "Action effect" = more regret for actions (label) | Zeelenberg et al. 2002 use "action effect" for the K&T finding. https://dspace.library.uu.nl/handle/1874/7629 |
+| 3 | Early 1990s, Cornell, Gilovich & Medvec; telephone survey of 60 adults at random from the Syracuse phone book; 45 of 60 (75%) regretted things they didn't do more | Gilovich & Medvec 1994 Study 1 (read), JPSP 67:357–365. https://pubmed.ncbi.nlm.nih.gov/7965599/ |
+| 4 | Biggest regrets in own words: Cornell students, clerical & custodial staff, professors emeriti, nursing-home residents; 77 people, 213 regrets; judges unaware of the hypothesis coded them | ibid. Study 2 (read): 10 emeriti, 11 nursing-home residents, 40 undergraduates, 16 staff = 77; 213 regrets; two judges unaware of the hypothesis |
+| 5 | Inactions outnumbered actions nearly 2 to 1 (63% vs 37%) | ibid. Study 2 (read) |
+| 6 | Most common: missed educational opportunities, failure to "seize the moment"; romance and not enough time with relationships also frequent | ibid. Table 1 discussion (read) |
+| 7 | Nobody regretted time spent developing a skill or hobby (golf, stamp collecting) even if given up; 11 entries "not pursuing an interest in x" | ibid. (read) |
+| 8 | Ithaca: 32 adults recruited at bus stops and laundry rooms; past week: 53% action; whole life: 84% inaction | ibid. Study 5 (read): "public places in Ithaca, New York (e.g., bus stops and laundry rooms)"; 53% / 84% |
+| 9 | Teenagers (junior high / high school) split evenly in 1994 | ibid. footnote 4 (read) |
+| 10 | Reasons: we repair actions (quit the job, divorce, switch); we reduce dissonance / find silver linings for actions; confidence grows with distance so reasons for not acting seem weaker → "Why didn't I at least try?" | ibid. General Discussion (read): ameliorative behavior, dissonance reduction / compensatory "silver linings", confidence and temporal perspective (the quoted phrase is theirs). Script example "sell the wrong car" is our own illustration of "ameliorative behavior" |
+| 11 | 2018, Shai Davidai & Thomas Gilovich: ideal-self vs ought-self regrets; asked for their single biggest regret, about 3 in 4 (76%) named an ideal-self regret; reason: we act faster on ought-related regrets, ideal ones stay unresolved | Davidai & Gilovich (2018), Emotion 18(3):439–452. https://pubmed.ncbi.nlm.nih.gov/28493750/ ; 76%: Cornell Chronicle release https://news.cornell.edu/node/300686 (via ScienceDaily https://www.sciencedaily.com/releases/2018/05/180529153106.htm). Examples (book, language, trip) are illustrations, labelled "the book never written" style, not quoted data |
+| 12 | Roese & Summerville review: top regret areas include education, career, romance; regret is strongest where opportunity was perceived ("opportunity principle") | Roese & Summerville (2005), PSPB 31:1273–1285. https://pmc.ncbi.nlm.nih.gov/articles/PMC2394712/ |
+| 13 | 2023: Jerry Richardson & Thomas Gilovich (Cornell), field replication at an interactive science museum (Mindworks) in downtown Chicago; cards for "last few days" vs "life to this point"; write a regret of action and of inaction, hang on the action or inaction peg; first year's data; 2,600 usable cards | Richardson & Gilovich (2023), "A very public replication of the temporal pattern to people's regrets", Royal Society Open Science 10(6):221574 (read via PMC). https://pmc.ncbi.nlm.nih.gov/articles/PMC10282588/ |
+| 14 | ~80 times the Ithaca sample | 2,600 / 32 = 81 |
+| 15 | Short term 58% action (significant); lifetime 51% action / 49% inaction (not different from chance); interaction significant; authors call it a partial replication; suggested reasons: museum noise, possibly younger visitors; age not collected | ibid. (read) |
+| 16 | Zeelenberg & colleagues: after negative prior outcomes, more regret is attributed to inaction ("inaction effect"); coach example | Zeelenberg, van den Bos, van Dijk & Pieters (2002), JPSP 82(3):314–327. https://dspace.library.uu.nl/handle/1874/7629 — their scenarios used a soccer coach after prior losses; script frames it as "a team that keeps losing and the coach changes nothing" |
+| 17 | 2004 Gilbert et al.: subway riders predicted more regret for missing a train by one minute than riders who actually just missed one reported | Gilbert, Morewedge, Risen & Wilson (2004), Psychological Science 15:346–350. https://core.ac.uk/display/100589775 |
+| 18 | "Later studies found this doesn't hold in every situation" | Fernandez-Duque & Landers (2008), Judgment and Decision Making 3(6):449–456 (actual narrow losers felt more regret than predicted in their contest). https://dlab.sauder.ubc.ca/sjdm/journal/8523/jdm8523.html |
+| 19 | Two distances (next week / ten years) | Our suggestion derived from the temporal pattern (Gilovich & Medvec 1994); labelled as an idea, not a tested intervention |
+| 20 | 2016, Jia Wei Zhang & Serena Chen: participants guided to take a self-compassionate view of a recalled regret reported more acceptance and personal improvement | Zhang & Chen (2016), PSPB 42(2):244–258. https://read.qxmd.com/read/26791595/self-compassion-promotes-personal-improvement-from-regret-experiences-via-acceptance |
+| 21 | Psychologists have studied the flip for 30+ years | 1994 → 2026 = 32 years |
+| 22 | Cold open (bakery, scrolling) | Hypothetical scene, presented as "you" (not a real case) |
+
+Disputed / careful: the long-term inaction majority did not replicate in 2023 (said on screen, ch4, and in the Short); Gilbert 2004
+challenged in 2008 (said on screen); the 76% figure is from the Cornell release (paper's full text not read). No invented quotes.
