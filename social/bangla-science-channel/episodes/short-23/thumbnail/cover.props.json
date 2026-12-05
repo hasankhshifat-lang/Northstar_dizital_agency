@@ -1,0 +1,16 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "style": "toon",
+ "background": { "src": "bg_figma.png", "crop": [0.0, 0.0, 1.0, 1.0], "grade": "none", "blur": 0, "darken": 0.0, "side": "top" },
+ "layers": [
+  { "type": "cutout", "src": "glass.png", "x": 440, "y": 1010, "h": 470, "outline": "#fff" },
+  { "type": "cutout", "src": "bithi.png", "x": -60, "y": 600, "h": 880, "outline": "#fff" }
+ ],
+ "headline": { "lines": ["আকাশ কি কেউ", "রং করে?!"], "accent": ["রং করে?!"], "align": "center", "x": 0, "y": 110, "size": 140 },
+ "tags": [
+  { "text": "এক ফোঁটা দুধে নীল!", "x": 560, "y": 960, "variant": "date", "size": 56, "rotate": -4 },
+  { "text": "সাইন্টিফিক বিথী", "x": 760, "y": 1530, "variant": "label", "size": 44 }
+ ],
+ "guides": false
+}
