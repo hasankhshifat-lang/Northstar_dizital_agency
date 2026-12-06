@@ -28,7 +28,13 @@ Day 5: a New Haven paper copies a Newark paper copying the Sun ("a lens 24 feet 
 Second video of the set "Hoaxes in Print" (2/3). Previous: The Cardiff Giant (1869) https://youtu.be/9EDS0fcvOaE
 
 CHAPTERS
-{CHAPTERS}
+0:00 Men with wings
+0:49 A copy of a copy
+2:03 The man-bat
+3:14 Nevertheless we copy it
+5:29 Affirmative proof
+7:01 Rather late in the day
+8:28 Day 134
 
 Sources (Library of Congress, Chronicling America, public domain):
 • The Daily Herald (New Haven), 29 Aug 1835, pp. 1–2, and 31 Aug 1835, p. 2 (LCCN sn82015818)

@@ -1,15 +1,9 @@
-Traceback (most recent call last):
-  File "/root/lemo-opuscar/core/tts/asr_check.py", line 205, in <module>
-    main()
-  File "/root/lemo-opuscar/core/tts/asr_check.py", line 189, in main
-    y, sr = sf.read(os.path.join(a.voices_dir, f"{L['id']}.wav"))
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/root/lemo-opuscar/.venv/lib/python3.12/site-packages/soundfile.py", line 313, in read
-    with SoundFile(file, 'r', samplerate, channels,
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/root/lemo-opuscar/.venv/lib/python3.12/site-packages/soundfile.py", line 708, in __init__
-    self._file = self._open(file, mode_int, closefd)
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/root/lemo-opuscar/.venv/lib/python3.12/site-packages/soundfile.py", line 1296, in _open
-    raise LibsndfileError(err, prefix=f"Error opening {self.name!r}: ")
-soundfile.LibsndfileError: Error opening '/home/user/Northstar_dizital_agency/videos/as-printed/2026-12-06-last-to-know/voice/short/out/short_000.wav': System error.
+OK   short_000 | They were first seen on the wing, and presently alighted and walked. → They were first seen on the wing and presently alighted and walked. 
+DIFF short_001 | Men with wings, on the Moon. Printed in Kentucky, in eighteen thirty five. Who saw them? → Men with wings on the moon, printed in Kentucky in 1835. Who saw them? 
+OK   short_002 | The New York Sun said Herschel did, through a lens twenty four feet across. → The New York Sun said Herschel did, through a lens 24 feet across. 
+OK   short_003 | Within a week, New York papers called it a consummate hoax. → Within a week, New York papers called it a consummate hoax. 
+DIFF short_004 | They even named the writer. A reporter, Mister Locke. → They even named the writer a reporter, Mr. Locke. 
+OK   short_005 | Kentucky printed it anyway, as news, weeks later. → Kentucky printed it anyway as news weeks later. 
+OK   short_006 | Herschel heard in January, from a sea captain. The most elaborate hoax, he wrote. → Herschel heard in January from a sea captain, the most elaborate hoax he wrote. 
+OK   short_007 | Twenty four feet in print. An eighteen inch mirror in real life. Would you have believed the winged men? → 24 feet in print, an 18-inch mirror in real life, would you have believed the winged men? 
+mismatches: 2 (lang=en, model=small.en)

@@ -626,11 +626,11 @@
      "type": "photo",
      "item": "lunarcap",
      "focus": [
-      3900,
-      5060
+      3500,
+      5050
      ],
      "nf": 0.5,
-     "zoom": 0.7,
+     "zoom": 0.6,
      "drift": [
       0.02,
       0
@@ -641,11 +641,11 @@
      "type": "photo",
      "item": "lunarnote",
      "focus": [
-      7600,
+      7250,
       270
      ],
      "nf": 0.5,
-     "zoom": 0.55,
+     "zoom": 0.45,
      "drift": [
       -0.02,
       0
@@ -706,7 +706,7 @@
       "note": "Portsmouth, New Hampshire",
       "source": "New-Hampshire Gazette, 8 Sep 1835"
      },
-     "say": "Then the winged men. Day fifteen, in New Hampshire. They spread their wings and flew, and the writer gave them a Latin name. In plain English: the man bat."
+     "say": "Then the winged men. Day fifteen, in New Hampshire. They spread their wings and flew, and the writer gave them a Latin name that meant bat men."
     },
     {
      "type": "chapter",
@@ -2117,8 +2117,8 @@
      "labels": [
       {
        "at": [
-        1651,
-        2250
+        1000,
+        1500
        ],
        "text": "Full Moon",
        "sub": "photographed by L. M. Rutherfurd · New York, 1864"
@@ -2299,7 +2299,7 @@
      "nf": 0.5,
      "zoom": 1.15,
      "lead": 0.5,
-     "say": "Men with wings, on the Moon. Printed in Kentucky, in eighteen thirty five. So who saw them?"
+     "say": "Men with wings, on the Moon. Printed in Kentucky, in eighteen thirty five. Who saw them?"
     },
     {
      "type": "read",
@@ -2325,7 +2325,7 @@
       ]
      ],
      "lead": 0.4,
-     "say": "The New York Sun said John Herschel did, through a lens twenty four feet across."
+     "say": "The New York Sun said Herschel did, through a lens twenty four feet across."
     },
     {
      "type": "read",
@@ -2403,7 +2403,7 @@
       ]
      ],
      "lead": 0.4,
-     "say": "Kentucky printed it anyway, as news, more than three weeks later."
+     "say": "Kentucky printed it anyway, as news, weeks later."
     },
     {
      "type": "read",
@@ -2447,7 +2447,7 @@
       ]
      ],
      "lead": 0.4,
-     "say": "And Herschel? He heard in January, from a sea captain. The most elaborate hoax, he wrote."
+     "say": "Herschel heard in January, from a sea captain. The most elaborate hoax, he wrote."
     },
     {
      "type": "compare",
