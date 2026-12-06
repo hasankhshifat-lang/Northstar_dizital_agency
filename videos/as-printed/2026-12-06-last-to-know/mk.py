@@ -83,7 +83,7 @@ long = [
   say="The source, it said, was the Edinburgh Journal of Science. Herschel had built an observatory at the Cape of Good Hope, and his associate, Doctor Andrew Grant, had sent the Journal an account."),
  # the true part: where Herschel really was, and how far away
  dict(type="photo", item="cape", focus=[768, 560], nf=0.4, drift=[0.06, 0], labels=[dict(at=[768, 380], text="Cape Town and Table Mountain", sub="engraving · 1835")],
-  say="That part was true. Herschel had arrived at the Cape in January eighteen thirty four, to map the southern sky. From New York, that was months away by ship. Nobody could ask him."),
+  say="That part was true. Herschel had arrived at the Cape in January eighteen thirty four, to map the southern sky. From New York, that was months away by ship."),
  # the claim that can be checked: the lens
  dict(type="read", item="nhh29", boxes=B['n_glass'],
   say="Then the telescope. The object glass of this stupendous fabric is twenty four feet in diameter. It weighs nearly seven tons, and its estimated magnifying power is forty two thousand times."),
@@ -93,17 +93,17 @@ long = [
  dict(type="read", item="nhh29b", boxes=B['b_bison'],
   say="Then animals. Continuous herds of brown quadrupeds, having all the external characteristics of the bison."),
  dict(type="read", item="nhh29b", boxes=B['b_goat'],
-  say="Then a monster. Bluish lead color, about the size of a goat, with a head and beard like him, and a single horn."),
+  say="Next, a monster. Bluish lead color, about the size of a goat, with a head and beard like him, and a single horn."),
  # the picture that sold it: close-up on the unicorn goats (not the winged figures)
  dict(type="photo", item="lunar", focus=LUN['unicorn'], nf=0.55, drift=[-0.05, 0], zoom=1.25, labels=[dict(at=[6500, 3800], text="\"A single horn\"", sub="lithograph · New York · 1835")],
   say="Here it is, drawn. New Yorkers could buy this lithograph within days. Lunar animals and other objects, discovered by Sir John Herschel."),
- dict(type="photo", item="lunarcap", focus=[4270, 5040], nf=0.5, zoom=1.0, drift=[0.04, 0],
+ dict(type="photo", item="lunarcap", focus=[3900, 5060], nf=0.5, zoom=0.7, drift=[0.02, 0],
   say="Read the small print. Entered according to Act of Congress, eighteen thirty five, by Benjamin H. Day. Benjamin Day owned the Sun."),
- dict(type="photo", item="lunarnote", focus=[7500, 260], nf=0.5, zoom=1.0, drift=[-0.03, 0],
+ dict(type="photo", item="lunarnote", focus=[7600, 270], nf=0.5, zoom=0.55, drift=[-0.02, 0],
   say="And in the corner, in ink: deposited August twenty ninth. Day five. The Sun was already selling the pictures."),
  # day 15: the winged men, in New Hampshire
  dict(type="read", item="nhg8", boxes=B['g_bat'], card=DAY("15", "Portsmouth, New Hampshire", "New-Hampshire Gazette, 8 Sep 1835"),
-  say="Then the winged men. Day fifteen, New Hampshire. The three families then almost simultaneously spread their wings. We scientifically denominated them the Vespertilio homo, or man bat."),
+  say="Then the winged men. Day fifteen, in New Hampshire. They spread their wings and flew, and the writer gave them a Latin name. In plain English: the man bat."),
  dict(type="chapter", kicker="PART 3", title="Nevertheless we copy it", chapterName="Nevertheless we copy it", item="nhh31", say="Part three. Nevertheless, we copy it."),
  # day 7: doubt reaches print, with a promise
  dict(type="read", item="nhh31", boxes=B['h_hoax'], card=DAY("7", "New Haven, Connecticut", "Daily Herald, 31 Aug 1835"),
@@ -111,7 +111,7 @@ long = [
  dict(type="read", item="nhh31", boxes=B['h_truth'],
   say="Apocryphal or not, the paper decided, the story is worth reading for its ingenuity. The truth will be known in a few days."),
  dict(type="table", item="nhh31", zoom=0.8, ring=B['h_truth'][-1],
-  say="The truth will be known in a few days. How many days? That is the question this whole story turns on."),
+  say="The truth will be known in a few days. But how many days? That is the question this story turns on."),
  # day 8: the exposure, and the sentence that let the hoax outlive it
  dict(type="read", item="ni1", boxes=B['i_hoax'], card=DAY("8", "Washington, D.C.", "Daily National Intelligencer, 1 Sep 1835"),
   say="Day eight. Washington. The National Intelligencer quoted New York's Journal of Commerce. A consummate hoax. The Sun, one of the penny papers in this city, has been regaling its readers. A great many honest people have been gulled into the belief that such discoveries have been actually made."),
@@ -123,7 +123,7 @@ long = [
  dict(type="read", item="ni1", boxes=B['i_cut'],
   say="Then the Intelligencer made a confession. Seeing the imposing heading, we had, ourselves, without reading, cut out the first part of the article when it reached us in the New York papers, and were near serving it up to our readers as a veritable account."),
  dict(type="read", item="ni1", boxes=B['i_ca'],
-  say="And the doubters. Can any one suppose, the Commercial Advertiser asked, that such preparations should have been made without a word of notice in the English papers? Wonderful as is the tale, it is surpassed in marvellousness by the fact, that it has found credence."),
+  say="Can any one suppose, the Commercial Advertiser asked, that such preparations should have been made without a word of notice in the English papers? Wonderful as is the tale, it is surpassed in marvellousness by the fact, that it has found credence."),
  dict(type="read", item="ni1", boxes=B['i_star'],
   say="The Evening Star had the driest line of all. The lithographers and printers are the only respectable body who hope to make any money out of the humbug."),
  dict(type="chapter", kicker="PART 4", title="Affirmative proof", chapterName="Affirmative proof", item="hot3", say="Part four. Affirmative proof."),
@@ -146,7 +146,7 @@ long = [
  dict(type="read", item="prov16", boxes=B['p_late'], card=DAY("23", "Providence, Rhode Island", "Republican Herald, 16 Sep 1835"),
   say="Day twenty three. Providence printed this successful hoax. We are aware that it is rather late in the day to copy it, but still there may be many of our readers into whose hands it may not have fallen."),
  dict(type="read", item="ky19", boxes=B['k_head'] + B['k_sun'], card=DAY("26", "Lexington, Kentucky", "Kentucky Gazette, 19 Sep 1835"),
-  say="Day twenty six. Lexington, Kentucky. Wonderful astronomical discoveries. The New York Sun has for the last three days electrified its readers, with the discoveries recently made by Sir John Herschel. The Gazette printed it without one word of doubt."),
+  say="Day twenty six. Lexington, Kentucky. Under the heading, wonderful astronomical discoveries: The New York Sun has for the last three days electrified its readers, with the discoveries recently made by Sir John Herschel. The Gazette printed it without one word of doubt."),
  dict(type="read", item="ky19", boxes=B['k_ps'] + B['k_pamph'],
   say="Even the postscript came along. Since the above was in type, the editor of the Sun has favored us with a proof slip. The whole will be published in a pamphlet on Monday, at the Sun office."),
  dict(type="table", item="ky19", zoom=0.8, ring=B['k_pamph'][1],
@@ -157,11 +157,11 @@ long = [
   say="One frontier paper did what the Sun had promised. It waited for proof."),
  dict(type="chapter", kicker="PART 6", title="Day one hundred thirty-four", chapterName="Day 134", item="prov36", say="Part six. Day one hundred and thirty four."),
  # where Herschel was all this time
- dict(type="photo", item="table", focus=[1140, 900], nf=0.4, drift=[0, 0.08], labels=[dict(at=[1140, 420], text="Table Mountain", sub="Cape Town · stereograph, 1900")],
-  say="So where was the astronomer? Here, below Table Mountain, at a house called Feldhausen, his telescope on the real southern sky. On October twenty eighth, his journal recorded his first glorious sight of Halley's Comet."),
+ dict(type="photo", item="table", focus=[1818, 1000], nf=0.4, zoom=0.8, drift=[0, 0.06], labels=[dict(at=[1818, 1000], text="Table Mountain", sub="Cape Town · stereograph, 1900")],
+  say="So where was the astronomer? Here, below Table Mountain, at a house called Feldhausen. On October twenty eighth, his journal recorded his first glorious sight of Halley's Comet."),
  # the answer: how he finally heard
  dict(type="read", item="prov36", boxes=B['r_head'], card=DAY("134", "Cape of Good Hope", "letter dated 5 Jan 1836, printed 6 Apr 1836"),
-  say="Then, on day one hundred and thirty four, he wrote a letter. Boston printed it in the spring. To Captain Caldwell, of the American ship Levant, Table Bay. Cape of Good Hope, January fifth, eighteen thirty six."),
+  say="Then, on day one hundred and thirty four, he wrote a letter. To Captain Caldwell, of the American ship Levant. Cape of Good Hope, January fifth, eighteen thirty six."),
  dict(type="read", item="prov36", boxes=B['r_thanks'],
   say="Sir John Herschel presents his compliments to Captain Caldwell, and begs to thank him for his communication of the extraordinary and most elaborate hoax in the New York Journal of Commerce for September second, eighteen thirty five."),
  dict(type="table", item="prov36", zoom=0.8, ring=B['r_thanks'][3],
@@ -169,12 +169,12 @@ long = [
  dict(type="read", item="prov36", boxes=B['r_keep'],
   say="He kept it, partly as a curiosity, and partly as a perpetual reminder how trivial are the discoveries which all our boasted science has yet realized, in comparison of what exists unknown and unsuspected."),
  dict(type="read", item="prov36", boxes=B['r_humble'],
-  say="And he invited the captain to come and see, to satisfy him by ocular inspection, on how very humble a scale his astronomical operations here are conducted."),
+  say="He even invited the captain to come and see, to satisfy him by ocular inspection, on how very humble a scale his astronomical operations here are conducted."),
  # VERDICT: the printed lens against the real mirror, the printed one struck
  dict(type="compare", a=dict(label="AS PRINTED · 29 AUG 1835", quote="\"24 feet in diameter\"", value="24", unit="feet (lens)"),
   b=dict(label="THE RECORD", quote="Herschel's 20-foot reflector at the Cape", value="18.7", unit="inches (mirror)", source="Royal Museums Greenwich"), strike="a",
   say="So, the lens. As printed, twenty four feet across. The record: the telescope Herschel used at the Cape had a metal mirror eighteen point seven inches wide. A humble scale, as he put it. About one fifteenth the size."),
- dict(type="photo", item="moon", focus=[1160, 1090], nf=0.5, zoom=1.1, drift=[0, -0.04], labels=[dict(at=[1160, 2240], text="Full Moon", sub="photographed by L. M. Rutherfurd · New York, 1864")],
+ dict(type="photo", item="moon", focus=[1651, 1300], nf=0.5, zoom=0.7, drift=[0, -0.03], labels=[dict(at=[1651, 2250], text="Full Moon", sub="photographed by L. M. Rutherfurd · New York, 1864")],
   say="And the Moon itself? Twenty nine years later, in New York, Lewis Rutherfurd photographed it. No forests, no herds, no wings. Craters and dark plains."),
  # why it traveled so far: scissors and headlines
  dict(type="read", item="ni1", boxes=B['i_edit'],

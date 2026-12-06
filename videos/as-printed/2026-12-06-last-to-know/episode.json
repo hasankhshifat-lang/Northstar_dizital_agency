@@ -434,7 +434,7 @@
        "sub": "engraving · 1835"
       }
      ],
-     "say": "That part was true. Herschel had arrived at the Cape in January eighteen thirty four, to map the southern sky. From New York, that was months away by ship. Nobody could ask him."
+     "say": "That part was true. Herschel had arrived at the Cape in January eighteen thirty four, to map the southern sky. From New York, that was months away by ship."
     },
     {
      "type": "read",
@@ -595,7 +595,7 @@
        1185
       ]
      ],
-     "say": "Then a monster. Bluish lead color, about the size of a goat, with a head and beard like him, and a single horn."
+     "say": "Next, a monster. Bluish lead color, about the size of a goat, with a head and beard like him, and a single horn."
     },
     {
      "type": "photo",
@@ -626,13 +626,13 @@
      "type": "photo",
      "item": "lunarcap",
      "focus": [
-      4270,
-      5040
+      3900,
+      5060
      ],
      "nf": 0.5,
-     "zoom": 1.0,
+     "zoom": 0.7,
      "drift": [
-      0.04,
+      0.02,
       0
      ],
      "say": "Read the small print. Entered according to Act of Congress, eighteen thirty five, by Benjamin H. Day. Benjamin Day owned the Sun."
@@ -641,13 +641,13 @@
      "type": "photo",
      "item": "lunarnote",
      "focus": [
-      7500,
-      260
+      7600,
+      270
      ],
      "nf": 0.5,
-     "zoom": 1.0,
+     "zoom": 0.55,
      "drift": [
-      -0.03,
+      -0.02,
       0
      ],
      "say": "And in the corner, in ink: deposited August twenty ninth. Day five. The Sun was already selling the pictures."
@@ -706,7 +706,7 @@
       "note": "Portsmouth, New Hampshire",
       "source": "New-Hampshire Gazette, 8 Sep 1835"
      },
-     "say": "Then the winged men. Day fifteen, New Hampshire. The three families then almost simultaneously spread their wings. We scientifically denominated them the Vespertilio homo, or man bat."
+     "say": "Then the winged men. Day fifteen, in New Hampshire. They spread their wings and flew, and the writer gave them a Latin name. In plain English: the man bat."
     },
     {
      "type": "chapter",
@@ -813,7 +813,7 @@
       643,
       1136
      ],
-     "say": "The truth will be known in a few days. How many days? That is the question this whole story turns on."
+     "say": "The truth will be known in a few days. But how many days? That is the question this story turns on."
     },
     {
      "type": "read",
@@ -1112,7 +1112,7 @@
        197
       ]
      ],
-     "say": "And the doubters. Can any one suppose, the Commercial Advertiser asked, that such preparations should have been made without a word of notice in the English papers? Wonderful as is the tale, it is surpassed in marvellousness by the fact, that it has found credence."
+     "say": "Can any one suppose, the Commercial Advertiser asked, that such preparations should have been made without a word of notice in the English papers? Wonderful as is the tale, it is surpassed in marvellousness by the fact, that it has found credence."
     },
     {
      "type": "read",
@@ -1632,7 +1632,7 @@
       "note": "Lexington, Kentucky",
       "source": "Kentucky Gazette, 19 Sep 1835"
      },
-     "say": "Day twenty six. Lexington, Kentucky. Wonderful astronomical discoveries. The New York Sun has for the last three days electrified its readers, with the discoveries recently made by Sir John Herschel. The Gazette printed it without one word of doubt."
+     "say": "Day twenty six. Lexington, Kentucky. Under the heading, wonderful astronomical discoveries: The New York Sun has for the last three days electrified its readers, with the discoveries recently made by Sir John Herschel. The Gazette printed it without one word of doubt."
     },
     {
      "type": "read",
@@ -1859,25 +1859,26 @@
      "type": "photo",
      "item": "table",
      "focus": [
-      1140,
-      900
+      1818,
+      1000
      ],
      "nf": 0.4,
+     "zoom": 0.8,
      "drift": [
       0,
-      0.08
+      0.06
      ],
      "labels": [
       {
        "at": [
-        1140,
-        420
+        1818,
+        1000
        ],
        "text": "Table Mountain",
        "sub": "Cape Town · stereograph, 1900"
       }
      ],
-     "say": "So where was the astronomer? Here, below Table Mountain, at a house called Feldhausen, his telescope on the real southern sky. On October twenty eighth, his journal recorded his first glorious sight of Halley's Comet."
+     "say": "So where was the astronomer? Here, below Table Mountain, at a house called Feldhausen. On October twenty eighth, his journal recorded his first glorious sight of Halley's Comet."
     },
     {
      "type": "read",
@@ -1939,7 +1940,7 @@
       "note": "Cape of Good Hope",
       "source": "letter dated 5 Jan 1836, printed 6 Apr 1836"
      },
-     "say": "Then, on day one hundred and thirty four, he wrote a letter. Boston printed it in the spring. To Captain Caldwell, of the American ship Levant, Table Bay. Cape of Good Hope, January fifth, eighteen thirty six."
+     "say": "Then, on day one hundred and thirty four, he wrote a letter. To Captain Caldwell, of the American ship Levant. Cape of Good Hope, January fifth, eighteen thirty six."
     },
     {
      "type": "read",
@@ -2080,7 +2081,7 @@
        4646
       ]
      ],
-     "say": "And he invited the captain to come and see, to satisfy him by ocular inspection, on how very humble a scale his astronomical operations here are conducted."
+     "say": "He even invited the captain to come and see, to satisfy him by ocular inspection, on how very humble a scale his astronomical operations here are conducted."
     },
     {
      "type": "compare",
@@ -2104,20 +2105,20 @@
      "type": "photo",
      "item": "moon",
      "focus": [
-      1160,
-      1090
+      1651,
+      1300
      ],
      "nf": 0.5,
-     "zoom": 1.1,
+     "zoom": 0.7,
      "drift": [
       0,
-      -0.04
+      -0.03
      ],
      "labels": [
       {
        "at": [
-        1160,
-        2240
+        1651,
+        2250
        ],
        "text": "Full Moon",
        "sub": "photographed by L. M. Rutherfurd · New York, 1864"
