@@ -1,0 +1,16 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "style": "toon",
+ "background": { "src": "bg_figma.png", "crop": [0.0, 0.0, 1.0, 1.0], "grade": "none", "blur": 0, "darken": 0.0, "side": "top" },
+ "layers": [
+  { "type": "cutout", "src": "bottle.png", "x": 360, "y": 1240, "h": 225, "outline": "#fff" },
+  { "type": "cutout", "src": "bithi.png", "x": 0, "y": 600, "h": 880, "outline": "#fff" }
+ ],
+ "headline": { "lines": ["সূর্য কি", "গরমে লাল?!"], "accent": ["গরমে লাল?!"], "align": "center", "x": 0, "y": 110, "size": 150 },
+ "tags": [
+  { "text": "বোতলে সূর্যাস্ত!", "x": 600, "y": 1110, "variant": "date", "size": 60, "rotate": -4 },
+  { "text": "সাইন্টিফিক বিথী", "x": 760, "y": 1560, "variant": "label", "size": 44 }
+ ],
+ "guides": false
+}
