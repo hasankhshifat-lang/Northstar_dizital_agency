@@ -1,0 +1,11 @@
+{
+ "width": 1080, "height": 1920, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "batman.jpg", "x": 110, "y": 540, "w": 840, "rotate": 1.5, "grade": "mono", "aspect": 0.98},
+  {"type": "image", "src": "clip_wing.jpg", "x": 50, "y": 1350, "w": 980, "rotate": -1.0, "grade": "none", "aspect": 7.08},
+  {"type": "ring", "x": 765, "y": 1420, "rx": 250, "ry": 34, "rotate": -1.0, "width": 10}
+ ],
+ "headline": {"lines": ["Who saw", "them?"], "accent": ["them?"], "x": 60, "y": 110, "size": 140, "panel": true},
+ "tags": [{"text": "THE MOON · 1835", "x": 60, "y": 470, "variant": "date", "size": 30}]
+}

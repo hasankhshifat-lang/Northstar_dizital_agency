@@ -1,0 +1,12 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "image", "src": "batman.jpg", "x": 610, "y": 30, "w": 640, "rotate": 1.5, "grade": "mono", "aspect": 0.98},
+  {"type": "image", "src": "clip_wing.jpg", "x": 30, "y": 520, "w": 760, "rotate": -1.2, "grade": "none", "aspect": 7.08},
+  {"type": "ring", "x": 590, "y": 576, "rx": 190, "ry": 26, "rotate": -1.2, "width": 8},
+  {"type": "arrow", "from": [700, 540], "to": [860, 400], "bend": -0.2, "width": 8}
+ ],
+ "headline": {"lines": ["Printed", "as news"], "accent": ["as news"], "x": 30, "y": 40, "size": 92, "panel": true},
+ "tags": [{"text": "NEW YORK · AUG 1835", "x": 34, "y": 330, "variant": "date", "size": 28}]
+}

@@ -1,0 +1,11 @@
+{
+ "width": 1080, "height": 1920, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "cutout", "src": "lincoln_cut.png", "x": 60, "y": 440, "h": 1000, "grade": "mono", "glow": "rgba(255,255,255,0.8)"},
+  {"type": "image", "src": "clip_pulse.jpg", "x": 40, "y": 1300, "w": 1000, "rotate": -1.5, "grade": "none", "aspect": 9.58},
+  {"type": "ring", "x": 300, "y": 1350, "rx": 260, "ry": 52, "rotate": -1.5, "width": 10}
+ ],
+ "headline": {"lines": ["Still", "breathing"], "accent": ["breathing"], "x": 60, "y": 100, "size": 140, "panel": true},
+ "tags": [{"text": "DR. ABBOTT'S MINUTES · 1865", "x": 60, "y": 1210, "variant": "date", "size": 30}]
+}

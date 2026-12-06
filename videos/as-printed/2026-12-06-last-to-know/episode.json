@@ -1,0 +1,2473 @@
+{
+ "slug": "last-to-know",
+ "title": "The Last to Know",
+ "indexTitle": "The Great Moon Hoax · 1835",
+ "seed": 83,
+ "items": [
+  {
+   "id": "ky19",
+   "kind": "paper",
+   "src": "raw/ky19.jpg",
+   "label": "KENTUCKY GAZETTE · LEXINGTON · SAT 19 SEP 1835 · P. 2",
+   "short": "Kentucky Gazette, 19 Sep 1835",
+   "catalog": "LCCN sn82014783",
+   "row": "day 26: \"the winged men\""
+  },
+  {
+   "id": "lunar",
+   "kind": "print",
+   "src": "raw/pr_lunar.jpg",
+   "horizon": 2600,
+   "nomask": true,
+   "inches": 14,
+   "label": "\"LUNAR ANIMALS AND OTHER OBJECTS\" · LITHOGRAPH · NEW YORK · 1835",
+   "short": "Lunar Animals and Other Objects, lithograph entered by Benj. H. Day, 1835",
+   "catalog": "LC-DIG-pga-02667",
+   "credit": "Library of Congress, Popular Graphic Arts",
+   "row": "day 5: the prints"
+  },
+  {
+   "id": "lunarcap",
+   "kind": "print",
+   "src": "raw/pr_lunar.jpg",
+   "crop": [
+    2500,
+    4960,
+    6050,
+    5700
+   ],
+   "horizon": 0,
+   "nomask": true,
+   "inches": 7,
+   "label": "\"LUNAR ANIMALS\" · DETAIL: \"ENTERED ... 1835 BY BENJ. H. DAY\"",
+   "short": "Lunar Animals (1835), detail of the copyright line",
+   "catalog": "LC-DIG-pga-02667",
+   "credit": "Library of Congress, Popular Graphic Arts"
+  },
+  {
+   "id": "lunarnote",
+   "kind": "print",
+   "src": "raw/pr_lunar.jpg",
+   "crop": [
+    6450,
+    60,
+    8750,
+    480
+   ],
+   "horizon": 0,
+   "nomask": true,
+   "inches": 5,
+   "label": "\"LUNAR ANIMALS\" · DETAIL: \"DEPOSITED AUGUST 29, 1835\"",
+   "short": "Lunar Animals (1835), detail of the deposit note",
+   "catalog": "LC-DIG-pga-02667",
+   "credit": "Library of Congress, Popular Graphic Arts"
+  },
+  {
+   "id": "nhh29",
+   "kind": "paper",
+   "src": "raw/nhh29.jpg",
+   "label": "THE DAILY HERALD · NEW HAVEN · SAT 29 AUG 1835 · P. 1",
+   "short": "Daily Herald (New Haven), 29 Aug 1835",
+   "catalog": "LCCN sn82015818",
+   "row": "day 5: \"New discoveries\""
+  },
+  {
+   "id": "cape",
+   "kind": "print",
+   "src": "raw/pr_cape.jpg",
+   "horizon": 746,
+   "water": true,
+   "nomask": true,
+   "inches": 8,
+   "label": "CAPE TOWN AND TABLE MOUNTAIN · ENGRAVING · 1835",
+   "short": "Cape Town and Table Mountain (engraving in J. N. Reynolds, 1835)",
+   "catalog": "LC-USZ62-25018",
+   "credit": "Harper & Bros., 1835"
+  },
+  {
+   "id": "nhh29b",
+   "kind": "paper",
+   "src": "raw/nhh29b.jpg",
+   "label": "THE DAILY HERALD · NEW HAVEN · SAT 29 AUG 1835 · P. 2",
+   "short": "Daily Herald (New Haven), 29 Aug 1835, p. 2",
+   "catalog": "LCCN sn82015818",
+   "row": "the bison, the goat"
+  },
+  {
+   "id": "nhg8",
+   "kind": "paper",
+   "src": "raw/nhg8.jpg",
+   "label": "NEW-HAMPSHIRE GAZETTE · PORTSMOUTH · TUE 8 SEP 1835 · P. 1",
+   "short": "New-Hampshire Gazette, 8 Sep 1835",
+   "catalog": "LCCN sn83025588",
+   "row": "day 15: \"man-bat\""
+  },
+  {
+   "id": "nhh31",
+   "kind": "paper",
+   "src": "raw/nhh31.jpg",
+   "label": "THE DAILY HERALD · NEW HAVEN · MON 31 AUG 1835 · P. 2",
+   "short": "Daily Herald (New Haven), 31 Aug 1835",
+   "catalog": "LCCN sn82015818",
+   "row": "day 7: \"a complete hoax\""
+  },
+  {
+   "id": "ni1",
+   "kind": "paper",
+   "src": "raw/ni1.jpg",
+   "label": "DAILY NATIONAL INTELLIGENCER · WASHINGTON · TUE 1 SEP 1835 · P. 2",
+   "short": "Daily National Intelligencer, 1 Sep 1835",
+   "catalog": "LCCN sn83026172",
+   "row": "day 8: \"a consummate hoax\""
+  },
+  {
+   "id": "hot3",
+   "kind": "paper",
+   "src": "raw/hot3.jpg",
+   "label": "HERALD OF THE TIMES · NEWPORT, R.I. · THU 3 SEP 1835 · P. 3",
+   "short": "Herald of the Times (Newport), 3 Sep 1835",
+   "catalog": "LCCN sn83021167",
+   "row": "day 10: \"a Mr. Locke\""
+  },
+  {
+   "id": "cin11",
+   "kind": "paper",
+   "src": "raw/cin11.jpg",
+   "label": "DAILY CINCINNATI REPUBLICAN · FRI 11 SEP 1835 · P. 2",
+   "short": "Daily Cincinnati Republican, 11 Sep 1835",
+   "catalog": "LCCN sn84045036",
+   "row": "day 18: \"affirmative proof\""
+  },
+  {
+   "id": "prov16",
+   "kind": "paper",
+   "src": "raw/prov16.jpg",
+   "label": "REPUBLICAN HERALD · PROVIDENCE · WED 16 SEP 1835 · P. 1",
+   "short": "Republican Herald (Providence), 16 Sep 1835",
+   "catalog": "LCCN sn83021460",
+   "row": "day 23: \"rather late in the day\""
+  },
+  {
+   "id": "ark",
+   "kind": "paper",
+   "src": "raw/ark.jpg",
+   "label": "THE ARKANSAS ADVOCATE · LITTLE ROCK · FRI 2 OCT 1835 · P. 2",
+   "short": "Arkansas Advocate, 2 Oct 1835",
+   "catalog": "LCCN sn87062070",
+   "row": "day 39: \"if corroborated\""
+  },
+  {
+   "id": "table",
+   "kind": "print",
+   "src": "raw/ph_table.jpg",
+   "crop": [
+    570,
+    185,
+    2855,
+    2610
+   ],
+   "horizon": 1700,
+   "nomask": true,
+   "inches": 6,
+   "label": "TABLE MOUNTAIN, CAPE TOWN · KEYSTONE STEREOGRAPH · 1900",
+   "short": "A view of Table Mountain, Cape Town (stereograph, 1900)",
+   "catalog": "LC-DIG-stereo-1s37232",
+   "credit": "Keystone View Co., 1900"
+  },
+  {
+   "id": "prov36",
+   "kind": "paper",
+   "src": "raw/prov36.jpg",
+   "label": "REPUBLICAN HERALD · PROVIDENCE · WED 6 APR 1836 · P. 3",
+   "short": "Republican Herald (Providence), 6 Apr 1836",
+   "catalog": "LCCN sn83021460",
+   "row": "day 134: Herschel's letter"
+  },
+  {
+   "id": "moon",
+   "kind": "print",
+   "src": "raw/ph_moon.jpg",
+   "crop": [
+    490,
+    200,
+    2875,
+    2620
+   ],
+   "horizon": 0,
+   "nomask": true,
+   "inches": 6,
+   "label": "FULL MOON · L. M. RUTHERFURD · NEGATIVES 15 SEP & 13 NOV 1864",
+   "short": "Full Moon, from negatives by L. M. Rutherfurd, 1864 (stereograph)",
+   "catalog": "LC-DIG-stereo-1s53960",
+   "credit": "L. M. Rutherfurd, 1864"
+  }
+ ],
+ "end": {
+  "sub": "Men on the Moon, as the papers copied them, 1835",
+  "credits": [
+   "Library of Congress · Chronicling America",
+   "LoC Prints & Photographs (Popular Graphic Arts; stereographs)",
+   "Record: Herschel's letter of 5 Jan 1836; Royal Museums Greenwich (20-ft reflector)",
+   "Narration: VibeVoice · Piano: Salamander Grand (CC BY 3.0)"
+  ]
+ },
+ "films": {
+  "long": {
+   "size": "1920x1080",
+   "shots": [
+    {
+     "type": "read",
+     "item": "ky19",
+     "boxes": [
+      [
+       1550,
+       1512,
+       1883,
+       1534
+      ],
+      [
+       1550,
+       1530,
+       1887,
+       1551
+      ],
+      [
+       1550,
+       1550,
+       1887,
+       1572
+      ],
+      [
+       1550,
+       1570,
+       1882,
+       1589
+      ]
+     ],
+     "say": "They were first seen on the wing, and presently alighted and walked. Their stature about four feet. That is how a Kentucky newspaper described the men of the Moon, in September, eighteen thirty five."
+    },
+    {
+     "type": "photo",
+     "item": "lunar",
+     "focus": [
+      4400,
+      3000
+     ],
+     "nf": 0.3,
+     "drift": [
+      0.05,
+      0
+     ],
+     "zoom": 0.85,
+     "say": "Men with wings. Herds of bison. A blue goat with a single horn. All of it seen, the papers said, through the greatest telescope ever built, by the most famous astronomer alive, Sir John Herschel."
+    },
+    {
+     "type": "title",
+     "item": "ky19",
+     "title": "The Last to Know",
+     "sub": "THE GREAT MOON HOAX · 1835 · AS PRINTED",
+     "chapterName": "Men with wings",
+     "say": "By then, New York papers had been calling it a hoax for almost three weeks. And the man the story was about had not heard a word. This is how the moon story traveled, paper to paper, day by day, until it reached him."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 1",
+     "title": "A copy of a copy",
+     "chapterName": "A copy of a copy",
+     "item": "nhh29",
+     "say": "Part one. A copy of a copy."
+    },
+    {
+     "type": "read",
+     "item": "nhh29",
+     "boxes": [
+      [
+       1318,
+       404,
+       1549,
+       420
+      ],
+      [
+       1254,
+       419,
+       1617,
+       439
+      ],
+      [
+       1265,
+       439,
+       1625,
+       461
+      ],
+      [
+       1248,
+       458,
+       1623,
+       478
+      ],
+      [
+       1249,
+       474,
+       1622,
+       496
+      ],
+      [
+       1248,
+       494,
+       1623,
+       514
+      ],
+      [
+       1256,
+       510,
+       1623,
+       535
+      ],
+      [
+       1249,
+       529,
+       1623,
+       548
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "5",
+      "unit": "days",
+      "note": "New Haven, Connecticut",
+      "source": "Daily Herald, 29 Aug 1835"
+     },
+     "say": "Day five. New Haven, Connecticut. The Daily Herald, copying the Newark Daily Advertiser, which had copied the New York Sun. New discoveries in the Moon. We are likely soon to be made familiarly acquainted with the Man in the Moon, his habits and character."
+    },
+    {
+     "type": "read",
+     "item": "nhh29",
+     "boxes": [
+      [
+       1249,
+       529,
+       1623,
+       548
+      ],
+      [
+       1248,
+       547,
+       1623,
+       569
+      ],
+      [
+       1249,
+       564,
+       1623,
+       587
+      ],
+      [
+       1248,
+       582,
+       1619,
+       604
+      ],
+      [
+       1248,
+       601,
+       1622,
+       621
+      ],
+      [
+       1249,
+       617,
+       1622,
+       641
+      ],
+      [
+       1248,
+       636,
+       1622,
+       658
+      ],
+      [
+       1248,
+       654,
+       1621,
+       674
+      ],
+      [
+       1247,
+       672,
+       1621,
+       694
+      ],
+      [
+       1248,
+       689,
+       1619,
+       712
+      ],
+      [
+       1248,
+       707,
+       1415,
+       724
+      ]
+     ],
+     "say": "The source, it said, was the Edinburgh Journal of Science. Herschel had built an observatory at the Cape of Good Hope, and his associate, Doctor Andrew Grant, had sent the Journal an account."
+    },
+    {
+     "type": "photo",
+     "item": "cape",
+     "focus": [
+      768,
+      560
+     ],
+     "nf": 0.4,
+     "drift": [
+      0.06,
+      0
+     ],
+     "labels": [
+      {
+       "at": [
+        768,
+        380
+       ],
+       "text": "Cape Town and Table Mountain",
+       "sub": "engraving · 1835"
+      }
+     ],
+     "say": "That part was true. Herschel had arrived at the Cape in January eighteen thirty four, to map the southern sky. From New York, that was months away by ship. Nobody could ask him."
+    },
+    {
+     "type": "read",
+     "item": "nhh29",
+     "boxes": [
+      [
+       1264,
+       1012,
+       1619,
+       1034
+      ],
+      [
+       1245,
+       1031,
+       1622,
+       1050
+      ],
+      [
+       1245,
+       1049,
+       1621,
+       1070
+      ],
+      [
+       1246,
+       1066,
+       1621,
+       1088
+      ],
+      [
+       1246,
+       1085,
+       1619,
+       1104
+      ],
+      [
+       1246,
+       1102,
+       1620,
+       1124
+      ],
+      [
+       1245,
+       1122,
+       1619,
+       1140
+      ],
+      [
+       1245,
+       1138,
+       1619,
+       1159
+      ],
+      [
+       1246,
+       1156,
+       1620,
+       1176
+      ],
+      [
+       1245,
+       1174,
+       1488,
+       1194
+      ]
+     ],
+     "say": "Then the telescope. The object glass of this stupendous fabric is twenty four feet in diameter. It weighs nearly seven tons, and its estimated magnifying power is forty two thousand times."
+    },
+    {
+     "type": "table",
+     "item": "nhh29",
+     "zoom": 0.8,
+     "ring": [
+      1245,
+      1031,
+      1622,
+      1050
+     ],
+     "say": "Twenty four feet across. Remember that number. We will check it at the end."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 2",
+     "title": "The man-bat",
+     "chapterName": "The man-bat",
+     "item": "nhh29b",
+     "say": "Part two. The man-bat."
+    },
+    {
+     "type": "read",
+     "item": "nhh29b",
+     "boxes": [
+      [
+       627,
+       607,
+       1003,
+       629
+      ],
+      [
+       627,
+       626,
+       1003,
+       645
+      ],
+      [
+       625,
+       643,
+       1003,
+       663
+      ],
+      [
+       625,
+       662,
+       1003,
+       681
+      ]
+     ],
+     "say": "Then animals. Continuous herds of brown quadrupeds, having all the external characteristics of the bison."
+    },
+    {
+     "type": "read",
+     "item": "nhh29b",
+     "boxes": [
+      [
+       644,
+       1077,
+       1003,
+       1098
+      ],
+      [
+       624,
+       1096,
+       1003,
+       1113
+      ],
+      [
+       625,
+       1114,
+       1003,
+       1134
+      ],
+      [
+       624,
+       1133,
+       1003,
+       1152
+      ],
+      [
+       624,
+       1151,
+       1003,
+       1170
+      ],
+      [
+       625,
+       1169,
+       1003,
+       1185
+      ]
+     ],
+     "say": "Then a monster. Bluish lead color, about the size of a goat, with a head and beard like him, and a single horn."
+    },
+    {
+     "type": "photo",
+     "item": "lunar",
+     "focus": [
+      6657,
+      4333
+     ],
+     "nf": 0.55,
+     "drift": [
+      -0.05,
+      0
+     ],
+     "zoom": 1.25,
+     "labels": [
+      {
+       "at": [
+        6500,
+        3800
+       ],
+       "text": "\"A single horn\"",
+       "sub": "lithograph · New York · 1835"
+      }
+     ],
+     "say": "Here it is, drawn. New Yorkers could buy this lithograph within days. Lunar animals and other objects, discovered by Sir John Herschel."
+    },
+    {
+     "type": "photo",
+     "item": "lunarcap",
+     "focus": [
+      4270,
+      5040
+     ],
+     "nf": 0.5,
+     "zoom": 1.0,
+     "drift": [
+      0.04,
+      0
+     ],
+     "say": "Read the small print. Entered according to Act of Congress, eighteen thirty five, by Benjamin H. Day. Benjamin Day owned the Sun."
+    },
+    {
+     "type": "photo",
+     "item": "lunarnote",
+     "focus": [
+      7500,
+      260
+     ],
+     "nf": 0.5,
+     "zoom": 1.0,
+     "drift": [
+      -0.03,
+      0
+     ],
+     "say": "And in the corner, in ink: deposited August twenty ninth. Day five. The Sun was already selling the pictures."
+    },
+    {
+     "type": "read",
+     "item": "nhg8",
+     "boxes": [
+      [
+       2544,
+       2528,
+       2984,
+       2550
+      ],
+      [
+       2543,
+       2551,
+       2984,
+       2574
+      ],
+      [
+       2543,
+       2573,
+       2984,
+       2598
+      ],
+      [
+       2541,
+       2596,
+       2984,
+       2646
+      ],
+      [
+       2542,
+       2642,
+       2982,
+       2667
+      ],
+      [
+       2541,
+       2666,
+       2982,
+       2688
+      ],
+      [
+       2541,
+       2688,
+       2980,
+       2714
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "15",
+      "unit": "days",
+      "note": "Portsmouth, New Hampshire",
+      "source": "New-Hampshire Gazette, 8 Sep 1835"
+     },
+     "say": "Then the winged men. Day fifteen, New Hampshire. The three families then almost simultaneously spread their wings. We scientifically denominated them the Vespertilio homo, or man bat."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 3",
+     "title": "Nevertheless we copy it",
+     "chapterName": "Nevertheless we copy it",
+     "item": "nhh31",
+     "say": "Part three. Nevertheless, we copy it."
+    },
+    {
+     "type": "read",
+     "item": "nhh31",
+     "boxes": [
+      [
+       282,
+       798,
+       645,
+       814
+      ],
+      [
+       263,
+       821,
+       645,
+       839
+      ],
+      [
+       263,
+       844,
+       645,
+       862
+      ],
+      [
+       264,
+       866,
+       646,
+       884
+      ],
+      [
+       264,
+       889,
+       645,
+       908
+      ],
+      [
+       264,
+       912,
+       644,
+       929
+      ],
+      [
+       263,
+       935,
+       645,
+       953
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "7",
+      "unit": "days",
+      "note": "New Haven, Connecticut",
+      "source": "Daily Herald, 31 Aug 1835"
+     },
+     "say": "But doubt was in print almost at once. Day seven, New Haven again. Some of our editorial brethren, especially in New York, treat the late wonderful discoveries as mere matter of moonshine, a complete hoax."
+    },
+    {
+     "type": "read",
+     "item": "nhh31",
+     "boxes": [
+      [
+       264,
+       1050,
+       644,
+       1068
+      ],
+      [
+       264,
+       1073,
+       643,
+       1092
+      ],
+      [
+       264,
+       1096,
+       642,
+       1113
+      ],
+      [
+       264,
+       1118,
+       643,
+       1136
+      ]
+     ],
+     "say": "Apocryphal or not, the paper decided, the story is worth reading for its ingenuity. The truth will be known in a few days."
+    },
+    {
+     "type": "table",
+     "item": "nhh31",
+     "zoom": 0.8,
+     "ring": [
+      264,
+      1118,
+      643,
+      1136
+     ],
+     "say": "The truth will be known in a few days. How many days? That is the question this whole story turns on."
+    },
+    {
+     "type": "read",
+     "item": "ni1",
+     "boxes": [
+      [
+       147,
+       950,
+       537,
+       968
+      ],
+      [
+       129,
+       968,
+       538,
+       987
+      ],
+      [
+       132,
+       985,
+       537,
+       1002
+      ],
+      [
+       130,
+       1002,
+       537,
+       1019
+      ],
+      [
+       129,
+       1018,
+       537,
+       1040
+      ],
+      [
+       131,
+       1035,
+       537,
+       1053
+      ],
+      [
+       130,
+       1053,
+       536,
+       1071
+      ],
+      [
+       131,
+       1070,
+       537,
+       1087
+      ],
+      [
+       130,
+       1086,
+       536,
+       1103
+      ],
+      [
+       129,
+       1104,
+       535,
+       1122
+      ],
+      [
+       130,
+       1120,
+       536,
+       1138
+      ],
+      [
+       131,
+       1138,
+       535,
+       1155
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "8",
+      "unit": "days",
+      "note": "Washington, D.C.",
+      "source": "Daily National Intelligencer, 1 Sep 1835"
+     },
+     "say": "Day eight. Washington. The National Intelligencer quoted New York's Journal of Commerce. A consummate hoax. The Sun, one of the penny papers in this city, has been regaling its readers. A great many honest people have been gulled into the belief that such discoveries have been actually made."
+    },
+    {
+     "type": "read",
+     "item": "ni1",
+     "boxes": [
+      [
+       131,
+       1155,
+       536,
+       1172
+      ],
+      [
+       131,
+       1172,
+       535,
+       1190
+      ],
+      [
+       131,
+       1189,
+       535,
+       1207
+      ],
+      [
+       130,
+       1206,
+       534,
+       1220
+      ],
+      [
+       131,
+       1223,
+       535,
+       1240
+      ],
+      [
+       129,
+       1240,
+       535,
+       1258
+      ],
+      [
+       131,
+       1257,
+       536,
+       1280
+      ],
+      [
+       130,
+       1275,
+       535,
+       1294
+      ]
+     ],
+     "say": "There is no doubt but the article was manufactured in this country, and that it belongs to the same school as Robinson Crusoe and Gulliver's Travels. Nevertheless we copy it."
+    },
+    {
+     "type": "table",
+     "item": "ni1",
+     "zoom": 0.8,
+     "ring": [
+      131,
+      1223,
+      535,
+      1240
+     ],
+     "say": "Nevertheless we copy it. Hold on to that sentence. It is how the hoax outlived its exposure, and it is how the story finally reached Herschel."
+    },
+    {
+     "type": "read",
+     "item": "ni1",
+     "boxes": [
+      [
+       130,
+       1712,
+       537,
+       1732
+      ],
+      [
+       131,
+       1734,
+       537,
+       1752
+      ],
+      [
+       131,
+       1755,
+       537,
+       1773
+      ],
+      [
+       131,
+       1776,
+       538,
+       1794
+      ],
+      [
+       131,
+       1797,
+       538,
+       1815
+      ],
+      [
+       130,
+       1819,
+       536,
+       1836
+      ],
+      [
+       131,
+       1840,
+       538,
+       1856
+      ],
+      [
+       129,
+       1861,
+       538,
+       1880
+      ],
+      [
+       129,
+       1881,
+       539,
+       1901
+      ]
+     ],
+     "say": "Then the Intelligencer made a confession. Seeing the imposing heading, we had, ourselves, without reading, cut out the first part of the article when it reached us in the New York papers, and were near serving it up to our readers as a veritable account."
+    },
+    {
+     "type": "read",
+     "item": "ni1",
+     "boxes": [
+      [
+       129,
+       2847,
+       536,
+       2866
+      ],
+      [
+       129,
+       2863,
+       536,
+       2881
+      ],
+      [
+       128,
+       2880,
+       536,
+       2898
+      ],
+      [
+       128,
+       2897,
+       536,
+       2915
+      ],
+      [
+       127,
+       2912,
+       536,
+       2931
+      ],
+      [
+       555,
+       72,
+       963,
+       87
+      ],
+      [
+       556,
+       88,
+       962,
+       104
+      ],
+      [
+       555,
+       105,
+       962,
+       121
+      ],
+      [
+       555,
+       121,
+       962,
+       136
+      ],
+      [
+       556,
+       136,
+       963,
+       152
+      ],
+      [
+       555,
+       152,
+       963,
+       168
+      ],
+      [
+       555,
+       168,
+       962,
+       184
+      ],
+      [
+       555,
+       185,
+       623,
+       197
+      ]
+     ],
+     "say": "And the doubters. Can any one suppose, the Commercial Advertiser asked, that such preparations should have been made without a word of notice in the English papers? Wonderful as is the tale, it is surpassed in marvellousness by the fact, that it has found credence."
+    },
+    {
+     "type": "read",
+     "item": "ni1",
+     "boxes": [
+      [
+       557,
+       390,
+       964,
+       406
+      ],
+      [
+       556,
+       406,
+       963,
+       422
+      ],
+      [
+       557,
+       422,
+       878,
+       438
+      ]
+     ],
+     "say": "The Evening Star had the driest line of all. The lithographers and printers are the only respectable body who hope to make any money out of the humbug."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 4",
+     "title": "Affirmative proof",
+     "chapterName": "Affirmative proof",
+     "item": "hot3",
+     "say": "Part four. Affirmative proof."
+    },
+    {
+     "type": "read",
+     "item": "hot3",
+     "boxes": [
+      [
+       92,
+       1154,
+       506,
+       1180
+      ],
+      [
+       69,
+       1182,
+       506,
+       1204
+      ],
+      [
+       68,
+       1210,
+       506,
+       1232
+      ],
+      [
+       69,
+       1238,
+       506,
+       1259
+      ],
+      [
+       69,
+       1265,
+       506,
+       1288
+      ],
+      [
+       69,
+       1294,
+       505,
+       1316
+      ],
+      [
+       69,
+       1322,
+       506,
+       1344
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "10",
+      "unit": "days",
+      "note": "Newport, Rhode Island",
+      "source": "Herald of the Times, 3 Sep 1835"
+     },
+     "say": "Day ten. Newport, Rhode Island, quoting the New York Morning Herald. The author of the late hoax is ascertained to be a Mr. Locke, an Englishman, who was formerly employed as reporter for the New York Courier and Enquirer."
+    },
+    {
+     "type": "read",
+     "item": "hot3",
+     "boxes": [
+      [
+       69,
+       1513,
+       506,
+       1529
+      ],
+      [
+       68,
+       1534,
+       506,
+       1556
+      ],
+      [
+       68,
+       1557,
+       507,
+       1576
+      ],
+      [
+       68,
+       1580,
+       507,
+       1602
+      ],
+      [
+       66,
+       1602,
+       506,
+       1623
+      ],
+      [
+       68,
+       1624,
+       506,
+       1646
+      ],
+      [
+       69,
+       1646,
+       506,
+       1665
+      ]
+     ],
+     "say": "The Herald listed his mistakes. Among them: there was no Edinburgh Journal of Science. A few years ago there was such a work, but it merged into another journal published in London."
+    },
+    {
+     "type": "read",
+     "item": "cin11",
+     "boxes": [
+      [
+       1407,
+       2196,
+       1802,
+       2218
+      ],
+      [
+       1386,
+       2216,
+       1802,
+       2238
+      ],
+      [
+       1386,
+       2236,
+       1802,
+       2258
+      ],
+      [
+       1385,
+       2255,
+       1804,
+       2276
+      ],
+      [
+       1385,
+       2276,
+       1802,
+       2293
+      ],
+      [
+       1385,
+       2295,
+       1802,
+       2317
+      ],
+      [
+       1386,
+       2315,
+       1802,
+       2338
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "18",
+      "unit": "days",
+      "note": "Cincinnati, Ohio",
+      "source": "Daily Cincinnati Republican, 11 Sep 1835"
+     },
+     "say": "Day eighteen. Cincinnati. More news from the Moon, and the Sun's answer to its critics. The Sun maintains that this is a veritable story and not a hoax, yet it maintains it in somewhat ambiguous terms."
+    },
+    {
+     "type": "read",
+     "item": "cin11",
+     "boxes": [
+      [
+       1386,
+       2474,
+       1799,
+       2499
+      ],
+      [
+       1385,
+       2494,
+       1800,
+       2519
+      ],
+      [
+       1385,
+       2515,
+       1800,
+       2539
+      ],
+      [
+       1384,
+       2533,
+       1800,
+       2558
+      ],
+      [
+       1384,
+       2554,
+       1800,
+       2578
+      ],
+      [
+       1384,
+       2575,
+       1800,
+       2598
+      ],
+      [
+       1383,
+       2598,
+       1800,
+       2618
+      ],
+      [
+       1383,
+       2616,
+       1800,
+       2638
+      ],
+      [
+       1383,
+       2637,
+       1801,
+       2657
+      ],
+      [
+       1383,
+       2657,
+       1800,
+       2683
+      ],
+      [
+       1383,
+       2677,
+       1800,
+       2695
+      ],
+      [
+       1383,
+       2697,
+       1802,
+       2719
+      ],
+      [
+       1383,
+       2716,
+       1594,
+       2737
+      ]
+     ],
+     "say": "The opinion of the public press seems to be pretty equally divided, the Sun wrote. But knowing our power to place the question beyond further controversy, by the immediate production of affirmative proof, we feel no particular anxiety. The cry of hoax and humbug will be crammed down the throats of its too knowing exclaimers."
+    },
+    {
+     "type": "table",
+     "item": "cin11",
+     "zoom": 0.8,
+     "ring": [
+      1383,
+      2616,
+      1800,
+      2638
+     ],
+     "say": "The immediate production of affirmative proof. Keep watching for it."
+    },
+    {
+     "type": "read",
+     "item": "cin11",
+     "boxes": [
+      [
+       1397,
+       3102,
+       1794,
+       3123
+      ],
+      [
+       1378,
+       3122,
+       1794,
+       3143
+      ],
+      [
+       1376,
+       3142,
+       1794,
+       3163
+      ],
+      [
+       1376,
+       3163,
+       1794,
+       3182
+      ],
+      [
+       1375,
+       3182,
+       1795,
+       3204
+      ],
+      [
+       1375,
+       3203,
+       1794,
+       3224
+      ],
+      [
+       1375,
+       3222,
+       1793,
+       3243
+      ],
+      [
+       1375,
+       3242,
+       1452,
+       3257
+      ]
+     ],
+     "say": "On the same page, the man the Herald had named. An English gentleman named Locke, residing in that city. But the latter denies it, and declines the honor intended to be conferred upon him."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 5",
+     "title": "Rather late in the day",
+     "chapterName": "Rather late in the day",
+     "item": "prov16",
+     "say": "Part five. Rather late in the day."
+    },
+    {
+     "type": "read",
+     "item": "prov16",
+     "boxes": [
+      [
+       2432,
+       754,
+       2947,
+       781
+      ],
+      [
+       2407,
+       787,
+       2947,
+       813
+      ],
+      [
+       2399,
+       818,
+       2947,
+       843
+      ],
+      [
+       2407,
+       848,
+       2947,
+       869
+      ],
+      [
+       2407,
+       880,
+       2947,
+       907
+      ],
+      [
+       2406,
+       913,
+       2947,
+       938
+      ],
+      [
+       2405,
+       944,
+       2947,
+       970
+      ],
+      [
+       2406,
+       975,
+       2947,
+       1002
+      ],
+      [
+       2403,
+       1007,
+       2947,
+       1032
+      ],
+      [
+       2405,
+       1037,
+       2942,
+       1067
+      ],
+      [
+       2405,
+       1071,
+       2947,
+       1098
+      ],
+      [
+       2521,
+       722,
+       2838,
+       743
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "23",
+      "unit": "days",
+      "note": "Providence, Rhode Island",
+      "source": "Republican Herald, 16 Sep 1835"
+     },
+     "say": "Day twenty three. Providence printed this successful hoax. We are aware that it is rather late in the day to copy it, but still there may be many of our readers into whose hands it may not have fallen."
+    },
+    {
+     "type": "read",
+     "item": "ky19",
+     "boxes": [
+      [
+       859,
+       1276,
+       1169,
+       1293
+      ],
+      [
+       945,
+       1296,
+       1078,
+       1312
+      ],
+      [
+       869,
+       1315,
+       1183,
+       1332
+      ],
+      [
+       849,
+       1334,
+       1178,
+       1354
+      ],
+      [
+       849,
+       1354,
+       1184,
+       1375
+      ],
+      [
+       849,
+       1373,
+       1183,
+       1394
+      ],
+      [
+       898,
+       1393,
+       1183,
+       1414
+      ],
+      [
+       898,
+       1412,
+       1177,
+       1430
+      ],
+      [
+       848,
+       1432,
+       1183,
+       1452
+      ],
+      [
+       848,
+       1451,
+       1183,
+       1472
+      ],
+      [
+       848,
+       1470,
+       1183,
+       1490
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "26",
+      "unit": "days",
+      "note": "Lexington, Kentucky",
+      "source": "Kentucky Gazette, 19 Sep 1835"
+     },
+     "say": "Day twenty six. Lexington, Kentucky. Wonderful astronomical discoveries. The New York Sun has for the last three days electrified its readers, with the discoveries recently made by Sir John Herschel. The Gazette printed it without one word of doubt."
+    },
+    {
+     "type": "read",
+     "item": "ky19",
+     "boxes": [
+      [
+       1571,
+       1414,
+       1888,
+       1435
+      ],
+      [
+       1551,
+       1434,
+       1888,
+       1450
+      ],
+      [
+       1550,
+       1453,
+       1888,
+       1474
+      ],
+      [
+       1552,
+       1472,
+       1883,
+       1494
+      ],
+      [
+       1551,
+       1492,
+       1883,
+       1514
+      ],
+      [
+       1550,
+       1512,
+       1883,
+       1534
+      ],
+      [
+       1567,
+       1845,
+       1884,
+       1866
+      ],
+      [
+       1547,
+       1865,
+       1884,
+       1889
+      ],
+      [
+       1547,
+       1884,
+       1883,
+       1908
+      ],
+      [
+       1546,
+       1904,
+       1882,
+       1926
+      ],
+      [
+       1546,
+       1925,
+       1731,
+       1942
+      ]
+     ],
+     "say": "Even the postscript came along. Since the above was in type, the editor of the Sun has favored us with a proof slip. The whole will be published in a pamphlet on Monday, at the Sun office."
+    },
+    {
+     "type": "table",
+     "item": "ky19",
+     "zoom": 0.8,
+     "ring": [
+      1547,
+      1865,
+      1884,
+      1889
+     ],
+     "say": "For a reader in Lexington, that Monday was weeks gone. The story crossed the mountains as news. The doubt stayed behind in New York."
+    },
+    {
+     "type": "read",
+     "item": "ark",
+     "boxes": [
+      [
+       596,
+       202,
+       1008,
+       224
+      ],
+      [
+       596,
+       221,
+       1008,
+       256
+      ],
+      [
+       598,
+       253,
+       1009,
+       280
+      ],
+      [
+       606,
+       281,
+       1009,
+       304
+      ],
+      [
+       598,
+       308,
+       1011,
+       336
+      ],
+      [
+       597,
+       334,
+       1010,
+       359
+      ],
+      [
+       597,
+       359,
+       1011,
+       388
+      ],
+      [
+       597,
+       388,
+       1011,
+       409
+      ],
+      [
+       597,
+       415,
+       1012,
+       439
+      ],
+      [
+       604,
+       442,
+       1012,
+       462
+      ],
+      [
+       604,
+       468,
+       1011,
+       492
+      ],
+      [
+       604,
+       496,
+       1012,
+       515
+      ],
+      [
+       595,
+       523,
+       1014,
+       546
+      ],
+      [
+       594,
+       549,
+       1012,
+       575
+      ],
+      [
+       602,
+       577,
+       1012,
+       596
+      ],
+      [
+       603,
+       604,
+       1011,
+       625
+      ],
+      [
+       604,
+       633,
+       756,
+       649
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "39",
+      "unit": "days",
+      "note": "Little Rock, Arkansas Territory",
+      "source": "Arkansas Advocate, 2 Oct 1835"
+     },
+     "say": "Day thirty nine. Little Rock, Arkansas Territory. Men and women with a kind of wing like a bat. We take the whole matter to be a hoax. If, however, it shall be corroborated, we shall publish the account."
+    },
+    {
+     "type": "table",
+     "item": "ark",
+     "zoom": 0.8,
+     "ring": [
+      603,
+      604,
+      1011,
+      625
+     ],
+     "say": "One frontier paper did what the Sun had promised. It waited for proof."
+    },
+    {
+     "type": "chapter",
+     "kicker": "PART 6",
+     "title": "Day one hundred thirty-four",
+     "chapterName": "Day 134",
+     "item": "prov36",
+     "say": "Part six. Day one hundred and thirty four."
+    },
+    {
+     "type": "photo",
+     "item": "table",
+     "focus": [
+      1140,
+      900
+     ],
+     "nf": 0.4,
+     "drift": [
+      0,
+      0.08
+     ],
+     "labels": [
+      {
+       "at": [
+        1140,
+        420
+       ],
+       "text": "Table Mountain",
+       "sub": "Cape Town · stereograph, 1900"
+      }
+     ],
+     "say": "So where was the astronomer? Here, below Table Mountain, at a house called Feldhausen, his telescope on the real southern sky. On October twenty eighth, his journal recorded his first glorious sight of Halley's Comet."
+    },
+    {
+     "type": "read",
+     "item": "prov36",
+     "boxes": [
+      [
+       231,
+       3963,
+       709,
+       3989
+      ],
+      [
+       198,
+       3988,
+       741,
+       4019
+      ],
+      [
+       209,
+       4015,
+       742,
+       4039
+      ],
+      [
+       206,
+       4039,
+       743,
+       4070
+      ],
+      [
+       207,
+       4064,
+       692,
+       4095
+      ],
+      [
+       231,
+       4089,
+       743,
+       4121
+      ],
+      [
+       258,
+       4114,
+       479,
+       4141
+      ],
+      [
+       205,
+       4139,
+       740,
+       4196
+      ]
+     ],
+     "card": {
+      "label": "DAYS SINCE THE SUN",
+      "value": "134",
+      "unit": "days",
+      "note": "Cape of Good Hope",
+      "source": "letter dated 5 Jan 1836, printed 6 Apr 1836"
+     },
+     "say": "Then, on day one hundred and thirty four, he wrote a letter. Boston printed it in the spring. To Captain Caldwell, of the American ship Levant, Table Bay. Cape of Good Hope, January fifth, eighteen thirty six."
+    },
+    {
+     "type": "read",
+     "item": "prov36",
+     "boxes": [
+      [
+       231,
+       4191,
+       744,
+       4218
+      ],
+      [
+       206,
+       4217,
+       743,
+       4243
+      ],
+      [
+       207,
+       4243,
+       743,
+       4271
+      ],
+      [
+       207,
+       4265,
+       744,
+       4295
+      ],
+      [
+       207,
+       4289,
+       741,
+       4320
+      ],
+      [
+       207,
+       4316,
+       741,
+       4345
+      ]
+     ],
+     "say": "Sir John Herschel presents his compliments to Captain Caldwell, and begs to thank him for his communication of the extraordinary and most elaborate hoax in the New York Journal of Commerce for September second, eighteen thirty five."
+    },
+    {
+     "type": "table",
+     "item": "prov36",
+     "zoom": 0.8,
+     "ring": [
+      207,
+      4265,
+      744,
+      4295
+     ],
+     "say": "The Journal of Commerce. The paper that called it a consummate hoax, and then copied it anyway. That copy crossed the ocean, and an American sea captain passed it to the man in the story."
+    },
+    {
+     "type": "read",
+     "item": "prov36",
+     "boxes": [
+      [
+       207,
+       4316,
+       741,
+       4345
+      ],
+      [
+       206,
+       4344,
+       741,
+       4374
+      ],
+      [
+       206,
+       4367,
+       743,
+       4391
+      ],
+      [
+       206,
+       4391,
+       743,
+       4422
+      ],
+      [
+       206,
+       4416,
+       741,
+       4447
+      ],
+      [
+       206,
+       4442,
+       741,
+       4472
+      ],
+      [
+       206,
+       4465,
+       742,
+       4497
+      ],
+      [
+       206,
+       4493,
+       742,
+       4522
+      ],
+      [
+       204,
+       4519,
+       263,
+       4537
+      ]
+     ],
+     "say": "He kept it, partly as a curiosity, and partly as a perpetual reminder how trivial are the discoveries which all our boasted science has yet realized, in comparison of what exists unknown and unsuspected."
+    },
+    {
+     "type": "read",
+     "item": "prov36",
+     "boxes": [
+      [
+       231,
+       4541,
+       742,
+       4573
+      ],
+      [
+       203,
+       4567,
+       740,
+       4622
+      ],
+      [
+       205,
+       4619,
+       725,
+       4646
+      ]
+     ],
+     "say": "And he invited the captain to come and see, to satisfy him by ocular inspection, on how very humble a scale his astronomical operations here are conducted."
+    },
+    {
+     "type": "compare",
+     "a": {
+      "label": "AS PRINTED · 29 AUG 1835",
+      "quote": "\"24 feet in diameter\"",
+      "value": "24",
+      "unit": "feet (lens)"
+     },
+     "b": {
+      "label": "THE RECORD",
+      "quote": "Herschel's 20-foot reflector at the Cape",
+      "value": "18.7",
+      "unit": "inches (mirror)",
+      "source": "Royal Museums Greenwich"
+     },
+     "strike": "a",
+     "say": "So, the lens. As printed, twenty four feet across. The record: the telescope Herschel used at the Cape had a metal mirror eighteen point seven inches wide. A humble scale, as he put it. About one fifteenth the size."
+    },
+    {
+     "type": "photo",
+     "item": "moon",
+     "focus": [
+      1160,
+      1090
+     ],
+     "nf": 0.5,
+     "zoom": 1.1,
+     "drift": [
+      0,
+      -0.04
+     ],
+     "labels": [
+      {
+       "at": [
+        1160,
+        2240
+       ],
+       "text": "Full Moon",
+       "sub": "photographed by L. M. Rutherfurd · New York, 1864"
+      }
+     ],
+     "say": "And the Moon itself? Twenty nine years later, in New York, Lewis Rutherfurd photographed it. No forests, no herds, no wings. Craters and dark plains."
+    },
+    {
+     "type": "read",
+     "item": "ni1",
+     "boxes": [
+      [
+       130,
+       1607,
+       536,
+       1624
+      ],
+      [
+       130,
+       1628,
+       536,
+       1643
+      ],
+      [
+       130,
+       1650,
+       536,
+       1667
+      ],
+      [
+       131,
+       1670,
+       539,
+       1689
+      ],
+      [
+       130,
+       1692,
+       536,
+       1711
+      ]
+     ],
+     "say": "Why did it travel so far after it was exposed? Washington had given the answer. Few readers are at the same time attentive and thorough, and least of all, editors of daily journals, who read little more than the captions of the articles they mark for copying."
+    },
+    {
+     "type": "read",
+     "item": "hot3",
+     "boxes": [
+      [
+       69,
+       1646,
+       506,
+       1665
+      ],
+      [
+       68,
+       1668,
+       507,
+       1691
+      ],
+      [
+       68,
+       1690,
+       507,
+       1713
+      ],
+      [
+       69,
+       1713,
+       507,
+       1736
+      ],
+      [
+       68,
+       1736,
+       506,
+       1753
+      ],
+      [
+       68,
+       1758,
+       507,
+       1780
+      ],
+      [
+       69,
+       1780,
+       507,
+       1802
+      ],
+      [
+       68,
+       1802,
+       175,
+       1820
+      ]
+     ],
+     "say": "And the author? Even the paper that unmasked him praised Mr. Locke's ingenuity, his learning, and his irresistible drollery. Richard Adams Locke is credited today as the writer. He acknowledged it in print in eighteen forty. The affirmative proof never came."
+    },
+    {
+     "type": "read",
+     "item": "ky19",
+     "boxes": [
+      [
+       1550,
+       1512,
+       1883,
+       1534
+      ],
+      [
+       1550,
+       1530,
+       1887,
+       1551
+      ],
+      [
+       1550,
+       1550,
+       1887,
+       1572
+      ],
+      [
+       1550,
+       1570,
+       1882,
+       1589
+      ]
+     ],
+     "say": "They were first seen on the wing. Printed in Kentucky on day twenty six. The man who could have settled it in one sentence read it on day one hundred and thirty four, and kept it as a curiosity."
+    },
+    {
+     "type": "table",
+     "item": "ky19",
+     "zoom": 0.8,
+     "ring": [
+      1550,
+      1530,
+      1887,
+      1551
+     ],
+     "say": "If your newspaper had printed this in eighteen thirty five, would you have believed it? Tell me in the comments. And if you like history read from the original pages, like this video and subscribe to As Printed."
+    },
+    {
+     "type": "end",
+     "say": "This was the second story in our set of famous hoaxes, as the papers printed them."
+    }
+   ]
+  },
+  "short": {
+   "size": "1080x1920",
+   "shots": [
+    {
+     "type": "read",
+     "item": "ky19",
+     "boxes": [
+      [
+       1550,
+       1512,
+       1883,
+       1534
+      ],
+      [
+       1550,
+       1530,
+       1887,
+       1551
+      ]
+     ],
+     "say": "They were first seen on the wing, and presently alighted and walked."
+    },
+    {
+     "type": "photo",
+     "item": "lunar",
+     "focus": [
+      6657,
+      4333
+     ],
+     "nf": 0.5,
+     "zoom": 1.15,
+     "lead": 0.5,
+     "say": "Men with wings, on the Moon. Printed in Kentucky, in eighteen thirty five. So who saw them?"
+    },
+    {
+     "type": "read",
+     "item": "nhh29",
+     "boxes": [
+      [
+       1264,
+       1012,
+       1619,
+       1034
+      ],
+      [
+       1245,
+       1031,
+       1622,
+       1050
+      ],
+      [
+       1245,
+       1049,
+       1621,
+       1070
+      ]
+     ],
+     "lead": 0.4,
+     "say": "The New York Sun said John Herschel did, through a lens twenty four feet across."
+    },
+    {
+     "type": "read",
+     "item": "ni1",
+     "boxes": [
+      [
+       147,
+       950,
+       537,
+       968
+      ],
+      [
+       129,
+       968,
+       538,
+       987
+      ],
+      [
+       132,
+       985,
+       537,
+       1002
+      ]
+     ],
+     "lead": 0.4,
+     "say": "Within a week, New York papers called it a consummate hoax."
+    },
+    {
+     "type": "read",
+     "item": "hot3",
+     "boxes": [
+      [
+       68,
+       1210,
+       506,
+       1232
+      ],
+      [
+       69,
+       1238,
+       506,
+       1259
+      ],
+      [
+       69,
+       1265,
+       506,
+       1288
+      ]
+     ],
+     "lead": 0.4,
+     "say": "They even named the writer. A reporter, Mister Locke."
+    },
+    {
+     "type": "read",
+     "item": "ky19",
+     "boxes": [
+      [
+       869,
+       1315,
+       1183,
+       1332
+      ],
+      [
+       849,
+       1334,
+       1178,
+       1354
+      ],
+      [
+       849,
+       1354,
+       1184,
+       1375
+      ]
+     ],
+     "lead": 0.4,
+     "say": "Kentucky printed it anyway, as news, more than three weeks later."
+    },
+    {
+     "type": "read",
+     "item": "prov36",
+     "boxes": [
+      [
+       231,
+       4191,
+       744,
+       4218
+      ],
+      [
+       206,
+       4217,
+       743,
+       4243
+      ],
+      [
+       207,
+       4243,
+       743,
+       4271
+      ],
+      [
+       207,
+       4265,
+       744,
+       4295
+      ],
+      [
+       207,
+       4289,
+       741,
+       4320
+      ],
+      [
+       207,
+       4316,
+       741,
+       4345
+      ]
+     ],
+     "lead": 0.4,
+     "say": "And Herschel? He heard in January, from a sea captain. The most elaborate hoax, he wrote."
+    },
+    {
+     "type": "compare",
+     "lead": 0.4,
+     "a": {
+      "label": "AS PRINTED · 1835",
+      "quote": "\"24 feet in diameter\"",
+      "value": "24",
+      "unit": "feet"
+     },
+     "b": {
+      "label": "THE RECORD",
+      "quote": "Herschel's mirror",
+      "value": "18.7",
+      "unit": "inches",
+      "source": "Royal Museums Greenwich"
+     },
+     "strike": "a",
+     "say": "Twenty four feet in print. An eighteen inch mirror in real life. Would you have believed the winged men?"
+    }
+   ]
+  }
+ }
+}

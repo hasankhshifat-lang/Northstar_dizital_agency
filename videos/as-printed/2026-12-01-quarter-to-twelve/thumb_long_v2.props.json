@@ -1,0 +1,13 @@
+{
+ "width": 1280, "height": 720, "style": "archive",
+ "background": {"color": "#dfe2e5", "side": "none"},
+ "layers": [
+  {"type": "cutout", "src": "lincoln_cut.png", "x": 690, "y": -10, "h": 900, "grade": "mono", "glow": "rgba(255,255,255,0.8)"},
+  {"type": "image", "src": "clip_1145.jpg", "x": 24, "y": 330, "w": 700, "rotate": -1.2, "grade": "none", "aspect": 4.621},
+  {"type": "ring", "x": 500, "y": 448, "rx": 225, "ry": 30, "rotate": -1.2, "width": 8},
+  {"type": "image", "src": "clip_seward.jpg", "x": 40, "y": 560, "w": 700, "rotate": 1.0, "grade": "none", "aspect": 17.17},
+  {"type": "ring", "x": 330, "y": 580, "rx": 200, "ry": 30, "rotate": 1.0, "width": 8}
+ ],
+ "headline": {"lines": ["Both were", "wrong"], "accent": ["wrong"], "x": 36, "y": 36, "size": 100, "panel": true},
+ "tags": [{"text": "APRIL 15, 1865 · AS PRINTED", "x": 40, "y": 272, "variant": "date", "size": 22}]
+}

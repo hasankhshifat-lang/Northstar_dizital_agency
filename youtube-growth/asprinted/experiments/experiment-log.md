@@ -118,3 +118,7 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 ## 2026-12-05 daily checkpoints (growth.py, own OAuth client)
 - **EXP-asprinted-001 / 002 / 003:** no readable new data (no retention curves for BbldJvCnJAQ or 3FxuIJoSX7U yet; 24h/48h Analytics not in for the Johnstown and Black Sox pairs). Status unchanged.
 - Repackage 1/3 proposed for 3FxuIJoSX7U (long, 72h 0 views) and BbldJvCnJAQ (Short, 72h 9 views vs median 19): see their repackage.md. cO8WRBPAykM and kg3rDCKYyQc were repackaged today ~10:24 UTC; read their 7d checkpoints with that date.
+
+## 2026-12-06 As Printed daily run (repackages)
+- **3FxuIJoSX7U (Lincoln), repackage 1/3, ~09:08 UTC:** title "Lincoln Was Shot. The Tribune Said He Died at 11:45 (1865)" → "The Night Lincoln Was Shot, Newspapers Printed Every Rumor (April 1865)" + thumbnail "Both were wrong" (Gardner portrait + Tribune 11:45 + Argus "Seward died at 9:45"). Signal: 0 views at 72 h, bottom third (daily checkpoints 2026-12-05; weak, channel-level long-form discovery problem). Read at 24 h / 72 h / 7 d after the change.
+- **BbldJvCnJAQ (Lincoln Short), repackage 1/3, ~09:08 UTC:** title "A Paper Said Lincoln Died at 11:45. He Hadn't. #shorts" → "Lincoln's Doctor Wrote "Pulse 45" the Minute Papers Said He Died #shorts" + cover "Still breathing" (Abbott's minutes "11.45—45" ringed). Signal: 72 h views 9 vs comparable median 19 (bottom third). One variable family (packaging) only; read at 24 h / 72 h / 7 d.
