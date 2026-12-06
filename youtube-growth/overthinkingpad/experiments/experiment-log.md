@@ -118,3 +118,7 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 - **EXP-overthinkingpad-001:** lxUVKqPToNY (arm unrecorded) 72h = 0/2 engaged, Analytics to 2026-12-02 against 41 public: not comparable. HA1igaHtb-k (control) 24h = 12 public, Analytics not in. No decision; status running.
 - **EXP-overthinkingpad-002:** k5wOPPdYHss (arm unrecorded) 72h = 0 views (0 public). 3S8yp57vQLI (treatment #2) 24h = 0 public. No decision; status running.
 - Repackage 1/3 proposed for k5wOPPdYHss and lxUVKqPToNY (see their repackage.md). 6zjwSdC6JgI and KiYDifpYBeU were repackaged 06:40 UTC today; read later checkpoints with that date.
+
+### 2026-12-06 daily checkpoints (growth.py, own OAuth client)
+- **EXP-overthinkingpad-001:** HA1igaHtb-k (control) 48h = 12 public (flat since 24h), Analytics not in. No decision; status running.
+- **EXP-overthinkingpad-002:** 3S8yp57vQLI (treatment #2) 48h = 0 public, Analytics not in. Repackage 1/3 proposed for it (repackage.md); if applied, its later checkpoints are confounded for this card (note on its row). No decision; status running.

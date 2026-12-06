@@ -122,3 +122,6 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 ## 2026-12-06 As Printed daily run (repackages)
 - **3FxuIJoSX7U (Lincoln), repackage 1/3, ~09:08 UTC:** title "Lincoln Was Shot. The Tribune Said He Died at 11:45 (1865)" → "The Night Lincoln Was Shot, Newspapers Printed Every Rumor (April 1865)" + thumbnail "Both were wrong" (Gardner portrait + Tribune 11:45 + Argus "Seward died at 9:45"). Signal: 0 views at 72 h, bottom third (daily checkpoints 2026-12-05; weak, channel-level long-form discovery problem). Read at 24 h / 72 h / 7 d after the change.
 - **BbldJvCnJAQ (Lincoln Short), repackage 1/3, ~09:08 UTC:** title "A Paper Said Lincoln Died at 11:45. He Hadn't. #shorts" → "Lincoln's Doctor Wrote "Pulse 45" the Minute Papers Said He Died #shorts" + cover "Still breathing" (Abbott's minutes "11.45—45" ringed). Signal: 72 h views 9 vs comparable median 19 (bottom third). One variable family (packaging) only; read at 24 h / 72 h / 7 d.
+
+## 2026-12-06 daily checkpoints (growth.py, own OAuth client)
+- **EXP-asprinted-001 / 002 / 003:** still planned; no readable new data. jNgCilkwO0E 72h = 5/7 engaged (0.71), 35.0% viewed, 20 s (data to 12-03) but no retention curve yet; afAuicgLSGQ 72h = 0 views. 48h for the Black Sox pair and 24h for the Eastland pair: Analytics not in. Status unchanged.
