@@ -55,7 +55,7 @@ Narration voiced with AI (VibeVoice). Piano: Salamander Grand Piano (CC BY 3.0).
 ## Short description
 "They were first seen on the wing, and presently alighted and walked": winged men on the Moon, printed in Kentucky in September 1835. The New York Sun credited Sir John Herschel and a lens 24 feet across. New York papers called it "a consummate hoax" within a week; Kentucky printed it anyway. Herschel heard in January 1836, from a sea captain: "the extraordinary and most elaborate hoax."
 
-Full story: {LONG_URL}
+Full story: https://youtu.be/GCPSePJtZbY
 
 Sources: Kentucky Gazette 19 Sep 1835; Daily Herald (New Haven) 29 Aug 1835; Daily National Intelligencer 1 Sep 1835; Herald of the Times 3 Sep 1835; Republican Herald (Providence) 6 Apr 1836 (Library of Congress, Chronicling America).
 Narration voiced with AI (VibeVoice).
