@@ -244,7 +244,11 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   }
   if (p === "/api/dashboard" && m === "GET") {
     const now = nowIso();
-    const open = (await all<S.Fault>(db, `SELECT * FROM faults WHERE ${S.LIVE_SQL}`)).map((f) => faultOut(f, now));
+    // ?contractor=DS counts only that contractor's faults; "-" = faults with no contractor (owner 2026-12-08)
+    const con = (url.searchParams.get("contractor") ?? "").trim();
+    const conSql = !con ? "" : con === "-" ? " AND COALESCE(contractor,'') = ''" : " AND upper(contractor) = upper(?)";
+    const conArgs = con && con !== "-" ? [con] : [];
+    const open = (await all<S.Fault>(db, `SELECT * FROM faults WHERE ${S.LIVE_SQL}${conSql}`, ...conArgs)).map((f) => faultOut(f, now));
     const cur = shiftFor(now), win = shiftWindow(cur.date, cur.shift);
     const lp = localParts(now);
     const count = (fn: (f: any) => boolean) => open.filter(fn).length;
@@ -253,7 +257,8 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       open: open.length, urgent: count((f) => f.priority === "URGENT"), normal: count((f) => f.priority === "NORMAL"),
       overdue: count((f) => f.sla_status === "OVERDUE"), due_soon: count((f) => f.sla_status === "DUE_SOON"),
       ready_to_close: count((f) => f.closure_status === "READY"), eot: count((f) => f.eot_status === "REQUESTED" || f.eot_status === "APPROVED"),
-      new_today: (await one(db, "SELECT COUNT(*) n FROM faults WHERE created_at >= ?", fromLocal(lp.y, lp.mo, lp.d)))?.n ?? 0,
+      new_today: (await one(db, `SELECT COUNT(*) n FROM faults WHERE created_at >= ?${conSql}`, fromLocal(lp.y, lp.mo, lp.d), ...conArgs))?.n ?? 0,
+      contractor: con || null,
       needs_review: (await one(db, "SELECT COUNT(*) n FROM inbound_messages WHERE needs_review=1"))?.n ?? 0,
       ismm_statuses: ISMM_STATUSES,
     });

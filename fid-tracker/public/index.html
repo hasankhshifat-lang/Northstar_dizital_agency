@@ -51,6 +51,7 @@
   .fgrid > * { min-width:0; } .fgrid label, label.fl { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
   label.fl { margin:6px 0; } .fgrid input, .fgrid select, label.fl input, label.fl textarea { width:100%; box-sizing:border-box; }
   .eot { border:1px solid var(--line, #e4e7ec); border-radius:8px; padding:8px; margin:6px 0; font-size:13px; }
+  .cardbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 8px; } .cardbar select { max-width:100%; }
   .CON { background:#e8f3fb; color:#0b5c8a; font-weight:600; } .hnote { font-size:12px; overflow-wrap:break-word; }
   .left { font-variant-numeric:tabular-nums; font-weight:600; }
   textarea { width:100%; min-height:110px; font:13px ui-monospace,monospace; padding:8px; border:1px solid var(--line); border-radius:8px; }
@@ -167,6 +168,8 @@
       placeholder="🔍 Search any FID: 14420, FID107600, MHA-ICA1-FID14511 (or a place, e.g. toilet)" oninput="searchSoon()" onkeydown="searchKey(event)">
     <div id="sres" class="sres" hidden></div>
   </div>
+  <div class="cardbar"><select id="conFilterTop" onchange="setCon(this.value)" aria-label="Contractor filter for the counts"></select>
+    <span id="conNote" class="muted"></span></div>
   <div class="cards" id="cards"></div>
   <div class="grid">
     <div>
@@ -247,7 +250,7 @@ function fmtLeft(sec) {
 function fmtTime(iso) { return iso ? new Date(iso).toLocaleString("en-SG", {timeZone: "Asia/Singapore", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}) : "-"; }
 
 async function load() {
-  const [d, faults, notes, review] = await Promise.all([api("/api/dashboard"), api("/api/faults"), api("/api/notifications"), api("/api/review")]);
+  const [d, faults, notes, review] = await Promise.all([api("/api/dashboard" + (CON ? "?contractor=" + encodeURIComponent(CON) : "")), api("/api/faults"), api("/api/notifications"), api("/api/review")]);
   FETCHED_AT = Date.now(); FAULTS = faults;
   alertNew(notes);
   CUR_SHIFT = d.shift; ISMM_STATUSES = d.ismm_statuses;
@@ -359,7 +362,7 @@ function renderAlerts(notes) {
 // Contractor filter: works together with the tab (e.g. OVERDUE + DS). "-" = faults with no contractor set.
 const conOf = f => (f.contractor || "").trim();
 const conMatch = f => !CON || (CON === "-" ? !conOf(f) : conOf(f).toUpperCase() === CON.toUpperCase());
-function setCon(v) { CON = v; localStorage.setItem("fid-con", v); renderConFilter(); renderFaults(); }
+function setCon(v) { CON = v; localStorage.setItem("fid-con", v); renderConFilter(); renderFaults(); load(); } // load() refreshes the counts
 function renderConFilter() {
   const inTab = FAULTS.filter(FILTERS[FILTER]), counts = {};
   for (const f of inTab) { const c = conOf(f) || "-"; counts[c] = (counts[c] || 0) + 1; }
@@ -368,6 +371,11 @@ function renderConFilter() {
   const opt = (v, label, n) => `<option value="${esc(v)}" ${v.toUpperCase() === CON.toUpperCase() ? "selected" : ""}>${esc(label)} (${n || 0})</option>`;
   $("#conFilter").innerHTML = opt("", "All contractors", inTab.length) + names.map(c => opt(c, c, counts[c])).join("") + opt("-", "No contractor", counts["-"]);
   $("#conFilter").style.outline = CON ? "2px solid var(--blue)" : "";
+  // same filter above the dashboard counts (counts over all open faults, not the current tab)
+  const all = {}; for (const f of FAULTS) { const c = conOf(f) || "-"; all[c] = (all[c] || 0) + 1; }
+  $("#conFilterTop").innerHTML = opt("", "All contractors", FAULTS.length) + names.map(c => opt(c, c, all[c])).join("") + opt("-", "No contractor", all["-"]);
+  $("#conFilterTop").style.outline = CON ? "2px solid var(--blue)" : "";
+  $("#conNote").textContent = CON ? `Counts and list show ${CON === "-" ? "faults with no contractor" : CON} only · Needs review = all` : "";
 }
 function renderFaults() {
   const drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
