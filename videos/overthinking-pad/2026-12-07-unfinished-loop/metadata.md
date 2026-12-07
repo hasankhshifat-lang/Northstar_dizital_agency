@@ -72,10 +72,14 @@ This video is for education, not a substitute for professional help. If you're s
 ### Description
 In a 2011 study, 73 students thought about two important tasks they hadn't planned yet, then read a novel one word at a time. About 65% zoned out at least once. Students who first wrote down when, where and how they'd do each task (without doing them) zoned out less: about 33% (Masicampo & Baumeister, 2011). The famous claim that we remember unfinished tasks better mostly failed to replicate (Ghibellini & Meier, 2025), but the pull to go back to them held up.
 
-Full video: LONG_LINK
+Full video: https://youtu.be/nufihInMpPI
 
 Sources: https://doi.org/10.1037/a0024192 · https://doi.org/10.1057/s41599-025-05000-w
 Narration voiced with AI.
 This video is for education, not a substitute for professional help. If you're struggling, talk to a doctor or a licensed therapist. In the US you can call or text 988.
 
 #shorts #psychology #zeigarnikeffect
+
+## Uploaded 2026-12-07 (~07:47 UTC)
+- Long: **nufihInMpPI** https://youtu.be/nufihInMpPI · publishAt 2026-12-08T00:04:00Z (19:04 ET Mon) · aiDisclosed false · paidPromotion false · thumbnail set · playlist PLe2YjPznylsE (1/3) · check: ready (HD, 10:56)
+- Short: **0y09P-AzNac** https://youtube.com/shorts/0y09P-AzNac · publishAt 2026-12-08T01:07:00Z (20:07 ET Mon) · aiDisclosed false · paidPromotion false (re-asserted with `update`) · thumbnail set · description links the long video · check: ready (HD, 0:52)
