@@ -46,6 +46,7 @@
   .OVERDUE { background:#fde7ee; color:var(--red); } .MET { background:#e7f6ef; color:var(--green); } .MISSED { background:#fde7ee; color:var(--red); }
   .URGENT { background:#fde7ee; color:var(--red); } .NORMAL { background:#eef0f6; color:var(--blue); }
   .EOT { background:#f1ecfb; color:var(--purple); } .READY { background:#fff6d6; color:#8a6100; }
+  .CON { background:#e8f3fb; color:#0b5c8a; font-weight:600; } .hnote { font-size:12px; overflow-wrap:break-word; }
   .left { font-variant-numeric:tabular-nums; font-weight:600; }
   textarea { width:100%; min-height:110px; font:13px ui-monospace,monospace; padding:8px; border:1px solid var(--line); border-radius:8px; }
   input, select { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
@@ -125,6 +126,7 @@
     .ftable .c-work::before { content:"Work: "; } .ftable .c-ismm::before { content:"ISMM: "; }
     .ftable .c-eot.none { display:none; }
     .ftable .c-work br, .ftable .c-fault br { display:none; }
+    .ftable .c-work .hnote { display:block; }
     .ftable .c-fault .muted { margin-left:6px; }
     #sender { width:100% !important; }
     dialog { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; }
@@ -340,7 +342,7 @@ function renderFaults() {
       <td class="c-pri"><span class="pill ${f.priority}">${f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
       <td class="c-loc">${esc(f.location_remarks || f.location)}<br><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
       <td class="c-left"><span class="pill ${st} left nw">${fmtLeft(left)}</span><br><span class="muted nw">due ${fmtTime(f.active_deadline)}</span></td>
-      <td class="c-work">${esc(pretty(f.work_status))}${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}</td>
+      <td class="c-work">${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span> ` : ""}${esc(pretty(f.work_status))}${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}${f.handover_note ? `<br><span class="muted hnote" title="${esc(f.handover_note)}">${esc(f.handover_note)}</span>` : ""}</td>
       <td class="c-ismm">${esc(f.ismm_status || "-")}</td>
       <td class="c-eot ${f.eot_status !== "NONE" ? "" : "none"}">${f.eot_status !== "NONE" ? `<span class="pill EOT">EOT ${esc(pretty(f.eot_status))}</span>` : "-"}</td></tr>`;
   }).join("") || '<tr><td colspan="7" class="muted">No faults in this view.</td></tr>';
@@ -394,13 +396,17 @@ async function openFault(id) {
       <dt>Reported by</dt><dd>${esc(f.reported_by)} · end user ${esc(f.end_user_name)} ${esc(f.end_user_contact)}</dd>
       <dt>Impact</dt><dd>${esc(f.impact || "-")}</dd>
       <dt>Status</dt><dd>Work ${esc(f.work_status)} · ISMM ${esc(f.ismm_status || "-")} · EOT ${esc(f.eot_status)} · Closure ${esc(f.closure_status)}${f.assigned_team ? " · Team " + esc(f.assigned_team) : ""}</dd>
+      <dt>Contractor</dt><dd>${esc(f.contractor || "-")}${f.handover_note ? `<br><span class="muted">Handover${f.handover_at ? " " + fmtTime(f.handover_at) : ""}:</span> ${esc(f.handover_note)}` : ""}</dd>
       <dt>ISMM progress</dt><dd>${ISMM_STATUSES.map(s => { const i = ISMM_STATUSES.indexOf(f.ismm_status); const j = ISMM_STATUSES.indexOf(s); return `<span class="pill ${j <= i ? "MET" : "NORMAL"}" style="opacity:${j <= i ? 1 : .5}">${s}</span>`; }).join(" › ")}</dd>
     </dl>
     <div class="row-actions">
       <select id="ws"><option value="">Work status…</option>${["IN_PROGRESS","PENDING_MATERIAL","PENDING_ACCESS","EOT_NEEDED","COMPLETED"].map(s => `<option>${s}</option>`).join("")}</select>
       <select id="ismmSt"><option value="">ISMM status…</option>${ISMM_STATUSES.map(s => `<option ${s === f.ismm_status ? "selected" : ""}>${s}</option>`).join("")}</select>
       <select id="team"><option value="">Team…</option><option>A</option><option>B</option><option>C</option></select>
+      <input id="con" list="conList" placeholder="Contractor" value="${esc(f.contractor || "")}" style="width:120px">
+      <datalist id="conList">${CONTRACTORS.map(c => `<option>${c}</option>`).join("")}</datalist>
     </div>
+    <input id="hnote" placeholder="Handover note (pending materials, waiting PO, EOT asked…)" value="${esc(f.handover_note || "")}" style="width:100%">
     <input id="note" placeholder="Note / update text" style="width:100%">
     <div class="row-actions"><button onclick="saveFault(${f.id})">Save</button></div>
     <h3 style="font-size:14px">Closing package for ISMM ${f.closure_status === "READY" ? '<span class="pill READY">ready to close</span>' : ""}</h3>
@@ -422,8 +428,10 @@ async function openFault(id) {
     <div class="tl">${f.timeline.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.source)}${e.actor ? " · " + esc(e.actor) : ""}</span><br>${esc(e.text)}</div>`).join("")}</div>`;
   dlg.showModal();
 }
+const CONTRACTORS = ["DS", "CBM", "TC", "Horti", "Multron", "X-Terminate", "NW"];
 async function saveFault(id) {
-  const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null};
+  const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null,
+    contractor: $("#con").value, handover_note: $("#hnote").value};
   await api(`/api/faults/${id}`, {method: "PATCH", body: JSON.stringify(body)}); openFault(id); load();
 }
 async function reqEot(id) {

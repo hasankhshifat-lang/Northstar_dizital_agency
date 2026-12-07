@@ -163,6 +163,15 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
         await run(db, "UPDATE faults SET assigned_team=? WHERE id=?", b.assigned_team || null, f.id);
         await S.event(db, f.id, "USER", "ASSIGNED", `Assigned to team ${b.assigned_team || "-"}`, user);
       }
+      const clean = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
+      if (b.contractor !== undefined && clean(b.contractor, 40) !== (f.contractor ?? null)) {
+        await run(db, "UPDATE faults SET contractor=? WHERE id=?", clean(b.contractor, 40), f.id);
+        await S.event(db, f.id, "USER", "CONTRACTOR", `Contractor: ${f.contractor || "-"} -> ${clean(b.contractor, 40) || "-"}`, user);
+      }
+      if (b.handover_note !== undefined && clean(b.handover_note, 500) !== (f.handover_note ?? null)) {
+        await run(db, "UPDATE faults SET handover_note=?, handover_at=? WHERE id=?", clean(b.handover_note, 500), nowIso(), f.id);
+        await S.event(db, f.id, "USER", "HANDOVER_NOTE", `Handover note: ${clean(b.handover_note, 500) || "(cleared)"}`, user);
+      }
       if (b.work_status) await S.applyUpdate(env, f, b.note || `Work status set to ${b.work_status}`, b.work_status, "USER", user);
       else if (b.note) await S.applyUpdate(env, f, b.note, null, "USER", user);
       if (b.ismm_status) await S.setIsmmStatus(env, (await S.getFault(db, f.id))!, b.ismm_status, user);
