@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FID Tracker</title>
 <link rel="icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -30,8 +30,9 @@
   .card b { display:block; font-size:24px; }
   .card span { color:var(--muted); font-size:12px; }
   .card.red b { color:var(--red); } .card.amber b { color:var(--amber); } .card.purple b { color:var(--purple); }
-  .grid { display:grid; grid-template-columns: 2fr 1fr; gap:16px; }
-  @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  .grid { display:grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap:16px; }
+  .grid > * { min-width:0; }
+  @media (max-width:900px) { .grid { grid-template-columns:minmax(0,1fr); } }
   section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:16px; }
   section h2 { font-size:14px; margin:0 0 10px; }
   table { width:100%; border-collapse:collapse; }
@@ -59,6 +60,69 @@
   .tl { border-left:2px solid var(--line); padding-left:12px; }
   .tl div { margin-bottom:8px; }
   .row-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+
+  /* ---------- responsive: every screen size ---------- */
+  html { -webkit-text-size-adjust:100%; }
+  body { overflow-x:hidden; }
+  td, dd, .note { overflow-wrap:break-word; }
+  .nw { white-space:nowrap; }
+  img, video { max-width:100%; height:auto; }
+  input, select, textarea { max-width:100%; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:6px; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+  .tabs button { flex:0 0 auto; }
+  .tabs button.on { background:var(--blue); }
+  .twrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  header { padding-top:max(12px, env(safe-area-inset-top)); padding-left:max(18px, env(safe-area-inset-left)); padding-right:max(18px, env(safe-area-inset-right)); }
+  main { padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); padding-bottom:max(16px, env(safe-area-inset-bottom)); }
+  @media (min-width:1700px) { main { max-width:1600px; } }
+  @media (min-width:901px) and (max-width:1150px) { .grid { grid-template-columns:minmax(0,3fr) minmax(0,2fr); } }
+  /* touch screens: bigger tap targets */
+  @media (pointer:coarse) {
+    button, select, input[type=file] { min-height:40px; }
+    button { padding:8px 14px; }
+    tr.row:hover { background:none; }
+  }
+  /* tablets: hide the least important columns */
+  @media (max-width:1024px) and (min-width:721px) {
+    .ftable .c-eot { display:none; }
+  }
+  /* phones: each fault becomes a card */
+  @media (max-width:720px) {
+    body { font-size:15px; }
+    input, select, textarea { font-size:16px; } /* stops iPhone zooming in on tap */
+    main { padding:10px; }
+    section { padding:10px; border-radius:10px; }
+    .cards { grid-template-columns:repeat(3,1fr); gap:8px; }
+    .card { padding:8px 10px; }
+    .card b { font-size:20px; }
+    .card span { font-size:11px; line-height:1.2; display:block; }
+    .ftable thead { display:none; }
+    .ftable, .ftable tbody { display:block; }
+    .ftable tr.row { display:flex; flex-wrap:wrap; align-items:flex-start; gap:4px 10px; padding:10px 2px; border-bottom:1px solid var(--line); }
+    .ftable tr.row td { display:block; border:0; padding:0; }
+    .ftable .c-fault { flex:1 1 auto; min-width:0; }
+    .ftable .c-left { flex:1 1 100%; order:2; }
+    .ftable .c-left br { display:none; }
+    .ftable .c-left .muted { margin-left:6px; }
+    .ftable .c-loc { flex:1 1 100%; order:3; }
+    .ftable .c-pri { order:4; }
+    .ftable .c-work, .ftable .c-ismm, .ftable .c-eot { order:5; font-size:12px; color:var(--muted); }
+    .ftable .c-work::before { content:"Work: "; } .ftable .c-ismm::before { content:"ISMM: "; }
+    .ftable .c-eot.none { display:none; }
+    .ftable .c-work br, .ftable .c-fault br { display:none; }
+    .ftable .c-fault .muted { margin-left:6px; }
+    #sender { width:100% !important; }
+    dialog { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; }
+    dialog .body { max-height:100dvh; height:100%; padding:12px max(12px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-bottom)); padding-top:max(12px, env(safe-area-inset-top)); }
+    dl { grid-template-columns:1fr; gap:0; }
+    dt { margin-top:8px; font-size:12px; }
+    .notes { max-height:none; }
+  }
+  @media (max-height:520px) and (orientation:landscape) {
+    dialog { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; }
+    dialog .body { max-height:100dvh; height:100%; padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); }
+  }
+  @media (max-width:380px) { .cards { grid-template-columns:repeat(2,1fr); } }
   .tabs button { margin-right:4px; }
   .tabs button.on { background:var(--ink); }
   .gallery { display:flex; gap:8px; flex-wrap:wrap; }
@@ -82,8 +146,8 @@
       <section>
         <h2>Open faults <span class="muted">(sorted by time left)</span></h2>
         <div class="tabs" id="tabs"></div>
-        <table>
-          <thead><tr><th>Fault</th><th>Priority</th><th>Location / fault</th><th>Time left</th><th>Work</th><th>ISMM</th><th>EOT</th></tr></thead>
+        <table class="ftable">
+          <thead><tr><th>Fault</th><th>Priority</th><th>Location / fault</th><th>Time left</th><th>Work</th><th>ISMM</th><th class="c-eot">EOT</th></tr></thead>
           <tbody id="faults"></tbody>
         </table>
       </section>
@@ -152,13 +216,18 @@ async function load() {
     ["Done, not closed", d.ready_to_close, "amber", "READY"], ["EOT", d.eot, "purple", "EOT"],
     ["New today", d.new_today, "", "ALL"], ["Needs review", d.needs_review, d.needs_review ? "amber" : "", "ALL"]];
   $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls}" onclick="setFilter('${f}')"><b>${v}</b><span>${l}</span></div>`).join("");
-  $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
+  $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
   renderFaults();
   $("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${esc(n.message)}</div>`).join("") || '<p class="muted">No alerts yet.</p>';
   $("#review").innerHTML = review.map(m => `<div class="note"><span class="muted">${fmtTime(m.received_at)} · ${esc(m.sender)} · ${esc(m.review_reason)}</span><br><span style="white-space:pre-line">${esc(m.text).slice(0, 400)}</span>
       ${m.unassigned_media.map(x => `<div class="row-actions"><a href="/api/media/${x.id}" target="_blank">${esc(x.filename)}</a>
         <select onchange="assignMedia(${x.id}, this)"><option value="">Assign to fault…</option>${FAULTS.map(f => `<option value="${f.id}">${esc(f.site_fault_number || f.fault_number)}</option>`).join("")}</select></div>`).join("")}
       <br><button class="ghost" onclick="resolve(${m.id})">Mark checked</button></div>`).join("") || '<p class="muted">Nothing to review.</p>';
+}
+const pretty = v => v ? String(v).replace(/_/g, " ").toLowerCase().replace(/^./, c => c.toUpperCase()) : "-";
+function splitRef(f) { // "MHA-ICA1-FID14420" -> ["FID14420", "MHA-ICA1"]
+  const r = f.site_fault_number || f.fault_number || "", i = r.lastIndexOf("-");
+  return i > 0 && /^FID/i.test(r.slice(i + 1)) ? [r.slice(i + 1), r.slice(0, i)] : [r, ""];
 }
 function setFilter(f) { FILTER = f; load(); }
 function renderFaults() {
@@ -167,13 +236,13 @@ function renderFaults() {
     const left = f.seconds_left - drift;
     const st = left <= 0 ? "OVERDUE" : f.sla_status;
     return `<tr class="row" onclick="openFault(${f.id})">
-      <td><b>${esc(f.site_fault_number || f.fault_number)}</b><br><span class="muted">${esc(f.fault_number)}</span></td>
-      <td><span class="pill ${f.priority}">${f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
-      <td>${esc(f.location_remarks || f.location)}<br><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
-      <td><span class="pill ${st} left">${fmtLeft(left)}</span><br><span class="muted">due ${fmtTime(f.active_deadline)}</span></td>
-      <td>${esc(f.work_status)}${f.closure_status === "READY" ? '<br><span class="pill READY">close in ISMM</span>' : ""}</td>
-      <td>${esc(f.ismm_status || "-")}</td>
-      <td>${f.eot_status !== "NONE" ? `<span class="pill EOT">${f.eot_status}</span>` : "-"}</td></tr>`;
+      <td class="c-fault"><b class="nw" title="${esc(f.site_fault_number || "")}">${esc(splitRef(f)[0])}</b><br><span class="muted nw">${esc([splitRef(f)[1], f.fault_number].filter(Boolean).join(" · "))}</span></td>
+      <td class="c-pri"><span class="pill ${f.priority}">${f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
+      <td class="c-loc">${esc(f.location_remarks || f.location)}<br><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
+      <td class="c-left"><span class="pill ${st} left nw">${fmtLeft(left)}</span><br><span class="muted nw">due ${fmtTime(f.active_deadline)}</span></td>
+      <td class="c-work">${esc(pretty(f.work_status))}${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}</td>
+      <td class="c-ismm">${esc(f.ismm_status || "-")}</td>
+      <td class="c-eot ${f.eot_status !== "NONE" ? "" : "none"}">${f.eot_status !== "NONE" ? `<span class="pill EOT">EOT ${esc(pretty(f.eot_status))}</span>` : "-"}</td></tr>`;
   }).join("") || '<tr><td colspan="7" class="muted">No faults in this view.</td></tr>';
 }
 async function ingestIsmm() {
@@ -282,10 +351,10 @@ async function openRoster() {
   const set = Object.fromEntries(rows.map(r => [r.shift_date + r.shift, r]));
   $("#dlgBody").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Team roster</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
     <p class="muted">Pick the team for each shift (Day 08:00-20:00, Night 20:00-08:00). Saved straight away.</p>
-    <table><thead><tr><th>Date</th><th>Shift</th><th>Team</th><th>Set by</th></tr></thead><tbody>
+    <div class="twrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Team</th><th>Set by</th></tr></thead><tbody>
     ${nextShifts(28).map(x => { const r = set[x.date + x.shift]; return `<tr><td>${x.date}</td><td>${x.shift}</td>
       <td><select onchange="saveRoster('${x.date}','${x.shift}',this.value)"><option value="">-</option>${["A","B","C"].map(t => `<option ${r && r.team === t ? "selected" : ""}>${t}</option>`).join("")}</select></td>
-      <td class="muted">${r ? esc(r.set_by || "") : ""}</td></tr>`; }).join("")}</tbody></table>`;
+      <td class="muted">${r ? esc(r.set_by || "") : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
   dlg.showModal();
 }
 async function saveRoster(date, shift, team) {
@@ -346,8 +415,8 @@ async function openSettings() {
   const devices = await api("/api/push/devices");
   $("#dlgBody").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Settings</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
     <h3 style="font-size:14px">Devices getting alerts (${devices.length})</h3>
-    <table><thead><tr><th>Who</th><th>Device</th><th>Since</th><th>Last alert</th></tr></thead><tbody>
-    ${devices.map(d => `<tr><td>${esc(d.user_name)}</td><td class="muted">${esc((d.user_agent || "").replace(/\(.*?\)/, "").slice(0, 60))}</td><td>${fmtTime(d.created_at)}</td><td>${fmtTime(d.last_ok_at)}${d.failures ? ` <span class="muted">(${d.failures} failed)</span>` : ""}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No devices yet. Press "Turn on alerts" on each phone/PC.</td></tr>'}</tbody></table>
+    <div class="twrap"><table><thead><tr><th>Who</th><th>Device</th><th>Since</th><th>Last alert</th></tr></thead><tbody>
+    ${devices.map(d => `<tr><td>${esc(d.user_name)}</td><td class="muted">${esc((d.user_agent || "").replace(/\(.*?\)/, "").slice(0, 60))}</td><td>${fmtTime(d.created_at)}</td><td>${fmtTime(d.last_ok_at)}${d.failures ? ` <span class="muted">(${d.failures} failed)</span>` : ""}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No devices yet. Press "Turn on alerts" on each phone/PC.</td></tr>'}</tbody></table></div>
     <h3 style="font-size:14px">ISMM auto-sync</h3>
     <p class="muted">Every 5 minutes the tracker reads the ISMM fault list (last 7 days, read only): new faults are added and ISMM status changes are applied. Closing faults in ISMM stays manual.</p>
     <div id="syncInfo" class="muted">Loading…</div>
