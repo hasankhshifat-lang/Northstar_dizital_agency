@@ -1,5 +1,5 @@
 // Served at /sw.js. Kept as .txt so the bundler ships it as text.
-// FID Tracker service worker: push alerts + receiving WhatsApp shares (Android).
+// TCP FID Tracker service worker: push alerts + receiving WhatsApp shares (Android).
 const STATE = "fid-state", SHARE = "fid-share";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -24,16 +24,16 @@ self.addEventListener("push", (event) => {
       await setLastId(fresh[fresh.length - 1].id);
       const show = fresh.length > 4 ? fresh.filter((n) => n.level === "ALERT").slice(-3) : fresh;
       for (const n of show) {
-        await self.registration.showNotification(n.level === "ALERT" ? "FID ALERT" : n.level === "WARN" ? "FID reminder" : "FID Tracker", {
+        await self.registration.showNotification(n.level === "ALERT" ? "TCP FID ALERT" : n.level === "WARN" ? "TCP FID reminder" : "TCP FID Tracker", {
           body: n.message, tag: "fid-" + n.id, icon: "/icon-192.png", badge: "/icon-192.png",
           requireInteraction: n.level === "ALERT", vibrate: n.level === "ALERT" ? [300, 100, 300, 100, 300] : [200],
           data: { faultId: n.fault_id },
         });
       }
       if (fresh.length > show.length)
-        await self.registration.showNotification("FID Tracker", { body: `${fresh.length} new alerts - open the tracker`, tag: "fid-summary", icon: "/icon-192.png" });
+        await self.registration.showNotification("TCP FID Tracker", { body: `${fresh.length} new alerts - open the tracker`, tag: "fid-summary", icon: "/icon-192.png" });
     } catch {
-      await self.registration.showNotification("FID Tracker", { body: "New alert - open the tracker (you may need to log in again).", tag: "fid-generic", icon: "/icon-192.png" });
+      await self.registration.showNotification("TCP FID Tracker", { body: "New alert - open the tracker (you may need to log in again).", tag: "fid-generic", icon: "/icon-192.png" });
     }
   })());
 });

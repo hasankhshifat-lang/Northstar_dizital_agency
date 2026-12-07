@@ -1,6 +1,6 @@
 {
-  "name": "FID Tracker",
-  "short_name": "FID Tracker",
+  "name": "TCP FID Tracker",
+  "short_name": "TCP FID",
   "description": "Maintenance fault (FID) deadlines, reminders and technician reports",
   "start_url": "/",
   "scope": "/",

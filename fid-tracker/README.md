@@ -1,4 +1,4 @@
-# FID Tracker (Cloudflare)
+# TCP FID Tracker (Cloudflare)
 
 Live: **https://fid-tracker.khshifat5.workers.dev** (login page: your name + the shared password; the name is shown
 in the timeline as who made the change; stays logged in 30 days).
@@ -16,7 +16,7 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
 | Reminders | Cron Trigger every minute (`scheduled()` -> `processDueEvents`) |
 | Login | Signed session cookie, shared `APP_PASSWORD` secret (fails closed if the secret is missing) |
 | Phone/PC alerts | Web Push (VAPID; `VAPID_PUBLIC_KEY` var + `VAPID_PRIVATE_JWK` secret), installable app (manifest + service worker) |
-| WhatsApp reports | Android share target: WhatsApp > Share > FID Tracker > `/share` |
+| WhatsApp reports | Android share target: WhatsApp > Share > TCP FID Tracker > `/share` |
 | ISMM website | `src/ismm.ts`: logs in with the `ISMM_EMAIL` / `ISMM_PASSWORD` secrets (read only); Settings > Test ISMM login |
 
 ## What it does
@@ -42,7 +42,7 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   message content goes through the push service); the device then fetches the alerts itself. Alerts also beep while
   the page is open. iPhone: Safari > Share > Add to Home Screen first, then open it from the home screen.
 - **WhatsApp (duty phone, no API, no risk to the account)**: install the app on the Android duty phone, then in
-  WhatsApp select the report + photos > Share > FID Tracker > Send.
+  WhatsApp select the report + photos > Share > TCP FID Tracker > Send.
 
 Not connected yet: reading ISMM automatically (login tester ready; reader comes after the first test), company email
 (EOT replies).

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Send to FID Tracker</title><meta name="theme-color" content="#3b4a8c"><link rel="icon" href="/icon-192.png">
+<title>Send to TCP FID Tracker</title><meta name="theme-color" content="#3b4a8c"><link rel="icon" href="/icon-192.png">
 <style>
  body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6f8;color:#1d2433}
  main{max-width:640px;margin:0 auto;padding:16px}h1{font-size:18px}
@@ -10,7 +10,7 @@
  button{padding:11px 16px;background:#3b4a8c;color:#fff;border:0;border-radius:8px;font:inherit;width:100%}
  #res{margin-top:12px;font-size:14px}.bad{color:#b54708}.good{color:#12805c}a{color:#3b4a8c}
 </style></head><body><main>
-<h1>Send WhatsApp report to FID Tracker</h1>
+<h1>Send WhatsApp report to TCP FID Tracker</h1>
 <p style="color:#667085;font-size:13px">Check the text (one report form per fault), then send. Photos and videos go with it.</p>
 <textarea id="text"></textarea>
 <input id="sender" placeholder="Technician / team (e.g. Team B - Ali)">
@@ -36,7 +36,7 @@ let FILES = [];
     el.src = URL.createObjectURL(blob); if (el.tagName === "VIDEO") el.controls = true;
     document.getElementById("thumbs").append(el);
   }
-  if (!document.getElementById("text").value && !FILES.length) document.getElementById("res").textContent = "Nothing was shared. In WhatsApp: select the report and photos, tap Share, choose FID Tracker.";
+  if (!document.getElementById("text").value && !FILES.length) document.getElementById("res").textContent = "Nothing was shared. In WhatsApp: select the report and photos, tap Share, choose TCP FID Tracker.";
 })();
 document.getElementById("send").onclick = async () => {
   const fd = new FormData();

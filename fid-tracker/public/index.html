@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FID Tracker</title>
+<title>TCP FID Tracker</title>
 <link rel="icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#3b4a8c">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="TCP FID">
+<meta name="application-name" content="TCP FID Tracker">
 <style>
   :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec;
           --green:#12805c; --amber:#b54708; --red:#c01048; --purple:#6941c6; --blue:#3b4a8c; }
@@ -131,7 +133,7 @@
 </head>
 <body>
 <header>
-  <h1>FID Tracker</h1>
+  <h1>TCP FID Tracker</h1>
   <div class="shift"><span id="shift"></span>
     <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
     <button class="ghost" onclick="openRoster()">Roster</button>
@@ -374,12 +376,12 @@ function alertNew(notes) {
   if (LAST_SEEN && fresh.length) {
     const alert = fresh.some(n => n.level === "ALERT"), warn = fresh.some(n => n.level === "WARN");
     if (alert || warn) beep(alert ? 3 : 1);
-    document.title = `(${fresh.length}) FID Tracker`;
+    document.title = `(${fresh.length}) TCP FID Tracker`;
   }
   if (notes.length) { LAST_SEEN = Math.max(LAST_SEEN, notes[0].id); localStorage.setItem("fid-last-seen", LAST_SEEN);
     navigator.serviceWorker?.controller?.postMessage({lastSeenId: LAST_SEEN}); }
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "FID Tracker"; });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "TCP FID Tracker"; });
 const b64ToBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 async function pushState() {
   const btn = $("#pushBtn");
@@ -394,7 +396,7 @@ function pushHelp() {
   const msg = IS_IOS
     ? (IS_STANDALONE
         ? "This iPhone is too old for web alerts. Update to iOS 16.4 or newer."
-        : "On iPhone, alerts only work from the Home Screen app:\n\n1. Open this page in SAFARI (not Chrome).\n2. Tap Share, then 'Add to Home Screen'.\n3. Open FID Tracker from the Home Screen icon.\n4. Tap 'Turn on alerts' and Allow.")
+        : "On iPhone, alerts only work from the Home Screen app:\n\n1. Open this page in SAFARI (not Chrome).\n2. Tap Share, then 'Add to Home Screen'.\n3. Open TCP FID Tracker from the Home Screen icon.\n4. Tap 'Turn on alerts' and Allow.")
     : "This browser can't show alerts. On Android use Chrome; on a PC use Chrome, Edge or Firefox.";
   alert(msg);
 }
@@ -407,7 +409,7 @@ async function enablePush() {
     const reg = await navigator.serviceWorker.ready;
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(ME.vapid_public_key)});
     await api("/api/push/subscribe", {method: "POST", body: JSON.stringify(sub.toJSON())});
-    reg.showNotification("FID Tracker", {body: "Alerts are ON for this device.", icon: "/icon-192.png"});
+    reg.showNotification("TCP FID Tracker", {body: "Alerts are ON for this device.", icon: "/icon-192.png"});
     pushState();
   } catch (e) { alert("Could not turn on alerts: " + e.message); }
 }
@@ -435,7 +437,7 @@ async function testPush() {
     const r = await api("/api/push/test", {method: "POST"});
     $("#pushRes").textContent = !r.devices ? 'No devices yet. On each phone: open the tracker, tap "Turn on alerts" and Allow.'
       : `${r.accepted} of ${r.devices} device(s) accepted by the push service:\n` + r.results.map(x => `${x.ok ? "✅" : "❌"} ${x.user_name} · ${x.service} · ${x.ok ? "sent" : "failed (" + x.status + ")"}`).join("\n")
-        + "\n\nCheck each phone: a 'FID ALERT' notification should appear within a minute.";
+        + "\n\nCheck each phone: a 'TCP FID ALERT' notification should appear within a minute.";
   } catch (e) { $("#pushRes").textContent = e.message; }
 }
 function syncText(st) {
