@@ -46,6 +46,7 @@
   .OVERDUE { background:#fde7ee; color:var(--red); } .MET { background:#e7f6ef; color:var(--green); } .MISSED { background:#fde7ee; color:var(--red); }
   .URGENT { background:#fde7ee; color:var(--red); } .NORMAL { background:#eef0f6; color:var(--blue); }
   .EOT { background:#f1ecfb; color:var(--purple); } .READY { background:#fff6d6; color:#8a6100; }
+  .hcon { margin-top:3px; } .hcon .hnote { display:inline; }
   .CON { background:#e8f3fb; color:#0b5c8a; font-weight:600; } .hnote { font-size:12px; overflow-wrap:break-word; }
   .left { font-variant-numeric:tabular-nums; font-weight:600; }
   textarea { width:100%; min-height:110px; font:13px ui-monospace,monospace; padding:8px; border:1px solid var(--line); border-radius:8px; }
@@ -282,7 +283,8 @@ async function runSearch() {
       return `<div class="hit ${i === SSEL ? "sel" : ""}" onclick="openHit(${i})">
         <div class="main"><b>${esc(short)}</b> <span class="muted">${esc([site, h.fault_number].filter(Boolean).join(" · "))}</span>
           <div class="loc">${esc(h.location || h.description || (h.kind === "lookup" ? "Not seen yet: tap to look it up in ISMM" : ""))}</div>
-          <span class="muted">${h.created_at ? "Raised " + fmtTime(h.created_at) + " · " : ""}ISMM: ${esc(h.ismm_status)}</span></div>
+          <span class="muted">${h.created_at ? "Raised " + fmtTime(h.created_at) + " · " : ""}ISMM: ${esc(h.ismm_status)}</span>
+          ${h.contractor || h.handover_note ? `<div class="hcon">${h.contractor ? `<span class="pill CON">${esc(h.contractor)}</span> ` : ""}<span class="muted hnote">${esc(h.handover_note || "")}</span></div>` : ""}</div>
         <span class="pill ${trk}">${esc(h.tracker)}</span></div>`;
     }).join("") || `<div class="foot muted">No FID matches "${esc(q)}".</div>`;
     box.innerHTML += `<div class="foot muted">${r.index_from ? `ISMM history indexed back to ${esc(r.index_from)} (older weeks are added every 5 min).` : "ISMM history index is being built."}</div>`;

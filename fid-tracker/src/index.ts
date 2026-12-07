@@ -73,7 +73,7 @@ async function searchFaults(env: Env, q: string) {
   const now = nowIso();
   const tracked = numeric
     ? await all<S.Fault>(env.DB, "SELECT * FROM faults WHERE fault_number LIKE ? OR site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 30", like, like)
-    : await all<S.Fault>(env.DB, "SELECT * FROM faults WHERE location LIKE ?1 OR location_remarks LIKE ?1 OR description LIKE ?1 OR trade LIKE ?1 ORDER BY created_at DESC LIMIT 30", like);
+    : await all<S.Fault>(env.DB, "SELECT * FROM faults WHERE location LIKE ?1 OR location_remarks LIKE ?1 OR description LIKE ?1 OR trade LIKE ?1 OR contractor LIKE ?1 OR handover_note LIKE ?1 ORDER BY created_at DESC LIMIT 30", like);
   const idx = numeric
     ? await all<any>(env.DB, "SELECT * FROM ismm_faults WHERE fault_number LIKE ? OR site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 40", like, like)
     : await all<any>(env.DB, "SELECT * FROM ismm_faults WHERE location LIKE ?1 OR description LIKE ?1 OR trade LIKE ?1 ORDER BY created_at DESC LIMIT 40", like);
@@ -83,6 +83,7 @@ async function searchFaults(env: Env, q: string) {
     ...tracked.map((f) => { const o = faultOut(f, now); return { kind: "tracked", id: f.id, ismm_id: f.ismm_id, fault_number: f.fault_number, site_fault_number: f.site_fault_number,
       ismm_status: f.ismm_status || "-", tracker: f.closure_status === "CLOSED" ? `Closed (${o.sla_status})` : `${o.sla_status.replace("_", " ")} · ${f.work_status}`,
       sla_status: o.sla_status, priority: f.priority, location: f.location_remarks || f.location, description: f.description, created_at: f.created_at,
+      contractor: f.contractor ?? null, handover_note: f.handover_note ?? null,
       exact: exact(f.fault_number) || exact(f.site_fault_number) }; }),
     ...idx.filter((x) => !seen.has(x.fault_number)).map((x) => ({ kind: "ismm", id: null, ismm_id: x.ismm_id, fault_number: x.fault_number, site_fault_number: x.site_fault_number,
       ismm_status: statusLabel(x.status_code, x.cancel_flag), tracker: "Not tracked", sla_status: null, priority: x.priority, location: x.location, description: x.description,
