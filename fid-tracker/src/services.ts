@@ -288,3 +288,7 @@ export async function processDueEvents(env: Env, now = nowIso()) {
   }
   return due.length;
 }
+
+export async function putSettingDb(env: Env, key: string, value: string) {
+  await env.DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(key, value).run();
+}

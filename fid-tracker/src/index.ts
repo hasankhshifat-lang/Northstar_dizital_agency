@@ -2,8 +2,9 @@ import { all, one, run } from "./db";
 import { ISMM_STATUSES } from "./parsers";
 import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
-import { ismmTest, ismmFaultRows, withSession } from "./ismm";
-import { syncIsmm } from "./ismmSync";
+import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
+import { syncIsmm, trackIsmmFault } from "./ismmSync";
+import { statusLabel } from "./ismmIndex";
 import { pushAll, pushIfNew } from "./push";
 // Bundled files (wrangler rules: .html/.js/.webmanifest as text, .png as data)
 // @ts-ignore
@@ -62,6 +63,38 @@ function parseInputDate(v: unknown): string | null {
   return m ? fromLocal(+m[1], +m[2], +m[3], +m[4], +m[5]) : null;
 }
 
+/** FID search: tracked faults (open or closed) + the ISMM index; any part of FID107600 / MHA-ICA1-FID14511, or words. */
+async function searchFaults(env: Env, q: string) {
+  q = q.trim().slice(0, 60);
+  if (q.length < 2) return { query: q, results: [] };
+  const digits = q.replace(/^.*?fid\s*(?:number:?)?\s*/i, "").replace(/\D/g, "");
+  const numeric = /^\s*(mha-ica1-)?\s*(fid)?\s*[-:]?\s*\d+\s*$/i.test(q) && digits.length >= 2;
+  const like = numeric ? `%${digits}%` : `%${q.replace(/[%_]/g, "")}%`;
+  const now = nowIso();
+  const tracked = numeric
+    ? await all<S.Fault>(env.DB, "SELECT * FROM faults WHERE fault_number LIKE ? OR site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 30", like, like)
+    : await all<S.Fault>(env.DB, "SELECT * FROM faults WHERE location LIKE ?1 OR location_remarks LIKE ?1 OR description LIKE ?1 OR trade LIKE ?1 ORDER BY created_at DESC LIMIT 30", like);
+  const idx = numeric
+    ? await all<any>(env.DB, "SELECT * FROM ismm_faults WHERE fault_number LIKE ? OR site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 40", like, like)
+    : await all<any>(env.DB, "SELECT * FROM ismm_faults WHERE location LIKE ?1 OR description LIKE ?1 OR trade LIKE ?1 ORDER BY created_at DESC LIMIT 40", like);
+  const seen = new Set(tracked.map((f) => f.fault_number));
+  const exact = (a: string | null | undefined) => !!a && numeric && (a.endsWith(`FID${digits}`) || a === `FID${digits}`);
+  const results = [
+    ...tracked.map((f) => { const o = faultOut(f, now); return { kind: "tracked", id: f.id, ismm_id: f.ismm_id, fault_number: f.fault_number, site_fault_number: f.site_fault_number,
+      ismm_status: f.ismm_status || "-", tracker: f.closure_status === "CLOSED" ? `Closed (${o.sla_status})` : `${o.sla_status.replace("_", " ")} · ${f.work_status}`,
+      sla_status: o.sla_status, priority: f.priority, location: f.location_remarks || f.location, description: f.description, created_at: f.created_at,
+      exact: exact(f.fault_number) || exact(f.site_fault_number) }; }),
+    ...idx.filter((x) => !seen.has(x.fault_number)).map((x) => ({ kind: "ismm", id: null, ismm_id: x.ismm_id, fault_number: x.fault_number, site_fault_number: x.site_fault_number,
+      ismm_status: statusLabel(x.status_code), tracker: "Not tracked", sla_status: null, priority: x.priority, location: x.location, description: x.description,
+      created_at: x.created_at, exact: exact(x.fault_number) || exact(x.site_fault_number) })),
+  ].sort((a, b) => Number(b.exact) - Number(a.exact)).slice(0, 40);
+  // an ISMM Fault Number (6+ digits) we have never seen: look it up live
+  if (numeric && digits.length >= 6 && !results.some((x) => x.exact)) results.unshift({ kind: "lookup", id: null, ismm_id: Number(digits), fault_number: `FID${digits}`,
+    site_fault_number: null, ismm_status: "?", tracker: "Look up in ISMM", sla_status: null, priority: null, location: null, description: null, created_at: null, exact: true });
+  const last = await one<{ value: string }>(env.DB, "SELECT value FROM settings WHERE key='ismm_backfill_until'");
+  return { query: q, results, index_from: last?.value ?? null };
+}
+
 function faultOut(f: S.Fault, now: string) {
   return {
     ...f, priority_needs_review: !!f.priority_needs_review, last_report: f.last_report ? JSON.parse(f.last_report) : null,
@@ -107,6 +140,18 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const openOnly = url.searchParams.get("open_only") !== "false";
     const rows = await all<S.Fault>(db, `SELECT * FROM faults ${openOnly ? "WHERE closure_status != 'CLOSED'" : ""} ORDER BY active_deadline`);
     return json(rows.map((f) => faultOut(f, now)));
+  }
+  if (p === "/api/search" && m === "GET") return json(await searchFaults(env, url.searchParams.get("q") ?? ""));
+  if ((r = p.match(/^\/api\/ismm\/fault\/(\d+)$/)) && m === "GET") {
+    const row = await one<any>(db, "SELECT * FROM ismm_faults WHERE ismm_id=?", +r[1]);
+    let text: string | null = null, error: string | null = null;
+    try { text = await withSession(env, (jar, base) => ismmFaultText(jar, base, +r![1])); } catch (e) { error = (e as Error).message; }
+    if (!row && !text) return err(error ?? "Not found in ISMM", 404);
+    const tracked = await one<any>(db, "SELECT id FROM faults WHERE ismm_id=? OR fault_number=?", +r[1], `FID${r[1]}`);
+    return json({ index: row ? { ...row, status: statusLabel(row.status_code) } : null, text, error, tracked_id: tracked?.id ?? null });
+  }
+  if ((r = p.match(/^\/api\/ismm\/fault\/(\d+)\/track$/)) && m === "POST") {
+    try { return json(await trackIsmmFault(env, +r[1])); } catch (e) { return err((e as Error).message, 502); }
   }
   if ((r = p.match(/^\/api\/faults\/(\d+)$/))) {
     const f = await S.getFault(db, +r[1]);
@@ -224,7 +269,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     return json(await all(db, "SELECT id, user_name, user_agent, created_at, last_ok_at, failures FROM push_subscriptions ORDER BY id DESC"));
   if (p === "/api/ismm/rows" && m === "POST") {
     const b = (await req.json().catch(() => ({}))) as any;
-    try { return json(await withSession(env, (jar, base) => ismmFaultRows(env, jar, base, 0, 10, Number(b.days) || 2))); } catch (e) { return err((e as Error).message, 502); }
+    try { return json(await withSession(env, (jar, base) => ismmFaultRows(env, jar, base, 0, 10, Number(b.days) || 2, b.type || "assigned_to_me", String(b.search ?? "")))); } catch (e) { return err((e as Error).message, 502); }
   }
   if (p === "/api/ismm/sync" && m === "POST") return json(await syncIsmm(env));
   if (p === "/api/ismm/status" && m === "GET") {

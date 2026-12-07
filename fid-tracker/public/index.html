@@ -63,6 +63,19 @@
   .tl div { margin-bottom:8px; }
   .row-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
 
+  /* ---------- FID search ---------- */
+  .search { position:relative; margin-bottom:14px; }
+  .search input { width:100%; padding:12px 14px; font-size:16px; border:2px solid var(--blue); border-radius:10px; background:#fff; }
+  .sres { position:absolute; z-index:20; left:0; right:0; top:calc(100% + 4px); background:#fff; border:1px solid var(--line); border-radius:10px;
+          box-shadow:0 8px 24px rgba(16,24,40,.15); max-height:70vh; overflow:auto; }
+  .sres .hit { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .sres .hit:hover, .sres .hit.sel { background:#f4f6fb; }
+  .sres .hit .main { flex:1; min-width:0; }
+  .sres .hit .loc { font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sres .foot { padding:8px 12px; }
+  .pill.TRK { background:#eef0f6; color:var(--blue); } .pill.CLOSED { background:#e7f6ef; color:var(--green); } .pill.NOTRK { background:#f2f4f7; color:var(--muted); }
+  .stages { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 10px; }
+
   /* ---------- responsive: every screen size ---------- */
   html { -webkit-text-size-adjust:100%; }
   body { overflow-x:hidden; }
@@ -142,6 +155,11 @@
     <a href="#" style="color:#fff;font-size:12px" id="who" onclick="return whoClick()"></a></div>
 </header>
 <main>
+  <div class="search" role="search">
+    <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
+      placeholder="🔍 Search any FID: 14420, FID107600, MHA-ICA1-FID14511 (or a place, e.g. toilet)" oninput="searchSoon()" onkeydown="searchKey(event)">
+    <div id="sres" class="sres" hidden></div>
+  </div>
   <div class="cards" id="cards"></div>
   <div class="grid">
     <div>
@@ -242,6 +260,74 @@ const pretty = v => v ? String(v).replace(/_/g, " ").toLowerCase().replace(/^./,
 function splitRef(f) { // "MHA-ICA1-FID14420" -> ["FID14420", "MHA-ICA1"]
   const r = f.site_fault_number || f.fault_number || "", i = r.lastIndexOf("-");
   return i > 0 && /^FID/i.test(r.slice(i + 1)) ? [r.slice(i + 1), r.slice(0, i)] : [r, ""];
+}
+// ---- FID search ----
+let STIMER = null, SHITS = [], SSEL = -1;
+function searchSoon() { clearTimeout(STIMER); STIMER = setTimeout(runSearch, 250); }
+async function runSearch() {
+  const q = $("#q").value.trim(), box = $("#sres");
+  if (q.length < 2) { box.hidden = true; return; }
+  try {
+    const r = await api("/api/search?q=" + encodeURIComponent(q));
+    if ($("#q").value.trim() !== q) return;
+    SHITS = r.results; SSEL = SHITS.length ? 0 : -1;
+    box.innerHTML = SHITS.map((h, i) => {
+      const [short, site] = splitRef(h);
+      const trk = h.kind === "tracked" ? (h.tracker.startsWith("Closed") ? "CLOSED" : (h.sla_status || "TRK")) : "NOTRK";
+      return `<div class="hit ${i === SSEL ? "sel" : ""}" onclick="openHit(${i})">
+        <div class="main"><b>${esc(short)}</b> <span class="muted">${esc([site, h.fault_number].filter(Boolean).join(" · "))}</span>
+          <div class="loc">${esc(h.location || h.description || (h.kind === "lookup" ? "Not seen yet: tap to look it up in ISMM" : ""))}</div>
+          <span class="muted">${h.created_at ? "Raised " + fmtTime(h.created_at) + " · " : ""}ISMM: ${esc(h.ismm_status)}</span></div>
+        <span class="pill ${trk}">${esc(h.tracker)}</span></div>`;
+    }).join("") || `<div class="foot muted">No FID matches "${esc(q)}".</div>`;
+    box.innerHTML += `<div class="foot muted">${r.index_from ? `ISMM history indexed back to ${esc(r.index_from)} (older weeks are added every 5 min).` : "ISMM history index is being built."}</div>`;
+    box.hidden = false;
+  } catch (e) { box.innerHTML = `<div class="foot muted">${esc(e.message)}</div>`; box.hidden = false; }
+}
+function searchKey(e) {
+  if (e.key === "Escape") { $("#sres").hidden = true; return; }
+  if (!SHITS.length) { if (e.key === "Enter") runSearch(); return; }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); SSEL = (SSEL + (e.key === "ArrowDown" ? 1 : -1) + SHITS.length) % SHITS.length;
+    document.querySelectorAll(".sres .hit").forEach((el, i) => el.classList.toggle("sel", i === SSEL));
+  }
+  if (e.key === "Enter") { e.preventDefault(); openHit(SSEL < 0 ? 0 : SSEL); }
+}
+document.addEventListener("click", (e) => { if (!e.target.closest(".search")) $("#sres").hidden = true; });
+function openHit(i) {
+  const h = SHITS[i]; if (!h) return;
+  $("#sres").hidden = true; $("#q").blur();
+  if (h.kind === "tracked") openFault(h.id); else openIsmmFault(h.ismm_id);
+}
+async function openIsmmFault(ismmId) {
+  $("#dlgBody").innerHTML = `<p class="muted">Reading FID${ismmId} from ISMM…</p>`; dlg.showModal();
+  let r; try { r = await api(`/api/ismm/fault/${ismmId}`); } catch (e) { $("#dlgBody").innerHTML = closeBar(`FID${ismmId}`) + `<p>${esc(e.message)}</p>`; return; }
+  if (r.tracked_id) return openFault(r.tracked_id);
+  const x = r.index || {};
+  const stage = (label, at) => `<span class="pill ${at ? "MET" : "NOTRK"}">${label}${at ? " · " + fmtTime(at) : ""}</span>`;
+  $("#dlgBody").innerHTML = closeBar(x.site_fault_number || `FID${ismmId}`) + `
+    <p class="muted">FID${ismmId} · <a href="${esc((ME && ME.ismm_base) || "https://ismm-midland.sg/app/fault/")}${ismmId}" target="_blank" rel="noopener">Open in ISMM</a> · not tracked by the tracker</p>
+    ${r.index ? `<dl>
+      <dt>ISMM status</dt><dd><b>${esc(x.status)}</b></dd>
+      <dt>Priority</dt><dd>${esc(x.priority || "-")}</dd>
+      <dt>Trade / category</dt><dd>${esc([x.trade, x.category].filter(Boolean).join(" · ") || "-")}</dd>
+      <dt>Type / impact</dt><dd>${esc([x.fault_type, x.impact].filter(Boolean).join(" · ") || "-")}</dd>
+      <dt>Description</dt><dd>${esc(x.description || "-")}</dd>
+      <dt>Location</dt><dd>${esc(x.location || "-")}</dd>
+      <dt>Raised</dt><dd>${fmtTime(x.created_at)}</dd>
+      ${x.work_completed_at ? `<dt>Completed</dt><dd>${fmtTime(x.work_completed_at)}${x.completed_by ? " by " + esc(x.completed_by) : ""}${x.work_started_company ? " (" + esc(x.work_started_company) + ")" : ""}</dd>` : ""}
+      ${x.action_taken ? `<dt>Action taken</dt><dd>${esc(x.action_taken)}</dd>` : ""}
+    </dl>
+    <div class="stages">${stage("Acknowledged", x.acknowledged_at)}${stage("Responded on Site", x.responded_at)}${stage("RA Conducted", x.ra_at)}${stage("Work Started", x.work_started_at)}${stage("Work Completed", x.work_completed_at)}</div>` : ""}
+    ${r.text ? `<details ${r.index ? "" : "open"}><summary class="muted">ISMM fault text</summary><pre style="white-space:pre-wrap">${esc(r.text)}</pre></details>` : `<p class="muted">${esc(r.error || "")}</p>`}
+    ${r.text ? `<div class="row-actions"><button onclick="trackIsmm(${ismmId}, this)">Start tracking this fault</button>
+      <span class="muted">Adds it to the tracker with its deadline and reminders.</span></div>` : ""}`;
+}
+const closeBar = (title) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">${esc(title)}</h2><button class="ghost" onclick="dlg.close()">Close</button></div>`;
+async function trackIsmm(ismmId, btn) {
+  btn.disabled = true; btn.textContent = "Adding…";
+  try { const r = await api(`/api/ismm/fault/${ismmId}/track`, {method: "POST"}); await load(); openFault(r.id); }
+  catch (e) { btn.disabled = false; btn.textContent = "Start tracking this fault"; alert(e.message); }
 }
 function setFilter(f) { FILTER = f; load(); }
 function renderFaults() {

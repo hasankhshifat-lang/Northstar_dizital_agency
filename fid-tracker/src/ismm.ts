@@ -120,8 +120,9 @@ const DT_COLUMNS: [string, string][] = [["id", "action"], ["fault_number", "faul
 const DT_FILTERS = ["stat", "ls", "lb", "lf", "sd", "ed", "wc_sd", "wc_ed", "prog_sd", "prog_ed", "cat", "tp", "cc_stat", "resp_t", "pub", "inca", "inty", "type_id", "priority_type", "has_adhoc", "rating"];
 
 /** One page of the ISMM fault list (the same read-only request the Faults page makes), newest first. */
-export async function ismmFaultRows(env: Env, jar: Jar, base: string, start = 0, length = 100, days = 7, type = "assigned_to_me") {
-  const q = new URLSearchParams({ draw: "1", start: String(start), length: String(length), "order[0][column]": "1", "order[0][dir]": "desc", "search[value]": "" });
+export async function ismmFaultRows(env: Env, jar: Jar, base: string, start = 0, length = 100, days = 7, type = "assigned_to_me", search = "",
+  range?: { sd: string; ed: string }) {
+  const q = new URLSearchParams({ draw: "1", start: String(start), length: String(length), "order[0][column]": "1", "order[0][dir]": "desc", "search[value]": search });
   DT_COLUMNS.forEach(([d, n], i) => {
     q.set(`columns[${i}][data]`, d);
     if (n !== d) q.set(`columns[${i}][name]`, n);
@@ -130,8 +131,8 @@ export async function ismmFaultRows(env: Env, jar: Jar, base: string, start = 0,
   });
   for (const f of DT_FILTERS) q.set(f, "");
   const day = (d: number) => new Date(Date.now() + 8 * 3600e3 + d * 86400e3).toISOString().slice(0, 10);
-  q.set("sd", day(-days));
-  q.set("ed", day(1));
+  q.set("sd", range?.sd ?? day(-days));
+  q.set("ed", range?.ed ?? day(1));
   q.delete("ls");
   for (const id of (env.ISMM_SITE_IDS ?? "175").split(",")) q.append("ls[]", id.trim());
   q.set("type", type);

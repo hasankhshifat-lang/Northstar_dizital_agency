@@ -1,6 +1,7 @@
 // Reads the ISMM fault list every few minutes (read-only) and keeps the tracker in step:
 // new faults are created from ISMM's own "Copy" text, and ISMM status changes are applied (Work Completed closes the fault).
 import { ismmFaultRows, ismmFaultText, putSetting, withSession } from "./ismm";
+import { indexRows } from "./ismmIndex";
 import * as S from "./services";
 import { parseIsmmDate } from "./time";
 
@@ -9,9 +10,11 @@ import { parseIsmmDate } from "./time";
 const CODES: Record<string, string> = {
   fault_responded: "Acknowledged", site_reached: "Responded on Site", ra_acknowledged: "RA Conducted",
   work_started: "Work Started", work_completed: "Work Completed", cancelled: "Cancelled", canceled: "Cancelled", closed: "Closed",
+  cancel_fault_approved: "Cancelled",
 };
 const NOTE_CODES: Record<string, string> = {
   quotation_needed: "Pending Quotation", ipa_requested: "IPA Requested", ipa_approved: "IPA Approved", ipa_rejected: "IPA Rejected",
+  cancel_fault_requested: "Cancel requested (still open until SMM approves)", cancel_fault_rejected: "Cancel rejected",
 };
 const DONE = new Set(["Work Completed", "Cancelled", "Closed"]);
 
@@ -19,7 +22,7 @@ const NEW_PER_RUN = 15; // fault texts fetched per run at most (gentle on ISMM)
 
 export async function syncIsmm(env: S.Env) {
   const started = new Date().toISOString();
-  const out = { at: started, ok: false, seen: 0, created: [] as string[], status_changes: [] as string[], skipped_new: 0, skipped_done: 0, warnings: [] as string[], error: null as string | null };
+  const out = { at: started, ok: false, seen: 0, created: [] as string[], status_changes: [] as string[], skipped_new: 0, skipped_done: 0, backfill: null as string | null, warnings: [] as string[], error: null as string | null };
   try {
     await withSession(env, async (jar, base) => {
       const rows: Record<string, any>[] = [];
@@ -31,13 +34,15 @@ export async function syncIsmm(env: S.Env) {
         if (rows.length >= page.total || !page.rows.length) break;
       }
       out.seen = rows.length;
+      await indexRows(env, rows);
+      out.backfill = await backfillWeek(env, jar, base, pause).catch((e) => `backfill skipped this run: ${(e as Error).message.slice(0, 80)}`);
       let fetched = 0;
       // oldest first, so new faults are created in the order ISMM raised them
       for (const r of rows.slice().reverse()) {
         const fn = String(r.fault_number ?? "").trim();
         if (!/^FID\d+$/i.test(fn)) continue;
         const code = String(r.latest_status ?? "").trim().toLowerCase();
-        const st = CODES[code] ?? (/cancel/.test(code) ? "Cancelled" : null);
+        const st = CODES[code] ?? (/cancel.*approv|^cancel(l)?ed$/.test(code) ? "Cancelled" : null);
         let f = await S.findFault(env.DB, fn);
         if (!f && st && DONE.has(st)) { out.skipped_done++; continue; } // already finished in ISMM before we tracked it
         if (!f) {
@@ -79,4 +84,38 @@ export async function syncIsmm(env: S.Env) {
     }
   }
   return out;
+}
+
+const BACKFILL_FROM = "2024-02-01"; // the site was set up in ISMM in Feb 2024
+
+/** Index one older week of ISMM faults per run (newest first), until BACKFILL_FROM. */
+async function backfillWeek(env: S.Env, jar: any, base: string, pause: (ms: number) => Promise<unknown>) {
+  const get = async (k: string) => (await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind(k).first<{ value: string }>())?.value;
+  let until = await get("ismm_backfill_until");
+  if (!until) until = new Date(Date.now() + 8 * 3600e3 - Number(env.ISMM_SYNC_DAYS ?? 7) * 86400e3).toISOString().slice(0, 10);
+  if (until <= BACKFILL_FROM) return "done";
+  const from = new Date(Date.parse(until) - 7 * 86400e3).toISOString().slice(0, 10);
+  let n = 0;
+  for (let start = 0; start < 1000; start += 100) {
+    await pause(1500);
+    const page = await ismmFaultRows(env, jar, base, start, 100, 7, "assigned_to_me", "", { sd: from, ed: until });
+    n += await indexRows(env, page.rows);
+    if (start + 100 >= page.total || !page.rows.length) break;
+  }
+  await S.putSettingDb(env, "ismm_backfill_until", from);
+  return `${from}..${until}: ${n}`;
+}
+
+/** Start tracking one ISMM fault found by search (reads its Copy text, then applies its current ISMM status). */
+export async function trackIsmmFault(env: S.Env, ismmId: number) {
+  return withSession(env, async (jar, base) => {
+    const text = await ismmFaultText(jar, base, ismmId);
+    const res = await S.ingestIsmmText(env, text, "SEARCH");
+    const f = await S.findFault(env.DB, `FID${ismmId}`);
+    if (!f) throw new Error("ISMM text could not be read");
+    const row = await env.DB.prepare("SELECT status_code, work_completed_at FROM ismm_faults WHERE ismm_id=?").bind(ismmId).first<any>();
+    const st = row ? CODES[row.status_code] ?? null : null;
+    if (st && (f.ismm_status ?? "") !== st) await S.setIsmmStatus(env, f, st, "search", undefined, st === "Work Completed" ? row.work_completed_at : null);
+    return { id: f.id, created: res.created };
+  });
 }
