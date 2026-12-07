@@ -1,3 +1,4 @@
+// @ts-nocheck  (node-only test file)
 // The service worker must be shipped as text: a .js import would be bundled as code and served as "[object Object]".
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

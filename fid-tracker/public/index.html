@@ -139,7 +139,7 @@
     <button class="ghost" onclick="openRoster()">Roster</button>
     <button class="ghost" id="pushBtn" onclick="enablePush()">🔔 Alerts on this device</button>
     <button class="ghost" onclick="openSettings()">Settings</button>
-    <a href="/logout" style="color:#fff;font-size:12px" id="who"></a></div>
+    <a href="#" style="color:#fff;font-size:12px" id="who" onclick="return whoClick()"></a></div>
 </header>
 <main>
   <div class="cards" id="cards"></div>
@@ -191,8 +191,20 @@ const FILTERS = {ALL: f => true, URGENT: f => f.priority === "URGENT", NORMAL: f
   OVERDUE: f => f.sla_status === "OVERDUE", DUE_SOON: f => f.sla_status === "DUE_SOON",
   READY: f => f.closure_status === "READY", EOT: f => f.eot_status !== "NONE"};
 
+// With login off, each device picks a name once; it is sent with every change so the history shows who did it.
+const myName = () => localStorage.getItem("fid-name") || "";
+const nameHeader = () => myName() ? {"X-User-Name": encodeURIComponent(myName())} : {};
+function askName() {
+  const n = prompt("Your name or team (shown in the fault history as who made each change):", myName() || "Team ");
+  if (n !== null && n.trim()) localStorage.setItem("fid-name", n.trim().slice(0, 40));
+  return myName();
+}
+function whoClick() {
+  if (ME && ME.login_required) { location.href = "/logout"; return false; }
+  askName(); $("#who").textContent = `${myName() || "Team"} · change name`; return false;
+}
 async function api(path, opts = {}) {
-  const r = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opts});
+  const r = await fetch(path, {...opts, headers: {"Content-Type": "application/json", ...nameHeader(), ...(opts.headers || {})}});
   if (r.status === 401) { location.href = "/login"; throw new Error("login"); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.detail || r.statusText);
@@ -253,7 +265,7 @@ async function ingestIsmm() {
   } catch (e) { $("#ismmMsg").textContent = e.message; }
 }
 async function form(path, fd) {
-  const r = await fetch(path, {method: "POST", body: fd});
+  const r = await fetch(path, {method: "POST", body: fd, headers: nameHeader()});
   if (r.status === 401) { location.href = "/login"; throw new Error("login"); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.detail || r.statusText);
@@ -460,7 +472,9 @@ async function testIsmm() {
 }
 (async () => {
   if ("serviceWorker" in navigator) { try { await navigator.serviceWorker.register("/sw.js"); } catch {} }
-  ME = await api("/api/me"); $("#who").textContent = `${ME.user} · log out`;
+  ME = await api("/api/me");
+  if (!ME.login_required && !myName()) { askName(); ME = await api("/api/me"); }
+  $("#who").textContent = ME.login_required ? `${ME.user} · log out` : `${myName() || "Team"} · change name`;
   pushState();
   const fid = new URLSearchParams(location.search).get("fault"); if (fid) openFault(Number(fid));
 })();

@@ -36,6 +36,7 @@ MAX_UPLOAD_MB = "100"
 PUBLIC_URL = "https://fid-tracker.khshifat5.workers.dev"
 ISMM_APP_URL = "https://ismm-midland.sg/app"
 ISMM_SYNC = "on"
+LOGIN_REQUIRED = "off"   # owner 2026-12-08: open by direct link; set "on" to bring the login back
 ISMM_SYNC_DAYS = "7"
 VAPID_PUBLIC_KEY = "BMVmTQ5HoG3vAG7SxmcSdz7cBscKH3sWagEBn9-7eEnl-HBv0Xsmbdst1qDo2wzbUOBEQU1zy3cRPH5vHy5lKkQ"   # public half of the push key (private half is a secret)
 # Secrets (never in this file): APP_PASSWORD, VAPID_PRIVATE_JWK, ISMM_EMAIL, ISMM_PASSWORD  ->  npx wrangler secret put NAME

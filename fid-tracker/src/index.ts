@@ -28,9 +28,21 @@ const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const err = (msg: string, status = 400) => json({ detail: msg }, status);
 
+const loginOff = (env: Env) => env.LOGIN_REQUIRED === "off";
+
+/** Name shown in the fault history. With login off it is the name the device chose (just a label, not a check). */
+function deviceName(req: Request): string {
+  let n = req.headers.get("x-user-name") ?? "";
+  try { n = decodeURIComponent(n); } catch { n = ""; }
+  n = n.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40);
+  return n || "Team";
+}
+
 async function sessionUser(req: Request, env: Env): Promise<string | null> {
+  if (env.APP_PASSWORD) { const u = await readSession(req.headers.get("cookie"), env.APP_PASSWORD); if (u) return u; }
+  if (loginOff(env)) return deviceName(req); // open by direct link (owner, 2026-12-08)
   if (!env.APP_PASSWORD) return env.ALLOW_NO_AUTH === "1" ? "local" : null; // fail closed in production
-  return readSession(req.headers.get("cookie"), env.APP_PASSWORD);
+  return null;
 }
 
 const PUBLIC_FILES: Record<string, [unknown, string]> = {
@@ -187,7 +199,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       b.shift_date, b.shift as Shift, b.team, user, nowIso());
     return json({ ok: true });
   }
-  if (p === "/api/me") return json({ user, vapid_public_key: env.VAPID_PUBLIC_KEY ?? null });
+  if (p === "/api/me") return json({ user, login_required: env.LOGIN_REQUIRED !== "off", vapid_public_key: env.VAPID_PUBLIC_KEY ?? null });
   if (p === "/api/push/subscribe" && m === "POST") {
     const b = await req.json<any>();
     if (!b?.endpoint || !/^https:\/\//.test(b.endpoint)) return err("bad subscription", 422);
@@ -233,6 +245,8 @@ export default {
     if (p === "/api/health") return json({ ok: true, time: nowIso() });
     const file = PUBLIC_FILES[p];
     if (file) return new Response(file[0] as BodyInit, { headers: { "content-type": file[1], "cache-control": p === "/sw.js" ? "no-cache" : "public, max-age=86400" } });
+    if (loginOff(env) && (p === "/login" || p === "/logout"))
+      return new Response(null, { status: 302, headers: { location: url.searchParams.get("next") === "/share" ? "/share" : "/", ...(p === "/logout" ? { "set-cookie": clearCookie } : {}) } });
     if (p === "/login") return html(LOGIN as string);
     if (p === "/api/login" && req.method === "POST") {
       const b = await req.json<any>().catch(() => ({}));

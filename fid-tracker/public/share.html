@@ -44,7 +44,8 @@ document.getElementById("send").onclick = async () => {
   const sender = document.getElementById("sender").value; if (sender) { fd.append("sender", sender); localStorage.setItem("fid-sender", sender); }
   for (const f of FILES) fd.append("files", f);
   const res = document.getElementById("res"); res.textContent = "Sending…";
-  const r = await fetch("/api/ingest/message", {method: "POST", body: fd});
+  const who = localStorage.getItem("fid-name");
+  const r = await fetch("/api/ingest/message", {method: "POST", body: fd, headers: who ? {"X-User-Name": encodeURIComponent(who)} : {}});
   if (r.status === 401) { location.href = "/login?next=/share"; return; }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) { res.className = "bad"; res.textContent = d.detail || "Failed"; return; }
