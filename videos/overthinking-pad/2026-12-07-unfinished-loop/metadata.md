@@ -23,7 +23,43 @@ held up). **Curiosity variant kept for a later repackage: #2.**
 - **Category:** 27 (Education) · made for kids No · AI disclosure No · paid promotion No · remixing: Studio default (owner)
 
 ### Description
-DESC_LONG
+Zeigarnik effect explained: why unfinished tasks won't leave your head, and what the research actually found. Real psychology, drawn on a notepad.
+The famous claim that we remember unfinished tasks better mostly failed to replicate. What held up is the pull: an urge to go back to what's unfinished, which can eat your focus and your sleep. And a specific plan can quiet it, without finishing a thing.
+
+This is part 1 of 3 in the new set "Why Your Brain Won't Let It Go". Previous set: "Why Deciding Feels So Hard" (last video: https://youtu.be/rfRCTMhpNi8).
+
+Chapters
+0:00 Intro
+0:55 The waiter who forgot
+2:34 It wouldn't come back
+4:43 The part that held up
+6:57 When it follows you home
+8:31 How to close the loop
+10:10 Back to the half-finished task
+
+What's in it
+• The Berlin waiter story behind the idea comes in at least two versions told years later: a legend, not evidence (MacLeod 2020).
+• Zeigarnik (1927): 18 to 22 small tasks, half interrupted; in her first 32 people, interrupted tasks were recalled about 90% better (26 of 32).
+• Van Bergen (1960s): a precise replication, 34 people, 20 recalled the finished tasks better, 9 the unfinished; the effect appeared in none of her seven experiments.
+• Ghibellini & Meier (2025): a meta-analysis of 59 publications. Memory: ratio 0.99 across 37 publications (1 = a tie); interrupted tasks were about 49% of what people recalled. The urge to resume (Ovsiankina effect) held up: about 67% across 21 publications.
+• Masicampo & Baumeister (2011): with two unplanned tasks on their mind, about 65% of students zoned out while reading; after writing when, where and how, about 33%.
+• Syrek et al. (2017): 59 employees, 12 weeks; more unfinished tasks on Friday went with worse weekend sleep, through upset, stuck rumination.
+• Scullin et al. (2018): 57 healthy young adults in a sleep lab; writing a specific to-do list for 5 minutes went with falling asleep about 9 minutes faster than writing about finished tasks. One study: a hint, not a cure.
+• What to try: give a nagging task a plan, a 5-minute specific list before bed, stop where you know the next step, close the week on paper (our suggestion, not a tested routine).
+
+Sources
+• Zeigarnik (1927), Psychologische Forschung 9:1–85; English translation: https://gwern.net/doc/psychology/willpower/1927-zeigarnik.pdf
+• MacLeod (2020), Memory & Cognition: https://doi.org/10.3758/s13421-020-01033-5
+• Ghibellini & Meier (2025), Humanities and Social Sciences Communications: https://doi.org/10.1057/s41599-025-05000-w
+• Masicampo & Baumeister (2011), JPSP: https://doi.org/10.1037/a0024192
+• Syrek, Weigelt, Peifer & Antoni (2017), J Occup Health Psychol: https://doi.org/10.1037/ocp0000031
+• Scullin, Krueger, Ballard, Pruett & Bliwise (2018), JEP: General: https://doi.org/10.1037/xge0000374
+
+Narration voiced with AI. Drawings made in code for The Overthinking Pad.
+
+This video is for education, not a substitute for professional help. If you're struggling, talk to a doctor or a licensed therapist. In the US you can call or text 988.
+
+#psychology #zeigarnikeffect #overthinking
 
 ## Short
 - **File:** `unfinished-loop_short.mp4` · thumbnail `thumb_short.jpg` ("STILL NAGGING YOU?", tag WRITE THE PLAN)
@@ -34,4 +70,12 @@ DESC_LONG
 - **Tags:** zeigarnik effect, unfinished tasks, plan making, mind wandering, to do list, psychology, shorts
 
 ### Description
-DESC_SHORT
+In a 2011 study, 73 students thought about two important tasks they hadn't planned yet, then read a novel one word at a time. About 65% zoned out at least once. Students who first wrote down when, where and how they'd do each task (without doing them) zoned out less: about 33% (Masicampo & Baumeister, 2011). The famous claim that we remember unfinished tasks better mostly failed to replicate (Ghibellini & Meier, 2025), but the pull to go back to them held up.
+
+Full video: LONG_LINK
+
+Sources: https://doi.org/10.1037/a0024192 · https://doi.org/10.1057/s41599-025-05000-w
+Narration voiced with AI.
+This video is for education, not a substitute for professional help. If you're struggling, talk to a doctor or a licensed therapist. In the US you can call or text 988.
+
+#shorts #psychology #zeigarnikeffect
