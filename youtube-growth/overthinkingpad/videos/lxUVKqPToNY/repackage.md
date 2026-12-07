@@ -10,4 +10,6 @@
 - New thumbnail / cover concept (9:16): subject = doodled table of 24 jars with a tiny shopping bag vs 6 jars with a full bag, a pencil question mark; headline = **"OR DID IT?"** (notebook look, universal thumbnail skill, score ≥70, bottom ~400 px clear).
 - Experiment note: EXP-overthinkingpad-001 arm for this Short is unrecorded; record the change date so later checkpoints are read with it.
 - Applies: next Overthinking Pad production run. Log a "repackage" row and mark this file done.
-- Status: **proposed**
+- Status: **done 2026-12-07** (see the update below)
+
+- Status update 2026-12-07 (Overthinking Pad production run): **done**, change 1/3 applied 06:46 UTC. Title "Too Many Choices? The Famous Jam Study Has a Twist #shorts" → "24 Jams Sold Less Than 6. Then Other Labs Tried It #shorts". Thumbnail `repack1/thumb.jpg` "OR DID IT?" + tag "24 vs. 6 JARS" (24 jars + empty bag vs 6 jars + full bag; 76/100). Checked against the live description (4 vs 31 buyers; later meta-analysis ~0); notebook look, channel-engine art (`repack1/art.jpg`, drawn in code; source `3S8yp57vQLI/repack1/art_episode.js`), composed in Remotion (props `repack1/props.json`). AI disclosure No and paid promotion No re-asserted by `update`. Compliance: pass (honest, delivered in the video). Next change not before 2026-12-07 18:46 UTC and only with a new signal.

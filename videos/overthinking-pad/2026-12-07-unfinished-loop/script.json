@@ -1,0 +1,256 @@
+{
+ "long": [
+  {
+   "id": "hook1",
+   "say": "If you've ever lain awake with a half finished task circling your head... the email you didn't send, the form you didn't finish... here's what the research actually says. Your brain isn't keeping a perfect list of everything unfinished. What it does is pull you back toward it. And there's a simple way to quiet that pull... without finishing a thing.",
+   "lead": 0.3
+  },
+  {
+   "id": "hook2",
+   "say": "You've probably heard of the Zeigarnik effect. The idea that unfinished tasks stick in memory better than finished ones. It's in productivity books, marketing blogs, and a lot of videos. There's just one problem. When researchers pooled almost a century of attempts to repeat it... the memory part mostly vanished."
+  },
+  {
+   "id": "hook3",
+   "say": "So today... where the idea came from, the part that actually held up, and a few things you can try tonight."
+  },
+  {
+   "id": "sting",
+   "type": "sting"
+  },
+  {
+   "id": "ch1",
+   "type": "chapter",
+   "num": "1",
+   "title": "THE WAITER WHO FORGOT"
+  },
+  {
+   "id": "c1a",
+   "say": "The story usually starts in a restaurant in Berlin, in the nineteen twenties. The psychologist Kurt Lewin and his students had been talking for a long time. The waiter kept track of their orders in his head. No notes."
+  },
+  {
+   "id": "c1b",
+   "say": "After the bill was paid, Lewin called him back and asked what they'd had. And the waiter didn't know anymore. Paid... and gone."
+  },
+  {
+   "id": "c1c",
+   "say": "It's a lovely story. But it comes in at least two versions, told years later, and the details don't match. So treat it as a legend about how the idea started... not as evidence."
+  },
+  {
+   "id": "c1d",
+   "say": "Lewin did have a theory, though. When you set out to do something, it creates a kind of tension in your mind. Finish the task, and the tension lets go. Get interrupted... and the tension stays."
+  },
+  {
+   "id": "c1e",
+   "say": "One of his students, Bluma Zeigarnik, decided to test it. She gave people a series of small tasks, eighteen to twenty two of them. Making a clay figure, folding a cardboard box, puzzles, arithmetic. And she stopped them in the middle of half of those tasks."
+  },
+  {
+   "id": "c1f",
+   "say": "Afterwards, she simply asked... what were the tasks you worked on? In her first group of thirty two people, the interrupted tasks were recalled about ninety percent better than the finished ones. Twenty six of the thirty two remembered the unfinished tasks best."
+  },
+  {
+   "id": "c1g",
+   "say": "That result became famous. The Zeigarnik effect. People have used it to explain cliffhangers, the itch of an open browser tab... and why that one email follows you to bed. Or at least... that's how the story goes."
+  },
+  {
+   "id": "ch2",
+   "type": "chapter",
+   "num": "2",
+   "title": "IT WOULDN'T COME BACK"
+  },
+  {
+   "id": "c2a",
+   "say": "Here's the part that usually gets left out. Over the following decades, many researchers tried to repeat the memory finding. And it kept... wobbling."
+  },
+  {
+   "id": "c2b",
+   "say": "In the nineteen sixties, a researcher named van Bergen set out to copy Zeigarnik's experiment as exactly as she could. Thirty four people, mostly university students. The result? Twenty of them remembered the finished tasks better. Only nine favored the unfinished ones."
+  },
+  {
+   "id": "c2b2",
+   "say": "When she copied another classic version of the experiment, from nineteen thirty eight, the unfinished tasks didn't win there either. And with a new experimenter running it... same result."
+  },
+  {
+   "id": "c2c",
+   "say": "She ran seven experiments for her doctoral work. The effect didn't show up in any of them. And when she reviewed the published attempts, fewer than a third of the papers she counted had found it."
+  },
+  {
+   "id": "c2d",
+   "say": "Then, in twenty twenty five, Romain Ghibellini and Beat Meier at the University of Bern pulled the whole history together. A meta analysis. Fifty nine publications, going all the way back to the nineteen twenties."
+  },
+  {
+   "id": "c2e",
+   "say": "For memory, the answer was blunt. Across thirty seven studies, people remembered interrupted tasks... about as well as finished ones. The ratio came out at zero point nine nine. A score of one would be a perfect tie. Interrupted tasks made up about forty nine percent of everything people recalled. Basically half."
+  },
+  {
+   "id": "c2f",
+   "say": "Part of the original result may have come from the math. Zeigarnik averaged a ratio for each person, and a few extreme people can pull that kind of average way up. The authors called her original numbers inflated."
+  },
+  {
+   "id": "c2g",
+   "say": "They did find a hint that the setting matters. In relaxed, informal experiments, unfinished tasks had a slight edge. Under pressure, they didn't. So the memory effect isn't a law of the mind. At best... it shows up sometimes."
+  },
+  {
+   "id": "c2h",
+   "say": "Which leaves a fair question. If your brain isn't storing unfinished things any better... why does that half done task still feel like it's tapping you on the shoulder?"
+  },
+  {
+   "id": "ch3",
+   "type": "chapter",
+   "num": "3",
+   "title": "THE PART THAT HELD UP"
+  },
+  {
+   "id": "c3a",
+   "say": "Remember the tension idea? Zeigarnik wasn't the only one testing it. Around the same time, another of Lewin's students, Maria Ovsiankina, asked a different question. Not, do people remember interrupted tasks... but, do they go back to them?"
+  },
+  {
+   "id": "c3b",
+   "say": "She interrupted people in the middle of a task, then left them alone with some free time. Nobody told them to continue. And very often... they quietly picked the task back up."
+  },
+  {
+   "id": "c3b2",
+   "say": "You probably know the feeling. Imagine walking past a half finished jigsaw puzzle on a table... and somehow ending up adding just one more piece."
+  },
+  {
+   "id": "c3c",
+   "say": "That's the Ovsiankina effect. And in the same twenty twenty five meta analysis, it held up. Across twenty one publications, people went back to interrupted tasks about sixty seven percent of the time. Well above the fifty percent you'd expect by chance."
+  },
+  {
+   "id": "c3d",
+   "say": "So here's the honest version. An unfinished task isn't necessarily stored better. It pulls. It leaves an urge to get back to it."
+  },
+  {
+   "id": "c3e",
+   "say": "In twenty eleven, E J Masicampo and Roy Baumeister looked at what that pull can cost. They asked seventy three students to think of two important tasks they had to do in the next few days. Tasks they hadn't planned yet."
+  },
+  {
+   "id": "c3f",
+   "say": "Then everyone read the opening of a detective novel, one word at a time. Every so often, a question popped up. Was your mind on the story... or somewhere else?"
+  },
+  {
+   "id": "c3g",
+   "say": "The students with those unplanned tasks on their mind said the tasks kept intruding. About sixty five percent of them zoned out at least once."
+  },
+  {
+   "id": "c3h",
+   "say": "But one group did a single extra thing before reading. They wrote down when, where, and how they would do each task. They didn't do the tasks. They just made the plan. And in that group, about thirty three percent zoned out. Roughly half as many."
+  },
+  {
+   "id": "c3i",
+   "say": "The researchers' reading is that a specific plan tells your mind the task is handled for now, so the pull can ease off. Not finished. Just... parked. One caveat. These were small lab studies with college students, so they're a strong hint, not the final word."
+  },
+  {
+   "id": "ch4",
+   "type": "chapter",
+   "num": "4",
+   "title": "WHEN IT FOLLOWS YOU HOME"
+  },
+  {
+   "id": "c4a",
+   "say": "Now take that pull out of the lab... and into a Friday afternoon."
+  },
+  {
+   "id": "c4b",
+   "say": "In twenty seventeen, a team led by Christine Syrek followed fifty nine employees for twelve weeks. On Fridays, they reported how much work they were leaving unfinished. On Mondays, how they had slept over the weekend."
+  },
+  {
+   "id": "c4c",
+   "say": "In weeks with more unfinished tasks, people tended to sleep worse. And the link ran through one kind of thinking. Going over the unfinished work with an upset, stuck feeling. Researchers call it affective rumination."
+  },
+  {
+   "id": "c4d",
+   "say": "Here's the interesting part. The other kind of thinking... calmly working through a problem in your head... wasn't tied to worse sleep. It wasn't thinking about work that seemed to hurt. It was the stuck, looping kind."
+  },
+  {
+   "id": "c4e",
+   "say": "So what helps at the end of the day? In twenty eighteen, Michael Scullin and colleagues brought fifty seven healthy young adults into a sleep lab. Before lights out, everyone wrote for five minutes."
+  },
+  {
+   "id": "c4f",
+   "say": "Half of them wrote a to do list for the next few days. The other half wrote about tasks they had already finished."
+  },
+  {
+   "id": "c4g",
+   "say": "The to do list group fell asleep faster. About nine minutes faster, on average. And the more specific their lists were, the faster they fell asleep."
+  },
+  {
+   "id": "c4h",
+   "say": "It's one study, with young people who didn't have sleep problems, so it's a hint, not a cure. But notice the pattern. Writing down what's still open helped more than writing about what was already done."
+  },
+  {
+   "id": "ch5",
+   "type": "chapter",
+   "num": "5",
+   "title": "HOW TO CLOSE THE LOOP"
+  },
+  {
+   "id": "c5a",
+   "say": "Here are four ideas from this research. They're information, not a prescription."
+  },
+  {
+   "id": "c5b",
+   "say": "One. When a task keeps tapping you on the shoulder, give it a plan instead of more worry. Write down when you'll do it, where, and the very first step. That's the move from the twenty eleven studies. And it worked best when the plan was real. In one of those studies, the people who later actually carried out their plans were the ones whose intrusive thoughts had dropped away."
+  },
+  {
+   "id": "c5c",
+   "say": "Two. Before bed, try a five minute to do list for tomorrow. Make it specific. Not, sort out work... but, email the invoice at nine. Specific lists went with falling asleep faster."
+  },
+  {
+   "id": "c5d",
+   "say": "Three. Use the pull on purpose. Interrupted tasks tend to tug you back. So when you stop for the day, try stopping at a point where you know exactly what comes next. Ernest Hemingway gave writers similar advice almost a century ago. The idea is that tomorrow's first step is already waiting for you."
+  },
+  {
+   "id": "c5e",
+   "say": "Four. Close the week on paper. Before the weekend, list what's still open and when you'll pick each one up. That one's our suggestion, built from the Friday study and the plan making studies. Nobody has tested that exact routine."
+  },
+  {
+   "id": "c5f",
+   "say": "And if worry or sleeplessness goes on for weeks, or gets in the way of your life, that's worth talking about with a doctor or a licensed therapist. A list is a tool... not a treatment."
+  },
+  {
+   "id": "end1",
+   "say": "So, back to that half finished task circling your head at night. Your brain isn't keeping a perfect record of it. It's nudging you. And it usually doesn't need the whole job done to settle down. It needs to know when you'll come back to it."
+  },
+  {
+   "id": "end2",
+   "say": "The famous memory effect? It mostly didn't hold up. The pull back toward unfinished things? That part did. And a plan is often enough to quiet it."
+  },
+  {
+   "id": "end3",
+   "say": "So tell me in the comments... what's one unfinished thing that's been tapping you on the shoulder this week? And if you like your psychology with the sources attached, subscribe for the next page.",
+   "tail": 1.2
+  },
+  {
+   "id": "card",
+   "type": "end"
+  }
+ ],
+ "short": [
+  {
+   "id": "s1",
+   "say": "Researchers asked seventy three students to think of two important tasks they hadn't planned yet... then measured how often their minds wandered.",
+   "lead": 0.2
+  },
+  {
+   "id": "s2",
+   "say": "Everyone read a detective novel, one word at a time, with pop up checks. Was your mind on the story... or somewhere else?"
+  },
+  {
+   "id": "s3",
+   "say": "With those unplanned tasks on their mind, about sixty five percent zoned out at least once."
+  },
+  {
+   "id": "s4",
+   "say": "But one group first wrote down when, where, and how they'd do each task. They didn't do them. Just planned. Only about thirty three percent zoned out."
+  },
+  {
+   "id": "s5",
+   "say": "Here's the twist. The famous claim that we remember unfinished tasks better mostly failed to replicate. But unfinished things do pull at you. And a specific plan can quiet the pull."
+  },
+  {
+   "id": "s6",
+   "say": "So what's one unfinished thing that's been tapping you on the shoulder this week?",
+   "tail": 1.6
+  }
+ ]
+}

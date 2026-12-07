@@ -8,4 +8,6 @@
 - Proposed title (relatable problem first, the channel's better-performing "(Psychology Study)" pattern of HW39Y6pWUtk; true per Iyengar, Wells & Schwartz 2006): **Chasing the Perfect Job Made Them Less Happy (Psychology Study) #shorts**
 - New cover concept (9:16, notebook look): subject = the channel character with a magnifier in front of a wall of job letters, one letter with a tick ignored at their feet; headline = **"Still checking?"** (universal thumbnail skill, score ≥70, bottom ~400 px clear).
 - Applies: next Overthinking Pad production run. Log a "repackage" row and mark this file done.
-- Status: **proposed**
+- Status: **done 2026-12-07** (see the update below)
+
+- Status update 2026-12-07 (Overthinking Pad production run): **done**, change 1/3 applied 06:46 UTC. Title "They Earned 20% More and Felt Worse. Here's Why #shorts" → "Chased the Perfect Job, Felt Less Happy (Psychology Study) #shorts". Thumbnail `repack1/thumb.jpg` "STILL CHECKING?" + tag "+20% PAY, LESS HAPPY" (you with a magnifier at a wall of job letters, ticked letter ignored; 76/100). Title adjusted from the proposal: "Made Them Less Happy" implies causation; the 2006 study is correlational; notebook look, channel-engine art (`repack1/art.jpg`, drawn in code; source `3S8yp57vQLI/repack1/art_episode.js`), composed in Remotion (props `repack1/props.json`). AI disclosure No and paid promotion No re-asserted by `update`. Compliance: pass (honest, delivered in the video). Next change not before 2026-12-07 18:46 UTC and only with a new signal.

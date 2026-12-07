@@ -122,3 +122,8 @@ Mirror each card as a row in `social/learning/<channel>.md` → Experiments.
 ### 2026-12-06 daily checkpoints (growth.py, own OAuth client)
 - **EXP-overthinkingpad-001:** HA1igaHtb-k (control) 48h = 12 public (flat since 24h), Analytics not in. No decision; status running.
 - **EXP-overthinkingpad-002:** 3S8yp57vQLI (treatment #2) 48h = 0 public, Analytics not in. Repackage 1/3 proposed for it (repackage.md); if applied, its later checkpoints are confounded for this card (note on its row). No decision; status running.
+
+### 2026-12-07 production run (The Overthinking Pad)
+- **Repackages applied (06:46 UTC), change 1/3 each:** 3S8yp57vQLI (EXP-002 treatment #2) → "Why “Good Enough” Can Feel Better Than the Best" + "DOOR STILL OPEN"; HA1igaHtb-k (EXP-001 control) → "Chased the Perfect Job, Felt Less Happy (Psychology Study) #shorts" + "STILL CHECKING?"; k5wOPPdYHss (arm unrecorded) → "The Famous Jam Study Said More Choice Hurts. Then Scientists Checked" + "NOT SO SIMPLE"; lxUVKqPToNY (arm unrecorded) → "24 Jams Sold Less Than 6. Then Other Labs Tried It #shorts" + "OR DID IT?". Read their later checkpoints with this date (confound for both cards).
+- **EXP-overthinkingpad-002:** new **treatment** (payoff-first cold open, "If you've ever lain awake with a half finished task circling your head... here's what the research actually says."): today's long video (Zeigarnik, 19:04 ET 12-07).
+- **EXP-overthinkingpad-001:** new **control** (study first, line 1 = "Researchers asked seventy three students to think of two important tasks they hadn't planned yet..."): today's Short (20:07 ET).

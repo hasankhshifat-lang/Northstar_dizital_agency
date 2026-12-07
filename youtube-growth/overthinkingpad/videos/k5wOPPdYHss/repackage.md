@@ -11,4 +11,6 @@
 - Experiment note: EXP-overthinkingpad-002 arm for this video is unrecorded; record the change date on the card so later checkpoints are read with it.
 - Applies: next Overthinking Pad production run; evening ET (~8–9 PM) preferred; log a "repackage" row in social/youtube-schedule-log.md and mark this file done.
 - Recommend YouTube Studio **Test & Compare** (owner, Studio only) with the current and proposed title/thumbnail instead of a straight swap.
-- Status: **proposed**
+- Status: **done 2026-12-07** (see the update below)
+
+- Status update 2026-12-07 (Overthinking Pad production run): **done**, change 1/3 applied 06:46 UTC. Title "Choice Overload: Why More Options Make Deciding Harder" → "The Famous Jam Study Said More Choice Hurts. Then Scientists Checked". Thumbnail `repack1/thumb.jpg` "NOT SO SIMPLE" + tag "24 JARS vs. 6" (you at a tasting table, 24 jars vs 6, big question mark; 80/100). Checked against the live description (meta-analysis of 50 experiments, effect near zero); notebook look, channel-engine art (`repack1/art.jpg`, drawn in code; source `3S8yp57vQLI/repack1/art_episode.js`), composed in Remotion (props `repack1/props.json`). AI disclosure No and paid promotion No re-asserted by `update`. Compliance: pass (honest, delivered in the video). Next change not before 2026-12-07 18:46 UTC and only with a new signal.
