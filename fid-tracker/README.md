@@ -30,7 +30,7 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   (at :05, REMINDER_EVERY_MIN); only the newest due reminder per fault is sent. ISMM status is checked every 2 hours
   (ISMM_SYNC_EVERY_MIN), old tracked FIDs included.
 - **Contractor by fault type** (new FIDs, owner 2026-12-08; can always be changed by hand): ACMV, electrical, plumbing
-  -> DS; cleaning -> Nationwell; building -> CBM; fire systems -> Multron; barriers and catclaw -> TC; pest control ->
+  -> DS; cleaning -> Nationwell; building -> CBM; hydrant, extinguisher, hose reel, sprinkler pipe -> DS; other fire systems -> Multron; barriers and catclaw -> TC; pest control ->
   X-Terminate; horticulture -> Horticulture; ATS sensors and traffic lights -> ESS; communication and intercom -> Agappe.
   Anything else is left blank (`contractorFor` in src/services.ts).
 - **ISMM status**: Acknowledged -> Responded on Site -> RA Conducted -> Work Started -> Work Completed (closes the

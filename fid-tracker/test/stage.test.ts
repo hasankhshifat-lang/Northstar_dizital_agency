@@ -48,7 +48,11 @@ describe("contractorFor (owner 2026-12-08)", () => {
     expect(c("Plumbing and Sanitary", "Tap")).toBe("DS");
     expect(c("Cleaning", "Wet Floor")).toBe("Nationwell");
     expect(c("Building", "Ceiling")).toBe("CBM");
-    expect(c("Fire", "Fire Hydrant")).toBe("Multron");
+    expect(c("Fire", "Fire Hydrant")).toBe("DS");
+    expect(c("Fire", "Fire Extinguisher")).toBe("DS");
+    expect(c("Fire", "Hose Reel")).toBe("DS");
+    expect(c("Fire", "Sprinkler Pipe")).toBe("DS");
+    expect(c("Fire", "Fire Alarm System")).toBe("Multron");
     expect(c("Security", "Vehicle Barrier System")).toBe("TC");
     expect(c("Security", "Crash Barrier System")).toBe("TC");
     expect(c("Security", "Others", "Catclaw at lane 3 stuck")).toBe("TC");

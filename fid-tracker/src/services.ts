@@ -46,7 +46,8 @@ const CONTRACTOR_RULES: [string, RegExp][] = [
   ["X-Terminate", /pest|termite|rodent|\brats?\b|cockroach|mosquito|insect|\bbees?\b|hornet|wasp|\bants?\b/i],
   ["Horticulture", /horticult|\btrees?\b|\bpalms?\b|grass|landscap|shrub/i],
   ["Nationwell", /cleaning|clogged toilet|toilet paper|wet floor/i],
-  ["Multron", /\bfire\b|sprinkler|hydrant|extinguisher|smoke detector|hose reel/i],
+  ["DS", /hydrant|extinguisher|hose ?reel|sprinkler/i], // owner 2026-12-08: these fire items are DS, not Multron
+  ["Multron", /\bfire\b|smoke detector|heat detector|fire alarm/i],
   ["ESS", /\bATS\b|traffic light|traffic signal/i],
   ["TC", /barrier|cat ?claw|tyre killer|road blocker/i],
   ["Agappe", /communicat|intercom|pabx|telephone|public announcement/i],
