@@ -446,7 +446,7 @@ async function openFault(id) {
     <div class="tl">${f.timeline.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.source)}${e.actor ? " · " + esc(e.actor) : ""}</span><br>${esc(e.text)}</div>`).join("")}</div>`;
   dlg.showModal();
 }
-const CONTRACTORS = ["DS", "CBM", "TC", "Horticulture", "Multron", "X-Terminate", "NW", "Nationwell", "Agappe", "ATS"];
+const CONTRACTORS = ["DS", "CBM", "TC", "Horticulture", "Multron", "X-Terminate", "Nationwell", "Agappe", "ATS"];
 async function saveFault(id) {
   const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null,
     contractor: $("#con").value, handover_note: $("#hnote").value};
