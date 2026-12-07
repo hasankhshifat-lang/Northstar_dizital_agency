@@ -93,7 +93,7 @@ long = [
  dict(type="chapter", kicker="PART 2", title="A gold brick", chapterName="A gold brick", item="pa11", say="Part two. A gold brick."),
  # the rival: Peary's claim, and his promise #2
  dict(type="photo", item="pearyparka", focus=[1348, 674], nf=0.5, drift=[0, 0.04], zoom=0.8,
-  labels=[dict(at=[1348, 300], text="Robert E. Peary", sub="U.S. Navy · aboard the Roosevelt")],
+  labels=[dict(at=[1348, 1150], text="Robert E. Peary", sub="U.S. Navy · aboard the Roosevelt")],
   say="Commander Robert Peary of the United States Navy had spent more than twenty years trying to reach the Pole. On September sixth, he wired that he had done it, on April sixth, nineteen oh nine. That was almost a year after Cook's date."),
  dict(type="read", item="pa11", boxes=B['p_head'] + B['p_brick'], card=PR("2", "Peary: \"backed by proof\"", "Perth Amboy Evening News, 11 Sep 1909"),
   say="Then, from Battle Harbor, in Labrador, he said this about his rival. Doctor Cook has simply handed the public a gold brick. He has not been at the pole on April twenty first, nineteen oh eight, or any other time."),
