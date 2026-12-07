@@ -33,7 +33,7 @@ export function fmtLeft(minutes: number): string {
   return `${sign}${Math.floor(m / 60)}h ${pad(m % 60)}m`;
 }
 
-const MONTHS: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+export const MONTHS: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
 
 /** ISMM dates: "2026-12-07 20:31:35", "7 December 26 12:33 PM", "07/12/2026 20:31", local time. Returns UTC ISO or null. */
 export function parseIsmmDate(text: string | undefined | null): string | null {
@@ -82,4 +82,18 @@ export function shiftWindow(date: string, shift: Shift): { start: string; end: s
   const [y, mo, d] = date.split("-").map(Number);
   const start = fromLocal(y, mo, d, shift === "DAY" ? 8 : 20);
   return { start, end: addHours(start, 12) };
+}
+
+/** "EOT approved till 10 Dec 2026" (or until / to, 10/12/26, 11 DEC) in ISMM text -> end of that day (23:59 local), or null. */
+export function parseEotApproved(text: string | null | undefined, ref: string): string | null {
+  if (!text) return null;
+  const m = text.match(/\bEOT\b[^\n]{0,15}?approv\w*\s*(?:till|until|untill|up\s*to|to|on)?\s*[:\-]?\s*(\d{1,2})(?:st|nd|rd|th)?[\s\-\/.]*([A-Za-z]{3,9}|\d{1,2})\.?[\s\-\/.,]*(\d{4}|\d{2})?/i);
+  if (!m) return null;
+  const mo = /^\d+$/.test(m[2]) ? +m[2] : MONTHS[m[2].toLowerCase()] ?? MONTHS[m[2].slice(0, 3).toLowerCase()];
+  const d = +m[1];
+  if (!mo || mo > 12 || d < 1 || d > 31) return null;
+  let y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : +ref.slice(0, 4);
+  let iso = fromLocal(y, mo, d, 23, 59, 0);
+  if (!m[3] && iso < ref) iso = fromLocal(++y, mo, d, 23, 59, 0); // "till 5 Jan" written in December
+  return iso;
 }

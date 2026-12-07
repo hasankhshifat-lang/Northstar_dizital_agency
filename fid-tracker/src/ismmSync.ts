@@ -3,7 +3,7 @@
 import { ismmFaultRows, ismmFaultText, putSetting, withSession } from "./ismm";
 import { indexRows } from "./ismmIndex";
 import * as S from "./services";
-import { parseIsmmDate } from "./time";
+import { nowIso, parseEotApproved, parseIsmmDate } from "./time";
 
 // ISMM's internal status codes (fault list) -> the ISMM stages the tracker shows. Other codes (pending survey,
 // quotation, IPA) don't move the stage; they are noted on the fault's timeline.
@@ -22,7 +22,7 @@ const NEW_PER_RUN = 15; // fault texts fetched per run at most (gentle on ISMM)
 
 export async function syncIsmm(env: S.Env) {
   const started = new Date().toISOString();
-  const out = { at: started, ok: false, seen: 0, created: [] as string[], status_changes: [] as string[], skipped_new: 0, skipped_done: 0, backfill: null as string | null, warnings: [] as string[], error: null as string | null };
+  const out = { at: started, ok: false, seen: 0, created: [] as string[], status_changes: [] as string[], skipped_new: 0, skipped_done: 0, backfill: null as string | null, eots: [] as string[], warnings: [] as string[], error: null as string | null };
   try {
     await withSession(env, async (jar, base) => {
       const rows: Record<string, any>[] = [];
@@ -66,6 +66,23 @@ export async function syncIsmm(env: S.Env) {
           out.status_changes.push(`${f.site_fault_number || fn}: ${st}`);
         }
       }
+      // every open fault in the ISMM index that is not tracked yet, whatever its age (owner, 2026-12-08)
+      const missing = await env.DB.prepare(`SELECT i.ismm_id, i.fault_number, i.status_code, i.work_completed_at FROM ismm_faults i
+          LEFT JOIN faults f ON f.fault_number = i.fault_number
+          WHERE f.id IS NULL AND COALESCE(i.status_code,'') NOT IN ('work_completed','cancelled','canceled','closed','cancel_fault_approved')
+          ORDER BY i.created_at LIMIT 50`).all<any>();
+      for (const x of missing.results ?? []) {
+        if (fetched >= NEW_PER_RUN) { out.skipped_new++; continue; }
+        fetched++;
+        await pause(400);
+        const res = await S.ingestIsmmText(env, await ismmFaultText(jar, base, Number(x.ismm_id)), "ISMM_SYNC");
+        out.created.push(...res.created);
+        const f = await S.findFault(env.DB, x.fault_number);
+        const st = CODES[x.status_code];
+        if (f && st && (f.ismm_status ?? "") !== st) await S.setIsmmStatus(env, f, st, "ISMM sync");
+        if (f && NOTE_CODES[x.status_code]) await env.DB.prepare("UPDATE faults SET ismm_note=? WHERE id=?").bind(NOTE_CODES[x.status_code], f.id).run();
+      }
+      out.eots = await applyIsmmEots(env);
     });
     out.ok = true;
   } catch (e) {
@@ -118,4 +135,22 @@ export async function trackIsmmFault(env: S.Env, ismmId: number) {
     if (st && (f.ismm_status ?? "") !== st) await S.setIsmmStatus(env, f, st, "search", undefined, st === "Work Completed" ? row.work_completed_at : null);
     return { id: f.id, created: res.created };
   });
+}
+
+/** An open tracked fault whose ISMM text says "EOT approved till <date>" and has no EOT yet: record it as approved by SMM. */
+export async function applyIsmmEots(env: S.Env) {
+  const done: string[] = [];
+  const rows = await env.DB.prepare(`SELECT * FROM faults WHERE closure_status != 'CLOSED' AND eot_status IN ('NONE','REQUESTED')
+      AND (description LIKE '%EOT%' OR location_remarks LIKE '%EOT%')`).all<S.Fault>();
+  for (const f of rows.results ?? []) {
+    const until = parseEotApproved(`${f.description ?? ""}\n${f.location_remarks ?? ""}`, f.created_at);
+    if (!until || until <= f.active_deadline) continue;
+    const eotId = f.eot_status === "REQUESTED"
+      ? (await env.DB.prepare("SELECT id FROM eot_requests WHERE fault_id=? AND status='REQUESTED' ORDER BY id DESC").bind(f.id).first<{ id: number }>())?.id
+      : await S.requestEot(env, f, until, "EOT approved, as written in the ISMM fault description", "ISMM sync");
+    if (!eotId) continue;
+    await S.decideEot(env, eotId, true, until, "ISMM sync (from ISMM text)", nowIso());
+    done.push(`${f.site_fault_number || f.fault_number}: EOT till ${until}`);
+  }
+  return done;
 }
