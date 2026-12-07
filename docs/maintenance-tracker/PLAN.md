@@ -1,5 +1,7 @@
 # Maintenance Job Tracker (FID tracker): system plan
 
+> Superseded by `SPEC.md` (v2, 2026-12-07). Kept for history.
+
 Status: draft plan, 2026-12-07. Nothing built yet. Open questions are in section 12.
 
 ## 1. Goal
