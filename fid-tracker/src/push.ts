@@ -15,6 +15,14 @@ async function vapidJwt(env: Env, audience: string) {
   return `${unsigned}.${b64url(sig)}`;
 }
 
+/** The alert system switch (owner 2026-12-08). settings.alerts_off_until: absent/"" = on, "forever" = off until
+ * turned on, an ISO time = off until then. While off, alerts are still saved in the list but not pushed or beeped. */
+export async function alertsState(db: D1Database, now = new Date().toISOString()) {
+  const v = (await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='alerts_off_until'"))?.value ?? "";
+  const off = v === "forever" || (!!v && v > now);
+  return { on: !off, off_until: off ? v : null };
+}
+
 /** Wake every subscribed device if there are alerts newer than the last push. */
 export async function pushIfNew(env: Env) {
   if (!env.VAPID_PRIVATE_JWK || !env.VAPID_PUBLIC_KEY) return 0;
@@ -23,6 +31,7 @@ export async function pushIfNew(env: Env) {
   const last = Number((await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='last_pushed_id'"))?.value ?? 0);
   if (latest <= last) return 0;
   await run(db, "INSERT INTO settings (key, value) VALUES ('last_pushed_id', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", String(latest));
+  if (!(await alertsState(db)).on) return 0; // switched off: skipped, and not sent later as a backlog
   const urgent = !!(await one(db, "SELECT id FROM notifications WHERE id > ? AND level != 'INFO' LIMIT 1", last));
   return (await pushAll(env, urgent)).filter((r) => r.ok).length;
 }

@@ -5,7 +5,7 @@ import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from
 import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
 import { syncIsmm, trackIsmmFault } from "./ismmSync";
 import { statusLabel } from "./ismmIndex";
-import { pushAll, pushIfNew } from "./push";
+import { alertsState, pushAll, pushIfNew } from "./push";
 // Bundled files (wrangler rules: .html/.js/.webmanifest as text, .png as data)
 // @ts-ignore
 import PAGE from "../public/index.html";
@@ -261,6 +261,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       contractor: con || null,
       needs_review: (await one(db, "SELECT COUNT(*) n FROM inbound_messages WHERE needs_review=1"))?.n ?? 0,
       ismm_statuses: ISMM_STATUSES,
+      alerts: await alertsState(db),
     });
   }
   if (p === "/api/notifications" && m === "GET") return json(await notifications(env, url));
@@ -305,6 +306,22 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     await run(db, "INSERT INTO settings (key, value) VALUES ('last_pushed_id', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", String(latest));
     const results = await pushAll(env, true);
     return json({ devices: results.length, accepted: results.filter((r) => r.ok).length, results });
+  }
+  if (p === "/api/alerts/state" && m === "GET") return json(await alertsState(db));
+  if (p === "/api/alerts/state" && m === "PUT") {
+    const b = await req.json<any>().catch(() => ({}));
+    const hours: Record<string, number> = { "1h": 1, "8h": 8, "12h": 12, "24h": 24 };
+    const mode = String(b?.mode ?? "");
+    if (mode !== "on" && mode !== "off" && !hours[mode]) return err("mode must be on, off, 1h, 8h, 12h or 24h", 422);
+    const until = mode === "on" ? "" : mode === "off" ? "forever" : new Date(Date.now() + hours[mode] * 3600e3).toISOString();
+    await S.putSettingDb(env, "alerts_off_until", until);
+    // keep pushes from re-sending everything saved while off
+    const latest = (await one<{ id: number }>(db, "SELECT MAX(id) id FROM notifications"))?.id ?? 0;
+    await S.putSettingDb(env, "last_pushed_id", String(latest));
+    await S.notify(db, mode === "on" ? `Alerts turned ON by ${user}.`
+      : `Alerts turned OFF by ${user}${until === "forever" ? " until someone turns them on" : ` until ${fmtLocal(until)}`}. Alerts are still saved in this list.`, "INFO", null);
+    await S.putSettingDb(env, "last_pushed_id", String((await one<{ id: number }>(db, "SELECT MAX(id) id FROM notifications"))?.id ?? latest));
+    return json(await alertsState(db));
   }
   if (p === "/api/push/devices" && m === "GET")
     return json(await all(db, "SELECT id, user_name, user_agent, created_at, last_ok_at, failures FROM push_subscriptions ORDER BY id DESC"));

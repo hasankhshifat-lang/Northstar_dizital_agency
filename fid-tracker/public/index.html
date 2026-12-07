@@ -52,6 +52,8 @@
   label.fl { margin:6px 0; } .fgrid input, .fgrid select, label.fl input, label.fl textarea { width:100%; box-sizing:border-box; }
   .eot { border:1px solid var(--line, #e4e7ec); border-radius:8px; padding:8px; margin:6px 0; font-size:13px; }
   .cardbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 8px; } .cardbar select { max-width:100%; }
+  .offbar { background:#fde7e9; color:#9b1c2c; border-bottom:2px solid #e5484d; padding:10px 14px; font-weight:600; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .offbar[hidden] { display:none; }
   .CON { background:#e8f3fb; color:#0b5c8a; font-weight:600; } .hnote { font-size:12px; overflow-wrap:break-word; }
   .left { font-variant-numeric:tabular-nums; font-weight:600; }
   textarea { width:100%; min-height:110px; font:13px ui-monospace,monospace; padding:8px; border:1px solid var(--line); border-radius:8px; }
@@ -162,6 +164,7 @@
     <button class="ghost" onclick="openSettings()">Settings</button>
     <a href="#" style="color:#fff;font-size:12px" id="who" onclick="return whoClick()"></a></div>
 </header>
+<div id="alertsOff" class="offbar" hidden></div>
 <main>
   <div class="search" role="search">
     <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
@@ -252,6 +255,7 @@ function fmtTime(iso) { return iso ? new Date(iso).toLocaleString("en-SG", {time
 async function load() {
   const [d, faults, notes, review] = await Promise.all([api("/api/dashboard" + (CON ? "?contractor=" + encodeURIComponent(CON) : "")), api("/api/faults"), api("/api/notifications"), api("/api/review")]);
   FETCHED_AT = Date.now(); FAULTS = faults;
+  ALERTS = d.alerts || {on: true}; renderAlertsBar();
   alertNew(notes);
   CUR_SHIFT = d.shift; ISMM_STATUSES = d.ismm_statuses;
   $("#shift").textContent = `${d.shift.shift} shift ${d.shift.date} · ends ${fmtTime(d.shift.ends)} ·`;
@@ -542,7 +546,24 @@ async function saveRoster(date, shift, team) {
   if (!team) return; await api("/api/roster", {method: "PUT", body: JSON.stringify({shift_date: date, shift, team})}); load();
 }
 // ---- alerts: sound for new alerts while the page is open; push notifications when it is closed ----
-let LAST_SEEN = Number(localStorage.getItem("fid-last-seen") || 0), ME = null;
+let LAST_SEEN = Number(localStorage.getItem("fid-last-seen") || 0), ME = null, ALERTS = {on: true};
+// ---- alert system switch (all devices) ----
+const offText = a => a.off_until === "forever" ? "until someone turns them on" : `until ${fmtTime(a.off_until)}`;
+function renderAlertsBar() {
+  const bar = $("#alertsOff"); bar.hidden = ALERTS.on;
+  if (!ALERTS.on) bar.innerHTML = `🔕 Alerts are OFF for all devices ${esc(offText(ALERTS))}. No phone alerts or beeps; alerts are still saved in the list.
+    <button onclick="setAlerts('on')">Turn alerts ON</button>`;
+}
+async function setAlerts(mode) {
+  if (mode !== "on" && !confirm("Turn OFF alerts for ALL devices? Phones will get no alerts for deadlines and overdue faults until they are turned on again.")) return;
+  ALERTS = await api("/api/alerts/state", {method: "PUT", body: JSON.stringify({mode})});
+  renderAlertsBar(); if ($("#alertSys")) $("#alertSys").innerHTML = alertSysHtml(); load();
+}
+const alertSysHtml = () => `<p>Now: ${ALERTS.on ? '<span class="pill MET">ON</span>' : `<span class="pill OVERDUE">OFF</span> ${esc(offText(ALERTS))}`}</p>
+  <div class="row-actions">${ALERTS.on ? "" : `<button onclick="setAlerts('on')">Turn ON</button>`}
+    <button class="ghost" onclick="setAlerts('1h')">Off 1 hour</button><button class="ghost" onclick="setAlerts('8h')">Off 8 hours</button>
+    <button class="ghost" onclick="setAlerts('12h')">Off 12 hours (1 shift)</button><button class="ghost" onclick="setAlerts('off')">Off until turned on</button></div>
+  <p class="muted">While off: no phone alerts and no beeps on any device, but every alert is still saved in the Alerts list. Timed offs switch back on by themselves.</p>`;
 function beep(times) {
   try { const ctx = new (window.AudioContext || window.webkitAudioContext)();
     for (let i = 0; i < times; i++) { const o = ctx.createOscillator(), g = ctx.createGain();
@@ -554,7 +575,7 @@ function alertNew(notes) {
   const fresh = notes.filter(n => n.id > LAST_SEEN);
   if (LAST_SEEN && fresh.length) {
     const alert = fresh.some(n => n.level === "ALERT"), warn = fresh.some(n => n.level === "WARN");
-    if (alert || warn) beep(alert ? 3 : 1);
+    if ((alert || warn) && ALERTS.on) beep(alert ? 3 : 1);
     document.title = `(${fresh.length}) TCP FID Tracker`;
   }
   if (notes.length) { LAST_SEEN = Math.max(LAST_SEEN, notes[0].id); localStorage.setItem("fid-last-seen", LAST_SEEN);
@@ -582,6 +603,12 @@ function pushHelp() {
 async function enablePush() {
   if (!pushSupported()) return pushHelp();
   try {
+    const cur = Notification.permission === "granted" && await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (cur) {
+      if (!confirm("Turn OFF alerts on THIS device only? Other phones and PCs keep getting alerts.")) return;
+      await api("/api/push/unsubscribe", {method: "POST", body: JSON.stringify({endpoint: cur.endpoint})});
+      await cur.unsubscribe(); pushState(); return alert("Alerts are OFF on this device. Tap the button again to turn them back on.");
+    }
     if (!ME?.vapid_public_key) return alert("Push alerts are not set up on the server yet.");
     const perm = await Notification.requestPermission();
     if (perm !== "granted") return alert("Notifications are blocked for this site. Allow them in the browser settings.");
@@ -595,6 +622,7 @@ async function enablePush() {
 async function openSettings() {
   const devices = await api("/api/push/devices");
   $("#dlgBody").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Settings</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
+    <h3 style="font-size:14px">Alert system (all devices)</h3><div id="alertSys">${alertSysHtml()}</div>
     <h3 style="font-size:14px">Devices getting alerts (${devices.length})</h3>
     <div class="twrap"><table><thead><tr><th>Who</th><th>Device</th><th>Since</th><th>Last alert</th></tr></thead><tbody>
     ${devices.map(d => `<tr><td>${esc(d.user_name)}</td><td class="muted">${esc((d.user_agent || "").replace(/\(.*?\)/, "").slice(0, 60))}</td><td>${fmtTime(d.created_at)}</td><td>${fmtTime(d.last_ok_at)}${d.failures ? ` <span class="muted">(${d.failures} failed)</span>` : ""}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No devices yet. Press "Turn on alerts" on each phone/PC.</td></tr>'}</tbody></table></div>
