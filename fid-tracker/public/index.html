@@ -300,7 +300,7 @@ async function runSearch() {
           ${h.contractor || h.handover_note ? `<div class="hcon">${h.contractor ? `<span class="pill CON">${esc(h.contractor)}</span> ` : ""}<span class="muted hnote">${esc(h.handover_note || "")}</span></div>` : ""}</div>
         <span class="pill ${trk}">${esc(h.tracker)}</span></div>`;
     }).join("") || `<div class="foot muted">No FID matches "${esc(q)}".</div>`;
-    box.innerHTML += `<div class="foot muted">${r.index_from ? `ISMM history indexed back to ${esc(r.index_from)} (older weeks are added every 5 min).` : "ISMM history index is being built."}</div>`;
+    box.innerHTML += `<div class="foot muted">${r.index_from ? `ISMM history indexed back to ${esc(r.index_from)} (older weeks are added at each 2-hourly ISMM check).` : "ISMM history index is being built."}</div>`;
     box.hidden = false;
   } catch (e) { box.innerHTML = `<div class="foot muted">${esc(e.message)}</div>`; box.hidden = false; }
 }
@@ -629,7 +629,7 @@ async function openSettings() {
     <div class="row-actions"><button onclick="testPush()">Send test alert to all devices</button></div>
     <pre id="pushRes" class="muted" style="white-space:pre-wrap"></pre>
     <h3 style="font-size:14px">ISMM auto-sync</h3>
-    <p class="muted">Every 5 minutes the tracker reads the ISMM fault list (last 7 days, read only): new faults are added and ISMM status changes are applied. Closing faults in ISMM stays manual.</p>
+    <p class="muted">Every 2 hours the tracker reads ISMM (read only): new faults are added, and the ISMM status of every tracked FID is checked (old ones too); changes are applied. "Sync now" checks straight away. Closing faults in ISMM stays manual.</p>
     <div id="syncInfo" class="muted">Loading…</div>
     <div class="row-actions"><button onclick="syncNow()">Sync now</button></div>
     <details><summary class="muted">ISMM connection test</summary>
@@ -650,7 +650,9 @@ async function testPush() {
 function syncText(st) {
   const l = st.last;
   if (!l) return (st.enabled ? "On" : "Off") + " · no sync yet";
-  return `${st.enabled ? "On" : "Off"} · last run ${fmtTime(l.at)}: ${l.ok ? `OK, ${l.seen} faults read, ${l.created.length} new, ${l.status_changes.length} status changes${l.skipped_new ? `, ${l.skipped_new} more next run` : ""}` : "FAILED: " + l.error}`;
+  const every = st.every_minutes >= 60 ? `every ${st.every_minutes / 60} h` : `every ${st.every_minutes} min`;
+  const next = new Date(Date.parse(l.at) + st.every_minutes * 60e3).toISOString();
+  return `${st.enabled ? "On" : "Off"} (${every}, next about ${fmtTime(next)}) · last run ${fmtTime(l.at)}: ${l.ok ? `OK, ${l.seen} faults read, ${l.created.length} new, ${l.status_changes.length} status changes${l.skipped_new ? `, ${l.skipped_new} more next run` : ""}` : "FAILED: " + l.error}`;
 }
 async function showSync() {
   try { $("#syncInfo").textContent = syncText(await api("/api/ismm/status")); } catch (e) { $("#syncInfo").textContent = e.message; }
