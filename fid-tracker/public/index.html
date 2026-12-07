@@ -17,6 +17,13 @@
   header h1 { font-size:17px; margin:0; }
   header .shift { margin-left:auto; font-size:13px; display:flex; gap:8px; align-items:center; }
   header select { padding:4px 6px; }
+  header .shift { flex-wrap:wrap; }
+  header .shift button { white-space:nowrap; }
+  @media (max-width:640px) {
+    header { padding:10px 12px; gap:8px; }
+    header .shift { margin-left:0; width:100%; gap:6px; }
+    header #shift { width:100%; }
+  }
   main { padding:16px; max-width:1300px; margin:0 auto; }
   .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-bottom:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; }
@@ -307,11 +314,23 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) docu
 const b64ToBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 async function pushState() {
   const btn = $("#pushBtn");
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { btn.textContent = "🔕 Alerts: install app first"; btn.title = "On iPhone: Share > Add to Home Screen, then open FID Tracker from the home screen."; return; }
+  if (!pushSupported()) { btn.textContent = "🔕 How to get alerts"; return; }
   const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
   btn.textContent = sub && Notification.permission === "granted" ? "🔔 Alerts ON" : "🔔 Turn on alerts";
 }
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function pushHelp() {
+  const msg = IS_IOS
+    ? (IS_STANDALONE
+        ? "This iPhone is too old for web alerts. Update to iOS 16.4 or newer."
+        : "On iPhone, alerts only work from the Home Screen app:\n\n1. Open this page in SAFARI (not Chrome).\n2. Tap Share, then 'Add to Home Screen'.\n3. Open FID Tracker from the Home Screen icon.\n4. Tap 'Turn on alerts' and Allow.")
+    : "This browser can't show alerts. On Android use Chrome; on a PC use Chrome, Edge or Firefox.";
+  alert(msg);
+}
 async function enablePush() {
+  if (!pushSupported()) return pushHelp();
   try {
     if (!ME?.vapid_public_key) return alert("Push alerts are not set up on the server yet.");
     const perm = await Notification.requestPermission();
