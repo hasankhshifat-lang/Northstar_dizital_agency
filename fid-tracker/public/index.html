@@ -168,6 +168,7 @@
       <section>
         <h2>Open faults <span class="muted">(sorted by time left)</span></h2>
         <div class="tabs" id="tabs"></div>
+        <div class="tabs"><select id="conFilter" onchange="setCon(this.value)" aria-label="Contractor filter"></select></div>
         <table class="ftable">
           <thead><tr><th>Fault</th><th>Priority</th><th>Location / fault</th><th>Time left</th><th>Work</th><th>ISMM</th><th class="c-eot">EOT</th></tr></thead>
           <tbody id="faults"></tbody>
@@ -206,6 +207,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => (s ?? "").toString().replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let CON = localStorage.getItem("fid-con") || "";
 let FAULTS = [], FILTER = "ALL", FETCHED_AT = Date.now(), CUR_SHIFT = null, ISMM_STATUSES = [];
 const FILTERS = {ALL: f => true, URGENT: f => f.priority === "URGENT", NORMAL: f => f.priority === "NORMAL",
   OVERDUE: f => f.sla_status === "OVERDUE", DUE_SOON: f => f.sla_status === "DUE_SOON",
@@ -251,6 +253,7 @@ async function load() {
     ["New today", d.new_today, "", "ALL"], ["Needs review", d.needs_review, d.needs_review ? "amber" : "", "ALL"]];
   $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls}" onclick="setFilter('${f}')"><b>${v}</b><span>${l}</span></div>`).join("");
   $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
+  renderConFilter();
   renderFaults();
   $("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${esc(n.message)}</div>`).join("") || '<p class="muted">No alerts yet.</p>';
   $("#review").innerHTML = review.map(m => `<div class="note"><span class="muted">${fmtTime(m.received_at)} · ${esc(m.sender)} · ${esc(m.review_reason)}</span><br><span style="white-space:pre-line">${esc(m.text).slice(0, 400)}</span>
@@ -332,9 +335,22 @@ async function trackIsmm(ismmId, btn) {
   catch (e) { btn.disabled = false; btn.textContent = "Start tracking this fault"; alert(e.message); }
 }
 function setFilter(f) { FILTER = f; load(); }
+// Contractor filter: works together with the tab (e.g. OVERDUE + DS). "-" = faults with no contractor set.
+const conOf = f => (f.contractor || "").trim();
+const conMatch = f => !CON || (CON === "-" ? !conOf(f) : conOf(f).toUpperCase() === CON.toUpperCase());
+function setCon(v) { CON = v; localStorage.setItem("fid-con", v); renderConFilter(); renderFaults(); }
+function renderConFilter() {
+  const inTab = FAULTS.filter(FILTERS[FILTER]), counts = {};
+  for (const f of inTab) { const c = conOf(f) || "-"; counts[c] = (counts[c] || 0) + 1; }
+  const names = Object.keys(counts).filter(c => c !== "-").sort();
+  if (CON && CON !== "-" && !names.some(n => n.toUpperCase() === CON.toUpperCase())) names.push(CON);
+  const opt = (v, label, n) => `<option value="${esc(v)}" ${v.toUpperCase() === CON.toUpperCase() ? "selected" : ""}>${esc(label)} (${n || 0})</option>`;
+  $("#conFilter").innerHTML = opt("", "All contractors", inTab.length) + names.map(c => opt(c, c, counts[c])).join("") + opt("-", "No contractor", counts["-"]);
+  $("#conFilter").style.outline = CON ? "2px solid var(--blue)" : "";
+}
 function renderFaults() {
   const drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
-  $("#faults").innerHTML = FAULTS.filter(FILTERS[FILTER]).map(f => {
+  $("#faults").innerHTML = FAULTS.filter(f => FILTERS[FILTER](f) && conMatch(f)).map(f => {
     const left = f.seconds_left - drift;
     const st = left <= 0 ? "OVERDUE" : f.sla_status;
     return `<tr class="row" onclick="openFault(${f.id})">
@@ -345,7 +361,7 @@ function renderFaults() {
       <td class="c-work">${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span> ` : ""}${esc(pretty(f.work_status))}${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}${f.handover_note ? `<br><span class="muted hnote" title="${esc(f.handover_note)}">${esc(f.handover_note)}</span>` : ""}</td>
       <td class="c-ismm">${esc(f.ismm_status || "-")}</td>
       <td class="c-eot ${f.eot_status !== "NONE" ? "" : "none"}">${f.eot_status !== "NONE" ? `<span class="pill EOT">EOT ${esc(pretty(f.eot_status))}</span>` : "-"}</td></tr>`;
-  }).join("") || '<tr><td colspan="7" class="muted">No faults in this view.</td></tr>';
+  }).join("") || '<tr><td colspan="7" class="muted">No faults in this view' + (CON ? ` for ${esc(CON === "-" ? "no contractor" : CON)}` : "") + '.</td></tr>';
 }
 async function ingestIsmm() {
   try { const r = await api("/api/ingest/ismm", {method: "POST", body: JSON.stringify({text: $("#ismmText").value})});
