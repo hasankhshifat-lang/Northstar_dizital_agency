@@ -2,7 +2,8 @@ import { all, one, run } from "./db";
 import { ISMM_STATUSES } from "./parsers";
 import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
-import { ismmTest } from "./ismm";
+import { ismmTest, ismmFaultRows, withSession } from "./ismm";
+import { syncIsmm } from "./ismmSync";
 import { pushIfNew } from "./push";
 // Bundled files (wrangler rules: .html/.js/.webmanifest as text, .png as data)
 // @ts-ignore
@@ -201,9 +202,18 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   }
   if (p === "/api/push/devices" && m === "GET")
     return json(await all(db, "SELECT id, user_name, user_agent, created_at, last_ok_at, failures FROM push_subscriptions ORDER BY id DESC"));
+  if (p === "/api/ismm/rows" && m === "POST") {
+    const b = (await req.json().catch(() => ({}))) as any;
+    try { return json(await withSession(env, (jar, base) => ismmFaultRows(env, jar, base, 0, 10, Number(b.days) || 2))); } catch (e) { return err((e as Error).message, 502); }
+  }
+  if (p === "/api/ismm/sync" && m === "POST") return json(await syncIsmm(env));
+  if (p === "/api/ismm/status" && m === "GET") {
+    const v = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_last_sync'");
+    return json({ enabled: env.ISMM_SYNC !== "off", every_minutes: 5, last: v ? JSON.parse(v.value) : null });
+  }
   if (p === "/api/ismm/test" && m === "POST") {
     const b = await req.json<any>().catch(() => ({}));
-    try { return json(await ismmTest(env, b.path || "/fault")); } catch (e) { return err((e as Error).message, 502); }
+    try { return json(await ismmTest(env, b.path || "/")); } catch (e) { return err((e as Error).message, 502); }
   }
   return err("not found", 404);
 }
@@ -241,6 +251,10 @@ export default {
   },
   async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
     setOffset(Number(env.TZ_OFFSET_MINUTES ?? 480));
-    ctx.waitUntil(S.processDueEvents(env).then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
+    const minute = new Date(_c.scheduledTime).getUTCMinutes();
+    const ismm = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL && minute % 5 === 2
+      ? syncIsmm(env).then((r) => console.log(`ISMM sync: ${r.ok ? "ok" : r.error} seen=${r.seen} new=${r.created.length} status=${r.status_changes.length}`))
+      : Promise.resolve();
+    ctx.waitUntil(ismm.then(() => S.processDueEvents(env)).then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
   },
 } satisfies ExportedHandler<Env>;

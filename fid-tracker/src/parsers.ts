@@ -164,8 +164,8 @@ export const ISMM_STATUSES = ["Acknowledged", "Responded on Site", "RA Conducted
 export const ISMM_CLOSED = new Set(["Work Completed", "Closed", "Cancelled"]);
 
 export function normaliseIsmmStatus(text: string): string {
-  const t = text.trim().toLowerCase();
-  if (/^a(c)?knowledg/.test(t)) return "Acknowledged";
+  const t = text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  if (/^(fault )?a(c)?knowledg/.test(t)) return "Acknowledged";
   if (/respond|on\s*-?\s*site/.test(t)) return "Responded on Site";
   if (/^ra\b|risk assessment/.test(t)) return "RA Conducted";
   if (/work\s*start|^start/.test(t)) return "Work Started";

@@ -329,15 +329,32 @@ async function openSettings() {
     <h3 style="font-size:14px">Devices getting alerts (${devices.length})</h3>
     <table><thead><tr><th>Who</th><th>Device</th><th>Since</th><th>Last alert</th></tr></thead><tbody>
     ${devices.map(d => `<tr><td>${esc(d.user_name)}</td><td class="muted">${esc((d.user_agent || "").replace(/\(.*?\)/, "").slice(0, 60))}</td><td>${fmtTime(d.created_at)}</td><td>${fmtTime(d.last_ok_at)}${d.failures ? ` <span class="muted">(${d.failures} failed)</span>` : ""}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No devices yet. Press "Turn on alerts" on each phone/PC.</td></tr>'}</tbody></table>
-    <h3 style="font-size:14px">ISMM connection</h3>
-    <p class="muted">Logs in to ISMM with the email/password saved in Cloudflare and opens one page (read only). A private copy of the page is saved so the reader can be built for it.</p>
-    <div class="row-actions"><input id="ismmPath" value="/fault" style="width:200px"><button onclick="testIsmm()">Test ISMM login</button></div>
+    <h3 style="font-size:14px">ISMM auto-sync</h3>
+    <p class="muted">Every 5 minutes the tracker reads the ISMM fault list (last 7 days, read only): new faults are added and ISMM status changes are applied. Closing faults in ISMM stays manual.</p>
+    <div id="syncInfo" class="muted">Loading…</div>
+    <div class="row-actions"><button onclick="syncNow()">Sync now</button></div>
+    <details><summary class="muted">ISMM connection test</summary>
+    <div class="row-actions"><input id="ismmPath" value="/" style="width:200px"><button onclick="testIsmm()">Test ISMM login</button></div></details>
     <pre id="ismmRes" class="muted" style="white-space:pre-wrap"></pre>`;
+  showSync();
   dlg.showModal();
+}
+function syncText(st) {
+  const l = st.last;
+  if (!l) return (st.enabled ? "On" : "Off") + " · no sync yet";
+  return `${st.enabled ? "On" : "Off"} · last run ${fmtTime(l.at)}: ${l.ok ? `OK, ${l.seen} faults read, ${l.created.length} new, ${l.status_changes.length} status changes${l.skipped_new ? `, ${l.skipped_new} more next run` : ""}` : "FAILED: " + l.error}`;
+}
+async function showSync() {
+  try { $("#syncInfo").textContent = syncText(await api("/api/ismm/status")); } catch (e) { $("#syncInfo").textContent = e.message; }
+}
+async function syncNow() {
+  $("#syncInfo").textContent = "Syncing…";
+  try { const r = await api("/api/ismm/sync", {method: "POST"}); $("#ismmRes").textContent = JSON.stringify(r, null, 2); await showSync(); if (typeof load === "function") load(); }
+  catch (e) { $("#syncInfo").textContent = e.message; }
 }
 async function testIsmm() {
   $("#ismmRes").textContent = "Connecting…";
-  try { const r = await api("/api/ismm/test", {method: "POST", body: JSON.stringify({path: $("#ismmPath").value})}); $("#ismmRes").textContent = JSON.stringify(r, null, 2); }
+  try { const r = await api("/api/ismm/test", {method: "POST", body: JSON.stringify({path: $("#ismmPath").value || "/"})}); $("#ismmRes").textContent = JSON.stringify(r, null, 2); }
   catch (e) { $("#ismmRes").textContent = e.message; }
 }
 (async () => {

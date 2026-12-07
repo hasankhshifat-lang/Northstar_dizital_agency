@@ -6,7 +6,8 @@ import { addMinutes, fmtLeft, fmtLocal, localDate, minutesBetween, nowIso, parse
 export type Env = {
   DB: D1Database; MEDIA: R2Bucket;
   APP_PASSWORD?: string; ALLOW_NO_AUTH?: string; VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_JWK?: string; PUBLIC_URL?: string;
-  ISMM_EMAIL?: string; ISMM_PASSWORD?: string; ISMM_APP_URL?: string; TZ_OFFSET_MINUTES?: string; ISMM_BASE_URL?: string; MAX_UPLOAD_MB?: string;
+  ISMM_EMAIL?: string; ISMM_PASSWORD?: string; ISMM_APP_URL?: string;
+  ISMM_SITE_IDS?: string; ISMM_SYNC_DAYS?: string; ISMM_SYNC?: string; TZ_OFFSET_MINUTES?: string; ISMM_BASE_URL?: string; MAX_UPLOAD_MB?: string;
 };
 export type Fault = Record<string, any> & { id: number };
 const OPEN_WORK = new Set(["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED"]);
@@ -89,7 +90,7 @@ export async function ingestIsmmText(env: Env, text: string, source = "ISMM", no
   return { created, updated, warnings };
 }
 
-export async function setIsmmStatus(env: Env, f: Fault, input: string, actor: string | null, now = nowIso()) {
+export async function setIsmmStatus(env: Env, f: Fault, input: string, actor: string | null, now = nowIso(), closedAt?: string | null) {
   const db = env.DB;
   const status = P.normaliseIsmmStatus(input);
   if ((f.ismm_status ?? "") === status) return;
@@ -97,9 +98,10 @@ export async function setIsmmStatus(env: Env, f: Fault, input: string, actor: st
   if ((status === "Responded on Site" || status === "RA Conducted" || status === "Work Started") && f.work_status === "NEW") changes.work_status = "IN_PROGRESS";
   await event(db, f.id, "ISMM", "ISMM_STATUS", `ISMM status: ${f.ismm_status || "-"} -> ${status}`, actor);
   if (P.ISMM_CLOSED.has(status)) {
-    Object.assign(changes, { closure_status: "CLOSED", closed_at: now, work_status: OPEN_WORK.has(f.work_status) ? "COMPLETED" : f.work_status });
+    const at = closedAt && closedAt < now ? closedAt : now;
+    Object.assign(changes, { closure_status: "CLOSED", closed_at: at, work_status: OPEN_WORK.has(f.work_status) ? "COMPLETED" : f.work_status });
     await cancelPending(db, f.id);
-    const result = slaStatus({ ...f, closure_status: "CLOSED", closed_at: now } as any, now);
+    const result = slaStatus({ ...f, closure_status: "CLOSED", closed_at: at } as any, now);
     await notify(db, `${label(f)} closed in ISMM (${status}) - SLA ${result}.`, result === "MET" ? "INFO" : "WARN", f.id);
   }
   await update(db, "faults", f.id, changes);
