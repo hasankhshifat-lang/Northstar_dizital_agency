@@ -7,7 +7,7 @@ export type Env = {
   DB: D1Database; MEDIA: R2Bucket;
   APP_PASSWORD?: string; ALLOW_NO_AUTH?: string; VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_JWK?: string; PUBLIC_URL?: string;
   ISMM_EMAIL?: string; ISMM_PASSWORD?: string; ISMM_APP_URL?: string;
-  ISMM_SITE_IDS?: string; LOGIN_REQUIRED?: string; TRACK_FROM_SITE_FID?: string; MODE?: string; REDIRECT_TO?: string; ISMM_SYNC_DAYS?: string; ISMM_SYNC?: string; TZ_OFFSET_MINUTES?: string; ISMM_BASE_URL?: string; MAX_UPLOAD_MB?: string;
+  ISMM_SITE_IDS?: string; LOGIN_REQUIRED?: string; MODE?: string; REDIRECT_TO?: string; ISMM_SYNC_DAYS?: string; ISMM_SYNC?: string; TRACK_FROM_CREATED?: string; TZ_OFFSET_MINUTES?: string; ISMM_BASE_URL?: string; MAX_UPLOAD_MB?: string;
 };
 export type Fault = Record<string, any> & { id: number };
 const OPEN_WORK = new Set(["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED"]);
@@ -28,6 +28,32 @@ async function schedule(db: D1Database, f: Fault, deadline: string, kind: "SLA" 
     await insert(db, "sla_events", { fault_id: f.id, deadline_kind: kind, ...e });
   }
 }
+/** A fault the owner took off the tracker: no reminders, alerts or dashboard counts; history kept; can be tracked again. */
+export const UNTRACKED = "UNTRACKED";
+export const isLive = (f: Fault) => f.closure_status !== "CLOSED" && f.closure_status !== UNTRACKED;
+export const LIVE_SQL = "closure_status NOT IN ('CLOSED','UNTRACKED')";
+
+/** Faults the owner does not want auto-tracked (2026-12-08): lifts (ISMM category "Lift / Crane Hoist ...") and CCTV. */
+export function isExcludedFault(x: { trade?: string | null; category?: string | null; fault_type?: string | null; description?: string | null }) {
+  if (/\blift\b/i.test(x.category ?? "")) return "lift";
+  if (/cctv|camera/i.test([x.trade, x.category, x.fault_type, x.description].filter(Boolean).join(" "))) return "CCTV";
+  return null;
+}
+
+export async function untrack(env: Env, f: Fault, actor: string | null, why: string) {
+  if (!isLive(f)) return;
+  await cancelPending(env.DB, f.id);
+  await update(env.DB, "faults", f.id, { closure_status: UNTRACKED, updated_at: nowIso() });
+  await event(env.DB, f.id, "USER", "UNTRACKED", `Removed from tracking: ${why}`, actor);
+}
+export async function retrack(env: Env, f: Fault, actor: string | null) {
+  if (f.closure_status !== UNTRACKED) return;
+  const now = nowIso();
+  await update(env.DB, "faults", f.id, { closure_status: "NOT_READY", updated_at: now });
+  await schedule(env.DB, f, f.active_deadline, f.eot_status === "APPROVED" ? "EOT" : "SLA", now);
+  await event(env.DB, f.id, "USER", "TRACKED", "Tracked again", actor);
+}
+
 const cancelPending = (db: D1Database, faultId: number) =>
   run(db, "UPDATE sla_events SET cancelled=1 WHERE fault_id=? AND processed_at IS NULL AND cancelled=0", faultId);
 
@@ -99,7 +125,7 @@ export async function setIsmmStatus(env: Env, f: Fault, input: string, actor: st
   const changes: Record<string, unknown> = { ismm_status: status, updated_at: now };
   if ((status === "Responded on Site" || status === "RA Conducted" || status === "Work Started") && f.work_status === "NEW") changes.work_status = "IN_PROGRESS";
   await event(db, f.id, "ISMM", "ISMM_STATUS", `ISMM status: ${f.ismm_status || "-"} -> ${status}`, actor);
-  if (P.ISMM_CLOSED.has(status)) {
+  if (P.ISMM_CLOSED.has(status) && f.closure_status !== UNTRACKED) {
     const at = closedAt && closedAt < now ? closedAt : now;
     Object.assign(changes, { closure_status: "CLOSED", closed_at: at, work_status: OPEN_WORK.has(f.work_status) ? "COMPLETED" : f.work_status });
     await cancelPending(db, f.id);
@@ -115,7 +141,7 @@ export async function applyUpdate(env: Env, f: Fault, text: string, status: stri
   const db = env.DB;
   await event(db, f.id, source, "TECH_UPDATE", text, actor, { status }, at);
   f = (await getFault(db, f.id))!;
-  if (f.closure_status === "CLOSED" || !status) return;
+  if (!isLive(f) || !status) return;
   const changes: Record<string, unknown> = { updated_at: nowIso() };
   if (status === "EOT_NEEDED" && f.eot_status === "NONE")
     await notify(db, `${label(f)}: technician says EOT is needed. Request it from SMM before ${fmtLocal(f.active_deadline)}.`, "WARN", f.id);
@@ -272,7 +298,7 @@ export async function processDueEvents(env: Env, now = nowIso()) {
   for (const ev of due) {
     await run(db, "UPDATE sla_events SET processed_at=? WHERE id=?", now, ev.id);
     const f = (await getFault(db, ev.fault_id))!;
-    if (f.closure_status === "CLOSED" || newest.get(f.id) !== ev.id) continue;
+    if (!isLive(f) || newest.get(f.id) !== ev.id) continue;
     const what = ev.deadline_kind === "EOT" ? "EOT deadline" : `${f.priority} deadline`;
     const dueAt = fmtLocal(f.active_deadline);
     if (ev.kind === "REMINDER") {

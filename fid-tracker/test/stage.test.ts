@@ -27,3 +27,14 @@ describe("alert label", () => {
     expect(label({ id: 2, site_fault_number: null, fault_number: "FID107600", contractor: null })).toBe("FID107600");
   });
 });
+
+import { isExcludedFault } from "../src/services";
+describe("lift / CCTV exclusion", () => {
+  it("skips lift and CCTV faults only", () => {
+    expect(isExcludedFault({ trade: "Mechanical", category: "Lift / Crane Hoist - Passenger / Goods Lift" })).toBe("lift");
+    expect(isExcludedFault({ trade: "Security", category: "CCTV", fault_type: "No display" })).toBe("CCTV");
+    expect(isExcludedFault({ trade: "Electrical", category: "Distribution Board", description: "Power trip affecting CCTV camera" })).toBe("CCTV");
+    expect(isExcludedFault({ trade: "Security", category: "Vehicle Barrier System", description: "Barrier arm not lifting" })).toBeNull();
+    expect(isExcludedFault({ trade: "Electrical", category: "Lighting", description: "Lights at lift lobby flickering" })).toBeNull();
+  });
+});

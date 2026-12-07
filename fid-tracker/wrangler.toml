@@ -38,6 +38,6 @@ ISMM_APP_URL = "https://ismm-midland.sg/app"
 ISMM_SYNC = "on"
 LOGIN_REQUIRED = "off"   # owner 2026-12-08: open by direct link; set "on" to bring the login back
 ISMM_SYNC_DAYS = "7"
-TRACK_FROM_SITE_FID = "8900"   # owner 2026-12-08: auto-track open faults from MHA-ICA1-FID8900 on
+TRACK_FROM_CREATED = "2026-12-07T12:00:00.000Z"   # owner 2026-12-08: auto-track only faults raised after the 07/12 PM handover (20:00 SGT); lifts and CCTV never
 VAPID_PUBLIC_KEY = "BMVmTQ5HoG3vAG7SxmcSdz7cBscKH3sWagEBn9-7eEnl-HBv0Xsmbdst1qDo2wzbUOBEQU1zy3cRPH5vHy5lKkQ"   # public half of the push key (private half is a secret)
 # Secrets (never in this file): APP_PASSWORD, VAPID_PRIVATE_JWK, ISMM_EMAIL, ISMM_PASSWORD  ->  npx wrangler secret put NAME

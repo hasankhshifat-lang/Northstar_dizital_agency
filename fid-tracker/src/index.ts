@@ -81,7 +81,7 @@ async function searchFaults(env: Env, q: string) {
   const exact = (a: string | null | undefined) => !!a && numeric && (a.endsWith(`FID${digits}`) || a === `FID${digits}`);
   const results = [
     ...tracked.map((f) => { const o = faultOut(f, now); return { kind: "tracked", id: f.id, ismm_id: f.ismm_id, fault_number: f.fault_number, site_fault_number: f.site_fault_number,
-      ismm_status: f.ismm_status || "-", tracker: f.closure_status === "CLOSED" ? `Closed (${o.sla_status})` : `${o.sla_status.replace("_", " ")} · ${f.work_status}`,
+      ismm_status: f.ismm_status || "-", tracker: f.closure_status === S.UNTRACKED ? "Not tracked" : f.closure_status === "CLOSED" ? `Closed (${o.sla_status})` : `${o.sla_status.replace("_", " ")} · ${f.work_status}`,
       sla_status: o.sla_status, priority: f.priority, location: f.location_remarks || f.location, description: f.description, created_at: f.created_at,
       contractor: f.contractor ?? null, handover_note: f.handover_note ?? null,
       exact: exact(f.fault_number) || exact(f.site_fault_number) }; }),
@@ -150,7 +150,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   if (p === "/api/faults" && m === "GET") {
     const now = nowIso();
     const openOnly = url.searchParams.get("open_only") !== "false";
-    const rows = await all<S.Fault>(db, `SELECT * FROM faults ${openOnly ? "WHERE closure_status != 'CLOSED'" : ""} ORDER BY active_deadline`);
+    const rows = await all<S.Fault>(db, `SELECT * FROM faults ${openOnly ? "WHERE " + S.LIVE_SQL : ""} ORDER BY active_deadline`);
     return json(rows.map((f) => faultOut(f, now)));
   }
   if (p === "/api/search" && m === "GET") return json(await searchFaults(env, url.searchParams.get("q") ?? ""));
@@ -175,6 +175,8 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
         await run(db, "UPDATE faults SET assigned_team=? WHERE id=?", b.assigned_team || null, f.id);
         await S.event(db, f.id, "USER", "ASSIGNED", `Assigned to team ${b.assigned_team || "-"}`, user);
       }
+      if (b.track === false) await S.untrack(env, f, user, "removed by user");
+      if (b.track === true) await S.retrack(env, f, user);
       const clean = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
       if (b.contractor !== undefined && clean(b.contractor, 40) !== (f.contractor ?? null)) {
         await run(db, "UPDATE faults SET contractor=? WHERE id=?", clean(b.contractor, 40), f.id);
@@ -228,7 +230,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   }
   if (p === "/api/dashboard" && m === "GET") {
     const now = nowIso();
-    const open = (await all<S.Fault>(db, "SELECT * FROM faults WHERE closure_status != 'CLOSED'")).map((f) => faultOut(f, now));
+    const open = (await all<S.Fault>(db, `SELECT * FROM faults WHERE ${S.LIVE_SQL}`)).map((f) => faultOut(f, now));
     const cur = shiftFor(now), win = shiftWindow(cur.date, cur.shift);
     const lp = localParts(now);
     const count = (fn: (f: any) => boolean) => open.filter(fn).length;

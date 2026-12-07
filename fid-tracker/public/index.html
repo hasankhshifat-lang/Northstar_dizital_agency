@@ -441,7 +441,9 @@ async function openFault(id) {
     </div>
     <input id="hnote" placeholder="Handover note (pending materials, waiting PO, EOT asked…)" value="${esc(f.handover_note || "")}" style="width:100%">
     <input id="note" placeholder="Note / update text" style="width:100%">
-    <div class="row-actions"><button onclick="saveFault(${f.id})">Save</button></div>
+    <div class="row-actions"><button onclick="saveFault(${f.id})">Save</button>
+      ${f.closure_status === "UNTRACKED" ? `<span class="pill NOTRK">Not tracked</span> <button class="ghost" onclick="setTracked(${f.id}, true)">Track again</button>`
+        : f.closure_status !== "CLOSED" ? `<button class="ghost" onclick="setTracked(${f.id}, false)">Stop tracking</button>` : ""}</div>
     <h3 style="font-size:14px">Closing package for ISMM ${f.closure_status === "READY" ? '<span class="pill READY">ready to close</span>' : ""}</h3>
     ${f.last_report ? `<p class="muted">Last report: ${esc(f.last_report.remark || "-")} · completed ${esc(f.last_report.completion_date || "-")} · ${esc(f.last_report.trade || "")}</p>` : ""}
     <textarea id="closing" style="min-height:70px">${esc(f.closing_text)}</textarea>
@@ -466,6 +468,10 @@ async function saveFault(id) {
   const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null,
     contractor: $("#con").value, handover_note: $("#hnote").value};
   await api(`/api/faults/${id}`, {method: "PATCH", body: JSON.stringify(body)}); openFault(id); load();
+}
+async function setTracked(id, on) {
+  if (!on && !confirm("Stop tracking this fault? No more reminders or alerts for it. You can track it again from search.")) return;
+  await api(`/api/faults/${id}`, {method: "PATCH", body: JSON.stringify({track: on})}); openFault(id); load();
 }
 async function reqEot(id) {
   await api(`/api/faults/${id}/eot`, {method: "POST", body: JSON.stringify({requested_until: $("#eotUntil").value || null, reason: $("#eotReason").value || null})}); openFault(id); load();

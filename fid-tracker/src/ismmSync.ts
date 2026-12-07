@@ -30,11 +30,22 @@ export function ismmStage(code: string | null | undefined, cancelFlag?: string |
 const noteFor = (code: string, cancelFlag?: string | null) =>
   NOTE_CODES[code] ?? (/^request/i.test(String(cancelFlag ?? "")) ? NOTE_CODES.cancel_fault_requested : undefined);
 
-const NEW_PER_RUN = 15; // fault texts fetched per run at most (gentle on ISMM)
+const NEW_PER_RUN = 15;
+
+// Owner 2026-12-08: track only the FIDs in the 07/12 PM handover plus faults raised after it; never lifts or CCTV.
+const trackFrom = (env: S.Env) => env.TRACK_FROM_CREATED || "2026-12-07T12:00:00.000Z";
+const nm = (o: any) => (o && typeof o === "object" ? o.name ?? null : null);
+function wanted(env: S.Env, x: { fault_number?: string | null; created_at?: string | null; trade?: string | null; category?: string | null; fault_type?: string | null; description?: string | null },
+  out: { skipped_old: number; skipped_excluded: string[] }) {
+  if (!x.created_at || x.created_at < trackFrom(env)) { out.skipped_old++; return false; }
+  const why = S.isExcludedFault(x);
+  if (why) { if (out.skipped_excluded.length < 20) out.skipped_excluded.push(`${x.fault_number ?? ""} (${why})`.trim()); return false; }
+  return true;
+} // fault texts fetched per run at most (gentle on ISMM)
 
 export async function syncIsmm(env: S.Env) {
   const started = new Date().toISOString();
-  const out = { at: started, ok: false, seen: 0, created: [] as string[], status_changes: [] as string[], skipped_new: 0, skipped_done: 0, backfill: null as string | null, eots: [] as string[], warnings: [] as string[], error: null as string | null };
+  const out = { at: started, ok: false, seen: 0, created: [] as string[], status_changes: [] as string[], skipped_new: 0, skipped_done: 0, skipped_old: 0, skipped_excluded: [] as string[], backfill: null as string | null, eots: [] as string[], warnings: [] as string[], error: null as string | null };
   try {
     await withSession(env, async (jar, base) => {
       const rows: Record<string, any>[] = [];
@@ -59,6 +70,7 @@ export async function syncIsmm(env: S.Env) {
         const note = noteFor(code, flag);
         let f = await S.findFault(env.DB, fn);
         if (!f && st && DONE.has(st)) { out.skipped_done++; continue; } // already finished in ISMM before we tracked it
+        if (!f && !wanted(env, { fault_number: fn, created_at: parseIsmmDate(r.created_at ?? undefined), trade: nm(r.trade), category: nm(r.type), fault_type: nm(r.category), description: r.description }, out)) continue;
         if (!f) {
           if (fetched >= NEW_PER_RUN) { out.skipped_new++; continue; }
           fetched++;
@@ -80,14 +92,15 @@ export async function syncIsmm(env: S.Env) {
           out.status_changes.push(`${f.site_fault_number || fn}: ${st}`);
         }
       }
-      // every open fault in the ISMM index that is not tracked yet, from site FID TRACK_FROM_SITE_FID on (owner: "Track from FID 8900")
-      const missing = await env.DB.prepare(`SELECT i.ismm_id, i.fault_number, i.status_code, i.cancel_flag, i.work_completed_at FROM ismm_faults i
+      // every open fault in the ISMM index that is not tracked yet, raised from TRACK_FROM_CREATED on, not lift/CCTV
+      const missing = await env.DB.prepare(`SELECT i.ismm_id, i.fault_number, i.status_code, i.cancel_flag, i.work_completed_at, i.created_at, i.trade, i.category, i.fault_type, i.description FROM ismm_faults i
           LEFT JOIN faults f ON f.fault_number = i.fault_number
           WHERE f.id IS NULL AND COALESCE(i.status_code,'') NOT IN ('work_completed','user_acknowledged','cancelled','canceled','closed','cancel_fault_approved')
             AND COALESCE(i.cancel_flag,'') NOT LIKE 'approv%'
-            AND CAST(substr(i.site_fault_number, instr(upper(i.site_fault_number), 'FID') + 3) AS INTEGER) >= ?
-          ORDER BY i.created_at LIMIT 50`).bind(Number(env.TRACK_FROM_SITE_FID ?? 0)).all<any>();
+            AND i.created_at >= ?
+          ORDER BY i.created_at LIMIT 50`).bind(trackFrom(env)).all<any>();
       for (const x of missing.results ?? []) {
+        if (!wanted(env, x, out)) continue;
         if (fetched >= NEW_PER_RUN) { out.skipped_new++; continue; }
         fetched++;
         await pause(400);
@@ -158,7 +171,7 @@ export async function trackIsmmFault(env: S.Env, ismmId: number) {
 /** An open tracked fault whose ISMM text says "EOT approved till <date>" and has no EOT yet: record it as approved by SMM. */
 export async function applyIsmmEots(env: S.Env) {
   const done: string[] = [];
-  const rows = await env.DB.prepare(`SELECT * FROM faults WHERE closure_status != 'CLOSED' AND eot_status IN ('NONE','REQUESTED')
+  const rows = await env.DB.prepare(`SELECT * FROM faults WHERE ${S.LIVE_SQL} AND eot_status IN ('NONE','REQUESTED')
       AND (description LIKE '%EOT%' OR location_remarks LIKE '%EOT%')`).all<S.Fault>();
   for (const f of rows.results ?? []) {
     const until = parseEotApproved(`${f.description ?? ""}\n${f.location_remarks ?? ""}`, f.created_at);
@@ -178,7 +191,7 @@ export async function applyIsmmEots(env: S.Env) {
 export async function reconcileFromIndex(env: S.Env) {
   const rows = (await env.DB.prepare(`SELECT f.id, i.status_code, i.cancel_flag, i.work_completed_at FROM faults f
       JOIN ismm_faults i ON i.fault_number = f.fault_number
-      WHERE f.closure_status != 'CLOSED' AND (i.status_code IN ('work_completed','user_acknowledged','cancel_fault_approved','cancelled','canceled','closed')
+      WHERE f.closure_status NOT IN ('CLOSED','UNTRACKED') AND (i.status_code IN ('work_completed','user_acknowledged','cancel_fault_approved','cancelled','canceled','closed')
         OR i.cancel_flag LIKE 'approv%') LIMIT 200`).all<any>()).results ?? [];
   const quiet = rows.length > 5;
   const done: string[] = [];
