@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FID Tracker</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec;
+          --green:#12805c; --amber:#b54708; --red:#c01048; --purple:#6941c6; --blue:#3b4a8c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--blue); color:#fff; padding:12px 18px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  header .shift { margin-left:auto; font-size:13px; opacity:.9; }
+  main { padding:16px; max-width:1300px; margin:0 auto; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-bottom:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; }
+  .card b { display:block; font-size:24px; }
+  .card span { color:var(--muted); font-size:12px; }
+  .card.red b { color:var(--red); } .card.amber b { color:var(--amber); } .card.purple b { color:var(--purple); }
+  .grid { display:grid; grid-template-columns: 2fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:16px; }
+  section h2 { font-size:14px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--muted); font-weight:600; }
+  tr.row { cursor:pointer; } tr.row:hover { background:#f9fafb; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .ON_TRACK { background:#e7f6ef; color:var(--green); } .DUE_SOON { background:#fef0e6; color:var(--amber); }
+  .OVERDUE { background:#fde7ee; color:var(--red); } .MET { background:#e7f6ef; color:var(--green); } .MISSED { background:#fde7ee; color:var(--red); }
+  .URGENT { background:#fde7ee; color:var(--red); } .NORMAL { background:#eef0f6; color:var(--blue); }
+  .EOT { background:#f1ecfb; color:var(--purple); } .READY { background:#fff6d6; color:#8a6100; }
+  .left { font-variant-numeric:tabular-nums; font-weight:600; }
+  textarea { width:100%; min-height:110px; font:13px ui-monospace,monospace; padding:8px; border:1px solid var(--line); border-radius:8px; }
+  input, select { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  button { background:var(--blue); color:#fff; border:0; border-radius:6px; padding:7px 12px; font:inherit; cursor:pointer; }
+  button.ghost { background:#eef0f6; color:var(--blue); }
+  .muted { color:var(--muted); font-size:12px; }
+  .notes { max-height:420px; overflow:auto; }
+  .note { padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .note.ALERT { color:var(--red); } .note.WARN { color:var(--amber); }
+  dialog { width:min(820px,96vw); border:0; border-radius:12px; padding:0; }
+  dialog .body { padding:16px; max-height:80vh; overflow:auto; }
+  dl { display:grid; grid-template-columns:150px 1fr; gap:4px 12px; margin:0 0 12px; }
+  dt { color:var(--muted); } dd { margin:0; }
+  .tl { border-left:2px solid var(--line); padding-left:12px; }
+  .tl div { margin-bottom:8px; }
+  .row-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .tabs button { margin-right:4px; }
+  .tabs button.on { background:var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>FID Tracker</h1>
+  <div class="shift" id="shift"></div>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+  <div class="grid">
+    <div>
+      <section>
+        <h2>Open faults <span class="muted">(sorted by time left)</span></h2>
+        <div class="tabs" id="tabs"></div>
+        <table>
+          <thead><tr><th>Fault</th><th>Priority</th><th>Location / fault</th><th>Time left</th><th>Work</th><th>ISMM</th><th>EOT</th></tr></thead>
+          <tbody id="faults"></tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Add faults from ISMM</h2>
+        <p class="muted">Paste one or more ISMM fault notifications (Fault Number - FID… / Site Fault Number - …).</p>
+        <textarea id="ismmText"></textarea>
+        <div class="row-actions"><button onclick="ingestIsmm()">Import faults</button><span id="ismmMsg" class="muted"></span></div>
+      </section>
+      <section>
+        <h2>Add technician update</h2>
+        <p class="muted">Paste a WhatsApp update (e.g. "MHA-ICA1-FID14527 WC sensor replaced, tested OK"). One message can cover several FIDs.</p>
+        <input id="sender" placeholder="Technician / team (optional)" style="width:260px">
+        <textarea id="msgText" style="margin-top:6px"></textarea>
+        <div class="row-actions"><button onclick="ingestMsg()">Add update</button><span id="msgMsg" class="muted"></span></div>
+      </section>
+    </div>
+    <div>
+      <section><h2>Alerts</h2><div class="notes" id="notes"></div></section>
+      <section><h2>Needs review</h2><div id="review" class="notes"></div></section>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg"><div class="body" id="dlgBody"></div></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => (s ?? "").toString().replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let FAULTS = [], FILTER = "ALL", FETCHED_AT = Date.now();
+const FILTERS = {ALL: f => true, URGENT: f => f.priority === "URGENT", NORMAL: f => f.priority === "NORMAL",
+  OVERDUE: f => f.sla_status === "OVERDUE", DUE_SOON: f => f.sla_status === "DUE_SOON",
+  READY: f => f.closure_status === "READY", EOT: f => f.eot_status !== "NONE"};
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opts});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+function fmtLeft(sec) {
+  const neg = sec < 0; sec = Math.abs(sec);
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+  return (neg ? "-" : "") + h + "h " + String(m).padStart(2, "0") + "m";
+}
+function fmtTime(iso) { return iso ? new Date(iso).toLocaleString("en-SG", {timeZone: "Asia/Singapore", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}) : "-"; }
+
+async function load() {
+  const [d, faults, notes, review] = await Promise.all([api("/api/dashboard"), api("/api/faults"), api("/api/notifications"), api("/api/review")]);
+  FETCHED_AT = Date.now(); FAULTS = faults;
+  $("#shift").textContent = `${d.shift.shift} shift ${d.shift.date} · Team ${d.shift.team ?? "?"} · ends ${fmtTime(d.shift.ends)}`;
+  const c = [["Open", d.open, "", "ALL"], ["Urgent", d.urgent, "red", "URGENT"], ["Normal", d.normal, "", "NORMAL"],
+    ["Overdue", d.overdue, "red", "OVERDUE"], ["Due soon", d.due_soon, "amber", "DUE_SOON"],
+    ["Done, not closed", d.ready_to_close, "amber", "READY"], ["EOT", d.eot_requested + d.eot_approved, "purple", "EOT"],
+    ["New today", d.new_today, "", "ALL"], ["Needs review", d.needs_review, d.needs_review ? "amber" : "", "ALL"]];
+  $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls}" onclick="setFilter('${f}')"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
+  renderFaults();
+  $("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${esc(n.message)}</div>`).join("") || '<p class="muted">No alerts yet.</p>';
+  $("#review").innerHTML = review.map(m => `<div class="note"><span class="muted">${fmtTime(m.at)} · ${esc(m.sender)} · ${esc(m.reason)}</span><br>${esc(m.text).slice(0, 300)}<br><button class="ghost" onclick="resolve(${m.id})">Mark checked</button></div>`).join("") || '<p class="muted">Nothing to review.</p>';
+}
+function setFilter(f) { FILTER = f; load(); }
+function renderFaults() {
+  const drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
+  $("#faults").innerHTML = FAULTS.filter(FILTERS[FILTER]).map(f => {
+    const left = f.seconds_left - drift;
+    const st = left <= 0 ? "OVERDUE" : f.sla_status;
+    return `<tr class="row" onclick="openFault(${f.id})">
+      <td><b>${esc(f.site_fault_number || f.fault_number)}</b><br><span class="muted">${esc(f.fault_number)}</span></td>
+      <td><span class="pill ${f.priority}">${f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
+      <td>${esc(f.location_remarks || f.location)}<br><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
+      <td><span class="pill ${st} left">${fmtLeft(left)}</span><br><span class="muted">due ${fmtTime(f.active_deadline)}</span></td>
+      <td>${esc(f.work_status)}${f.closure_status === "READY" ? '<br><span class="pill READY">close in ISMM</span>' : ""}</td>
+      <td>${esc(f.ismm_status || "-")}</td>
+      <td>${f.eot_status !== "NONE" ? `<span class="pill EOT">${f.eot_status}</span>` : "-"}</td></tr>`;
+  }).join("") || '<tr><td colspan="7" class="muted">No faults in this view.</td></tr>';
+}
+async function ingestIsmm() {
+  try { const r = await api("/api/ingest/ismm", {method: "POST", body: JSON.stringify({text: $("#ismmText").value})});
+    $("#ismmMsg").textContent = `Added: ${r.created.join(", ") || "none"} · Updated: ${r.updated.join(", ") || "none"}`; $("#ismmText").value = ""; load();
+  } catch (e) { $("#ismmMsg").textContent = e.message; }
+}
+async function ingestMsg() {
+  try { const r = await api("/api/ingest/message", {method: "POST", body: JSON.stringify({text: $("#msgText").value, sender: $("#sender").value || null})});
+    $("#msgMsg").textContent = `Matched ${r.matched_fault_ids.length} fault(s), status: ${r.status || "not clear"}${r.needs_review ? " · needs review: " + r.review_reason : ""}`; $("#msgText").value = ""; load();
+  } catch (e) { $("#msgMsg").textContent = e.message; }
+}
+async function resolve(id) { await api(`/api/review/${id}/resolve`, {method: "POST"}); load(); }
+
+async function openFault(id) {
+  const f = await api(`/api/faults/${id}`);
+  const eot = f.eots.filter(e => e.status === "REQUESTED").pop();
+  $("#dlgBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(f.site_fault_number || f.fault_number)}</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
+    <p class="muted">${esc(f.fault_number)} · <a href="${esc(f.ismm_url)}" target="_blank" rel="noopener">Open in ISMM</a></p>
+    <dl>
+      <dt>Priority</dt><dd><span class="pill ${f.priority}">${f.priority}</span> ${esc(f.priority_raw)}</dd>
+      <dt>Created</dt><dd>${fmtTime(f.created_at)} (${esc(f.shift_at_creation)}, team ${esc(f.team_at_creation || "?")})</dd>
+      <dt>Deadline</dt><dd>${fmtTime(f.active_deadline)} <span class="pill ${f.sla_status}">${f.sla_status}</span>${f.active_deadline !== f.original_deadline ? ` <span class="muted">original ${fmtTime(f.original_deadline)}</span>` : ""}</dd>
+      <dt>Trade / category</dt><dd>${esc(f.trade)} · ${esc(f.category)}</dd>
+      <dt>Type</dt><dd>${esc(f.fault_type)}</dd>
+      <dt>Description</dt><dd>${esc(f.description || "-")}</dd>
+      <dt>Location</dt><dd>${esc(f.location)}<br>${esc(f.location_remarks)}</dd>
+      <dt>Reported by</dt><dd>${esc(f.reported_by)} · end user ${esc(f.end_user_name)} ${esc(f.end_user_contact)}</dd>
+      <dt>Status</dt><dd>Work ${esc(f.work_status)} · ISMM ${esc(f.ismm_status || "-")} · EOT ${esc(f.eot_status)} · Closure ${esc(f.closure_status)}</dd>
+    </dl>
+    <div class="row-actions">
+      <select id="ws"><option value="">Work status…</option>${["IN_PROGRESS","PENDING_MATERIAL","PENDING_ACCESS","EOT_NEEDED","COMPLETED"].map(s => `<option>${s}</option>`).join("")}</select>
+      <input id="ismmSt" placeholder="ISMM status (e.g. RA Conducted)" list="ismmList">
+      <datalist id="ismmList"><option>Responded on Site</option><option>RA Conducted</option><option>Closed</option></datalist>
+      <select id="team"><option value="">Team…</option><option>A</option><option>B</option><option>C</option></select>
+    </div>
+    <input id="note" placeholder="Note / update text" style="width:100%">
+    <div class="row-actions"><button onclick="saveFault(${f.id})">Save</button></div>
+    <h3 style="font-size:14px">EOT</h3>
+    ${eot ? `<div class="row-actions">Requested until ${fmtTime(eot.requested_until)} ·
+       <input id="appr" type="datetime-local"> <button onclick="decide(${eot.id}, true)">SMM approved</button>
+       <button class="ghost" onclick="decide(${eot.id}, false)">SMM rejected</button></div>`
+     : `<div class="row-actions"><input id="eotUntil" type="datetime-local"> <input id="eotReason" placeholder="Reason"> <button onclick="reqEot(${f.id})">Record EOT request</button></div>`}
+    <h3 style="font-size:14px">Timeline</h3>
+    <div class="tl">${f.timeline.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.source)}${e.actor ? " · " + esc(e.actor) : ""}</span><br>${esc(e.text)}</div>`).join("")}</div>`;
+  dlg.showModal();
+}
+async function saveFault(id) {
+  const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null};
+  await api(`/api/faults/${id}`, {method: "PATCH", body: JSON.stringify(body)}); openFault(id); load();
+}
+async function reqEot(id) {
+  await api(`/api/faults/${id}/eot`, {method: "POST", body: JSON.stringify({requested_until: $("#eotUntil").value || null, reason: $("#eotReason").value || null})}); openFault(id); load();
+}
+async function decide(eotId, approved) {
+  try { const f = await api(`/api/eot/${eotId}/decision`, {method: "POST", body: JSON.stringify({approved, approved_until: approved ? ($("#appr").value || null) : null})}); openFault(f.id); load(); }
+  catch (e) { alert(e.message); }
+}
+const dlg = $("#dlg");
+load(); setInterval(load, 30000); setInterval(renderFaults, 1000);
+</script>
+</body>
+</html>
