@@ -96,6 +96,17 @@ async function searchFaults(env: Env, q: string) {
   return { query: q, results, index_from: last?.value ?? null };
 }
 
+/** Latest alerts, with the fault's current contractor. ?contractor=DS filters by it; "-" = alerts with no contractor
+ * (general alerts and faults without one). */
+async function notifications(env: Env, url: URL) {
+  const limit = Math.min(Number(url.searchParams.get("limit")) || 50, 200);
+  const con = (url.searchParams.get("contractor") ?? "").trim();
+  const base = "SELECT n.*, f.contractor FROM notifications n LEFT JOIN faults f ON f.id = n.fault_id";
+  if (!con) return all(env.DB, `${base} ORDER BY n.id DESC LIMIT ?`, limit);
+  if (con === "-") return all(env.DB, `${base} WHERE COALESCE(f.contractor,'') = '' ORDER BY n.id DESC LIMIT ?`, limit);
+  return all(env.DB, `${base} WHERE upper(f.contractor) = upper(?) ORDER BY n.id DESC LIMIT ?`, con, limit);
+}
+
 function faultOut(f: S.Fault, now: string) {
   return {
     ...f, priority_needs_review: !!f.priority_needs_review, last_report: f.last_report ? JSON.parse(f.last_report) : null,
@@ -231,8 +242,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       ismm_statuses: ISMM_STATUSES,
     });
   }
-  if (p === "/api/notifications" && m === "GET")
-    return json(await all(db, "SELECT * FROM notifications ORDER BY id DESC LIMIT ?", Number(url.searchParams.get("limit") ?? 50)));
+  if (p === "/api/notifications" && m === "GET") return json(await notifications(env, url));
   if (p === "/api/review" && m === "GET") {
     const rows = await all(db, "SELECT * FROM inbound_messages WHERE needs_review=1 ORDER BY id DESC LIMIT 100");
     for (const x of rows) x.unassigned_media = await all(db, "SELECT id, kind, filename FROM media WHERE message_id=? AND fault_id IS NULL", x.id);
@@ -303,8 +313,7 @@ export default {
       // /api/notifications from this origin) until they move; everything else goes to the new address.
       if (p === "/sw.js") return new Response(SW as string, { headers: { "content-type": "text/javascript", "cache-control": "no-cache" } });
       if (p === "/api/notifications" && req.method === "GET") {
-        const limit = Math.min(Number(url.searchParams.get("limit")) || 50, 200);
-        return json(await all(env.DB, "SELECT * FROM notifications ORDER BY id DESC LIMIT ?", limit));
+        return json(await notifications(env, url));
       }
       return new Response(null, { status: 301, headers: { location: env.REDIRECT_TO.replace(/\/$/, "") + p + url.search } });
     }

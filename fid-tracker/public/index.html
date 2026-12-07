@@ -197,7 +197,9 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       </section>
     </div>
     <div>
-      <section><h2>Alerts</h2><div class="notes" id="notes"></div></section>
+      <section><h2>Alerts</h2>
+        <div class="tabs"><select id="alertCon" onchange="setAlertCon(this.value)" aria-label="Alerts contractor filter"></select></div>
+        <div class="notes" id="notes"></div></section>
       <section><h2>Needs review</h2><div id="review" class="notes"></div></section>
     </div>
   </div>
@@ -256,7 +258,7 @@ async function load() {
   $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
   renderConFilter();
   renderFaults();
-  $("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${esc(n.message)}</div>`).join("") || '<p class="muted">No alerts yet.</p>';
+  renderAlerts(ALERT_CON ? await api(alertsUrl()) : notes); // the beep above always uses all alerts
   $("#review").innerHTML = review.map(m => `<div class="note"><span class="muted">${fmtTime(m.received_at)} · ${esc(m.sender)} · ${esc(m.review_reason)}</span><br><span style="white-space:pre-line">${esc(m.text).slice(0, 400)}</span>
       ${m.unassigned_media.map(x => `<div class="row-actions"><a href="/api/media/${x.id}" target="_blank">${esc(x.filename)}</a>
         <select onchange="assignMedia(${x.id}, this)"><option value="">Assign to fault…</option>${FAULTS.map(f => `<option value="${f.id}">${esc(f.site_fault_number || f.fault_number)}</option>`).join("")}</select></div>`).join("")}
@@ -337,6 +339,19 @@ async function trackIsmm(ismmId, btn) {
   catch (e) { btn.disabled = false; btn.textContent = "Start tracking this fault"; alert(e.message); }
 }
 function setFilter(f) { FILTER = f; load(); }
+// Alerts list contractor filter (server side, so each contractor gets its own latest 50). Remembered per device.
+let ALERT_CON = localStorage.getItem("fid-alert-con") || "";
+const alertsUrl = () => "/api/notifications" + (ALERT_CON ? "?contractor=" + encodeURIComponent(ALERT_CON) : "");
+async function setAlertCon(v) { ALERT_CON = v; localStorage.setItem("fid-alert-con", v); renderAlerts(await api(alertsUrl())); }
+function renderAlerts(notes) {
+  const names = [...new Set([...CONTRACTORS, ...FAULTS.map(conOf).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
+  if (ALERT_CON && ALERT_CON !== "-" && !names.some(n => n.toUpperCase() === ALERT_CON.toUpperCase())) names.push(ALERT_CON);
+  const opt = (v, label) => `<option value="${esc(v)}" ${v.toUpperCase() === ALERT_CON.toUpperCase() ? "selected" : ""}>${esc(label)}</option>`;
+  $("#alertCon").innerHTML = opt("", "All alerts") + names.map(c => opt(c, c)).join("") + opt("-", "No contractor / general");
+  $("#alertCon").style.outline = ALERT_CON ? "2px solid var(--blue)" : "";
+  $("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${n.contractor && !n.message.includes(`[${n.contractor}]`) ? `<span class="pill CON">${esc(n.contractor)}</span> ` : ""}${esc(n.message)}</div>`).join("")
+    || `<p class="muted">${ALERT_CON ? "No alerts for " + esc(ALERT_CON === "-" ? "no contractor" : ALERT_CON) + "." : "No alerts yet."}</p>`;
+}
 // Contractor filter: works together with the tab (e.g. OVERDUE + DS). "-" = faults with no contractor set.
 const conOf = f => (f.contractor || "").trim();
 const conMatch = f => !CON || (CON === "-" ? !conOf(f) : conOf(f).toUpperCase() === CON.toUpperCase());
