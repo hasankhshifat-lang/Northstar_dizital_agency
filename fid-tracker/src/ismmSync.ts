@@ -23,7 +23,9 @@ export async function syncIsmm(env: S.Env) {
   try {
     await withSession(env, async (jar, base) => {
       const rows: Record<string, any>[] = [];
+      const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
       for (let start = 0; start < 500; start += 100) {
+        if (start) await pause(1500);
         const page = await ismmFaultRows(env, jar, base, start, 100, Number(env.ISMM_SYNC_DAYS ?? 7));
         rows.push(...page.rows);
         if (rows.length >= page.total || !page.rows.length) break;
@@ -41,6 +43,7 @@ export async function syncIsmm(env: S.Env) {
         if (!f) {
           if (fetched >= NEW_PER_RUN) { out.skipped_new++; continue; }
           fetched++;
+          await pause(400);
           const text = await ismmFaultText(jar, base, Number(r.id));
           const res = await S.ingestIsmmText(env, text, "ISMM_SYNC");
           out.created.push(...res.created);

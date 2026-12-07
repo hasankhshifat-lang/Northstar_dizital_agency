@@ -135,7 +135,11 @@ export async function ismmFaultRows(env: Env, jar: Jar, base: string, start = 0,
   q.delete("ls");
   for (const id of (env.ISMM_SITE_IDS ?? "175").split(",")) q.append("ls[]", id.trim());
   q.set("type", type);
-  const { res, body } = await ismmGet(jar, base, `/datatable/faults?${q}`, true);
+  let { res, body } = await ismmGet(jar, base, `/datatable/faults?${q}`, true);
+  if (res.status === 429) { // ISMM allows one 50/100-row request per second
+    await new Promise((r) => setTimeout(r, 2500));
+    ({ res, body } = await ismmGet(jar, base, `/datatable/faults?${q}`, true));
+  }
   let data: any = null;
   try { data = JSON.parse(body); } catch { /* not JSON */ }
   if (res.status === 401 && /Unauthenticated/i.test(body)) throw new SessionExpired();
