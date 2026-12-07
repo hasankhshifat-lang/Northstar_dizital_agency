@@ -407,6 +407,10 @@ export default {
       : ismmOn // other minutes: read the queued older FIDs a few pages at a time
         ? refreshStep(env).then((r) => { if (r) console.log(`ISMM ${r}`); })
         : Promise.resolve();
-    ctx.waitUntil(ismm.then(() => S.processDueEvents(env)).then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
+    // reminders once every REMINDER_EVERY_MIN minutes (owner 2026-12-08: once an hour), at :05; pushes for any new alert every minute
+    const remEvery = Math.max(1, Number(env.REMINDER_EVERY_MIN ?? 60));
+    const remMinute = Math.floor(_c.scheduledTime / 60000) % remEvery === 5 % remEvery;
+    ctx.waitUntil(ismm.then(() => (remMinute ? S.processDueEvents(env) : 0))
+      .then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
   },
 } satisfies ExportedHandler<Env>;

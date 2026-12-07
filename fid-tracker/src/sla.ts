@@ -6,7 +6,8 @@ export const REMINDER_OFFSETS: Record<string, number[]> = {
   NORMAL: [1440, 720, 360, 120, 60],
   EOT: [1440, 360, 120, 60],
 };
-export const OVERDUE_REPEAT_MINUTES: Record<string, number> = { URGENT: 30, NORMAL: 120, EOT: 60 };
+// Reminders are sent once an hour (owner 2026-12-08), so overdue repeats are at least hourly.
+export const OVERDUE_REPEAT_MINUTES: Record<string, number> = { URGENT: 60, NORMAL: 120, EOT: 60 };
 
 export const deadlineFor = (createdAt: string, priority: "URGENT" | "NORMAL") => addHours(createdAt, SLA_HOURS[priority]);
 

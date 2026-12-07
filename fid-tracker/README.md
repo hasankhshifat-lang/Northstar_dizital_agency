@@ -26,7 +26,9 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
 - **Deadlines** from the ISMM created date, Singapore time: `Priority 1/2 ... Urgent` -> 4 h, `Priority 3/4 ... Normal`
   -> 48 h. Unknown priority -> treated as urgent and flagged. Timers never pause.
 - **Reminders** (stored, so nothing is lost): urgent 2 h/1 h/30/15 min, normal 24/12/6/2/1 h, EOT 24/6/2/1 h, then
-  overdue repeats (30 min/2 h/1 h) until ISMM shows Work Completed. After downtime only the newest alert per fault is sent.
+  overdue repeats (urgent 1 h / normal 2 h / EOT 1 h) until ISMM shows Work Completed. Reminders are sent once an hour
+  (at :05, REMINDER_EVERY_MIN); only the newest due reminder per fault is sent. ISMM status is checked every 2 hours
+  (ISMM_SYNC_EVERY_MIN), old tracked FIDs included.
 - **ISMM status**: Acknowledged -> Responded on Site -> RA Conducted -> Work Started -> Work Completed (closes the
   fault and stops reminders). Spelling variants are understood.
 - **Technician report form**: `FID Number / Location / Completion Date / Trade / Description / Action Taken / Remark`
