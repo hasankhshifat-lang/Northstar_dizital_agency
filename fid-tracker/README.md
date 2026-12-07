@@ -62,9 +62,6 @@ npm run deploy
 npx wrangler secret put APP_PASSWORD               # change the shared password
 ```
 
-## Address (2026-12-08)
-Live at **https://tcp-fid-tracker.khshifat5.workers.dev** (worker `tcp-fid-tracker`). The old worker `fid-tracker`
-runs the same code with `MODE=redirect`: it redirects to the new address, still answers `/api/notifications` and
-`/sw.js` for phones that installed the app there, and reads ISMM only until the new worker has the ISMM secrets
-(`settings.ismm_sync_owner = main`). Redeploy the old one with:
-`npx wrangler deploy --name fid-tracker --var MODE:redirect --var REDIRECT_TO:https://tcp-fid-tracker.khshifat5.workers.dev`
+## Address
+Live at **https://tcp-fid-tracker.khshifat5.workers.dev** (worker `tcp-fid-tracker`). The old `fid-tracker` worker
+and its link were deleted on 2026-12-08 (owner request). The `MODE=redirect` code path is unused now.
