@@ -1,4 +1,4 @@
-name = "fid-tracker"
+name = "tcp-fid-tracker"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
@@ -33,7 +33,7 @@ crons = ["* * * * *"]   # reminder check every minute
 TZ_OFFSET_MINUTES = "480"            # Singapore UTC+8 (no daylight saving)
 ISMM_BASE_URL = "https://ismm-midland.sg/app/fault/"
 MAX_UPLOAD_MB = "100"
-PUBLIC_URL = "https://fid-tracker.khshifat5.workers.dev"
+PUBLIC_URL = "https://tcp-fid-tracker.khshifat5.workers.dev"
 ISMM_APP_URL = "https://ismm-midland.sg/app"
 ISMM_SYNC = "on"
 LOGIN_REQUIRED = "off"   # owner 2026-12-08: open by direct link; set "on" to bring the login back

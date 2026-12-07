@@ -1,6 +1,6 @@
 # TCP FID Tracker (Cloudflare)
 
-Live: **https://fid-tracker.khshifat5.workers.dev** (login page: your name + the shared password; the name is shown
+Live: **https://tcp-fid-tracker.khshifat5.workers.dev** (login page: your name + the shared password; the name is shown
 in the timeline as who made the change; stays logged in 30 days).
 
 Tracks every ISMM fault (FID) from creation to closure: 4 h / 48 h deadlines with reminders, technician report forms
@@ -61,3 +61,10 @@ npm run db:migrate          # new migrations to the live D1
 npm run deploy
 npx wrangler secret put APP_PASSWORD               # change the shared password
 ```
+
+## Address (2026-12-08)
+Live at **https://tcp-fid-tracker.khshifat5.workers.dev** (worker `tcp-fid-tracker`). The old worker `fid-tracker`
+runs the same code with `MODE=redirect`: it redirects to the new address, still answers `/api/notifications` and
+`/sw.js` for phones that installed the app there, and reads ISMM only until the new worker has the ISMM secrets
+(`settings.ismm_sync_owner = main`). Redeploy the old one with:
+`npx wrangler deploy --name fid-tracker --var MODE:redirect --var REDIRECT_TO:https://tcp-fid-tracker.khshifat5.workers.dev`

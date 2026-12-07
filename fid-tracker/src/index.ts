@@ -243,6 +243,16 @@ export default {
     setOffset(Number(env.TZ_OFFSET_MINUTES ?? 480));
     const url = new URL(req.url), p = url.pathname;
     if (p === "/api/health") return json({ ok: true, time: nowIso() });
+    if (env.MODE === "redirect" && env.REDIRECT_TO) {
+      // Old address. Phones that installed the app here keep getting full alerts (their service worker reads
+      // /api/notifications from this origin) until they move; everything else goes to the new address.
+      if (p === "/sw.js") return new Response(SW as string, { headers: { "content-type": "text/javascript", "cache-control": "no-cache" } });
+      if (p === "/api/notifications" && req.method === "GET") {
+        const limit = Math.min(Number(url.searchParams.get("limit")) || 50, 200);
+        return json(await all(env.DB, "SELECT * FROM notifications ORDER BY id DESC LIMIT ?", limit));
+      }
+      return new Response(null, { status: 301, headers: { location: env.REDIRECT_TO.replace(/\/$/, "") + p + url.search } });
+    }
     const file = PUBLIC_FILES[p];
     if (file) return new Response(file[0] as BodyInit, { headers: { "content-type": file[1], "cache-control": p === "/sw.js" ? "no-cache" : "public, max-age=86400" } });
     if (loginOff(env) && (p === "/login" || p === "/logout"))
@@ -274,6 +284,15 @@ export default {
   async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
     setOffset(Number(env.TZ_OFFSET_MINUTES ?? 480));
     const minute = new Date(_c.scheduledTime).getUTCMinutes();
+    const owner = (await env.DB.prepare("SELECT value FROM settings WHERE key='ismm_sync_owner'").first<{ value: string }>())?.value;
+    if (env.MODE === "redirect") {
+      // Old address: only reads ISMM, and only until the new address has the ISMM secrets (then it takes over).
+      if (owner !== "main" && env.ISMM_SYNC !== "off" && env.ISMM_EMAIL && minute % 5 === 2)
+        ctx.waitUntil(syncIsmm(env).then((r) => console.log(`ISMM sync (old address): ${r.ok ? "ok" : r.error}`)));
+      return;
+    }
+    if (env.ISMM_EMAIL && owner !== "main")
+      await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('ismm_sync_owner', 'main') ON CONFLICT(key) DO UPDATE SET value='main'").run();
     const ismm = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL && minute % 5 === 2
       ? syncIsmm(env).then((r) => console.log(`ISMM sync: ${r.ok ? "ok" : r.error} seen=${r.seen} new=${r.created.length} status=${r.status_changes.length}`))
       : Promise.resolve();
