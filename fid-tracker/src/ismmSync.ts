@@ -66,11 +66,12 @@ export async function syncIsmm(env: S.Env) {
           out.status_changes.push(`${f.site_fault_number || fn}: ${st}`);
         }
       }
-      // every open fault in the ISMM index that is not tracked yet, whatever its age (owner, 2026-12-08)
+      // every open fault in the ISMM index that is not tracked yet, from site FID TRACK_FROM_SITE_FID on (owner: "Track from FID 8900")
       const missing = await env.DB.prepare(`SELECT i.ismm_id, i.fault_number, i.status_code, i.work_completed_at FROM ismm_faults i
           LEFT JOIN faults f ON f.fault_number = i.fault_number
           WHERE f.id IS NULL AND COALESCE(i.status_code,'') NOT IN ('work_completed','cancelled','canceled','closed','cancel_fault_approved')
-          ORDER BY i.created_at LIMIT 50`).all<any>();
+            AND CAST(substr(i.site_fault_number, instr(upper(i.site_fault_number), 'FID') + 3) AS INTEGER) >= ?
+          ORDER BY i.created_at LIMIT 50`).bind(Number(env.TRACK_FROM_SITE_FID ?? 0)).all<any>();
       for (const x of missing.results ?? []) {
         if (fetched >= NEW_PER_RUN) { out.skipped_new++; continue; }
         fetched++;
