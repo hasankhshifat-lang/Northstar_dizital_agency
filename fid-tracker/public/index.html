@@ -47,6 +47,10 @@
   .URGENT { background:#fde7ee; color:var(--red); } .NORMAL { background:#eef0f6; color:var(--blue); }
   .EOT { background:#f1ecfb; color:var(--purple); } .READY { background:#fff6d6; color:#8a6100; }
   .hcon { margin-top:3px; } .hcon .hnote { display:inline; }
+  .fgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin:6px 0; }
+  .fgrid > * { min-width:0; } .fgrid label, label.fl { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
+  label.fl { margin:6px 0; } .fgrid input, .fgrid select, label.fl input, label.fl textarea { width:100%; box-sizing:border-box; }
+  .eot { border:1px solid var(--line, #e4e7ec); border-radius:8px; padding:8px; margin:6px 0; font-size:13px; }
   .CON { background:#e8f3fb; color:#0b5c8a; font-weight:600; } .hnote { font-size:12px; overflow-wrap:break-word; }
   .left { font-variant-numeric:tabular-nums; font-weight:600; }
   textarea { width:100%; min-height:110px; font:13px ui-monospace,monospace; padding:8px; border:1px solid var(--line); border-radius:8px; }
@@ -414,7 +418,7 @@ async function resolve(id) { await api(`/api/review/${id}/resolve`, {method: "PO
 
 async function openFault(id) {
   const f = await api(`/api/faults/${id}`);
-  const eot = f.eots.filter(e => e.status === "REQUESTED").pop();
+  const lastApproved = f.eots.filter(e => e.status === "APPROVED").pop();
   $("#dlgBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(f.site_fault_number || f.fault_number)}</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
     <p class="muted">${esc(f.fault_number)} · <a href="${esc(f.ismm_url)}" target="_blank" rel="noopener">Open in ISMM</a></p>
@@ -432,15 +436,16 @@ async function openFault(id) {
       <dt>Contractor</dt><dd>${esc(f.contractor || "-")}${f.handover_note ? `<br><span class="muted">Handover${f.handover_at ? " " + fmtTime(f.handover_at) : ""}:</span> ${esc(f.handover_note)}` : ""}</dd>
       <dt>ISMM progress</dt><dd>${ISMM_STATUSES.map(s => { const i = ISMM_STATUSES.indexOf(f.ismm_status); const j = ISMM_STATUSES.indexOf(s); return `<span class="pill ${j <= i ? "MET" : "NORMAL"}" style="opacity:${j <= i ? 1 : .5}">${s}</span>`; }).join(" › ")}</dd>
     </dl>
-    <div class="row-actions">
-      <select id="ws"><option value="">Work status…</option>${["IN_PROGRESS","PENDING_MATERIAL","PENDING_ACCESS","EOT_NEEDED","COMPLETED"].map(s => `<option>${s}</option>`).join("")}</select>
-      <select id="ismmSt"><option value="">ISMM status…</option>${ISMM_STATUSES.map(s => `<option ${s === f.ismm_status ? "selected" : ""}>${s}</option>`).join("")}</select>
-      <select id="team"><option value="">Team…</option><option>A</option><option>B</option><option>C</option></select>
-      <input id="con" list="conList" placeholder="Contractor" value="${esc(f.contractor || "")}" style="width:120px">
+    <h3 style="font-size:14px">Update this fault</h3>
+    <div class="fgrid">
+      <label>Contractor<input id="con" list="conList" placeholder="Pick or type" value="${esc(f.contractor || "")}"></label>
       <datalist id="conList">${CONTRACTORS.map(c => `<option>${c}</option>`).join("")}</datalist>
+      <label>Team<select id="team"><option value="">-</option>${["A","B","C"].map(t => `<option ${t === f.assigned_team ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label>Work status<select id="ws">${WORK_STATUSES.map(s => `<option value="${s}" ${s === f.work_status ? "selected" : ""}>${pretty(s)}</option>`).join("")}</select></label>
+      <label>ISMM status<select id="ismmSt"><option value="">-</option>${ISMM_STATUSES.map(s => `<option ${s === f.ismm_status ? "selected" : ""}>${s}</option>`).join("")}</select></label>
     </div>
-    <input id="hnote" placeholder="Handover note (pending materials, waiting PO, EOT asked…)" value="${esc(f.handover_note || "")}" style="width:100%">
-    <input id="note" placeholder="Note / update text" style="width:100%">
+    <label class="fl">Handover note<input id="hnote" placeholder="Pending materials, waiting PO, EOT asked…" value="${esc(f.handover_note || "")}"></label>
+    <label class="fl">Details<textarea id="note" style="min-height:52px" placeholder="What was done, why the status changed, who you spoke to…"></textarea></label>
     <div class="row-actions"><button onclick="saveFault(${f.id})">Save</button>
       ${f.closure_status === "UNTRACKED" ? `<span class="pill NOTRK">Not tracked</span> <button class="ghost" onclick="setTracked(${f.id}, true)">Track again</button>`
         : f.closure_status !== "CLOSED" ? `<button class="ghost" onclick="setTracked(${f.id}, false)">Stop tracking</button>` : ""}</div>
@@ -455,14 +460,30 @@ async function openFault(id) {
         : `<a href="/api/media/${m.id}">${esc(m.filename)}</a>`).join("") || '<p class="muted">No photos yet.</p>'}</div>
     <div class="row-actions"><input type="file" id="faultFiles" multiple accept="image/*,video/*"><button class="ghost" onclick="uploadToFault(${f.id})">Add photos/videos</button></div>
     <h3 style="font-size:14px">EOT</h3>
-    ${eot ? `<div class="row-actions">Requested until ${fmtTime(eot.requested_until)} ·
-       <input id="appr" type="datetime-local"> <button onclick="decide(${eot.id}, true)">SMM approved</button>
-       <button class="ghost" onclick="decide(${eot.id}, false)">SMM rejected</button></div>`
-     : `<div class="row-actions"><input id="eotUntil" type="datetime-local"> <input id="eotReason" placeholder="Reason"> <button onclick="reqEot(${f.id})">Record EOT request</button></div>`}
+    <p class="muted">Deadline now ${fmtTime(f.active_deadline)} · original ${fmtTime(f.original_deadline)} · EOT ${esc(pretty(f.eot_status))}</p>
+    <div class="eots">${f.eots.slice().reverse().map(e => `<div class="eot">
+      <div><span class="pill ${e.status === "APPROVED" ? "EOT" : e.status === "REJECTED" ? "OVERDUE" : e.status === "CANCELLED" ? "NOTRK" : "DUE_SOON"}">${esc(e.status)}</span>
+        ${e.approved_until ? `until <b>${fmtTime(e.approved_until)}</b>` : e.requested_until ? `asked until ${fmtTime(e.requested_until)}` : ""}</div>
+      <div class="muted">Recorded ${fmtTime(e.requested_at)}${e.decided_at ? ` · decided ${fmtTime(e.decided_at)}${e.decided_by ? " by " + esc(e.decided_by) : ""}` : ""}</div>
+      ${e.reason ? `<div>Reason: ${esc(e.reason)}</div>` : ""}${e.details ? `<div>Details: ${esc(e.details)}</div>` : ""}
+      ${e.status === "REQUESTED" ? `<div class="row-actions"><input id="eotD${e.id}" type="datetime-local" title="Date SMM approved"><input id="eotT${e.id}" placeholder="Details (SMM ref, approved by)">
+          <button onclick="eotAct(${e.id}, 'approve')">SMM approved</button><button class="ghost" onclick="eotAct(${e.id}, 'reject')">SMM rejected</button>
+          <button class="ghost" onclick="eotAct(${e.id}, 'cancel')">Cancel</button></div>` : ""}
+      ${e.status === "APPROVED" && lastApproved && e.id === lastApproved.id ? `<div class="row-actions"><input id="eotD${e.id}" type="datetime-local" title="New EOT date"><input id="eotT${e.id}" placeholder="Details (why changed)">
+          <button onclick="eotAct(${e.id}, 'change')">Change date</button><button class="ghost" onclick="eotAct(${e.id}, 'cancel')">Cancel EOT</button></div>` : ""}
+    </div>`).join("") || '<p class="muted">No EOT yet.</p>'}</div>
+    <div class="fgrid">
+      <label>Asked until<input id="eotUntil" type="datetime-local"></label>
+      <label>Approved until (if SMM already approved)<input id="eotAppr" type="datetime-local"></label>
+    </div>
+    <label class="fl">Reason<input id="eotReason" placeholder="Waiting materials, quotation / PO…"></label>
+    <label class="fl">Details<input id="eotDet" placeholder="SMM reference, who approved, email/WhatsApp date…"></label>
+    <div class="row-actions"><button onclick="newEot(${f.id})">Save EOT</button></div>
     <h3 style="font-size:14px">Timeline</h3>
     <div class="tl">${f.timeline.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.source)}${e.actor ? " · " + esc(e.actor) : ""}</span><br>${esc(e.text)}</div>`).join("")}</div>`;
   dlg.showModal();
 }
+const WORK_STATUSES = ["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED", "COMPLETED"];
 const CONTRACTORS = ["DS", "CBM", "TC", "Horticulture", "Multron", "X-Terminate", "Nationwell", "Agappe", "ATS"];
 async function saveFault(id) {
   const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null,
@@ -473,12 +494,17 @@ async function setTracked(id, on) {
   if (!on && !confirm("Stop tracking this fault? No more reminders or alerts for it. You can track it again from search.")) return;
   await api(`/api/faults/${id}`, {method: "PATCH", body: JSON.stringify({track: on})}); openFault(id); load();
 }
-async function reqEot(id) {
-  await api(`/api/faults/${id}/eot`, {method: "POST", body: JSON.stringify({requested_until: $("#eotUntil").value || null, reason: $("#eotReason").value || null})}); openFault(id); load();
+async function newEot(id) {
+  const body = {requested_until: $("#eotUntil").value || null, approved_until: $("#eotAppr").value || null, reason: $("#eotReason").value || null, details: $("#eotDet").value || null};
+  if (!body.requested_until && !body.approved_until) return alert("Enter the date asked for, or the date SMM approved.");
+  try { await api(`/api/faults/${id}/eot`, {method: "POST", body: JSON.stringify(body)}); openFault(id); load(); } catch (e) { alert(e.message); }
 }
-async function decide(eotId, approved) {
-  try { const f = await api(`/api/eot/${eotId}/decision`, {method: "POST", body: JSON.stringify({approved, approved_until: approved ? ($("#appr").value || null) : null})}); openFault(f.id); load(); }
-  catch (e) { alert(e.message); }
+async function eotAct(eotId, act) {
+  const date = $(`#eotD${eotId}`)?.value || null, details = $(`#eotT${eotId}`)?.value || null;
+  if (act === "cancel" && !confirm("Cancel this EOT? The deadline goes back to the previous EOT or the original deadline.")) return;
+  const [url, body] = act === "approve" ? ["decision", {approved: true, approved_until: date, details}] : act === "reject" ? ["decision", {approved: false, details}]
+    : act === "change" ? ["change", {approved_until: date, details}] : ["cancel", {details}];
+  try { const f = await api(`/api/eot/${eotId}/${url}`, {method: "POST", body: JSON.stringify(body)}); openFault(f.id); load(); } catch (e) { alert(e.message); }
 }
 async function setDuty(team) {
   if (!team || !CUR_SHIFT) return;

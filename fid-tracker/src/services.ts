@@ -118,13 +118,14 @@ export async function ingestIsmmText(env: Env, text: string, source = "ISMM", no
 }
 
 export async function setIsmmStatus(env: Env, f: Fault, input: string, actor: string | null, now = nowIso(), closedAt?: string | null,
-  opts: { quiet?: boolean } = {}) {
+  opts: { quiet?: boolean; details?: string | null } = {}) {
   const db = env.DB;
   const status = P.normaliseIsmmStatus(input);
   if ((f.ismm_status ?? "") === status) return;
   const changes: Record<string, unknown> = { ismm_status: status, updated_at: now };
   if ((status === "Responded on Site" || status === "RA Conducted" || status === "Work Started") && f.work_status === "NEW") changes.work_status = "IN_PROGRESS";
-  await event(db, f.id, "ISMM", "ISMM_STATUS", `ISMM status: ${f.ismm_status || "-"} -> ${status}`, actor);
+  await event(db, f.id, opts.details !== undefined ? "USER" : "ISMM", "ISMM_STATUS",
+    `ISMM status: ${f.ismm_status || "-"} -> ${status}${opts.details ? `. Details: ${opts.details}` : ""}`, actor);
   if (P.ISMM_CLOSED.has(status) && f.closure_status !== UNTRACKED) {
     const at = closedAt && closedAt < now ? closedAt : now;
     Object.assign(changes, { closure_status: "CLOSED", closed_at: at, work_status: OPEN_WORK.has(f.work_status) ? "COMPLETED" : f.work_status });
@@ -259,33 +260,78 @@ export async function relinkPending(env: Env) {
 }
 
 // ---------- EOT ----------
-export async function requestEot(env: Env, f: Fault, until: string | null, reason: string | null, actor: string | null) {
-  const id = await insert(env.DB, "eot_requests", { fault_id: f.id, requested_at: nowIso(), requested_until: until, reason });
-  await update(env.DB, "faults", f.id, { eot_status: "REQUESTED", updated_at: nowIso() });
-  await event(env.DB, f.id, "USER", "EOT_REQUESTED", until ? `EOT requested from SMM until ${fmtLocal(until)}` : "EOT requested", actor, { reason });
+const withDetails = (text: string, details?: string | null) => (details ? `${text}. Details: ${details}` : text);
+
+/** Make `until` the fault's deadline (reminders rescheduled when the fault is tracked). */
+async function setDeadline(db: D1Database, f: Fault, until: string, eotStatus: string, now: string) {
+  await update(db, "faults", f.id, { eot_status: eotStatus, active_deadline: until, updated_at: now });
+  await cancelPending(db, f.id);
+  if (isLive(f)) await schedule(db, { ...f, active_deadline: until }, until, eotStatus === "APPROVED" ? "EOT" : "SLA", now);
+}
+
+/** Record an EOT request; with approvedUntil it is recorded as already approved by SMM. */
+export async function requestEot(env: Env, f: Fault, until: string | null, reason: string | null, actor: string | null,
+  approvedUntil: string | null = null, details: string | null = null) {
+  const now = nowIso();
+  const id = await insert(env.DB, "eot_requests", { fault_id: f.id, requested_at: now, requested_until: until ?? approvedUntil, reason, details });
+  if (approvedUntil) { await decideEot(env, id, true, approvedUntil, actor, now, details); return id; }
+  await update(env.DB, "faults", f.id, { eot_status: "REQUESTED", updated_at: now });
+  await event(env.DB, f.id, "USER", "EOT_REQUESTED", withDetails(until ? `EOT requested from SMM until ${fmtLocal(until)}` : "EOT requested", reason), actor, { reason });
   return id; // the original deadline stays active until SMM approves
 }
 
-export async function decideEot(env: Env, eotId: number, approved: boolean, approvedUntil: string | null, actor: string | null, now = nowIso()) {
+export async function decideEot(env: Env, eotId: number, approved: boolean, approvedUntil: string | null, actor: string | null, now = nowIso(),
+  details: string | null = null) {
   const db = env.DB;
   const eot = await one(db, "SELECT * FROM eot_requests WHERE id=?", eotId);
   if (!eot) throw new Error("EOT not found");
   const f = (await getFault(db, eot.fault_id))!;
+  const det = details ?? eot.details ?? null;
   if (approved) {
     const until = approvedUntil ?? eot.requested_until;
     if (!until) throw new Error("Enter the new deadline approved by SMM.");
-    await update(db, "eot_requests", eotId, { status: "APPROVED", decided_at: now, decided_by: actor, approved_until: until });
-    await update(db, "faults", f.id, { eot_status: "APPROVED", active_deadline: until, updated_at: now });
-    await cancelPending(db, f.id);
-    await schedule(db, f, until, "EOT", now);
-    await event(db, f.id, "USER", "EOT_APPROVED", `EOT approved by SMM. Deadline ${fmtLocal(f.active_deadline)} -> ${fmtLocal(until)}`, actor);
-    await notify(db, `${label(f)}: EOT approved, new deadline ${fmtLocal(until)}.`, "INFO", f.id);
+    await update(db, "eot_requests", eotId, { status: "APPROVED", decided_at: now, decided_by: actor, approved_until: until, details: det });
+    await setDeadline(db, f, until, "APPROVED", now);
+    await event(db, f.id, "USER", "EOT_APPROVED", withDetails(`EOT approved by SMM. Deadline ${fmtLocal(f.active_deadline)} -> ${fmtLocal(until)}`, det), actor);
+    if (isLive(f)) await notify(db, `${label(f)}: EOT approved, new deadline ${fmtLocal(until)}.`, "INFO", f.id);
   } else {
-    await update(db, "eot_requests", eotId, { status: "REJECTED", decided_at: now, decided_by: actor });
-    await update(db, "faults", f.id, { eot_status: "REJECTED", updated_at: now });
-    await event(db, f.id, "USER", "EOT_REJECTED", "EOT rejected by SMM; original deadline stays.", actor);
-    await notify(db, `${label(f)}: EOT REJECTED. Deadline stays ${fmtLocal(f.active_deadline)}.`, "ALERT", f.id);
+    await update(db, "eot_requests", eotId, { status: "REJECTED", decided_at: now, decided_by: actor, details: det });
+    const stillApproved = await one(db, "SELECT id FROM eot_requests WHERE fault_id=? AND id<>? AND status='APPROVED' LIMIT 1", f.id, eotId);
+    await update(db, "faults", f.id, { eot_status: stillApproved ? "APPROVED" : "REJECTED", updated_at: now });
+    await event(db, f.id, "USER", "EOT_REJECTED", withDetails(`EOT rejected by SMM; deadline stays ${fmtLocal(f.active_deadline)}`, det), actor);
+    if (isLive(f)) await notify(db, `${label(f)}: EOT REJECTED. Deadline stays ${fmtLocal(f.active_deadline)}.`, "ALERT", f.id);
   }
+  return f.id;
+}
+
+/** Change the date of an approved EOT (e.g. SMM extended it again, or it was entered wrong). */
+export async function changeEot(env: Env, eotId: number, until: string | null, details: string | null, actor: string | null) {
+  const db = env.DB, now = nowIso();
+  const eot = await one(db, "SELECT * FROM eot_requests WHERE id=?", eotId);
+  if (!eot) throw new Error("EOT not found");
+  if (eot.status !== "APPROVED") throw new Error("Only an approved EOT can have its date changed.");
+  if (!until) throw new Error("Enter the new EOT date.");
+  const f = (await getFault(db, eot.fault_id))!;
+  await update(db, "eot_requests", eotId, { approved_until: until, details: details ?? eot.details, decided_at: now, decided_by: actor });
+  await setDeadline(db, f, until, "APPROVED", now);
+  await event(db, f.id, "USER", "EOT_CHANGED", withDetails(`EOT date changed ${fmtLocal(eot.approved_until)} -> ${fmtLocal(until)}`, details), actor);
+  if (isLive(f)) await notify(db, `${label(f)}: EOT changed, new deadline ${fmtLocal(until)}.`, "INFO", f.id);
+  return f.id;
+}
+
+/** Cancel an EOT entered by mistake: the deadline goes back to the previous approved EOT, or the original SLA deadline. */
+export async function cancelEot(env: Env, eotId: number, details: string | null, actor: string | null) {
+  const db = env.DB, now = nowIso();
+  const eot = await one(db, "SELECT * FROM eot_requests WHERE id=?", eotId);
+  if (!eot) throw new Error("EOT not found");
+  if (eot.status === "CANCELLED") return eot.fault_id;
+  const f = (await getFault(db, eot.fault_id))!;
+  await update(db, "eot_requests", eotId, { status: "CANCELLED", decided_at: now, decided_by: actor, details: details ?? eot.details });
+  const prev = await one(db, "SELECT * FROM eot_requests WHERE fault_id=? AND id<>? AND status='APPROVED' ORDER BY id DESC LIMIT 1", f.id, eotId);
+  const pending = await one(db, "SELECT id FROM eot_requests WHERE fault_id=? AND id<>? AND status='REQUESTED' LIMIT 1", f.id, eotId);
+  const until = prev?.approved_until ?? f.original_deadline;
+  await setDeadline(db, f, until, prev ? "APPROVED" : pending ? "REQUESTED" : "NONE", now);
+  await event(db, f.id, "USER", "EOT_CANCELLED", withDetails(`EOT cancelled. Deadline ${fmtLocal(f.active_deadline)} -> ${fmtLocal(until)}`, details), actor);
   return f.id;
 }
 

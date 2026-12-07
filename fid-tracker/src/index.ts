@@ -186,9 +186,12 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
         await run(db, "UPDATE faults SET handover_note=?, handover_at=? WHERE id=?", clean(b.handover_note, 500), nowIso(), f.id);
         await S.event(db, f.id, "USER", "HANDOVER_NOTE", `Handover note: ${clean(b.handover_note, 500) || "(cleared)"}`, user);
       }
-      if (b.work_status) await S.applyUpdate(env, f, b.note || `Work status set to ${b.work_status}`, b.work_status, "USER", user);
-      else if (b.note) await S.applyUpdate(env, f, b.note, null, "USER", user);
-      if (b.ismm_status) await S.setIsmmStatus(env, (await S.getFault(db, f.id))!, b.ismm_status, user);
+      const details = clean(b.note, 1000);
+      if (b.work_status && b.work_status !== f.work_status)
+        await S.applyUpdate(env, f, `Work status: ${f.work_status} -> ${b.work_status}${details ? `. Details: ${details}` : ""}`, b.work_status, "USER", user);
+      else if (details && !(b.ismm_status && b.ismm_status !== f.ismm_status)) await S.applyUpdate(env, f, details, null, "USER", user);
+      if (b.ismm_status && b.ismm_status !== f.ismm_status)
+        await S.setIsmmStatus(env, (await S.getFault(db, f.id))!, b.ismm_status, user, undefined, undefined, { details });
       return json(await faultDetail(env, (await S.getFault(db, f.id))!));
     }
   }
@@ -204,12 +207,23 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const f = await S.getFault(db, +r[1]);
     if (!f) return err("fault not found", 404);
     const b = await req.json<any>();
-    return json({ id: await S.requestEot(env, f, parseInputDate(b.requested_until), b.reason ?? null, user) });
+    try {
+      await S.requestEot(env, f, parseInputDate(b.requested_until), b.reason || null, user, parseInputDate(b.approved_until), b.details || null);
+      return json(await faultDetail(env, (await S.getFault(db, f.id))!));
+    } catch (e) { return err((e as Error).message, 422); }
+  }
+  if ((r = p.match(/^\/api\/eot\/(\d+)\/(change|cancel)$/)) && m === "POST") {
+    const b = await req.json<any>();
+    try {
+      const fid = r[2] === "change" ? await S.changeEot(env, +r[1], parseInputDate(b.approved_until), b.details || null, user)
+        : await S.cancelEot(env, +r[1], b.details || null, user);
+      return json(await faultDetail(env, (await S.getFault(db, fid))!));
+    } catch (e) { return err((e as Error).message, 422); }
   }
   if ((r = p.match(/^\/api\/eot\/(\d+)\/decision$/)) && m === "POST") {
     const b = await req.json<any>();
     try {
-      const fid = await S.decideEot(env, +r[1], !!b.approved, parseInputDate(b.approved_until), user);
+      const fid = await S.decideEot(env, +r[1], !!b.approved, parseInputDate(b.approved_until), user, undefined, b.details || null);
       return json(await faultDetail(env, (await S.getFault(db, fid))!));
     } catch (e) { return err((e as Error).message, 422); }
   }
