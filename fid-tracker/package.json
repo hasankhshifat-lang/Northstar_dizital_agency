@@ -1,0 +1,19 @@
+{
+  "name": "fid-tracker",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler dev --local --test-scheduled",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "smoke": "node test/smoke.mjs",
+    "deploy": "wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply fid-tracker --remote"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1"
+  },
+  "private": true
+}

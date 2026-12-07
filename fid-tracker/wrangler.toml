@@ -1,0 +1,31 @@
+name = "fid-tracker"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+# The dashboard page is bundled into the worker (behind the login check).
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fid-tracker"
+database_id = "82160ed7-3097-47c9-b79b-a753e666702e"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "fid-tracker-media"
+
+[triggers]
+crons = ["* * * * *"]   # reminder check every minute
+
+[vars]
+TZ_OFFSET_MINUTES = "480"            # Singapore UTC+8 (no daylight saving)
+ISMM_BASE_URL = "https://ismm-midland.sg/app/fault/"
+MAX_UPLOAD_MB = "100"
+# Secret (not here): APP_PASSWORD  ->  npx wrangler secret put APP_PASSWORD
