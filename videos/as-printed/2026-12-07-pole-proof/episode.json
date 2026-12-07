@@ -17,6 +17,12 @@
    "id": "cookship",
    "kind": "negative",
    "src": "raw/ph_cookship.jpg",
+   "crop": [
+    150,
+    170,
+    2760,
+    3260
+   ],
    "horizon": 1900,
    "inches": 8,
    "label": "DR. FREDERICK A. COOK AND MRS. COOK ON THE GRAND REPUBLIC · NEW YORK · 1909",
@@ -82,6 +88,12 @@
    "id": "pearyparka",
    "kind": "negative",
    "src": "raw/ph_pearyparka.jpg",
+   "crop": [
+    130,
+    120,
+    2480,
+    3460
+   ],
    "horizon": 2900,
    "inches": 8,
    "label": "R. E. PEARY ON THE DECK OF THE ROOSEVELT · BAIN NEWS SERVICE",
@@ -102,6 +114,12 @@
    "id": "cookrec",
    "kind": "negative",
    "src": "raw/ph_cookrec.jpg",
+   "crop": [
+    260,
+    160,
+    2770,
+    3150
+   ],
    "horizon": 1500,
    "inches": 8,
    "label": "RECEPTION OF DR. FREDERICK A. COOK · NEW YORK · 1909",
@@ -113,6 +131,12 @@
    "id": "pearycrowd",
    "kind": "negative",
    "src": "raw/ph_pearycrowd.jpg",
+   "crop": [
+    60,
+    60,
+    3540,
+    2560
+   ],
    "horizon": 900,
    "inches": 9,
    "label": "PEARY SPEAKS TO A WELCOMING CROWD · SYDNEY, NOVA SCOTIA · 21 SEP 1909",
@@ -160,6 +184,12 @@
    "id": "cookport",
    "kind": "negative",
    "src": "raw/ph_cookport.jpg",
+   "crop": [
+    100,
+    60,
+    2480,
+    3430
+   ],
    "horizon": 2600,
    "inches": 8,
    "label": "DR. F. A. COOK · BAIN NEWS SERVICE · c. 1910–15",
@@ -234,8 +264,8 @@
      "type": "photo",
      "item": "cookship",
      "focus": [
-      2034,
-      2120
+      2000,
+      2250
      ],
      "nf": 0.45,
      "drift": [
@@ -350,43 +380,6 @@
       ]
      ],
      "say": "By that evening, it was the biggest headline in America. In Iowa: North Pole reached by Doctor Frederick Cook."
-    },
-    {
-     "type": "read",
-     "item": "etr1",
-     "boxes": [
-      [
-       537,
-       1224,
-       871,
-       1245
-      ],
-      [
-       521,
-       1248,
-       873,
-       1269
-      ],
-      [
-       519,
-       1271,
-       872,
-       1292
-      ],
-      [
-       521,
-       1295,
-       872,
-       1316
-      ],
-      [
-       520,
-       1319,
-       872,
-       1339
-      ]
-     ],
-     "say": "In Washington, officials of the National Geographic Society were greatly elated at the news of the reported success."
     },
     {
      "type": "read",
@@ -548,32 +541,7 @@
        "sub": "U.S. Navy · aboard the Roosevelt"
       }
      ],
-     "say": "Commander Robert Peary of the United States Navy had spent more than twenty years trying to reach the Pole. On September sixth, he wired that he had done it, on April sixth, nineteen oh nine. Almost a year after Cook's date."
-    },
-    {
-     "type": "photo",
-     "item": "pearybart",
-     "focus": [
-      1400,
-      1200
-     ],
-     "nf": 0.5,
-     "drift": [
-      0.03,
-      0
-     ],
-     "zoom": 0.85,
-     "labels": [
-      {
-       "at": [
-        1400,
-        650
-       ],
-       "text": "Peary and Captain Bartlett",
-       "sub": "Battle Harbor, Labrador · 1909"
-      }
-     ],
-     "say": "Then, from Battle Harbor, in Labrador, Peary said something no explorer had ever said in public about another."
+     "say": "Commander Robert Peary of the United States Navy had spent more than twenty years trying to reach the Pole. On September sixth, he wired that he had done it, on April sixth, nineteen oh nine. That was almost a year after Cook's date."
     },
     {
      "type": "read",
@@ -634,7 +602,7 @@
       "note": "Peary: \"backed by proof\"",
       "source": "Perth Amboy Evening News, 11 Sep 1909"
      },
-     "say": "Doctor Cook has simply handed the public a gold brick. He has not been at the pole on April twenty first, nineteen oh eight, or any other time."
+     "say": "Then, from Battle Harbor, in Labrador, he said this about his rival. Doctor Cook has simply handed the public a gold brick. He has not been at the pole on April twenty first, nineteen oh eight, or any other time."
     },
     {
      "type": "read",
@@ -1253,67 +1221,6 @@
     },
     {
      "type": "read",
-     "item": "york15",
-     "boxes": [
-      [
-       1487,
-       4512,
-       1892,
-       4542
-      ],
-      [
-       1476,
-       4536,
-       1900,
-       4567
-      ],
-      [
-       1476,
-       4562,
-       1899,
-       4592
-      ],
-      [
-       1472,
-       4587,
-       1892,
-       4619
-      ],
-      [
-       1475,
-       4612,
-       1897,
-       4645
-      ],
-      [
-       1471,
-       4638,
-       1897,
-       4670
-      ],
-      [
-       1475,
-       4663,
-       1900,
-       4695
-      ],
-      [
-       1469,
-       4689,
-       1900,
-       4718
-      ],
-      [
-       1474,
-       4716,
-       1702,
-       4744
-      ]
-     ],
-     "say": "The statement added that Cook had told the boys not to tell Peary's men anything about their journey. Remember whose statement this was: Peary's, and his own crew's."
-    },
-    {
-     "type": "read",
      "item": "cai16",
      "boxes": [
       [
@@ -1377,7 +1284,7 @@
        2149
       ]
      ],
-     "say": "Cook's answer came on October fifteenth. The Eskimos were made to say what they did not say. I'll bring them here."
+     "say": "Remember, that was Peary's side, signed by Peary and his own crew. Cook's answer came on October fifteenth. The Eskimos were made to say what they did not say. I'll bring them here."
     },
     {
      "type": "chapter",
@@ -1948,7 +1855,7 @@
        1544
       ]
      ],
-     "say": "The originals, the secretary told the committee, had been sent to Europe by another route, as a precaution, and would be delivered in a few days."
+     "say": "The originals, the secretary told the committee, had been sent to Europe another way, as a precaution, and would be delivered in a few days."
     },
     {
      "type": "read",
@@ -2235,68 +2142,7 @@
        1482
       ]
      ],
-     "say": "Denmark had expected a verdict of not proven. It did not expect its recent hero to be branded as an impostor. And a member of the committee, Commodore Gustav Holm, went further."
-    },
-    {
-     "type": "read",
-     "item": "ken22d",
-     "boxes": [
-      [
-       1491,
-       2655,
-       1829,
-       2672
-      ],
-      [
-       1490,
-       2672,
-       1829,
-       2690
-      ],
-      [
-       1491,
-       2691,
-       1820,
-       2709
-      ],
-      [
-       1492,
-       2708,
-       1828,
-       2729
-      ],
-      [
-       1491,
-       2727,
-       1828,
-       2745
-      ],
-      [
-       1491,
-       2745,
-       1827,
-       2762
-      ],
-      [
-       1491,
-       2762,
-       1827,
-       2780
-      ],
-      [
-       1491,
-       2781,
-       1828,
-       2798
-      ],
-      [
-       1508,
-       2637,
-       1827,
-       2655
-      ]
-     ],
-     "say": "Cook's sun sight so near the pole, he said, proved immediately that he was a bad observer. Now his papers convict him of being a swindler. We examined Cook's observations first, and agreed unanimously that they were worthless."
+     "say": "Denmark had expected a verdict of not proven. It did not expect its recent hero to be branded as an impostor."
     },
     {
      "type": "read",
@@ -2453,8 +2299,8 @@
      "type": "photo",
      "item": "cookship",
      "focus": [
-      2034,
-      2120
+      2000,
+      2250
      ],
      "nf": 0.5,
      "zoom": 1.15,
@@ -2631,7 +2477,7 @@
       ]
      ],
      "lead": 0.4,
-     "say": "Not any original astronomical observations whatsoever."
+     "say": "And the verdict? Not any original astronomical observations whatsoever."
     },
     {
      "type": "compare",

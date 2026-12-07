@@ -1,11 +1,62 @@
 {
- "width": 1080, "height": 1920, "style": "archive",
- "background": {"color": "#dfe2e5", "side": "none"},
+ "width": 1080,
+ "height": 1920,
+ "style": "archive",
+ "background": {
+  "color": "#dfe2e5",
+  "side": "none"
+ },
  "layers": [
-  {"type": "image", "src": "cook.jpg", "x": 150, "y": 470, "w": 780, "rotate": 1.4, "grade": "mono", "aspect": 0.805},
-  {"type": "image", "src": "clip_discovered.jpg", "x": 40, "y": 1330, "w": 1000, "rotate": -1.0, "grade": "none", "aspect": 6.79},
-  {"type": "ring", "x": 760, "y": 1368, "rx": 268, "ry": 42, "rotate": -1.0, "width": 10}
+  {
+   "type": "image",
+   "src": "cook.jpg",
+   "x": 160,
+   "y": 530,
+   "w": 760,
+   "rotate": 1.4,
+   "grade": "mono",
+   "aspect": 0.805
+  },
+  {
+   "type": "image",
+   "src": "clip_discovered.jpg",
+   "x": 40,
+   "y": 1360,
+   "w": 1000,
+   "rotate": -1.0,
+   "grade": "none",
+   "aspect": 6.79
+  },
+  {
+   "type": "ring",
+   "x": 760,
+   "y": 1398,
+   "rx": 268,
+   "ry": 42,
+   "rotate": -1.0,
+   "width": 10
+  }
  ],
- "headline": {"lines": ["77 typed", "pages"], "accent": ["pages"], "x": 60, "y": 110, "size": 140, "panel": true},
- "tags": [{"text": "THE NORTH POLE · 1909", "x": 60, "y": 400, "variant": "date", "size": 30}]
+ "headline": {
+  "lines": [
+   "77 typed",
+   "pages"
+  ],
+  "accent": [
+   "pages"
+  ],
+  "x": 60,
+  "y": 90,
+  "size": 140,
+  "panel": true
+ },
+ "tags": [
+  {
+   "text": "THE NORTH POLE \u00b7 1909",
+   "x": 60,
+   "y": 455,
+   "variant": "date",
+   "size": 30
+  }
+ ]
 }

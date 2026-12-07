@@ -1,0 +1,9 @@
+OK   short_000 | We declined, because our sentiment was belief in Cook. → We declined because our sentiment was belief in Cook. 
+DIFF short_001 | New York, nineteen oh nine. The city honored the man who said he reached the North Pole, before he showed any proof. So what was the proof? → New York, 1909, the city honored the man who said he reached the North Pole before he showed any proof. So what was the proof? 
+DIFF short_002 | First, a telegram. Reached North Pole, April twenty first, nineteen oh eight. → First, a telegram reached North Pole, April 21, 1908. 
+DIFF short_003 | His rival Peary called it a gold brick. → His rival, Piri, called it a gold brick. 
+DIFF short_004 | His mountain guide swore they never got within fourteen miles of a summit Cook had claimed before. → His mountain guides swore they never got within 14 miles of a summit Cook had claimed before. 
+OK   short_005 | In December, the proof reached Copenhagen. Seventy seven typewritten pages. → In December, the proof reached Copenhagen 77 typewritten pages. 
+DIFF short_006 | The finding: not any original astronomical observations whatsoever. → in, the finding not any original astronomical observations whatsoever. 
+OK   short_007 | A sun sight in print. Zero observations on paper. Would you have believed in Cook? → A sun sight in print, zero observations on paper. Would you have believed in cook? 
+mismatches: 5 (lang=en, model=small.en)

@@ -14,3 +14,10 @@ Concepts (A3, decided before production): (1) person = Cook garlanded in New Yor
 headline ringed ← chosen; (2) document = "OFFICIALLY SAY COOK DID NOT REACH POLE" over the typed-pages finding; (3) rival =
 Peary in furs beside Cook. Headlines: long "Where's the proof?" (chosen), "Believed before proof", "Cheered, then exposed";
 Short "77 typed pages" (chosen), "Proof: coming soon", "Fooled a king?".
+Scores (universal skill, 100-point): long 85 (subject 23/25: one large real face, garlanded, the hero's welcome; headline
+19/20: a question that adds to the title and never repeats it; story link 17/20: the clipping's "DISCOVERED" ringed against
+"Where's the proof?"; contrast/legibility 14/15; honesty 10/10; mobile check passed (out/thumb_long_check.png)), Short 82
+(bottom 400 px clear; tag moved below the headline panel after the first render overlapped).
+Phone test (A3) against the research thumbnails A8G6wpRMzIw, 2MZpyrAqrK4, Reh84EUrUas, 2_H0L5u4FT0: ours reads at phone size
+(one face, a 3-word question, one ringed headline); the competitors use AI art or busy collages; 2MZpyrAqrK4 (real clippings +
+a real figure) is the closest in style, and ours is cleaner. Kept.

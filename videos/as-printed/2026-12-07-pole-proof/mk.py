@@ -29,22 +29,22 @@ def L(item, *ranges):
 
 items = [
  dict(id="cai16", kind="paper", src="raw/cai16.jpg", label="THE CAIRO BULLETIN · ILLINOIS · SAT 16 OCT 1909 · P. 1", short="The Cairo Bulletin, 16 Oct 1909", catalog="LCCN sn93055779", row="#6: \"every proof within the power of man\""),
- dict(id="cookship", kind="negative", src="raw/ph_cookship.jpg", horizon=1900, inches=8, label="DR. FREDERICK A. COOK AND MRS. COOK ON THE GRAND REPUBLIC · NEW YORK · 1909", short="Dr. Frederick A. Cook and wife on ship, Grand Republic (1909)", catalog="LC-USZ62-111672", credit="Bain News Service"),
+ dict(id="cookship", kind="negative", src="raw/ph_cookship.jpg", crop=[150, 170, 2760, 3260], horizon=1900, inches=8, label="DR. FREDERICK A. COOK AND MRS. COOK ON THE GRAND REPUBLIC · NEW YORK · 1909", short="Dr. Frederick A. Cook and wife on ship, Grand Republic (1909)", catalog="LC-USZ62-111672", credit="Bain News Service"),
  dict(id="bis2", kind="paper", src="raw/bis2.jpg", label="BISBEE DAILY REVIEW · ARIZONA · THU 2 SEP 1909 · P. 1", short="Bisbee Daily Review, 2 Sep 1909", catalog="LCCN sn84024827", row="#1: the telegram"),
  dict(id="etr1", kind="paper", src="raw/etr1.jpg", label="EVENING TIMES-REPUBLICAN · MARSHALLTOWN, IOWA · WED 1 SEP 1909 · P. 1", short="Evening Times-Republican, 1 Sep 1909", catalog="LCCN sn85049554", row="\"North Pole reached\""),
  dict(id="mtg2", kind="paper", src="raw/mtg2.jpg", label="THE MONTGOMERY ADVERTISER · ALABAMA · THU 2 SEP 1909 · P. 1", short="Montgomery Advertiser, 2 Sep 1909", catalog="LCCN sn84020645"),
  dict(id="nyt3", kind="paper", src="raw/nyt3.jpg", label="NEW-YORK TRIBUNE · FRI 3 SEP 1909 · P. 2", short="New-York Tribune, 3 Sep 1909", catalog="LCCN sn83030214"),
  dict(id="pearybart", kind="negative", src="raw/ph_pearybart.jpg", horizon=1500, inches=8, label="PEARY AND BARTLETT · BATTLE HARBOR, LABRADOR · 1909", short="Peary & Bartlett, Battle Harbor (1909)", catalog="LC-USZ62-119801", credit="Bain News Service"),
  dict(id="pa11", kind="paper", src="raw/pa11.jpg", label="PERTH AMBOY EVENING NEWS · NEW JERSEY · SAT 11 SEP 1909 · P. 10", short="Perth Amboy Evening News, 11 Sep 1909", catalog="LCCN sn85035720", row="#2: \"backed by proof\""),
- dict(id="pearyparka", kind="negative", src="raw/ph_pearyparka.jpg", horizon=2900, inches=8, label="R. E. PEARY ON THE DECK OF THE ROOSEVELT · BAIN NEWS SERVICE", short="R.E. Peary, on deck of Roosevelt in fur parka (Bain)", catalog="LC-DIG-ggbain-04201", credit="Bain News Service"),
+ dict(id="pearyparka", kind="negative", src="raw/ph_pearyparka.jpg", crop=[130, 120, 2480, 3460], horizon=2900, inches=8, label="R. E. PEARY ON THE DECK OF THE ROOSEVELT · BAIN NEWS SERVICE", short="R.E. Peary, on deck of Roosevelt in fur parka (Bain)", catalog="LC-DIG-ggbain-04201", credit="Bain News Service"),
  dict(id="etr21", kind="paper", src="raw/etr21.jpg", label="EVENING TIMES-REPUBLICAN · MARSHALLTOWN, IOWA · TUE 21 SEP 1909 · P. 1", short="Evening Times-Republican, 21 Sep 1909", catalog="LCCN sn85049554", row="#3: \"will get first proofs\""),
- dict(id="cookrec", kind="negative", src="raw/ph_cookrec.jpg", horizon=1500, inches=8, label="RECEPTION OF DR. FREDERICK A. COOK · NEW YORK · 1909", short="Reception of Dr. Frederick A. Cook in New York City (1909)", catalog="LC-USZ62-119530", credit="Bain News Service"),
- dict(id="pearycrowd", kind="negative", src="raw/ph_pearycrowd.jpg", horizon=900, inches=9, label="PEARY SPEAKS TO A WELCOMING CROWD · SYDNEY, NOVA SCOTIA · 21 SEP 1909", short="Peary speaks to welcoming crowd, Sydney (21 Sep 1909)", catalog="LC-DIG-ggbain-04263", credit="Bain News Service"),
+ dict(id="cookrec", kind="negative", src="raw/ph_cookrec.jpg", crop=[260, 160, 2770, 3150], horizon=1500, inches=8, label="RECEPTION OF DR. FREDERICK A. COOK · NEW YORK · 1909", short="Reception of Dr. Frederick A. Cook in New York City (1909)", catalog="LC-USZ62-119530", credit="Bain News Service"),
+ dict(id="pearycrowd", kind="negative", src="raw/ph_pearycrowd.jpg", crop=[60, 60, 3540, 2560], horizon=900, inches=9, label="PEARY SPEAKS TO A WELCOMING CROWD · SYDNEY, NOVA SCOTIA · 21 SEP 1909", short="Peary speaks to welcoming crowd, Sydney (21 Sep 1909)", catalog="LC-DIG-ggbain-04263", credit="Bain News Service"),
  dict(id="york15", kind="paper", src="raw/york15.jpg", label="YORKVILLE ENQUIRER · SOUTH CAROLINA · FRI 15 OCT 1909 · P. 1", short="Yorkville Enquirer, 15 Oct 1909", catalog="LCCN sn84026925", row="#4: \"Peary's proof\""),
  dict(id="bir15", kind="paper", src="raw/bir15.jpg", label="THE BIRMINGHAM AGE-HERALD · ALABAMA · FRI 15 OCT 1909 · P. 1", short="Birmingham Age-Herald, 15 Oct 1909", catalog="LCCN sn85038485", row="#5: Barrill's affidavit"),
  dict(id="sat21d", kind="paper", src="raw/sat21d.jpg", label="SAN ANTONIO LIGHT AND GAZETTE · TEXAS · TUE 21 DEC 1909 · P. 1", short="San Antonio Light and Gazette, 21 Dec 1909", catalog="LCCN sn86090238", row="the proof: 77 typed pages"),
  dict(id="ken22d", kind="paper", src="raw/ken22d.jpg", label="DAILY KENNEBEC JOURNAL · AUGUSTA, MAINE · WED 22 DEC 1909 · P. 1", short="Daily Kennebec Journal, 22 Dec 1909", catalog="LCCN sn82014248", row="the verdict: \"no proof\""),
- dict(id="cookport", kind="negative", src="raw/ph_cookport.jpg", horizon=2600, inches=8, label="DR. F. A. COOK · BAIN NEWS SERVICE · c. 1910–15", short="Dr. F.A. Cook (Bain, c. 1910-1915)", catalog="LC-DIG-ggbain-11883", credit="Bain News Service"),
+ dict(id="cookport", kind="negative", src="raw/ph_cookport.jpg", crop=[100, 60, 2480, 3430], horizon=2600, inches=8, label="DR. F. A. COOK · BAIN NEWS SERVICE · c. 1910–15", short="Dr. F.A. Cook (Bain, c. 1910-1915)", catalog="LC-DIG-ggbain-11883", credit="Bain News Service"),
 ]
 B = dict(
  c_ald=L('cai16', (60, 66)), c_city=L('cai16', (41, 45)), c_proud=L('cai16', (69, 78)), c_lie=L('cai16', (81, 90)),
@@ -61,7 +61,7 @@ B = dict(
  k_etah=L('ken22d', (701, 708)), k_find=L('ken22d', (711, 719)), k_conc=L('ken22d', (729, 732)), k_helm=L('ken22d', (589, 597)),
 )
 PR = lambda v, who, src: dict(label="PROOF PROMISED", value=v, note=who, source=src)
-SHIP = dict(cook=[2034, 2120], garl=[2050, 2700])
+SHIP = dict(cook=[2000, 2250], garl=[2050, 2700])
 REC = dict(cook=[1356, 866], garl=[1250, 1400])
 long = [
  # COLD OPEN (variation: a city council's vote, read in close-up; the strangest printed line first)
@@ -82,8 +82,6 @@ long = [
   say="That was all. Nineteen words, and a date more than sixteen months old. Remember that date. Cook had been gone so long that his friends had given him up for lost."),
  dict(type="read", item="etr1", boxes=B['e_head'],
   say="By that evening, it was the biggest headline in America. In Iowa: North Pole reached by Doctor Frederick Cook."),
- dict(type="read", item="etr1", boxes=B['e_ngs'],
-  say="In Washington, officials of the National Geographic Society were greatly elated at the news of the reported success."),
  dict(type="read", item="mtg2", boxes=B['m_head'],
   say="In Alabama, in the largest type on the page. North Pole is discovered, by Doctor Cook, an American."),
  dict(type="read", item="bis2", boxes=B['b_paris'],
@@ -96,12 +94,9 @@ long = [
  # the rival: Peary's claim, and his promise #2
  dict(type="photo", item="pearyparka", focus=[1348, 674], nf=0.5, drift=[0, 0.04], zoom=0.8,
   labels=[dict(at=[1348, 300], text="Robert E. Peary", sub="U.S. Navy · aboard the Roosevelt")],
-  say="Commander Robert Peary of the United States Navy had spent more than twenty years trying to reach the Pole. On September sixth, he wired that he had done it, on April sixth, nineteen oh nine. Almost a year after Cook's date."),
- dict(type="photo", item="pearybart", focus=[1400, 1200], nf=0.5, drift=[0.03, 0], zoom=0.85,
-  labels=[dict(at=[1400, 650], text="Peary and Captain Bartlett", sub="Battle Harbor, Labrador · 1909")],
-  say="Then, from Battle Harbor, in Labrador, Peary said something no explorer had ever said in public about another."),
+  say="Commander Robert Peary of the United States Navy had spent more than twenty years trying to reach the Pole. On September sixth, he wired that he had done it, on April sixth, nineteen oh nine. That was almost a year after Cook's date."),
  dict(type="read", item="pa11", boxes=B['p_head'] + B['p_brick'], card=PR("2", "Peary: \"backed by proof\"", "Perth Amboy Evening News, 11 Sep 1909"),
-  say="Doctor Cook has simply handed the public a gold brick. He has not been at the pole on April twenty first, nineteen oh eight, or any other time."),
+  say="Then, from Battle Harbor, in Labrador, he said this about his rival. Doctor Cook has simply handed the public a gold brick. He has not been at the pole on April twenty first, nineteen oh eight, or any other time."),
  dict(type="read", item="pa11", boxes=B['p_proof'],
   say="The above statement is made advisedly, and at the proper time will be backed by proof. So now there were two promises."),
  dict(type="read", item="pa11", boxes=B['p_sails'],
@@ -134,10 +129,8 @@ long = [
   say="In October, Peary produced his proof. A statement, copyrighted by the Peary Arctic Club. Some of my reasons for saying that Doctor Cook did not go to the North Pole will be understood by those who read the following statements of the two Eskimo boys who went with him."),
  dict(type="read", item="york15", boxes=B['y_boys'],
   say="The boys were Ahwelah and Etukishook. Cook had told the white men at Etah he had been a long way north. The boys said that this was not so. The Eskimos laughed at Doctor Cook's story."),
- dict(type="read", item="york15", boxes=B['y_told'],
-  say="The statement added that Cook had told the boys not to tell Peary's men anything about their journey. Remember whose statement this was: Peary's, and his own crew's."),
  dict(type="read", item="cai16", boxes=B['c_lie'],
-  say="Cook's answer came on October fifteenth. The Eskimos were made to say what they did not say. I'll bring them here."),
+  say="Remember, that was Peary's side, signed by Peary and his own crew. Cook's answer came on October fifteenth. The Eskimos were made to say what they did not say. I'll bring them here."),
  dict(type="chapter", kicker="PART 5", title="Fourteen miles", chapterName="Fourteen miles", item="bir15", say="Part five. Fourteen miles."),
  # promise #5: an affidavit about a different summit
  dict(type="read", item="bir15", boxes=B['a_head'], card=PR("5", "Barrill: a sworn affidavit", "Birmingham Age-Herald, 15 Oct 1909"),
@@ -166,7 +159,7 @@ long = [
  dict(type="table", item="sat21d", zoom=0.8, ring=B['s_docs'][3],
   say="Sixty one and sixteen. Seventy seven typewritten pages. Not one original notebook."),
  dict(type="read", item="ken22d", boxes=B['k_orig'],
-  say="The originals, the secretary told the committee, had been sent to Europe by another route, as a precaution, and would be delivered in a few days."),
+  say="The originals, the secretary told the committee, had been sent to Europe another way, as a precaution, and would be delivered in a few days."),
  dict(type="read", item="ken22d", boxes=B['k_none'],
   say="They never came. The commission is not yet in the possession of the original notebooks and diaries. And the explorer's address is not known here, even to his secretary."),
  dict(type="read", item="ken22d", boxes=B['k_etah'],
@@ -180,9 +173,7 @@ long = [
   b=dict(label="THE RECORD · 21 DEC 1909", quote="\"not ... any original astronomical observations\"", value="0", unit="original observations", source="University of Copenhagen committee"), strike="a",
   say="So, the measurement. As printed in September: eighty nine degrees, fifty nine minutes, forty five seconds. The record in December: the papers held the answer, but not one original observation to show how he got it."),
  dict(type="read", item="ken22d", boxes=B['k_npr'],
-  say="Denmark had expected a verdict of not proven. It did not expect its recent hero to be branded as an impostor. And a member of the committee, Commodore Gustav Holm, went further."),
- dict(type="read", item="ken22d", boxes=B['k_helm'],
-  say="Cook's sun sight so near the pole, he said, proved immediately that he was a bad observer. Now his papers convict him of being a swindler. We examined Cook's observations first, and agreed unanimously that they were worthless."),
+  say="Denmark had expected a verdict of not proven. It did not expect its recent hero to be branded as an impostor."),
  dict(type="read", item="sat21d", boxes=B['s_brad'],
   say="In New York, the man who had paid for the expedition, John Bradley, gave the line the papers loved. He fooled us all, from the king of Denmark down. And he fooled me with the rest."),
  # what the record says today (one balanced paragraph)
@@ -212,7 +203,7 @@ short = [
  dict(type="read", item="sat21d", boxes=B['s_docs'][:5], lead=0.4,
   say="In December, the proof reached Copenhagen. Seventy seven typewritten pages."),
  dict(type="read", item="ken22d", boxes=B['k_find'][5:], lead=0.4,
-  say="Not any original astronomical observations whatsoever."),
+  say="And the verdict? Not any original astronomical observations whatsoever."),
  dict(type="compare", lead=0.4, a=dict(label="AS PRINTED · 1909", quote="his sun sight", value="89°59′45″", unit=""),
   b=dict(label="THE RECORD", quote="original observations", value="0", unit="", source="University of Copenhagen"), strike="a",
   say="A sun sight in print. Zero observations on paper. Would you have believed in Cook?"),
