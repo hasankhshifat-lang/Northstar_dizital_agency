@@ -11,7 +11,8 @@ export type Env = {
 };
 export type Fault = Record<string, any> & { id: number };
 const OPEN_WORK = new Set(["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED"]);
-const label = (f: Fault) => f.site_fault_number || f.fault_number;
+/** How a fault is named in alerts: its site FID, plus the contractor when one is set ("MHA-ICA1-FID14420 [DS]"). */
+export const label = (f: Fault) => `${f.site_fault_number || f.fault_number}${f.contractor ? ` [${f.contractor}]` : ""}`;
 
 export async function event(db: D1Database, faultId: number, source: string, kind: string, text: string | null,
   actor: string | null = null, data: unknown = null, at: string | null = null) {

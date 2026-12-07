@@ -19,3 +19,11 @@ describe("ismmStage", () => {
     expect(statusLabel("user_acknowledged")).toBe("Work Completed (user acknowledged)");
   });
 });
+
+import { label } from "../src/services";
+describe("alert label", () => {
+  it("adds the contractor when set", () => {
+    expect(label({ id: 1, site_fault_number: "MHA-ICA1-FID14420", contractor: "DS" })).toBe("MHA-ICA1-FID14420 [DS]");
+    expect(label({ id: 2, site_fault_number: null, fault_number: "FID107600", contractor: null })).toBe("FID107600");
+  });
+});
