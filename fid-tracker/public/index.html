@@ -344,7 +344,7 @@ function setCon(v) { CON = v; localStorage.setItem("fid-con", v); renderConFilte
 function renderConFilter() {
   const inTab = FAULTS.filter(FILTERS[FILTER]), counts = {};
   for (const f of inTab) { const c = conOf(f) || "-"; counts[c] = (counts[c] || 0) + 1; }
-  const names = Object.keys(counts).filter(c => c !== "-").sort();
+  const names = [...new Set([...CONTRACTORS, ...Object.keys(counts).filter(c => c !== "-")])].sort((a, b) => a.localeCompare(b));
   if (CON && CON !== "-" && !names.some(n => n.toUpperCase() === CON.toUpperCase())) names.push(CON);
   const opt = (v, label, n) => `<option value="${esc(v)}" ${v.toUpperCase() === CON.toUpperCase() ? "selected" : ""}>${esc(label)} (${n || 0})</option>`;
   $("#conFilter").innerHTML = opt("", "All contractors", inTab.length) + names.map(c => opt(c, c, counts[c])).join("") + opt("-", "No contractor", counts["-"]);
@@ -446,7 +446,7 @@ async function openFault(id) {
     <div class="tl">${f.timeline.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.source)}${e.actor ? " · " + esc(e.actor) : ""}</span><br>${esc(e.text)}</div>`).join("")}</div>`;
   dlg.showModal();
 }
-const CONTRACTORS = ["DS", "CBM", "TC", "Horti", "Multron", "X-Terminate", "NW"];
+const CONTRACTORS = ["DS", "CBM", "TC", "Horti", "Multron", "X-Terminate", "NW", "Agappe", "ATS"];
 async function saveFault(id) {
   const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null,
     contractor: $("#con").value, handover_note: $("#hnote").value};
