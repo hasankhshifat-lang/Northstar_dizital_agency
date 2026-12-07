@@ -60,6 +60,8 @@ ok(st === 200 && rost.some((x) => x.team === "B"), "roster saved");
 
 // login / app files
 ok((await fetch(base + "/manifest.webmanifest")).ok && (await fetch(base + "/sw.js")).ok, "app files public (manifest, service worker)");
+{ const sw = await (await fetch(base + "/sw.js")).text(); let valid = true; try { new Function(sw); } catch { valid = false; }
+  ok(valid && sw.includes('addEventListener("push"'), "service worker is real JavaScript with a push handler (not '[object Object]')"); }
 const [, me] = await j("/api/me");
 ok(!!me.vapid_public_key, "push key available");
 [st] = await j("/api/push/subscribe", { method: "POST", body: JSON.stringify({ endpoint: "http://not-https" }) });

@@ -24,20 +24,33 @@ export async function pushIfNew(env: Env) {
   if (latest <= last) return 0;
   await run(db, "INSERT INTO settings (key, value) VALUES ('last_pushed_id', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", String(latest));
   const urgent = !!(await one(db, "SELECT id FROM notifications WHERE id > ? AND level != 'INFO' LIMIT 1", last));
-  let sent = 0;
+  return (await pushAll(env, urgent)).filter((r) => r.ok).length;
+}
+
+export type PushResult = { id: number; user_name: string; device: string; service: string; ok: boolean; status: number | string };
+
+/** Send an empty push to every subscribed device; report what each push service answered. */
+export async function pushAll(env: Env, urgent: boolean): Promise<PushResult[]> {
+  const db = env.DB;
+  const out: PushResult[] = [];
   for (const s of await all(db, "SELECT * FROM push_subscriptions")) {
+    const host = (() => { try { return new URL(s.endpoint).host; } catch { return "?"; } })();
+    const service = /googleapis|android/.test(host) ? "Google (Android/Chrome)" : /mozilla/.test(host) ? "Mozilla (Firefox)" : /apple/.test(host) ? "Apple (iPhone/Safari)" : /windows|notify/.test(host) ? "Microsoft (Edge)" : host;
+    const r0 = { id: s.id, user_name: s.user_name, device: String(s.user_agent ?? "").replace(/\(.*?\)/, "").slice(0, 60), service };
     try {
       const aud = new URL(s.endpoint).origin;
       const r = await fetch(s.endpoint, {
         method: "POST",
         headers: { TTL: "21600", Urgency: urgent ? "high" : "normal", Authorization: `vapid t=${await vapidJwt(env, aud)}, k=${env.VAPID_PUBLIC_KEY}`, "Content-Length": "0" },
       });
+      out.push({ ...r0, ok: r.ok, status: r.status });
       if (r.status === 404 || r.status === 410) await run(db, "DELETE FROM push_subscriptions WHERE id=?", s.id);
-      else if (r.ok) { sent++; await run(db, "UPDATE push_subscriptions SET last_ok_at=?, failures=0 WHERE id=?", new Date().toISOString(), s.id); }
+      else if (r.ok) await run(db, "UPDATE push_subscriptions SET last_ok_at=?, failures=0 WHERE id=?", new Date().toISOString(), s.id);
       else await run(db, "UPDATE push_subscriptions SET failures=failures+1 WHERE id=?", s.id);
-    } catch {
+    } catch (e) {
+      out.push({ ...r0, ok: false, status: (e as Error).message });
       await run(db, "UPDATE push_subscriptions SET failures=failures+1 WHERE id=?", s.id);
     }
   }
-  return sent;
+  return out;
 }

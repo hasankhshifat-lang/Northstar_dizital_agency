@@ -417,6 +417,8 @@ async function openSettings() {
     <h3 style="font-size:14px">Devices getting alerts (${devices.length})</h3>
     <div class="twrap"><table><thead><tr><th>Who</th><th>Device</th><th>Since</th><th>Last alert</th></tr></thead><tbody>
     ${devices.map(d => `<tr><td>${esc(d.user_name)}</td><td class="muted">${esc((d.user_agent || "").replace(/\(.*?\)/, "").slice(0, 60))}</td><td>${fmtTime(d.created_at)}</td><td>${fmtTime(d.last_ok_at)}${d.failures ? ` <span class="muted">(${d.failures} failed)</span>` : ""}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No devices yet. Press "Turn on alerts" on each phone/PC.</td></tr>'}</tbody></table></div>
+    <div class="row-actions"><button onclick="testPush()">Send test alert to all devices</button></div>
+    <pre id="pushRes" class="muted" style="white-space:pre-wrap"></pre>
     <h3 style="font-size:14px">ISMM auto-sync</h3>
     <p class="muted">Every 5 minutes the tracker reads the ISMM fault list (last 7 days, read only): new faults are added and ISMM status changes are applied. Closing faults in ISMM stays manual.</p>
     <div id="syncInfo" class="muted">Loading…</div>
@@ -426,6 +428,15 @@ async function openSettings() {
     <pre id="ismmRes" class="muted" style="white-space:pre-wrap"></pre>`;
   showSync();
   dlg.showModal();
+}
+async function testPush() {
+  $("#pushRes").textContent = "Sending…";
+  try {
+    const r = await api("/api/push/test", {method: "POST"});
+    $("#pushRes").textContent = !r.devices ? 'No devices yet. On each phone: open the tracker, tap "Turn on alerts" and Allow.'
+      : `${r.accepted} of ${r.devices} device(s) accepted by the push service:\n` + r.results.map(x => `${x.ok ? "✅" : "❌"} ${x.user_name} · ${x.service} · ${x.ok ? "sent" : "failed (" + x.status + ")"}`).join("\n")
+        + "\n\nCheck each phone: a 'FID ALERT' notification should appear within a minute.";
+  } catch (e) { $("#pushRes").textContent = e.message; }
 }
 function syncText(st) {
   const l = st.last;

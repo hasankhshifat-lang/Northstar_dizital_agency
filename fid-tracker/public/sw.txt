@@ -1,3 +1,4 @@
+// Served at /sw.js. Kept as .txt so the bundler ships it as text.
 // FID Tracker service worker: push alerts + receiving WhatsApp shares (Android).
 const STATE = "fid-state", SHARE = "fid-share";
 self.addEventListener("install", () => self.skipWaiting());

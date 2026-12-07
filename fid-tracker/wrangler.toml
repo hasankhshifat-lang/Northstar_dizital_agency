@@ -8,7 +8,7 @@ preview_urls = false
 # The dashboard page is bundled into the worker (behind the login check).
 [[rules]]
 type = "Text"
-globs = ["**/*.html", "**/*.webmanifest", "public/sw.js"]
+globs = ["**/*.html", "**/*.webmanifest", "**/*.txt"]
 fallthrough = true
 
 [[rules]]

@@ -4,7 +4,7 @@ import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
 import { ismmTest, ismmFaultRows, withSession } from "./ismm";
 import { syncIsmm } from "./ismmSync";
-import { pushIfNew } from "./push";
+import { pushAll, pushIfNew } from "./push";
 // Bundled files (wrangler rules: .html/.js/.webmanifest as text, .png as data)
 // @ts-ignore
 import PAGE from "../public/index.html";
@@ -13,7 +13,7 @@ import LOGIN from "../public/login.html";
 // @ts-ignore
 import SHARE from "../public/share.html";
 // @ts-ignore
-import SW from "../public/sw.js";
+import SW from "../public/sw.txt"; // service worker source, bundled as text (a .js import would be bundled as code)
 // @ts-ignore
 import MANIFEST from "../public/manifest.webmanifest";
 // @ts-ignore
@@ -21,7 +21,7 @@ import ICON192 from "../public/icon-192.png";
 // @ts-ignore
 import ICON512 from "../public/icon-512.png";
 import { slaStatus } from "./sla";
-import { fromLocal, localParts, minutesBetween, nowIso, setOffset, shiftFor, shiftWindow, type Shift } from "./time";
+import { fmtLocal, fromLocal, localParts, minutesBetween, nowIso, setOffset, shiftFor, shiftWindow, type Shift } from "./time";
 
 type Env = S.Env;
 const json = (data: unknown, status = 200) =>
@@ -199,6 +199,14 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const b = await req.json<any>();
     await run(db, "DELETE FROM push_subscriptions WHERE endpoint=?", b?.endpoint ?? "");
     return json({ ok: true });
+  }
+  if (p === "/api/push/test" && m === "POST") {
+    if (!env.VAPID_PRIVATE_JWK) return err("Push keys are not set up on the server.", 500);
+    await S.notify(db, `Test alert sent by ${user} at ${fmtLocal(nowIso())}. If this shows on your phone, alerts work on that device.`, "ALERT", null);
+    const latest = (await one<{ id: number }>(db, "SELECT MAX(id) id FROM notifications"))?.id ?? 0;
+    await run(db, "INSERT INTO settings (key, value) VALUES ('last_pushed_id', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", String(latest));
+    const results = await pushAll(env, true);
+    return json({ devices: results.length, accepted: results.filter((r) => r.ok).length, results });
   }
   if (p === "/api/push/devices" && m === "GET")
     return json(await all(db, "SELECT id, user_name, user_agent, created_at, last_ok_at, failures FROM push_subscriptions ORDER BY id DESC"));
