@@ -28,7 +28,13 @@ Cook vs Peary, the "gold brick", the Mount McKinley affidavit, and what Cook's p
 Third video of the set "Hoaxes in Print" (3/3). Previous: The Great Moon Hoax (1835) https://youtu.be/GCPSePJtZbY · first: The Cardiff Giant (1869) https://youtu.be/9EDS0fcvOaE
 
 CHAPTERS
-(from out/long/chapters.txt)
+0:00 Belief in Cook
+0:51 A telegram
+2:25 A gold brick
+3:35 Will get first proofs
+5:26 Two Eskimo boys
+6:17 Fourteen miles
+8:02 77 pages
 
 Sources (Library of Congress, Chronicling America, public domain):
 • Evening Times-Republican (Marshalltown, Iowa), 1 Sep 1909, p. 1, and 21 Sep 1909, p. 1 (LCCN sn85049554)
