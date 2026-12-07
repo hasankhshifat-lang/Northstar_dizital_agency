@@ -1,0 +1,16 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Traceback (most recent call last):
+  File "/root/lemo-opuscar/core/tts/asr_check.py", line 205, in <module>
+    main()
+  File "/root/lemo-opuscar/core/tts/asr_check.py", line 189, in main
+    y, sr = sf.read(os.path.join(a.voices_dir, f"{L['id']}.wav"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/lemo-opuscar/.venv/lib/python3.12/site-packages/soundfile.py", line 313, in read
+    with SoundFile(file, 'r', samplerate, channels,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/lemo-opuscar/.venv/lib/python3.12/site-packages/soundfile.py", line 708, in __init__
+    self._file = self._open(file, mode_int, closefd)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/lemo-opuscar/.venv/lib/python3.12/site-packages/soundfile.py", line 1296, in _open
+    raise LibsndfileError(err, prefix=f"Error opening {self.name!r}: ")
+soundfile.LibsndfileError: Error opening '/home/user/Northstar_dizital_agency/videos/as-printed/2026-12-07-pole-proof/voice/long/out/long_000.wav': System error.
