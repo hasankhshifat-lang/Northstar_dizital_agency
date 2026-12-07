@@ -1,8 +1,24 @@
 import { all, one, run } from "./db";
 import { ISMM_STATUSES } from "./parsers";
 import * as S from "./services";
-// @ts-ignore - bundled as text by the wrangler rule
+import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
+import { ismmTest } from "./ismm";
+import { pushIfNew } from "./push";
+// Bundled files (wrangler rules: .html/.js/.webmanifest as text, .png as data)
+// @ts-ignore
 import PAGE from "../public/index.html";
+// @ts-ignore
+import LOGIN from "../public/login.html";
+// @ts-ignore
+import SHARE from "../public/share.html";
+// @ts-ignore
+import SW from "../public/sw.js";
+// @ts-ignore
+import MANIFEST from "../public/manifest.webmanifest";
+// @ts-ignore
+import ICON192 from "../public/icon-192.png";
+// @ts-ignore
+import ICON512 from "../public/icon-512.png";
 import { slaStatus } from "./sla";
 import { fromLocal, localParts, minutesBetween, nowIso, setOffset, shiftFor, shiftWindow, type Shift } from "./time";
 
@@ -11,21 +27,19 @@ const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const err = (msg: string, status = 400) => json({ detail: msg }, status);
 
-/** Basic auth: any user name (used as the actor in the timeline) + the shared APP_PASSWORD secret. */
-function authUser(req: Request, env: Env): string | null {
+async function sessionUser(req: Request, env: Env): Promise<string | null> {
   if (!env.APP_PASSWORD) return env.ALLOW_NO_AUTH === "1" ? "local" : null; // fail closed in production
-  const h = req.headers.get("authorization") ?? "";
-  if (!h.startsWith("Basic ")) return null;
-  let decoded = "";
-  try { decoded = atob(h.slice(6)); } catch { return null; }
-  const i = decoded.indexOf(":");
-  const user = decoded.slice(0, i), pass = decoded.slice(i + 1);
-  const a = new TextEncoder().encode(pass), b = new TextEncoder().encode(env.APP_PASSWORD);
-  if (a.length !== b.length) return null;
-  let diff = 0;
-  for (let k = 0; k < a.length; k++) diff |= a[k] ^ b[k];
-  return diff === 0 ? (user || "user") : null;
+  return readSession(req.headers.get("cookie"), env.APP_PASSWORD);
 }
+
+const PUBLIC_FILES: Record<string, [unknown, string]> = {
+  "/sw.js": [SW, "text/javascript"],
+  "/manifest.webmanifest": [MANIFEST, "application/manifest+json"],
+  "/icon-192.png": [ICON192, "image/png"],
+  "/icon-512.png": [ICON512, "image/png"],
+};
+const html = (body: string, extra: Record<string, string> = {}) =>
+  new Response(body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...extra } });
 
 /** "2026-12-10T18:00" (local, from a datetime-local input) or ISO with offset -> UTC ISO. */
 function parseInputDate(v: unknown): string | null {
@@ -172,26 +186,61 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       b.shift_date, b.shift as Shift, b.team, user, nowIso());
     return json({ ok: true });
   }
-  if (p === "/api/health") return json({ ok: true, time: nowIso() });
+  if (p === "/api/me") return json({ user, vapid_public_key: env.VAPID_PUBLIC_KEY ?? null });
+  if (p === "/api/push/subscribe" && m === "POST") {
+    const b = await req.json<any>();
+    if (!b?.endpoint || !/^https:\/\//.test(b.endpoint)) return err("bad subscription", 422);
+    await run(db, "INSERT INTO push_subscriptions (endpoint, user_name, user_agent, created_at) VALUES (?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_name=excluded.user_name, failures=0",
+      b.endpoint, user, (req.headers.get("user-agent") ?? "").slice(0, 200), nowIso());
+    return json({ ok: true });
+  }
+  if (p === "/api/push/unsubscribe" && m === "POST") {
+    const b = await req.json<any>();
+    await run(db, "DELETE FROM push_subscriptions WHERE endpoint=?", b?.endpoint ?? "");
+    return json({ ok: true });
+  }
+  if (p === "/api/push/devices" && m === "GET")
+    return json(await all(db, "SELECT id, user_name, user_agent, created_at, last_ok_at, failures FROM push_subscriptions ORDER BY id DESC"));
+  if (p === "/api/ismm/test" && m === "POST") {
+    const b = await req.json<any>().catch(() => ({}));
+    try { return json(await ismmTest(env, b.path || "/fault")); } catch (e) { return err((e as Error).message, 502); }
+  }
   return err("not found", 404);
 }
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     setOffset(Number(env.TZ_OFFSET_MINUTES ?? 480));
-    const url = new URL(req.url);
-    if (url.pathname === "/api/health") return json({ ok: true, time: nowIso() });
-    const user = authUser(req, env);
-    if (!user) return new Response("Login required", { status: 401, headers: { "www-authenticate": 'Basic realm="FID Tracker", charset="UTF-8"' } });
-    if (url.pathname.startsWith("/api/")) {
-      try { return await api(req, env, url, user); } catch (e) { console.error(e); return err(`Server error: ${(e as Error).message}`, 500); }
+    const url = new URL(req.url), p = url.pathname;
+    if (p === "/api/health") return json({ ok: true, time: nowIso() });
+    const file = PUBLIC_FILES[p];
+    if (file) return new Response(file[0] as BodyInit, { headers: { "content-type": file[1], "cache-control": p === "/sw.js" ? "no-cache" : "public, max-age=86400" } });
+    if (p === "/login") return html(LOGIN as string);
+    if (p === "/api/login" && req.method === "POST") {
+      const b = await req.json<any>().catch(() => ({}));
+      const name = String(b.name ?? "").trim().slice(0, 60);
+      if (!env.APP_PASSWORD || !name || !passwordOk(String(b.password ?? ""), env.APP_PASSWORD)) {
+        await new Promise((r) => setTimeout(r, 800)); // slow down guessing
+        return err("Wrong name or password.", 401);
+      }
+      return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "set-cookie": sessionCookie(await makeSession(name, env.APP_PASSWORD)) } });
     }
-    if (url.pathname === "/" || url.pathname === "/index.html")
-      return new Response(PAGE as string, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    if (p === "/logout") return new Response(null, { status: 302, headers: { location: "/login", "set-cookie": clearCookie } });
+    const user = await sessionUser(req, env);
+    if (!user) return p.startsWith("/api/") ? err("Login required", 401) : new Response(null, { status: 302, headers: { location: "/login" } });
+    if (p.startsWith("/api/")) {
+      try {
+        const res = await api(req, env, url, user);
+        if (req.method !== "GET") ctx.waitUntil(pushIfNew(env));
+        return res;
+      } catch (e) { console.error(e); return err(`Server error: ${(e as Error).message}`, 500); }
+    }
+    if (p === "/" || p === "/index.html") return html(PAGE as string);
+    if (p === "/share") return html(SHARE as string);
     return err("not found", 404);
   },
   async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
     setOffset(Number(env.TZ_OFFSET_MINUTES ?? 480));
-    ctx.waitUntil(S.processDueEvents(env).then((n) => { if (n) console.log(`processed ${n} reminder event(s)`); }));
+    ctx.waitUntil(S.processDueEvents(env).then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
   },
 } satisfies ExportedHandler<Env>;

@@ -1,7 +1,7 @@
 # FID Tracker (Cloudflare)
 
-Live: **https://fid-tracker.khshifat5.workers.dev** (login: any name + the shared password; the name you type is shown
-in the timeline as who made the change).
+Live: **https://fid-tracker.khshifat5.workers.dev** (login page: your name + the shared password; the name is shown
+in the timeline as who made the change; stays logged in 30 days).
 
 Tracks every ISMM fault (FID) from creation to closure: 4 h / 48 h deadlines with reminders, technician report forms
 with photos/videos, ISMM status, EOT, a manual team roster and a closing package ready to paste into ISMM.
@@ -14,7 +14,10 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
 | Database | D1 `fid-tracker` (`migrations/`) |
 | Photos / videos | R2 bucket `fid-tracker-media` |
 | Reminders | Cron Trigger every minute (`scheduled()` -> `processDueEvents`) |
-| Login | Basic auth with the `APP_PASSWORD` secret (fails closed if the secret is missing) |
+| Login | Signed session cookie, shared `APP_PASSWORD` secret (fails closed if the secret is missing) |
+| Phone/PC alerts | Web Push (VAPID; `VAPID_PUBLIC_KEY` var + `VAPID_PRIVATE_JWK` secret), installable app (manifest + service worker) |
+| WhatsApp reports | Android share target: WhatsApp > Share > FID Tracker > `/share` |
+| ISMM website | `src/ismm.ts`: logs in with the `ISMM_EMAIL` / `ISMM_PASSWORD` secrets (read only); Settings > Test ISMM login |
 
 ## What it does
 - **Import faults**: paste ISMM text from the app or the website (both layouts: `Category`/`Trade Category`,
@@ -35,8 +38,14 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   Day 08:00-20:00, night 20:00-08:00.
 - **EOT**: record the request (deadline unchanged) -> SMM approved (new deadline + EOT reminders) or rejected.
 
-Not connected yet: WhatsApp reporting number, company email (EOT replies), automatic reading of the ISMM website,
-sending alerts by WhatsApp/email (alerts show on the dashboard for now).
+- **Alerts on every logged-in phone/PC**: press "Turn on alerts" once per device. The server wakes the device (no
+  message content goes through the push service); the device then fetches the alerts itself. Alerts also beep while
+  the page is open. iPhone: Safari > Share > Add to Home Screen first, then open it from the home screen.
+- **WhatsApp (duty phone, no API, no risk to the account)**: install the app on the Android duty phone, then in
+  WhatsApp select the report + photos > Share > FID Tracker > Send.
+
+Not connected yet: reading ISMM automatically (login tester ready; reader comes after the first test), company email
+(EOT replies).
 
 ## Develop
 ```bash

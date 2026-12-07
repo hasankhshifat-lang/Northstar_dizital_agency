@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FID Tracker</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#3b4a8c">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <style>
   :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec;
           --green:#12805c; --amber:#b54708; --red:#c01048; --purple:#6941c6; --blue:#3b4a8c; }
@@ -60,7 +63,10 @@
   <h1>FID Tracker</h1>
   <div class="shift"><span id="shift"></span>
     <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
-    <button class="ghost" onclick="openRoster()">Roster</button></div>
+    <button class="ghost" onclick="openRoster()">Roster</button>
+    <button class="ghost" id="pushBtn" onclick="enablePush()">🔔 Alerts on this device</button>
+    <button class="ghost" onclick="openSettings()">Settings</button>
+    <a href="/logout" style="color:#fff;font-size:12px" id="who"></a></div>
 </header>
 <main>
   <div class="cards" id="cards"></div>
@@ -114,6 +120,7 @@ const FILTERS = {ALL: f => true, URGENT: f => f.priority === "URGENT", NORMAL: f
 
 async function api(path, opts = {}) {
   const r = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opts});
+  if (r.status === 401) { location.href = "/login"; throw new Error("login"); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.detail || r.statusText);
   return data;
@@ -128,6 +135,7 @@ function fmtTime(iso) { return iso ? new Date(iso).toLocaleString("en-SG", {time
 async function load() {
   const [d, faults, notes, review] = await Promise.all([api("/api/dashboard"), api("/api/faults"), api("/api/notifications"), api("/api/review")]);
   FETCHED_AT = Date.now(); FAULTS = faults;
+  alertNew(notes);
   CUR_SHIFT = d.shift; ISMM_STATUSES = d.ismm_statuses;
   $("#shift").textContent = `${d.shift.shift} shift ${d.shift.date} · ends ${fmtTime(d.shift.ends)} ·`;
   $("#dutyTeam").value = d.shift.team ?? "";
@@ -168,6 +176,7 @@ async function ingestIsmm() {
 }
 async function form(path, fd) {
   const r = await fetch(path, {method: "POST", body: fd});
+  if (r.status === 401) { location.href = "/login"; throw new Error("login"); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.detail || r.statusText);
   return data;
@@ -275,6 +284,68 @@ async function openRoster() {
 async function saveRoster(date, shift, team) {
   if (!team) return; await api("/api/roster", {method: "PUT", body: JSON.stringify({shift_date: date, shift, team})}); load();
 }
+// ---- alerts: sound for new alerts while the page is open; push notifications when it is closed ----
+let LAST_SEEN = Number(localStorage.getItem("fid-last-seen") || 0), ME = null;
+function beep(times) {
+  try { const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < times; i++) { const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.35); g.gain.setValueAtTime(0, ctx.currentTime + i * 0.35 + 0.2);
+      o.start(ctx.currentTime + i * 0.35); o.stop(ctx.currentTime + i * 0.35 + 0.22); } } catch {}
+}
+function alertNew(notes) {
+  const fresh = notes.filter(n => n.id > LAST_SEEN);
+  if (LAST_SEEN && fresh.length) {
+    const alert = fresh.some(n => n.level === "ALERT"), warn = fresh.some(n => n.level === "WARN");
+    if (alert || warn) beep(alert ? 3 : 1);
+    document.title = `(${fresh.length}) FID Tracker`;
+  }
+  if (notes.length) { LAST_SEEN = Math.max(LAST_SEEN, notes[0].id); localStorage.setItem("fid-last-seen", LAST_SEEN);
+    navigator.serviceWorker?.controller?.postMessage({lastSeenId: LAST_SEEN}); }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "FID Tracker"; });
+const b64ToBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function pushState() {
+  const btn = $("#pushBtn");
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { btn.textContent = "🔕 Alerts: install app first"; btn.title = "On iPhone: Share > Add to Home Screen, then open FID Tracker from the home screen."; return; }
+  const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+  btn.textContent = sub && Notification.permission === "granted" ? "🔔 Alerts ON" : "🔔 Turn on alerts";
+}
+async function enablePush() {
+  try {
+    if (!ME?.vapid_public_key) return alert("Push alerts are not set up on the server yet.");
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") return alert("Notifications are blocked for this site. Allow them in the browser settings.");
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(ME.vapid_public_key)});
+    await api("/api/push/subscribe", {method: "POST", body: JSON.stringify(sub.toJSON())});
+    reg.showNotification("FID Tracker", {body: "Alerts are ON for this device.", icon: "/icon-192.png"});
+    pushState();
+  } catch (e) { alert("Could not turn on alerts: " + e.message); }
+}
+async function openSettings() {
+  const devices = await api("/api/push/devices");
+  $("#dlgBody").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Settings</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
+    <h3 style="font-size:14px">Devices getting alerts (${devices.length})</h3>
+    <table><thead><tr><th>Who</th><th>Device</th><th>Since</th><th>Last alert</th></tr></thead><tbody>
+    ${devices.map(d => `<tr><td>${esc(d.user_name)}</td><td class="muted">${esc((d.user_agent || "").replace(/\(.*?\)/, "").slice(0, 60))}</td><td>${fmtTime(d.created_at)}</td><td>${fmtTime(d.last_ok_at)}${d.failures ? ` <span class="muted">(${d.failures} failed)</span>` : ""}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No devices yet. Press "Turn on alerts" on each phone/PC.</td></tr>'}</tbody></table>
+    <h3 style="font-size:14px">ISMM connection</h3>
+    <p class="muted">Logs in to ISMM with the email/password saved in Cloudflare and opens one page (read only). A private copy of the page is saved so the reader can be built for it.</p>
+    <div class="row-actions"><input id="ismmPath" value="/fault" style="width:200px"><button onclick="testIsmm()">Test ISMM login</button></div>
+    <pre id="ismmRes" class="muted" style="white-space:pre-wrap"></pre>`;
+  dlg.showModal();
+}
+async function testIsmm() {
+  $("#ismmRes").textContent = "Connecting…";
+  try { const r = await api("/api/ismm/test", {method: "POST", body: JSON.stringify({path: $("#ismmPath").value})}); $("#ismmRes").textContent = JSON.stringify(r, null, 2); }
+  catch (e) { $("#ismmRes").textContent = e.message; }
+}
+(async () => {
+  if ("serviceWorker" in navigator) { try { await navigator.serviceWorker.register("/sw.js"); } catch {} }
+  ME = await api("/api/me"); $("#who").textContent = `${ME.user} · log out`;
+  pushState();
+  const fid = new URLSearchParams(location.search).get("fault"); if (fid) openFault(Number(fid));
+})();
 const dlg = $("#dlg");
 load(); setInterval(load, 30000); setInterval(renderFaults, 1000);
 </script>

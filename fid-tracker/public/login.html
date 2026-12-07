@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FID Tracker - log in</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#3b4a8c">
+<link rel="icon" href="/icon-192.png">
+<style>
+ body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6f8;color:#1d2433;display:grid;place-items:center;min-height:100vh}
+ form{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:24px;width:min(360px,92vw)}
+ h1{font-size:20px;margin:0 0 4px}p{color:#667085;margin:0 0 16px;font-size:13px}
+ label{display:block;font-size:13px;margin:10px 0 4px}input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font:inherit}
+ button{margin-top:16px;width:100%;padding:11px;background:#3b4a8c;color:#fff;border:0;border-radius:8px;font:inherit;cursor:pointer}
+ #msg{color:#c01048;font-size:13px;margin-top:10px;min-height:1em}
+</style></head><body>
+<form id="f"><h1>FID Tracker</h1><p>Your name is shown in the fault history as who made each change.</p>
+ <label for="name">Your name</label><input id="name" autocomplete="username" required>
+ <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+ <button>Log in</button><div id="msg"></div></form>
+<script>
+ const n = document.getElementById("name"); n.value = localStorage.getItem("fid-name") || "";
+ document.getElementById("f").onsubmit = async (e) => {
+   e.preventDefault();
+   const r = await fetch("/api/login", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({name: n.value, password: document.getElementById("pw").value})});
+   if (r.ok) { localStorage.setItem("fid-name", n.value); location.href = new URLSearchParams(location.search).get("next") || "/"; }
+   else document.getElementById("msg").textContent = (await r.json().catch(() => ({}))).detail || "Login failed";
+ };
+</script></body></html>

@@ -8,7 +8,12 @@ preview_urls = false
 # The dashboard page is bundled into the worker (behind the login check).
 [[rules]]
 type = "Text"
-globs = ["**/*.html"]
+globs = ["**/*.html", "**/*.webmanifest", "public/sw.js"]
+fallthrough = true
+
+[[rules]]
+type = "Data"
+globs = ["**/*.png"]
 fallthrough = true
 
 [[d1_databases]]
@@ -28,4 +33,7 @@ crons = ["* * * * *"]   # reminder check every minute
 TZ_OFFSET_MINUTES = "480"            # Singapore UTC+8 (no daylight saving)
 ISMM_BASE_URL = "https://ismm-midland.sg/app/fault/"
 MAX_UPLOAD_MB = "100"
-# Secret (not here): APP_PASSWORD  ->  npx wrangler secret put APP_PASSWORD
+PUBLIC_URL = "https://fid-tracker.khshifat5.workers.dev"
+ISMM_APP_URL = "https://ismm-midland.sg/app"
+VAPID_PUBLIC_KEY = "BMVmTQ5HoG3vAG7SxmcSdz7cBscKH3sWagEBn9-7eEnl-HBv0Xsmbdst1qDo2wzbUOBEQU1zy3cRPH5vHy5lKkQ"   # public half of the push key (private half is a secret)
+# Secrets (never in this file): APP_PASSWORD, VAPID_PRIVATE_JWK, ISMM_EMAIL, ISMM_PASSWORD  ->  npx wrangler secret put NAME

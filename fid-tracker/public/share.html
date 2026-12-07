@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send to FID Tracker</title><meta name="theme-color" content="#3b4a8c"><link rel="icon" href="/icon-192.png">
+<style>
+ body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6f8;color:#1d2433}
+ main{max-width:640px;margin:0 auto;padding:16px}h1{font-size:18px}
+ textarea{width:100%;box-sizing:border-box;min-height:180px;font:13px ui-monospace,monospace;padding:8px;border:1px solid #d0d5dd;border-radius:8px}
+ input{padding:9px;border:1px solid #d0d5dd;border-radius:8px;font:inherit;width:100%;box-sizing:border-box;margin:8px 0}
+ .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.thumbs img,.thumbs video{height:110px;border-radius:6px;border:1px solid #e4e7ec}
+ button{padding:11px 16px;background:#3b4a8c;color:#fff;border:0;border-radius:8px;font:inherit;width:100%}
+ #res{margin-top:12px;font-size:14px}.bad{color:#b54708}.good{color:#12805c}a{color:#3b4a8c}
+</style></head><body><main>
+<h1>Send WhatsApp report to FID Tracker</h1>
+<p style="color:#667085;font-size:13px">Check the text (one report form per fault), then send. Photos and videos go with it.</p>
+<textarea id="text"></textarea>
+<input id="sender" placeholder="Technician / team (e.g. Team B - Ali)">
+<div class="thumbs" id="thumbs"></div>
+<button id="send">Send to tracker</button>
+<div id="res"></div>
+<p><a href="/">Open dashboard</a></p>
+</main>
+<script>
+let FILES = [];
+(async () => {
+  const cache = await caches.open("fid-share");
+  const t = await cache.match("/shared/text");
+  document.getElementById("text").value = t ? await t.text() : "";
+  document.getElementById("sender").value = localStorage.getItem("fid-sender") || "";
+  for (const req of await cache.keys()) {
+    if (!req.url.includes("/shared/file/")) continue;
+    const r = await cache.match(req);
+    const blob = await r.blob();
+    const name = decodeURIComponent(r.headers.get("x-name") || "file");
+    FILES.push(new File([blob], name, {type: blob.type}));
+    const el = document.createElement(blob.type.startsWith("video/") ? "video" : "img");
+    el.src = URL.createObjectURL(blob); if (el.tagName === "VIDEO") el.controls = true;
+    document.getElementById("thumbs").append(el);
+  }
+  if (!document.getElementById("text").value && !FILES.length) document.getElementById("res").textContent = "Nothing was shared. In WhatsApp: select the report and photos, tap Share, choose FID Tracker.";
+})();
+document.getElementById("send").onclick = async () => {
+  const fd = new FormData();
+  fd.append("text", document.getElementById("text").value);
+  const sender = document.getElementById("sender").value; if (sender) { fd.append("sender", sender); localStorage.setItem("fid-sender", sender); }
+  for (const f of FILES) fd.append("files", f);
+  const res = document.getElementById("res"); res.textContent = "Sending…";
+  const r = await fetch("/api/ingest/message", {method: "POST", body: fd});
+  if (r.status === 401) { location.href = "/login?next=/share"; return; }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { res.className = "bad"; res.textContent = d.detail || "Failed"; return; }
+  res.className = d.needs_review ? "bad" : "good";
+  res.textContent = `Matched ${d.matched_fault_ids.length} fault(s), status ${d.status || "not clear"}, ${d.files} file(s).` + (d.needs_review ? " Needs review: " + d.review_reason : " Done.");
+  const cache = await caches.open("fid-share"); for (const k of await cache.keys()) await cache.delete(k);
+  document.getElementById("send").disabled = true;
+};
+</script></body></html>

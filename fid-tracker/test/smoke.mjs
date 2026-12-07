@@ -1,7 +1,12 @@
 // End-to-end check against a running worker: node test/smoke.mjs http://localhost:8787 [password]
 import { readFileSync } from "node:fs";
 const base = process.argv[2] ?? "http://localhost:8787";
-const auth = process.argv[3] ? { authorization: "Basic " + Buffer.from("smoke:" + process.argv[3]).toString("base64") } : {};
+let auth = {};
+if (process.argv[3]) {
+  const r = await fetch(base + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "smoke-test", password: process.argv[3] }) });
+  if (!r.ok) { console.log("FAIL login", r.status); process.exit(1); }
+  auth = { cookie: r.headers.get("set-cookie").split(";")[0] };
+}
 const src = readFileSync(new URL("./samples.ts", import.meta.url), "utf8");
 const grab = (name) => { const m = src.match(new RegExp("export const " + name + " = `([\\s\\S]*?)`;")); return m[1]; };
 const NORMAL_TWO = grab("NORMAL_TWO"), URGENT_APP = grab("URGENT_APP");
@@ -53,11 +58,20 @@ ok(r.eot_status === "APPROVED" && r.active_deadline === "2026-12-12T10:00:00.000
 const [, rost] = await j("/api/roster?from=2026-12-07");
 ok(st === 200 && rost.some((x) => x.team === "B"), "roster saved");
 
+// login / app files
+ok((await fetch(base + "/manifest.webmanifest")).ok && (await fetch(base + "/sw.js")).ok, "app files public (manifest, service worker)");
+const [, me] = await j("/api/me");
+ok(!!me.vapid_public_key, "push key available");
+[st] = await j("/api/push/subscribe", { method: "POST", body: JSON.stringify({ endpoint: "http://not-https" }) });
+ok(st === 422, "bad push subscription refused");
+
 // cron: urgent fault created 12:33 SGT is overdue now (real clock) -> OVERDUE alert
-await fetch(`${base}/__scheduled?cron=*+*+*+*+*`);
-await new Promise((res) => setTimeout(res, 1500));
-const [, notes] = await j("/api/notifications");
-ok(notes.some((n) => n.message.startsWith("OVERDUE MHA-ICA1-FID14511")), "cron sends the overdue alert");
+if (base.includes("localhost")) {
+  await fetch(`${base}/__scheduled?cron=*+*+*+*+*`);
+  await new Promise((res) => setTimeout(res, 1500));
+  const [, notes] = await j("/api/notifications");
+  ok(notes.some((n) => n.message.startsWith("OVERDUE MHA-ICA1-FID14511")), "cron sends the overdue alert");
+}
 const [, dash] = await j("/api/dashboard");
 ok(dash.open === 3 && dash.overdue >= 1, `dashboard counts (${JSON.stringify({ open: dash.open, overdue: dash.overdue, ready: dash.ready_to_close })})`);
 console.log(failed ? `${failed} FAILED` : "ALL PASSED");

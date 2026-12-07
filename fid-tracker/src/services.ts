@@ -5,7 +5,8 @@ import { addMinutes, fmtLeft, fmtLocal, localDate, minutesBetween, nowIso, parse
 
 export type Env = {
   DB: D1Database; MEDIA: R2Bucket;
-  APP_PASSWORD?: string; ALLOW_NO_AUTH?: string; TZ_OFFSET_MINUTES?: string; ISMM_BASE_URL?: string; MAX_UPLOAD_MB?: string;
+  APP_PASSWORD?: string; ALLOW_NO_AUTH?: string; VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_JWK?: string; PUBLIC_URL?: string;
+  ISMM_EMAIL?: string; ISMM_PASSWORD?: string; ISMM_APP_URL?: string; TZ_OFFSET_MINUTES?: string; ISMM_BASE_URL?: string; MAX_UPLOAD_MB?: string;
 };
 export type Fault = Record<string, any> & { id: number };
 const OPEN_WORK = new Set(["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED"]);
