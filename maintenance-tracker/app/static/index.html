@@ -49,6 +49,8 @@
   .row-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
   .tabs button { margin-right:4px; }
   .tabs button.on { background:var(--ink); }
+  .gallery { display:flex; gap:8px; flex-wrap:wrap; }
+  .gallery img, .gallery video { height:150px; border-radius:8px; border:1px solid var(--line); object-fit:cover; }
 </style>
 </head>
 <body>
@@ -76,10 +78,17 @@
       </section>
       <section>
         <h2>Add technician update</h2>
-        <p class="muted">Paste a WhatsApp update (e.g. "MHA-ICA1-FID14527 WC sensor replaced, tested OK"). One message can cover several FIDs.</p>
+        <p class="muted">Paste the technician's report form and add its photos/videos. Several forms in one message are fine.</p>
         <input id="sender" placeholder="Technician / team (optional)" style="width:260px">
-        <textarea id="msgText" style="margin-top:6px"></textarea>
-        <div class="row-actions"><button onclick="ingestMsg()">Add update</button><span id="msgMsg" class="muted"></span></div>
+        <textarea id="msgText" style="margin-top:6px" placeholder="FID Number: 14526
+Location: Admin Blk L4 East wing male toilet
+Completion Date: 07/12/26
+Trade: Plumbing
+Description: WC choked
+Action Taken: cleared the choke, WC back to normal
+Remark: Job complete   (or: pending / need eot)"></textarea>
+        <div class="row-actions"><input type="file" id="msgFiles" multiple accept="image/*,video/*">
+          <button onclick="ingestMsg()">Add update</button><span id="msgMsg" class="muted"></span></div>
       </section>
     </div>
     <div>
@@ -124,7 +133,10 @@ async function load() {
   $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
   renderFaults();
   $("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${esc(n.message)}</div>`).join("") || '<p class="muted">No alerts yet.</p>';
-  $("#review").innerHTML = review.map(m => `<div class="note"><span class="muted">${fmtTime(m.at)} · ${esc(m.sender)} · ${esc(m.reason)}</span><br>${esc(m.text).slice(0, 300)}<br><button class="ghost" onclick="resolve(${m.id})">Mark checked</button></div>`).join("") || '<p class="muted">Nothing to review.</p>';
+  $("#review").innerHTML = review.map(m => `<div class="note"><span class="muted">${fmtTime(m.at)} · ${esc(m.sender)} · ${esc(m.reason)}</span><br><span style="white-space:pre-line">${esc(m.text).slice(0, 400)}</span>
+      ${m.unassigned_media.map(x => `<div class="row-actions"><a href="/api/media/${x.id}" target="_blank">${esc(x.filename)}</a>
+        <select onchange="assignMedia(${x.id}, this)"><option value="">Assign to fault…</option>${FAULTS.map(f => `<option value="${f.id}">${esc(f.site_fault_number || f.fault_number)}</option>`).join("")}</select></div>`).join("")}
+      <br><button class="ghost" onclick="resolve(${m.id})">Mark checked</button></div>`).join("") || '<p class="muted">Nothing to review.</p>';
 }
 function setFilter(f) { FILTER = f; load(); }
 function renderFaults() {
@@ -147,11 +159,30 @@ async function ingestIsmm() {
     $("#ismmMsg").textContent = `Added: ${r.created.join(", ") || "none"} · Updated: ${r.updated.join(", ") || "none"}`; $("#ismmText").value = ""; load();
   } catch (e) { $("#ismmMsg").textContent = e.message; }
 }
+async function form(path, fd) {
+  const r = await fetch(path, {method: "POST", body: fd});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
 async function ingestMsg() {
-  try { const r = await api("/api/ingest/message", {method: "POST", body: JSON.stringify({text: $("#msgText").value, sender: $("#sender").value || null})});
-    $("#msgMsg").textContent = `Matched ${r.matched_fault_ids.length} fault(s), status: ${r.status || "not clear"}${r.needs_review ? " · needs review: " + r.review_reason : ""}`; $("#msgText").value = ""; load();
+  const fd = new FormData();
+  fd.append("text", $("#msgText").value); if ($("#sender").value) fd.append("sender", $("#sender").value);
+  for (const f of $("#msgFiles").files) fd.append("files", f);
+  $("#msgMsg").textContent = "Uploading…";
+  try { const r = await form("/api/ingest/message", fd);
+    $("#msgMsg").textContent = `Matched ${r.matched_fault_ids.length} fault(s), status: ${r.status || "not clear"}, ${r.files} file(s)${r.needs_review ? " · needs review: " + r.review_reason : ""}`;
+    $("#msgText").value = ""; $("#msgFiles").value = ""; load();
   } catch (e) { $("#msgMsg").textContent = e.message; }
 }
+async function assignMedia(mediaId, sel) {
+  if (!sel.value) return; await api(`/api/media/${mediaId}/assign?fault_id=${sel.value}`, {method: "POST"}); load();
+}
+async function uploadToFault(id) {
+  const fd = new FormData(); for (const f of $("#faultFiles").files) fd.append("files", f);
+  if (![...fd.keys()].length) return; await form(`/api/faults/${id}/media`, fd); openFault(id); load();
+}
+function copyClosing() { navigator.clipboard.writeText($("#closing").value); $("#copied").textContent = "Copied"; }
 async function resolve(id) { await api(`/api/review/${id}/resolve`, {method: "POST"}); load(); }
 
 async function openFault(id) {
@@ -179,6 +210,16 @@ async function openFault(id) {
     </div>
     <input id="note" placeholder="Note / update text" style="width:100%">
     <div class="row-actions"><button onclick="saveFault(${f.id})">Save</button></div>
+    <h3 style="font-size:14px">Closing package for ISMM ${f.closure_status === "READY" ? '<span class="pill READY">ready to close</span>' : ""}</h3>
+    ${f.last_report ? `<p class="muted">Last report: ${esc(f.last_report.remark || "-")} · completed ${esc(f.last_report.completion_date || "-")} · ${esc(f.last_report.trade || "")}</p>` : ""}
+    <textarea id="closing" style="min-height:70px">${esc(f.closing_text)}</textarea>
+    <div class="row-actions"><button onclick="copyClosing()">Copy closing text</button><span id="copied" class="muted"></span>
+      <a href="${esc(f.ismm_url)}" target="_blank" rel="noopener">Open in ISMM</a></div>
+    <div class="gallery">${f.media.map(m => m.kind === "PHOTO"
+        ? `<a href="/api/media/${m.id}" target="_blank"><img src="/api/media/${m.id}" alt="${esc(m.filename)}"></a>`
+        : m.kind === "VIDEO" ? `<video src="/api/media/${m.id}" controls preload="metadata"></video>`
+        : `<a href="/api/media/${m.id}">${esc(m.filename)}</a>`).join("") || '<p class="muted">No photos yet.</p>'}</div>
+    <div class="row-actions"><input type="file" id="faultFiles" multiple accept="image/*,video/*"><button class="ghost" onclick="uploadToFault(${f.id})">Add photos/videos</button></div>
     <h3 style="font-size:14px">EOT</h3>
     ${eot ? `<div class="row-actions">Requested until ${fmtTime(eot.requested_until)} ·
        <input id="appr" type="datetime-local"> <button onclick="decide(${eot.id}, true)">SMM approved</button>

@@ -52,7 +52,7 @@ def test_urgent_4h_and_overdue_repeats(session, notifier):
 def test_tech_update_marks_ready_and_ismm_close_stops_reminders(session, notifier):
     services.ingest_ismm_text(session, SAMPLE, notifier, now=T0)
     m = services.ingest_message(session, "MHA-ICA1-FID14527 WC sensor replaced, tested ok", notifier, sender="Team B")
-    assert not m.needs_review
+    assert m.needs_review and "no photos" in m.review_reason
     f = faults(session)["MHA-ICA1-FID14527"]
     assert f.work_status == "COMPLETED" and f.closure_status == "READY"
     services.set_ismm_status(session, f, "Closed", notifier, now=T0 + timedelta(hours=2))
@@ -64,7 +64,7 @@ def test_tech_update_marks_ready_and_ismm_close_stops_reminders(session, notifie
 
 def test_unknown_fault_goes_to_review(session, notifier):
     m = services.ingest_message(session, "FID99999 done", notifier)
-    assert m.needs_review and "unknown" in m.review_reason
+    assert m.needs_review and "not in the tracker yet" in m.review_reason
     m2 = services.ingest_message(session, "photo of the work", notifier)
     assert m2.needs_review and "no fault number" in m2.review_reason
 

@@ -43,6 +43,7 @@ class Fault(Base):
     eot_status: Mapped[str] = mapped_column(String(20), default="NONE")  # NONE/REQUESTED/APPROVED/REJECTED
     closure_status: Mapped[str] = mapped_column(String(20), default="NOT_READY")  # NOT_READY/READY/CLOSED
     closed_at: Mapped[datetime | None] = mapped_column(TS)
+    last_report: Mapped[dict | None] = mapped_column(JSON)  # latest technician report form, for the closing text
 
     shift_at_creation: Mapped[str | None] = mapped_column(String(30))  # "2026-12-07 NIGHT"
     team_at_creation: Mapped[str | None] = mapped_column(String(5))
@@ -85,7 +86,25 @@ class InboundMessage(Base):
     matched_fault_ids: Mapped[list | None] = mapped_column(JSON)
     detected_status: Mapped[str | None] = mapped_column(String(30))
     needs_review: Mapped[bool] = mapped_column(Boolean, default=False)
-    review_reason: Mapped[str | None] = mapped_column(String(255))
+    review_reason: Mapped[str | None] = mapped_column(Text)
+    unmatched_refs: Mapped[list | None] = mapped_column(JSON)  # re-linked when the fault is imported later
+    reports: Mapped[list | None] = mapped_column(JSON)  # parsed report forms
+
+
+class Media(Base):
+    """Photos/videos sent with technician reports (kept on disk / object storage, metadata here)."""
+
+    __tablename__ = "media"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    fault_id: Mapped[int | None] = mapped_column(ForeignKey("faults.id"), index=True)
+    message_id: Mapped[int | None] = mapped_column(ForeignKey("inbound_messages.id"), index=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    stored_as: Mapped[str] = mapped_column(String(255))
+    content_type: Mapped[str | None] = mapped_column(String(80))
+    size: Mapped[int] = mapped_column(Integer, default=0)
+    kind: Mapped[str] = mapped_column(String(10))  # PHOTO / VIDEO / FILE
+    uploaded_at: Mapped[datetime] = mapped_column(TS, default=now_utc)
 
 
 class SlaEvent(Base):

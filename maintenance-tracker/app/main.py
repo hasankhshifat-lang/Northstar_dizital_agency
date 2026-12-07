@@ -5,7 +5,7 @@ import secrets
 from datetime import date, datetime
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from . import config, services, sla
 from .db import Base, SessionLocal, engine
-from .models import EotRequest, Fault, InboundMessage, Notification, RosterEntry
+from .models import EotRequest, Fault, InboundMessage, Media, Notification, RosterEntry
 from .notifier import Notifier
 from .shifts import shift_for, shift_window, team_on_duty
 from .timeutil import as_utc, local, now_utc
@@ -64,7 +64,7 @@ app = FastAPI(title="FID Tracker", lifespan=lifespan)
 
 # ---------- serialisation ----------
 
-def fault_out(f: Fault, now: datetime | None = None, full: bool = False) -> dict:
+def fault_out(f: Fault, now: datetime | None = None, full: bool = False, session: Session | None = None) -> dict:
     now = now or now_utc()
     d = {
         "id": f.id, "fault_number": f.fault_number, "site_fault_number": f.site_fault_number,
@@ -91,6 +91,12 @@ def fault_out(f: Fault, now: datetime | None = None, full: bool = False) -> dict
                       "requested_until": local(e.requested_until).isoformat() if e.requested_until else None,
                       "approved_until": local(e.approved_until).isoformat() if e.approved_until else None}
                      for e in f.eots],
+            "last_report": f.last_report,
+            "closing_text": services.closing_text(f),
+            "media": [{"id": m.id, "kind": m.kind, "filename": m.filename, "size": m.size,
+                       "uploaded_at": local(m.uploaded_at).isoformat()}
+                      for m in (session.scalars(select(Media).where(Media.fault_id == f.id).order_by(Media.id))
+                                if session else [])],
         })
     return d
 
@@ -148,10 +154,52 @@ def ingest_ismm(body: TextIn, s: Session = Depends(get_session), user=Depends(au
 
 
 @app.post("/api/ingest/message")
-def ingest_message(body: TextIn, s: Session = Depends(get_session), user=Depends(auth)):
-    m = services.ingest_message(s, body.text, notifier, sender=body.sender or user, source="PASTE")
+async def ingest_message(text: str = Form(""), sender: str | None = Form(None),
+                         files: list[UploadFile] = File(default=[]),
+                         s: Session = Depends(get_session), user=Depends(auth)):
+    """Technician report text (the FID form or free text) plus photos/videos, as multipart form data."""
+    if not text.strip() and not files:
+        raise HTTPException(422, "Send the report text and/or photos.")
+    data = [(f.filename, f.content_type, await f.read()) for f in files if f.filename]
+    try:
+        m = services.ingest_message(s, text, notifier, sender=sender or user, source="PASTE", files=data)
+    except ValueError as exc:
+        raise HTTPException(413, str(exc))
     return {"id": m.id, "matched_fault_ids": m.matched_fault_ids, "status": m.detected_status,
+            "reports": len(m.reports or []), "files": len(data),
             "needs_review": m.needs_review, "review_reason": m.review_reason}
+
+
+@app.post("/api/faults/{fault_id}/media")
+async def upload_media(fault_id: int, files: list[UploadFile] = File(...), s: Session = Depends(get_session),
+                       user=Depends(auth)):
+    f = get_fault_or_404(s, fault_id)
+    try:
+        for up in files:
+            services.save_media(s, up.filename, up.content_type, await up.read(), fault_id=f.id)
+    except ValueError as exc:
+        raise HTTPException(413, str(exc))
+    services._event(s, f, "USER", "MEDIA", f"{len(files)} file(s) uploaded", actor=user)
+    s.commit()
+    return fault_out(f, full=True, session=s)
+
+
+@app.post("/api/media/{media_id}/assign")
+def assign_media(media_id: int, fault_id: int, s: Session = Depends(get_session), user=Depends(auth)):
+    m = s.get(Media, media_id)
+    if not m:
+        raise HTTPException(404)
+    m.fault_id = get_fault_or_404(s, fault_id).id
+    s.commit()
+    return {"ok": True}
+
+
+@app.get("/api/media/{media_id}")
+def get_media(media_id: int, s: Session = Depends(get_session), user=Depends(auth)):
+    m = s.get(Media, media_id)
+    if not m:
+        raise HTTPException(404)
+    return FileResponse(Path(config.MEDIA_DIR) / m.stored_as, media_type=m.content_type, filename=m.filename)
 
 
 @app.get("/api/faults")
@@ -165,7 +213,7 @@ def list_faults(open_only: bool = True, s: Session = Depends(get_session), user=
 
 @app.get("/api/faults/{fault_id}")
 def get_fault(fault_id: int, s: Session = Depends(get_session), user=Depends(auth)):
-    return fault_out(get_fault_or_404(s, fault_id), full=True)
+    return fault_out(get_fault_or_404(s, fault_id), full=True, session=s)
 
 
 @app.patch("/api/faults/{fault_id}")
@@ -182,7 +230,7 @@ def patch_fault(fault_id: int, body: StatusIn, s: Session = Depends(get_session)
         services.apply_update(s, f, body.note, None, notifier, source="USER", actor=user)
     if body.ismm_status:
         services.set_ismm_status(s, f, body.ismm_status, notifier, actor=user)
-    return fault_out(f, full=True)
+    return fault_out(f, full=True, session=s)
 
 
 @app.post("/api/faults/{fault_id}/eot")
@@ -201,7 +249,7 @@ def eot_decision(eot_id: int, body: EotDecisionIn, s: Session = Depends(get_sess
         services.decide_eot(s, e, body.approved, notifier, parse_dt(body.approved_until), actor=user)
     except ValueError as exc:
         raise HTTPException(422, str(exc))
-    return fault_out(e.fault, full=True)
+    return fault_out(e.fault, full=True, session=s)
 
 
 @app.get("/api/dashboard")
@@ -239,8 +287,13 @@ def notifications(limit: int = 50, s: Session = Depends(get_session), user=Depen
 @app.get("/api/review")
 def review(s: Session = Depends(get_session), user=Depends(auth)):
     rows = s.scalars(select(InboundMessage).where(InboundMessage.needs_review).order_by(InboundMessage.id.desc()))
-    return [{"id": m.id, "at": local(m.received_at).isoformat(), "sender": m.sender, "text": m.text,
-             "reason": m.review_reason, "matched_fault_ids": m.matched_fault_ids} for m in rows]
+    out = []
+    for m in rows:
+        media = s.scalars(select(Media).where(Media.message_id == m.id, Media.fault_id.is_(None))).all()
+        out.append({"id": m.id, "at": local(m.received_at).isoformat(), "sender": m.sender, "text": m.text,
+                    "reason": m.review_reason, "matched_fault_ids": m.matched_fault_ids,
+                    "unassigned_media": [{"id": x.id, "kind": x.kind, "filename": x.filename} for x in media]})
+    return out
 
 
 @app.post("/api/review/{msg_id}/resolve")

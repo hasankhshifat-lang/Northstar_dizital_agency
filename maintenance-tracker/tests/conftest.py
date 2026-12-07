@@ -3,6 +3,7 @@ import os
 import tempfile
 os.environ["FT_DATABASE_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(), "test.db")
 os.environ["FT_WORKER_INTERVAL"] = "0"
+os.environ["FT_MEDIA_DIR"] = tempfile.mkdtemp()
 
 import pytest
 from sqlalchemy.orm import sessionmaker

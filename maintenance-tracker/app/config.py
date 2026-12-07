@@ -39,3 +39,6 @@ ISMM_CLOSED_STATUSES = {
     s.strip().lower()
     for s in os.getenv("FT_ISMM_CLOSED_STATUSES", "Closed,Completed,Work Completed,Cancelled").split(",")
 }
+
+MEDIA_DIR = os.getenv("FT_MEDIA_DIR", "./media")
+MAX_UPLOAD_MB = int(os.getenv("FT_MAX_UPLOAD_MB", "100"))

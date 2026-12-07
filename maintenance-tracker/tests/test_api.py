@@ -13,8 +13,12 @@ def test_api_end_to_end():
         lst = c.get("/api/faults").json()
         assert len(lst) == 2
         fid = lst[0]["id"]
-        r = c.post("/api/ingest/message", json={"text": lst[0]["site_fault_number"] + " completed, tested ok"})
-        assert r.json()["status"] == "COMPLETED"
+        r = c.post("/api/ingest/message", data={"text": lst[0]["site_fault_number"] + " completed, tested ok"},
+                   files=[("files", ("after.jpg", b"\xff\xd8jpeg", "image/jpeg"))])
+        assert r.json()["status"] == "COMPLETED" and r.json()["files"] == 1 and not r.json()["needs_review"]
+        detail = c.get(f"/api/faults/{fid}").json()
+        assert len(detail["media"]) == 1
+        assert c.get(f"/api/media/{detail['media'][0]['id']}").content == b"\xff\xd8jpeg"
         d = c.get("/api/dashboard").json()
         assert d["open"] == 2 and d["ready_to_close"] == 1
         r = c.patch(f"/api/faults/{fid}", json={"ismm_status": "Closed"})

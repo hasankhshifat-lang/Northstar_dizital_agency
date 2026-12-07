@@ -71,6 +71,8 @@ def ingest_ismm_text(session: Session, text: str, notifier: Notifier, source: st
                 _event(session, fault, source, "ISMM_DETAILS_UPDATED", ", ".join(sorted(changes)))
                 updated.append(fault)
     session.commit()
+    if created:
+        relink_pending(session, notifier)
     return {"created": created, "updated": updated}
 
 
@@ -113,42 +115,158 @@ def apply_update(session: Session, fault: Fault, text: str, status: str | None, 
     session.commit()
 
 
+def _parse_form_date(text: str | None):
+    if not text:
+        return None
+    for fmt in ("%d/%m/%y", "%d/%m/%Y", "%d-%m-%y", "%d-%m-%Y", "%d.%m.%y", "%d.%m.%Y"):
+        try:
+            return datetime.strptime(text.strip(), fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def closing_text(fault: Fault) -> str:
+    """Text to paste into ISMM when closing, built from the technician's report."""
+    r = fault.last_report or {}
+    parts = []
+    if r.get("description"):
+        parts.append(f"Fault: {r['description'].rstrip('.')}.")
+    if r.get("action_taken"):
+        parts.append(f"Action taken: {r['action_taken'].rstrip('.')}.")
+    if r.get("location"):
+        parts.append(f"Location: {r['location'].rstrip('.')}.")
+    if r.get("completion_date"):
+        parts.append(f"Completed on {r['completion_date']}.")
+    return " ".join(parts) or (fault.description or "")
+
+
+def _apply_message(session: Session, msg: InboundMessage, notifier: Notifier, skip: set[int] = frozenset()) -> None:
+    """Match a stored message to faults, update them and attach its media. Safe to run again (re-link)."""
+    from .models import Media
+
+    text, sender, source = msg.text, msg.sender, msg.source
+    reports = parsers.parse_tech_reports(text)
+    reasons, unknown, faults = [], [], []
+    if reports:
+        msg.reports = reports
+        for r in reports:
+            if not r["ref"]:
+                reasons.append(f"report without a valid FID number ('{r['fid_raw']}')")
+                continue
+            f = find_fault(session, r["ref"])
+            if not f:
+                unknown.append(r["ref"])
+                continue
+            faults.append(f)
+            if f.id in skip:
+                continue
+            if r.get("status_note"):
+                reasons.append(f"{f.site_fault_number or f.fault_number}: {r['status_note']}")
+            done = _parse_form_date(r.get("completion_date"))
+            if r.get("completion_date") and not done:
+                reasons.append(f"{f.site_fault_number}: completion date '{r['completion_date']}' not understood")
+            elif done and done < local(f.created_at).date():
+                reasons.append(f"{f.site_fault_number}: completion date {r['completion_date']} is before the fault was raised")
+            f.last_report = {k: r.get(k) for k in ("location", "completion_date", "trade", "description",
+                                                   "action_taken", "remark")}
+            summary = (f"Report: {r.get('description') or '-'} | Action: {r.get('action_taken') or '-'} | "
+                       f"Remark: {r.get('remark') or '-'}")
+            apply_update(session, f, summary, r["status"], notifier, source=source, actor=sender,
+                         at=msg.sent_at)
+        msg.detected_status = ",".join(sorted({r["status"] for r in reports if r["status"]})) or None
+    else:
+        refs = parsers.extract_fault_refs(text)
+        status, confidence = parsers.detect_status(text)
+        msg.detected_status = status
+        for r in refs:
+            f = find_fault(session, r.get("site") or r["fid_digits"])
+            (faults.append(f) if f else unknown.append(r.get("site") or "FID" + r["fid_digits"]))
+        if not refs:
+            reasons.append("no fault number found")
+        if len(faults) > 1 and status:
+            reasons.append("several faults in one free-text message: status applied to all, please check")
+        if faults and confidence == "none":
+            reasons.append("status not clear")
+        for f in faults:
+            if f.id in skip:
+                continue
+            apply_update(session, f, text, status if confidence != "none" else None, notifier,
+                         source=source, actor=sender, at=msg.sent_at)
+    if unknown:
+        reasons.append("fault not in the tracker yet: " + ", ".join(unknown) + " (will link when imported)")
+    media = session.scalars(select(Media).where(Media.message_id == msg.id)).all() if msg.id else []
+    if media:
+        if len(faults) == 1 and faults[0].id not in skip:
+            for m in media:
+                m.fault_id = faults[0].id
+            _event(session, faults[0], source, "MEDIA",
+                   f"{len(media)} file(s) received: " + ", ".join(m.filename for m in media), actor=sender)
+        elif len(faults) > 1:
+            reasons.append("photos sent with several faults: assign them on the fault page")
+    for f in faults:
+        if f.work_status == "COMPLETED" and not session.scalars(select(Media).where(Media.fault_id == f.id)).first():
+            reasons.append(f"{f.site_fault_number or f.fault_number}: completed but no photos received yet")
+    msg.matched_fault_ids = sorted({f.id for f in faults})
+    msg.unmatched_refs = unknown or None
+    msg.needs_review = bool(reasons)
+    msg.review_reason = "; ".join(reasons) or None
+
+
 def ingest_message(session: Session, text: str, notifier: Notifier, sender: str | None = None,
-                   source: str = "WHATSAPP", provider_id: str | None = None, sent_at: datetime | None = None) -> InboundMessage:
-    """A technician message (forwarded to the reporting number, or pasted). One message can cover many faults."""
+                   source: str = "WHATSAPP", provider_id: str | None = None, sent_at: datetime | None = None,
+                   files: list[tuple[str, str | None, bytes]] | None = None) -> InboundMessage:
+    """A technician message (forwarded to the reporting number, or pasted), with optional photos/videos
+    as (filename, content_type, bytes). One message can cover many faults."""
     if provider_id:
         dup = session.scalar(select(InboundMessage).where(InboundMessage.provider_id == provider_id))
         if dup:
             return dup
-    # An ISMM notification forwarded by mistake: treat as fault import.
-    if parsers.parse_ismm_blocks(text):
+    if parsers.parse_ismm_blocks(text):  # an ISMM notification forwarded here: import it
         ingest_ismm_text(session, text, notifier, source="ISMM")
-    msg = InboundMessage(provider_id=provider_id, source=source, sender=sender, text=text, sent_at=sent_at)
-    refs = parsers.extract_fault_refs(text)
-    status, confidence = parsers.detect_status(text)
-    msg.detected_status = status
-    faults, unknown = [], []
-    for r in refs:
-        f = find_fault(session, r.get("site") or r["fid_digits"])
-        (faults.append(f) if f else unknown.append(r.get("site") or "FID" + r["fid_digits"]))
-    msg.matched_fault_ids = [f.id for f in faults]
-    reasons = []
-    if not refs:
-        reasons.append("no fault number found")
-    if unknown:
-        reasons.append("unknown fault number(s): " + ", ".join(unknown))
-    if len(faults) > 1 and status:
-        reasons.append("several faults in one message: status applied to all, please check")
-    if faults and confidence == "none":
-        reasons.append("status not clear")
-    msg.needs_review = bool(reasons)
-    msg.review_reason = "; ".join(reasons) or None
+    msg = InboundMessage(provider_id=provider_id, source=source, sender=sender, text=text or "", sent_at=sent_at)
     session.add(msg)
-    for f in faults:
-        apply_update(session, f, text, status if confidence != "none" else None, notifier,
-                     source=source, actor=sender, at=sent_at)
+    session.flush()
+    for name, ctype, data in files or []:
+        save_media(session, name, ctype, data, message_id=msg.id)
+    session.flush()
+    _apply_message(session, msg, notifier)
     session.commit()
     return msg
+
+
+def save_media(session: Session, filename: str, content_type: str | None, data: bytes,
+               message_id: int | None = None, fault_id: int | None = None):
+    import os
+    import uuid
+
+    from .models import Media
+
+    if len(data) > config.MAX_UPLOAD_MB * 1024 * 1024:
+        raise ValueError(f"{filename} is larger than {config.MAX_UPLOAD_MB} MB")
+    ext = os.path.splitext(filename or "")[1].lower()[:8]
+    stored = f"{uuid.uuid4().hex}{ext}"
+    os.makedirs(config.MEDIA_DIR, exist_ok=True)
+    with open(os.path.join(config.MEDIA_DIR, stored), "wb") as fh:
+        fh.write(data)
+    ct = (content_type or "").lower()
+    kind = "PHOTO" if ct.startswith("image/") or ext in (".jpg", ".jpeg", ".png", ".heic", ".webp") else \
+        "VIDEO" if ct.startswith("video/") or ext in (".mov", ".mp4", ".3gp", ".m4v") else "FILE"
+    m = Media(filename=filename or stored, stored_as=stored, content_type=content_type, size=len(data), kind=kind,
+              message_id=message_id, fault_id=fault_id)
+    session.add(m)
+    return m
+
+
+def relink_pending(session: Session, notifier: Notifier) -> int:
+    """Reports that arrived before their fault was imported: try again."""
+    n = 0
+    for msg in session.scalars(select(InboundMessage).where(InboundMessage.unmatched_refs.is_not(None))).all():
+        if any(find_fault(session, ref) for ref in msg.unmatched_refs or []):
+            _apply_message(session, msg, notifier, skip=set(msg.matched_fault_ids or []))
+            n += 1
+    session.commit()
+    return n
 
 
 # ---------- EOT ----------
