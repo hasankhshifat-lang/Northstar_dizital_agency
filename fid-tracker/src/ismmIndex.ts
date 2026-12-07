@@ -8,9 +8,13 @@ export const STATUS_LABEL: Record<string, string> = {
   quotation_needed: "Pending Quotation", ipa_requested: "IPA Requested", ipa_approved: "IPA Approved", ipa_rejected: "IPA Rejected",
   cancelled: "Cancelled", canceled: "Cancelled", closed: "Closed",
   cancel_fault_requested: "Cancel requested", cancel_fault_approved: "Cancelled (approved)", cancel_fault_rejected: "Cancel rejected",
+  user_acknowledged: "Work Completed (user acknowledged)",
 };
-export const statusLabel = (code: string | null | undefined) =>
-  code ? STATUS_LABEL[code] ?? code.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "-";
+export const statusLabel = (code: string | null | undefined, cancelFlag?: string | null) => {
+  if (/^approv/i.test(String(cancelFlag ?? ""))) return "Cancelled (approved)";
+  const base = code ? STATUS_LABEL[code] ?? code.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "-";
+  return /^request/i.test(String(cancelFlag ?? "")) && code !== "cancel_fault_requested" ? `${base} · cancel requested` : base;
+};
 
 const d = (v: unknown) => (typeof v === "string" && v ? parseIsmmDate(v) ?? null : null);
 const name = (o: any) => (o && typeof o === "object" ? o.name ?? null : null);

@@ -18,6 +18,18 @@ const NOTE_CODES: Record<string, string> = {
 };
 const DONE = new Set(["Work Completed", "Cancelled", "Closed"]);
 
+/** The tracker stage for an ISMM fault-list row. ISMM keeps cancellations in a separate flag (cancel_fault_flag):
+ * "approved" means SMM approved the cancel, whatever latest_status still says. "user_acknowledged" comes after
+ * Work Completed (the end user signed it off), so it is closed too. */
+export function ismmStage(code: string | null | undefined, cancelFlag?: string | null): string | null {
+  const c = String(code ?? "").trim().toLowerCase();
+  if (/^approv/i.test(String(cancelFlag ?? ""))) return "Cancelled";
+  if (c === "user_acknowledged") return "Work Completed";
+  return CODES[c] ?? (/cancel.*approv|^cancel(l)?ed$/.test(c) ? "Cancelled" : null);
+}
+const noteFor = (code: string, cancelFlag?: string | null) =>
+  NOTE_CODES[code] ?? (/^request/i.test(String(cancelFlag ?? "")) ? NOTE_CODES.cancel_fault_requested : undefined);
+
 const NEW_PER_RUN = 15; // fault texts fetched per run at most (gentle on ISMM)
 
 export async function syncIsmm(env: S.Env) {
@@ -42,7 +54,9 @@ export async function syncIsmm(env: S.Env) {
         const fn = String(r.fault_number ?? "").trim();
         if (!/^FID\d+$/i.test(fn)) continue;
         const code = String(r.latest_status ?? "").trim().toLowerCase();
-        const st = CODES[code] ?? (/cancel.*approv|^cancel(l)?ed$/.test(code) ? "Cancelled" : null);
+        const flag = r.cancel_fault_flag != null ? String(r.cancel_fault_flag) : null;
+        const st = ismmStage(code, flag);
+        const note = noteFor(code, flag);
         let f = await S.findFault(env.DB, fn);
         if (!f && st && DONE.has(st)) { out.skipped_done++; continue; } // already finished in ISMM before we tracked it
         if (!f) {
@@ -56,9 +70,9 @@ export async function syncIsmm(env: S.Env) {
           f = await S.findFault(env.DB, fn);
           if (!f) { out.warnings.push(`${fn}: ISMM text could not be read`); continue; }
         }
-        if (NOTE_CODES[code] && f.ismm_note !== NOTE_CODES[code]) {
-          await S.event(env.DB, f.id, "ISMM", "ISMM_NOTE", `ISMM: ${NOTE_CODES[code]}`, "ISMM sync");
-          await env.DB.prepare("UPDATE faults SET ismm_note=? WHERE id=?").bind(NOTE_CODES[code], f.id).run();
+        if (note && f.ismm_note !== note) {
+          await S.event(env.DB, f.id, "ISMM", "ISMM_NOTE", `ISMM: ${note}`, "ISMM sync");
+          await env.DB.prepare("UPDATE faults SET ismm_note=? WHERE id=?").bind(note, f.id).run();
         }
         if (st && (f.ismm_status ?? "") !== st) {
           const doneAt = parseIsmmDate(r.work_completed_date ?? undefined);
@@ -67,9 +81,10 @@ export async function syncIsmm(env: S.Env) {
         }
       }
       // every open fault in the ISMM index that is not tracked yet, from site FID TRACK_FROM_SITE_FID on (owner: "Track from FID 8900")
-      const missing = await env.DB.prepare(`SELECT i.ismm_id, i.fault_number, i.status_code, i.work_completed_at FROM ismm_faults i
+      const missing = await env.DB.prepare(`SELECT i.ismm_id, i.fault_number, i.status_code, i.cancel_flag, i.work_completed_at FROM ismm_faults i
           LEFT JOIN faults f ON f.fault_number = i.fault_number
-          WHERE f.id IS NULL AND COALESCE(i.status_code,'') NOT IN ('work_completed','cancelled','canceled','closed','cancel_fault_approved')
+          WHERE f.id IS NULL AND COALESCE(i.status_code,'') NOT IN ('work_completed','user_acknowledged','cancelled','canceled','closed','cancel_fault_approved')
+            AND COALESCE(i.cancel_flag,'') NOT LIKE 'approv%'
             AND CAST(substr(i.site_fault_number, instr(upper(i.site_fault_number), 'FID') + 3) AS INTEGER) >= ?
           ORDER BY i.created_at LIMIT 50`).bind(Number(env.TRACK_FROM_SITE_FID ?? 0)).all<any>();
       for (const x of missing.results ?? []) {
@@ -79,10 +94,12 @@ export async function syncIsmm(env: S.Env) {
         const res = await S.ingestIsmmText(env, await ismmFaultText(jar, base, Number(x.ismm_id)), "ISMM_SYNC");
         out.created.push(...res.created);
         const f = await S.findFault(env.DB, x.fault_number);
-        const st = CODES[x.status_code];
+        const st = ismmStage(x.status_code, x.cancel_flag);
         if (f && st && (f.ismm_status ?? "") !== st) await S.setIsmmStatus(env, f, st, "ISMM sync");
-        if (f && NOTE_CODES[x.status_code]) await env.DB.prepare("UPDATE faults SET ismm_note=? WHERE id=?").bind(NOTE_CODES[x.status_code], f.id).run();
+        const note = noteFor(x.status_code, x.cancel_flag);
+        if (f && note) await env.DB.prepare("UPDATE faults SET ismm_note=? WHERE id=?").bind(note, f.id).run();
       }
+      out.status_changes.push(...(await reconcileFromIndex(env)));
       out.eots = await applyIsmmEots(env);
     });
     out.ok = true;
@@ -131,8 +148,8 @@ export async function trackIsmmFault(env: S.Env, ismmId: number) {
     const res = await S.ingestIsmmText(env, text, "SEARCH");
     const f = await S.findFault(env.DB, `FID${ismmId}`);
     if (!f) throw new Error("ISMM text could not be read");
-    const row = await env.DB.prepare("SELECT status_code, work_completed_at FROM ismm_faults WHERE ismm_id=?").bind(ismmId).first<any>();
-    const st = row ? CODES[row.status_code] ?? null : null;
+    const row = await env.DB.prepare("SELECT status_code, cancel_flag, work_completed_at FROM ismm_faults WHERE ismm_id=?").bind(ismmId).first<any>();
+    const st = row ? ismmStage(row.status_code, row.cancel_flag) : null;
     if (st && (f.ismm_status ?? "") !== st) await S.setIsmmStatus(env, f, st, "search", undefined, st === "Work Completed" ? row.work_completed_at : null);
     return { id: f.id, created: res.created };
   });
@@ -153,5 +170,25 @@ export async function applyIsmmEots(env: S.Env) {
     await S.decideEot(env, eotId, true, until, "ISMM sync (from ISMM text)", nowIso());
     done.push(`${f.site_fault_number || f.fault_number}: EOT till ${until}`);
   }
+  return done;
+}
+
+/** Close tracked faults that the ISMM index already shows as finished (completed, user acknowledged or cancel
+ * approved), e.g. older faults that are outside the 7-day sync window. Many at once (a correction) = one notice. */
+export async function reconcileFromIndex(env: S.Env) {
+  const rows = (await env.DB.prepare(`SELECT f.id, i.status_code, i.cancel_flag, i.work_completed_at FROM faults f
+      JOIN ismm_faults i ON i.fault_number = f.fault_number
+      WHERE f.closure_status != 'CLOSED' AND (i.status_code IN ('work_completed','user_acknowledged','cancel_fault_approved','cancelled','canceled','closed')
+        OR i.cancel_flag LIKE 'approv%') LIMIT 200`).all<any>()).results ?? [];
+  const quiet = rows.length > 5;
+  const done: string[] = [];
+  for (const x of rows) {
+    const f = await S.getFault(env.DB, x.id);
+    const st = ismmStage(x.status_code, x.cancel_flag);
+    if (!f || !st || !DONE.has(st)) continue;
+    await S.setIsmmStatus(env, f, st, "ISMM sync", undefined, st === "Work Completed" ? x.work_completed_at : null, { quiet });
+    done.push(`${f.site_fault_number || f.fault_number}: ${st}`);
+  }
+  if (quiet && done.length) await S.notify(env.DB, `ISMM sync closed ${done.length} faults that ISMM already shows as completed or cancelled.`, "INFO", null);
   return done;
 }

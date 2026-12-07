@@ -90,7 +90,8 @@ export async function ingestIsmmText(env: Env, text: string, source = "ISMM", no
   return { created, updated, warnings };
 }
 
-export async function setIsmmStatus(env: Env, f: Fault, input: string, actor: string | null, now = nowIso(), closedAt?: string | null) {
+export async function setIsmmStatus(env: Env, f: Fault, input: string, actor: string | null, now = nowIso(), closedAt?: string | null,
+  opts: { quiet?: boolean } = {}) {
   const db = env.DB;
   const status = P.normaliseIsmmStatus(input);
   if ((f.ismm_status ?? "") === status) return;
@@ -102,7 +103,7 @@ export async function setIsmmStatus(env: Env, f: Fault, input: string, actor: st
     Object.assign(changes, { closure_status: "CLOSED", closed_at: at, work_status: OPEN_WORK.has(f.work_status) ? "COMPLETED" : f.work_status });
     await cancelPending(db, f.id);
     const result = slaStatus({ ...f, closure_status: "CLOSED", closed_at: at } as any, now);
-    await notify(db, `${label(f)} closed in ISMM (${status}) - SLA ${result}.`, result === "MET" ? "INFO" : "WARN", f.id);
+    if (!opts.quiet) await notify(db, `${label(f)} closed in ISMM (${status}) - SLA ${result}.`, result === "MET" ? "INFO" : "WARN", f.id);
   }
   await update(db, "faults", f.id, changes);
 }

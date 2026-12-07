@@ -85,7 +85,7 @@ async function searchFaults(env: Env, q: string) {
       sla_status: o.sla_status, priority: f.priority, location: f.location_remarks || f.location, description: f.description, created_at: f.created_at,
       exact: exact(f.fault_number) || exact(f.site_fault_number) }; }),
     ...idx.filter((x) => !seen.has(x.fault_number)).map((x) => ({ kind: "ismm", id: null, ismm_id: x.ismm_id, fault_number: x.fault_number, site_fault_number: x.site_fault_number,
-      ismm_status: statusLabel(x.status_code), tracker: "Not tracked", sla_status: null, priority: x.priority, location: x.location, description: x.description,
+      ismm_status: statusLabel(x.status_code, x.cancel_flag), tracker: "Not tracked", sla_status: null, priority: x.priority, location: x.location, description: x.description,
       created_at: x.created_at, exact: exact(x.fault_number) || exact(x.site_fault_number) })),
   ].sort((a, b) => Number(b.exact) - Number(a.exact)).slice(0, 40);
   // an ISMM Fault Number (6+ digits) we have never seen: look it up live
@@ -148,7 +148,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     try { text = await withSession(env, (jar, base) => ismmFaultText(jar, base, +r![1])); } catch (e) { error = (e as Error).message; }
     if (!row && !text) return err(error ?? "Not found in ISMM", 404);
     const tracked = await one<any>(db, "SELECT id FROM faults WHERE ismm_id=? OR fault_number=?", +r[1], `FID${r[1]}`);
-    return json({ index: row ? { ...row, status: statusLabel(row.status_code) } : null, text, error, tracked_id: tracked?.id ?? null });
+    return json({ index: row ? { ...row, status: statusLabel(row.status_code, row.cancel_flag) } : null, text, error, tracked_id: tracked?.id ?? null });
   }
   if ((r = p.match(/^\/api\/ismm\/fault\/(\d+)\/track$/)) && m === "POST") {
     try { return json(await trackIsmmFault(env, +r[1])); } catch (e) { return err((e as Error).message, 502); }
