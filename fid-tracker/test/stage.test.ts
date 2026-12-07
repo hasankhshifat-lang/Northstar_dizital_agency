@@ -38,3 +38,31 @@ describe("lift / CCTV exclusion", () => {
     expect(isExcludedFault({ trade: "Electrical", category: "Lighting", description: "Lights at lift lobby flickering" })).toBeNull();
   });
 });
+
+import { contractorFor } from "../src/services";
+describe("contractorFor (owner 2026-12-08)", () => {
+  const c = (trade: string, category: string, description = "") => contractorFor({ trade, category, description });
+  it("assigns by type", () => {
+    expect(c("ACMV", "HVAC - Air Conditioning System")).toBe("DS");
+    expect(c("Electrical", "Lighting")).toBe("DS");
+    expect(c("Plumbing and Sanitary", "Tap")).toBe("DS");
+    expect(c("Cleaning", "Wet Floor")).toBe("Nationwell");
+    expect(c("Building", "Ceiling")).toBe("CBM");
+    expect(c("Fire", "Fire Hydrant")).toBe("Multron");
+    expect(c("Security", "Vehicle Barrier System")).toBe("TC");
+    expect(c("Security", "Crash Barrier System")).toBe("TC");
+    expect(c("Security", "Others", "Catclaw at lane 3 stuck")).toBe("TC");
+    expect(c("Others", "Pest Control", "")).toBe("X-Terminate");
+    expect(c("Building", "Others", "Termite found at door frame")).toBe("X-Terminate");
+    expect(c("Horticulture", "Tree, Palm")).toBe("Horticulture");
+    expect(c("Electrical", "Traffic Light")).toBe("ESS");
+    expect(c("Security", "Others", "ATS sensor not detecting")).toBe("ESS");
+    expect(c("Communications", "PABX")).toBe("Agappe");
+    expect(c("Security", "Intercom")).toBe("Agappe");
+  });
+  it("leaves unmatched types empty", () => {
+    expect(c("Security", "Door Access")).toBeNull();
+    expect(c("Security", "Panic Alarm")).toBeNull();
+    expect(c("Building", "Road / Interlocking Tiles", "near the street")).toBe("CBM");
+  });
+});

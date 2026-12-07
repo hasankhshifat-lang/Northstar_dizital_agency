@@ -40,6 +40,31 @@ export function isExcludedFault(x: { trade?: string | null; category?: string | 
   return null;
 }
 
+/** Contractor for a new ISMM fault, by type (owner 2026-12-08). Checked in order; trade + category first, then keywords
+ * in the description. null = no rule matched (set it by hand). Never changes a contractor someone already set. */
+const CONTRACTOR_RULES: [string, RegExp][] = [
+  ["X-Terminate", /pest|termite|rodent|\brats?\b|cockroach|mosquito|insect|\bbees?\b|hornet|wasp|\bants?\b/i],
+  ["Horticulture", /horticult|\btrees?\b|\bpalms?\b|grass|landscap|shrub/i],
+  ["Nationwell", /cleaning|clogged toilet|toilet paper|wet floor/i],
+  ["Multron", /\bfire\b|sprinkler|hydrant|extinguisher|smoke detector|hose reel/i],
+  ["ESS", /\bATS\b|traffic light|traffic signal/i],
+  ["TC", /barrier|cat ?claw|tyre killer|road blocker/i],
+  ["Agappe", /communicat|intercom|pabx|telephone|public announcement/i],
+];
+/** By ISMM trade only, after the rules above: ACMV, electrical and plumbing -> DS; building -> CBM. */
+const TRADE_RULES: [string, RegExp][] = [["DS", /acmv|electric|plumbing|sanitary/i], ["CBM", /^building/i]];
+/** Keywords trusted in the description too (when trade/category say nothing). */
+const DESC_RULES = new Set(["X-Terminate", "ESS", "TC", "Agappe"]);
+export function contractorFor(x: { trade?: string | null; category?: string | null; fault_type?: string | null; description?: string | null }) {
+  const main = [x.trade, x.category].filter(Boolean).join(" | ");
+  for (const [c, re] of CONTRACTOR_RULES) if (re.test(main)) return c;
+  const extra = [x.fault_type, x.description].filter(Boolean).join(" | ");
+  if (CONTRACTOR_RULES[0][1].test(extra)) return "X-Terminate"; // pest control wins whatever the trade
+  for (const [c, re] of TRADE_RULES) if (re.test(x.trade ?? "")) return c;
+  for (const [c, re] of CONTRACTOR_RULES) if (DESC_RULES.has(c) && re.test(extra)) return c;
+  return null;
+}
+
 export async function untrack(env: Env, f: Fault, actor: string | null, why: string) {
   if (!isLive(f)) return;
   await cancelPending(env.DB, f.id);
@@ -90,13 +115,14 @@ export async function ingestIsmmText(env: Env, text: string, source = "ISMM", no
       const [priority, review] = P.classifyPriority(b.priority_raw as string | undefined);
       const deadline = deadlineFor(createdAt, priority);
       const s = shiftFor(createdAt);
+      const contractor = contractorFor(fields as any);
       const id = await insert(db, "faults", {
-        fault_number: b.fault_number, ...fields, created_at: createdAt, priority, priority_needs_review: review ? 1 : 0,
+        fault_number: b.fault_number, ...fields, contractor, created_at: createdAt, priority, priority_needs_review: review ? 1 : 0,
         original_deadline: deadline, active_deadline: deadline, shift_at_creation: `${s.date} ${s.shift}`,
         team_at_creation: await teamOnDuty(db, createdAt), updated_at: now,
       });
       const f = (await getFault(db, id))!;
-      await event(db, id, source, "CREATED", `Fault raised in ISMM (${b.priority_raw || "priority unknown"}). Deadline ${fmtLocal(deadline)}.`, null, null, createdAt);
+      await event(db, id, source, "CREATED", `Fault raised in ISMM (${b.priority_raw || "priority unknown"}). Deadline ${fmtLocal(deadline)}.${contractor ? ` Contractor: ${contractor} (by fault type).` : ""}`, null, null, createdAt);
       await schedule(db, f, deadline, "SLA", now);
       if (review) await notify(db, `${label(f)}: priority '${b.priority_raw ?? ""}' not recognised, treated as URGENT (4 h). Please confirm.`, "WARN", id);
       if (!parseIsmmDate(b.created_date as string | undefined)) await notify(db, `${label(f)}: created date not understood; deadline counted from import time. Please check.`, "WARN", id);

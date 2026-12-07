@@ -221,6 +221,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
 const $ = s => document.querySelector(s);
 const esc = s => (s ?? "").toString().replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let CON = localStorage.getItem("fid-con") || "";
+if (CON === "ATS") CON = "ESS"; // renamed 2026-12-08
 let FAULTS = [], FILTER = "ALL", FETCHED_AT = Date.now(), CUR_SHIFT = null, ISMM_STATUSES = [];
 const FILTERS = {ALL: f => true, URGENT: f => f.priority === "URGENT", NORMAL: f => f.priority === "NORMAL",
   OVERDUE: f => f.sla_status === "OVERDUE", DUE_SOON: f => f.sla_status === "DUE_SOON",
@@ -352,6 +353,7 @@ async function trackIsmm(ismmId, btn) {
 function setFilter(f) { FILTER = f; load(); }
 // Alerts list contractor filter (server side, so each contractor gets its own latest 50). Remembered per device.
 let ALERT_CON = localStorage.getItem("fid-alert-con") || "";
+if (ALERT_CON === "ATS") ALERT_CON = "ESS";
 const alertsUrl = () => "/api/notifications" + (ALERT_CON ? "?contractor=" + encodeURIComponent(ALERT_CON) : "");
 async function setAlertCon(v) { ALERT_CON = v; localStorage.setItem("fid-alert-con", v); renderAlerts(await api(alertsUrl())); }
 function renderAlerts(notes) {
@@ -496,7 +498,7 @@ async function openFault(id) {
   dlg.showModal();
 }
 const WORK_STATUSES = ["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED", "COMPLETED"];
-const CONTRACTORS = ["DS", "CBM", "TC", "Horticulture", "Multron", "X-Terminate", "Nationwell", "Agappe", "ATS"];
+const CONTRACTORS = ["DS", "CBM", "TC", "Horticulture", "Multron", "X-Terminate", "Nationwell", "Agappe", "ESS"];
 async function saveFault(id) {
   const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null,
     contractor: $("#con").value, handover_note: $("#hnote").value};
