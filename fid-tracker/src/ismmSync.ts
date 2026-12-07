@@ -112,7 +112,7 @@ export async function syncIsmm(env: S.Env) {
         const note = noteFor(x.status_code, x.cancel_flag);
         if (f && note) await env.DB.prepare("UPDATE faults SET ismm_note=? WHERE id=?").bind(note, f.id).run();
       }
-      out.tracked_refresh = await refreshTracked(env, jar, base, pause).catch((e) => `skipped: ${(e as Error).message.slice(0, 80)}`);
+      out.tracked_refresh = await queueTrackedRefresh(env);
       out.status_changes.push(...(await reconcileFromIndex(env)));
       out.eots = await applyIsmmEots(env);
     });
@@ -187,30 +187,55 @@ export async function applyIsmmEots(env: S.Env) {
   return done;
 }
 
-/** Re-read from ISMM the fault list around every tracked fault older than the sync window, so their status is
- * checked too (owner 2026-12-08: "check fid status once every 2 hours"). One request per 100 rows, 1.5 s apart. */
-async function refreshTracked(env: S.Env, jar: any, base: string, pause: (ms: number) => Promise<unknown>) {
+/** Owner 2026-12-08: "check fid status once every 2 hours", old FIDs included. The 7-day sync can't see faults raised
+ * earlier, so each sync queues ISMM date windows (14 days, ISMM's limit) around every older tracked fault; the cron then
+ * reads them a few pages per minute (Cloudflare caps requests per run), and applies the changes when the queue is done. */
+type RefreshQueue = { windows: { sd: string; ed: string; start: number }[]; rows: number; faults: number; queued_at: string };
+const REFRESH_PAGES_PER_RUN = 20;
+
+async function queueTrackedRefresh(env: S.Env) {
   const days = Number(env.ISMM_SYNC_DAYS ?? 7);
   const since = new Date(Date.now() - days * 86400e3).toISOString();
   const rows = (await env.DB.prepare(`SELECT created_at FROM faults WHERE ${S.LIVE_SQL} AND created_at < ? ORDER BY created_at`)
     .bind(since).all<{ created_at: string }>()).results ?? [];
   const local = (ms: number) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10); // site dates are Singapore time
-  const windows: { sd: string; ed: string }[] = [];
+  const windows: RefreshQueue["windows"] = [];
   for (const r of rows) {
     const day = local(Date.parse(r.created_at));
     if (windows.length && day <= windows[windows.length - 1].ed) continue;
-    windows.push({ sd: day, ed: local(Date.parse(`${day}T00:00:00Z`) - 8 * 3600e3 + 13 * 86400e3) }); // 14 days (ISMM's limit)
+    windows.push({ sd: day, ed: local(Date.parse(`${day}T00:00:00Z`) - 8 * 3600e3 + 13 * 86400e3), start: 0 });
   }
-  let n = 0;
-  for (const w of windows) {
-    for (let start = 0; start < 1000; start += 100) {
-      await pause(1500);
-      const page = await ismmFaultRows(env, jar, base, start, 100, 14, "assigned_to_me", "", w);
-      n += await indexRows(env, page.rows);
-      if (start + 100 >= page.total || !page.rows.length) break;
-    }
+  const q: RefreshQueue = { windows, rows: 0, faults: rows.length, queued_at: new Date().toISOString() };
+  await S.putSettingDb(env, "ismm_refresh_queue", JSON.stringify(q));
+  return `${rows.length} older tracked faults queued (${windows.length} date windows)`;
+}
+
+/** One cron step of the queued refresh. Returns null when there is nothing queued. */
+export async function refreshStep(env: S.Env) {
+  const raw = (await env.DB.prepare("SELECT value FROM settings WHERE key='ismm_refresh_queue'").first<{ value: string }>())?.value;
+  if (!raw) return null;
+  const q: RefreshQueue = JSON.parse(raw);
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  try {
+    await withSession(env, async (jar, base) => {
+      for (let i = 0; i < REFRESH_PAGES_PER_RUN && q.windows.length; i++) {
+        if (i) await pause(1500);
+        const w = q.windows[0];
+        const page = await ismmFaultRows(env, jar, base, w.start, 100, 14, "assigned_to_me", "", { sd: w.sd, ed: w.ed });
+        q.rows += await indexRows(env, page.rows);
+        if (w.start + 100 >= page.total || !page.rows.length) q.windows.shift(); else w.start += 100;
+      }
+    });
+  } catch (e) {
+    await S.putSettingDb(env, "ismm_refresh_queue", JSON.stringify(q)); // keep going next minute
+    return `refresh paused: ${(e as Error).message.slice(0, 80)}`;
   }
-  return `${rows.length} older tracked faults: ${windows.length} date windows, ${n} rows read`;
+  if (q.windows.length) { await S.putSettingDb(env, "ismm_refresh_queue", JSON.stringify(q)); return `refresh: ${q.windows.length} windows left`; }
+  const changes = await reconcileFromIndex(env);
+  await env.DB.prepare("DELETE FROM settings WHERE key='ismm_refresh_queue'").run();
+  const summary = { at: new Date().toISOString(), queued_at: q.queued_at, faults: q.faults, rows: q.rows, status_changes: changes };
+  await S.putSettingDb(env, "ismm_refresh_last", JSON.stringify(summary));
+  return `refresh done: ${q.faults} older faults checked, ${changes.length} status changes`;
 }
 
 /** Bring tracked faults in step with the ISMM index: stage changes (e.g. Responded on Site -> Work Started) and

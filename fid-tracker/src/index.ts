@@ -3,7 +3,7 @@ import { ISMM_STATUSES } from "./parsers";
 import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
 import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
-import { syncIsmm, trackIsmmFault } from "./ismmSync";
+import { refreshStep, syncIsmm, trackIsmmFault } from "./ismmSync";
 import { statusLabel } from "./ismmIndex";
 import { alertsState, pushAll, pushIfNew } from "./push";
 // Bundled files (wrangler rules: .html/.js/.webmanifest as text, .png as data)
@@ -332,7 +332,10 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   if (p === "/api/ismm/sync" && m === "POST") return json(await syncIsmm(env));
   if (p === "/api/ismm/status" && m === "GET") {
     const v = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_last_sync'");
-    return json({ enabled: env.ISMM_SYNC !== "off", every_minutes: Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120)), last: v ? JSON.parse(v.value) : null });
+    const rq = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_refresh_queue'");
+    const rl = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_refresh_last'");
+    return json({ enabled: env.ISMM_SYNC !== "off", every_minutes: Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120)), last: v ? JSON.parse(v.value) : null,
+      older: rq ? { running: true, windows_left: JSON.parse(rq.value).windows.length } : rl ? { running: false, ...JSON.parse(rl.value) } : null });
   }
   if (p === "/api/ismm/test" && m === "POST") {
     const b = await req.json<any>().catch(() => ({}));
@@ -397,9 +400,13 @@ export default {
       await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('ismm_sync_owner', 'main') ON CONFLICT(key) DO UPDATE SET value='main'").run();
     // ISMM check every ISMM_SYNC_EVERY_MIN minutes (owner 2026-12-08: every 2 hours), at :02 past
     const every = Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120));
-    const ismm = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL && Math.floor(_c.scheduledTime / 60000) % every === 2
+    const syncMinute = Math.floor(_c.scheduledTime / 60000) % every === 2;
+    const ismmOn = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
+    const ismm = ismmOn && syncMinute
       ? syncIsmm(env).then((r) => console.log(`ISMM sync: ${r.ok ? "ok" : r.error} seen=${r.seen} new=${r.created.length} status=${r.status_changes.length}`))
-      : Promise.resolve();
+      : ismmOn // other minutes: read the queued older FIDs a few pages at a time
+        ? refreshStep(env).then((r) => { if (r) console.log(`ISMM ${r}`); })
+        : Promise.resolve();
     ctx.waitUntil(ismm.then(() => S.processDueEvents(env)).then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
   },
 } satisfies ExportedHandler<Env>;
