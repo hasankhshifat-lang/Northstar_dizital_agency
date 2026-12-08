@@ -655,7 +655,8 @@ function syncText(st) {
   const o = st.older, older = !o ? "" : o.running ? ` · older FIDs: checking (${o.windows_left} batches left)`
     : ` · older FIDs: ${o.faults} checked ${fmtTime(o.at)}, ${o.status_changes.length} changes`;
   const every = st.every_minutes >= 60 ? `every ${st.every_minutes / 60} h` : `every ${st.every_minutes} min`;
-  const next = new Date(Date.parse(l.at) + st.every_minutes * 60e3).toISOString();
+  const nowMin = Math.floor(Date.now() / 60e3), e = st.every_minutes; // checks run when (UTC minute % every) == 2
+  const next = new Date(((Math.floor((nowMin - 2) / e) + 1) * e + 2) * 60e3).toISOString();
   return `${st.enabled ? "On" : "Off"} (${every}, next about ${fmtTime(next)}) · last run ${fmtTime(l.at)}: ${l.ok ? `OK, ${l.seen} faults read, ${l.created.length} new, ${l.status_changes.length} status changes${l.skipped_new ? `, ${l.skipped_new} more next run` : ""}` : "FAILED: " + l.error}${older}`;
 }
 async function showSync() {

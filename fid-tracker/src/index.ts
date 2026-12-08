@@ -398,7 +398,7 @@ export default {
     }
     if (env.ISMM_EMAIL && owner !== "main")
       await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('ismm_sync_owner', 'main') ON CONFLICT(key) DO UPDATE SET value='main'").run();
-    // ISMM check every ISMM_SYNC_EVERY_MIN minutes (owner 2026-12-08: every 2 hours), at :02 past
+    // ISMM check every ISMM_SYNC_EVERY_MIN minutes (owner 2026-12-08 testing: 720 = 08:02 and 20:02 SGT)
     const every = Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120));
     const syncMinute = Math.floor(_c.scheduledTime / 60000) % every === 2;
     const ismmOn = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
@@ -407,9 +407,9 @@ export default {
       : ismmOn // other minutes: read the queued older FIDs a few pages at a time
         ? refreshStep(env).then((r) => { if (r) console.log(`ISMM ${r}`); })
         : Promise.resolve();
-    // reminders once every REMINDER_EVERY_MIN minutes (owner 2026-12-08: once an hour), at :05; pushes for any new alert every minute
+    // reminders once every REMINDER_EVERY_MIN minutes (testing: 08:10 and 20:10 SGT, after the older-FID refresh); new-alert pushes every minute
     const remEvery = Math.max(1, Number(env.REMINDER_EVERY_MIN ?? 60));
-    const remMinute = Math.floor(_c.scheduledTime / 60000) % remEvery === 5 % remEvery;
+    const remMinute = Math.floor(_c.scheduledTime / 60000) % remEvery === 10 % remEvery;
     ctx.waitUntil(ismm.then(() => (remMinute ? S.processDueEvents(env) : 0))
       .then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
   },

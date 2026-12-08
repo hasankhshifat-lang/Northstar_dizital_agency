@@ -26,9 +26,9 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
 - **Deadlines** from the ISMM created date, Singapore time: `Priority 1/2 ... Urgent` -> 4 h, `Priority 3/4 ... Normal`
   -> 48 h. Unknown priority -> treated as urgent and flagged. Timers never pause.
 - **Reminders** (stored, so nothing is lost): urgent 2 h/1 h/30/15 min, normal 24/12/6/2/1 h, EOT 24/6/2/1 h, then
-  overdue repeats (urgent 1 h / normal 2 h / EOT 1 h) until ISMM shows Work Completed. Reminders are sent once an hour
-  (at :05, REMINDER_EVERY_MIN); only the newest due reminder per fault is sent. ISMM status is checked every 2 hours
-  (ISMM_SYNC_EVERY_MIN), old tracked FIDs included.
+  overdue repeats (urgent 1 h / normal 2 h / EOT 1 h) until ISMM shows Work Completed. Testing phase (owner 2026-12-08): ISMM status is
+  checked twice a day at 08:02 and 20:02 Singapore (ISMM_SYNC_EVERY_MIN=720, old tracked FIDs included) and reminders
+  are sent at 08:10 and 20:10 (REMINDER_EVERY_MIN=720); only the newest due reminder per fault is sent.
 - **Not tracked** (new FIDs, owner 2026-12-08): lift, CCTV, door access and panic alarm faults are skipped
   (`isExcludedFault` in src/services.ts). Any fault can still be tracked by hand from search.
 - **Contractor by fault type** (new FIDs, owner 2026-12-08; can always be changed by hand): ACMV, electrical, plumbing
