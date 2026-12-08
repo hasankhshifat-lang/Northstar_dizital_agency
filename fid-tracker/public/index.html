@@ -176,6 +176,7 @@
   <h1>TCP FID Tracker</h1>
   <div class="shift"><span id="shift"></span>
     <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
+    <button class="ghost" onclick="goShiftReport()">📝 Shift report</button>
     <button class="ghost" onclick="openRoster()">Roster</button>
     <button class="ghost" id="pushBtn" onclick="enablePush()">🔔 Alerts on this device</button>
     <button class="ghost" onclick="openSettings()">Settings</button>
@@ -498,6 +499,8 @@ async function loadShiftReports() {
     return `<div class="note sr-item" onclick="openShiftReport(${r.id})"><div><b>${esc(srName(r))}</b> <span class="muted">· ${esc(r.submitted_by || "-")} · ${fmtTime(r.submitted_at)} · ${c.fids ?? 0} FIDs${r.deep_pending ? " · checking older FIDs…" : ""}</span></div><div>${chips}</div></div>`;
   }).join("") || '<p class="muted">No reports yet.</p>';
 }
+// Top button: jump to the Shift report form (owner 2026-12-08)
+function goShiftReport() { $("#shiftSec").scrollIntoView({behavior: "smooth", block: "start"}); setTimeout(() => $("#srText").focus({preventScroll: true}), 400); }
 let SR_TIMER = null;
 async function openShiftReport(id) {
   clearTimeout(SR_TIMER);
