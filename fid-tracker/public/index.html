@@ -313,6 +313,54 @@
   html.dark .offbar { background:#3a1418; color:#fda29b; border-bottom-color:#f04438; }
   html.dark .ptitle { color:#fda29b; } html.dark .pcard.warn .ptitle { color:#fec84b; }
   html.dark a { color:var(--blue); } html.dark header a, html.dark .pagebar a, html.dark .hello a { color:#fff; }
+
+  /* ---- shift report page + result pop-up in the new theme (owner 2026-12-08) ---- */
+  .ichip { flex:0 0 auto; width:32px; height:32px; border-radius:10px; display:inline-grid; place-items:center; font-size:15px; font-style:normal; font-weight:700;
+    background:color-mix(in srgb, var(--c) 16%, transparent); color:var(--c); }
+  .sh2 { display:flex; align-items:center; gap:10px; font-size:16px !important; margin-bottom:12px !important; }
+  #page-shift .pagebody { max-width:1180px; }
+  .sr-hero { margin-bottom:16px; } .sr-hero p { max-width:560px; }
+  .sr-steps { position:relative; z-index:1; display:flex; gap:8px; flex-wrap:wrap; }
+  .sr-steps span { background:rgba(255,255,255,.2); border-radius:99px; padding:6px 12px 6px 6px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:7px; }
+  .sr-steps b { width:22px; height:22px; border-radius:50%; background:#fff; color:#d9531e; display:grid; place-items:center; font-size:12px; }
+  .srgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; }
+  .srgrid > * { min-width:0; }
+  @media (max-width:900px) { .srgrid { grid-template-columns:minmax(0,1fr); } }
+  #shiftSec label.fl { font-weight:600; margin:0 0 4px; } #shiftSec label.fl input { margin-top:2px; }
+  #shiftSec textarea { background:var(--soft); border:1px solid transparent; line-height:1.5; }
+  #shiftSec textarea:focus, #shiftSec input:focus { outline:2px solid var(--bar); background:var(--card); }
+  .srgo { padding:11px 18px; font-size:15px; background:linear-gradient(135deg,var(--brand2),var(--blue)); box-shadow:0 6px 16px rgba(75,63,209,.3); }
+  #srList { display:flex; flex-direction:column; gap:8px; max-height:none; }
+  .sr-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:var(--soft); cursor:pointer; transition:transform .12s, box-shadow .12s; }
+  .sr-item:hover { transform:translateY(-1px); box-shadow:var(--shadow); }
+  .sr-main { flex:1; min-width:0; display:flex; flex-direction:column; } .sr-main span { overflow:hidden; text-overflow:ellipsis; }
+  .sr-item .sr-chip { margin:0; white-space:nowrap; font-weight:600; }
+  .srold > summary { cursor:pointer; display:flex; align-items:center; gap:10px; font-weight:600; list-style:none; }
+  .srold > summary::-webkit-details-marker { display:none; }
+  .srold > summary::after { content:"▾"; margin-left:auto; color:var(--muted); } .srold[open] > summary::after { content:"▴"; }
+  .srold[open] > summary { margin-bottom:8px; }
+  @media (max-width:720px) {
+    .sr-steps { width:100%; } .sr-steps span { font-size:12px; }
+    .sr-item { flex-wrap:wrap; } .sr-item .sr-chip { margin-left:42px; }
+  }
+  /* result pop-up */
+  .pagebar { background:var(--brand); }
+  .pagebar button.ghost { background:rgba(255,255,255,.14); color:#fff; }
+  @media (min-width:1100px) { .pagebar { background:var(--bg); } .pagebar button.ghost { background:var(--card); color:var(--blue); box-shadow:var(--shadow); } }
+  html.dark .pagebar button.ghost { background:rgba(255,255,255,.08); color:#fff; }
+  .sbanner { border-radius:16px; padding:16px 18px; color:#fff; position:relative; overflow:hidden; }
+  .sbanner::after { content:""; position:absolute; right:-30px; top:-50px; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.14); }
+  .sbanner b { font-size:20px; } .sbanner span { opacity:.95; }
+  .sbanner.bad, html.dark .sbanner.bad { background:linear-gradient(120deg,#e5484d,#ff7a5c); color:#fff; box-shadow:0 8px 20px rgba(229,72,77,.28); }
+  .sbanner.good, html.dark .sbanner.good { background:linear-gradient(120deg,#0e9f6e,#3ccf91); color:#fff; box-shadow:0 8px 20px rgba(14,159,110,.28); }
+  .sbanner.wait, html.dark .sbanner.wait { background:linear-gradient(120deg,var(--brand2),#6d5dfc); color:#fff; }
+  .pcard { border:0; border-left:5px solid #e5484d; border-radius:14px; padding:10px 14px; background:var(--card); box-shadow:var(--shadow); }
+  .pcard.warn { border-left-color:#f5a524; } .pcard.info { border-left-color:#98a2b3; }
+  .pfix { color:var(--blue); }
+  .sfold { background:var(--soft); border-radius:14px; padding:10px 14px; }
+  .sfold > summary { font-weight:600; }
+  .srtable th { color:var(--muted); }
+  #dlgBody .sr-chip { font-weight:600; }
 </style>
 </head>
 <body>
@@ -384,11 +432,15 @@
 <div class="page" id="page-shift" hidden>
   <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Shift report <span>(end of every shift)</span></h1></div>
   <div class="pagebody">
-      <section id="shiftSec">
-                <p class="muted">Paste the technician's end-of-shift report (Completed FID, Follow up FID, the contractor lists, Others).
-          The tracker checks every FID with ISMM and shows anything that doesn't match. Notes are saved on each FID.</p>
-        <input id="srBy" placeholder="Technician / team" style="width:260px">
-        <textarea id="srText" style="margin-top:6px;min-height:180px" placeholder="07/12/2026 PM Shift
+      <div class="hello sr-hero">
+        <div class="htext"><h2>End-of-shift report</h2>
+          <p>Paste the technician's report. The tracker checks every FID with ISMM and lists anything that doesn't match. Notes are saved on each FID.</p></div>
+        <div class="sr-steps"><span><b>1</b>Paste</span><span><b>2</b>Check with ISMM</span><span><b>3</b>Fix what's wrong</span></div>
+      </div>
+      <div class="srgrid">
+      <section id="shiftSec"><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">📝</i>New report</h2>
+        <label class="fl">Submitted by<input id="srBy" placeholder="Technician / team"></label>
+        <label class="fl">Report text</label><textarea id="srText" style="min-height:260px" placeholder="07/12/2026 PM Shift
 
 Completed FID:
 14507
@@ -406,12 +458,15 @@ DS :
 
 Others :
 1. Daily inspections."></textarea>
-        <div class="row-actions"><button onclick="submitShift()" id="srBtn">Submit and check with ISMM</button><span id="srMsg" class="muted"></span></div>
-        <h3 style="margin:14px 0 6px;font-size:14px">Recent shift reports</h3>
-        <div id="srList" class="notes"><p class="muted">No reports yet.</p></div>
-        <details style="margin-top:12px"><summary class="muted">Single FID update with photos (old form)</summary>
+        <div class="row-actions"><button onclick="submitShift()" id="srBtn" class="srgo">🔎 Submit and check with ISMM</button><span id="srMsg" class="muted"></span></div>
+      </section>
+      <div>
+        <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🗂️</i>Recent reports</h2>
+          <div id="srList"><p class="muted">No reports yet.</p></div></section>
+        <section>
+        <details class="srold"><summary><i class="ichip" style="--c:#9e77ed">📷</i>Single FID update with photos <span class="muted">(old form)</span></summary>
         <p class="muted">Paste the technician's report form and add its photos/videos. Several forms in one message are fine.</p>
-        <input id="sender" placeholder="Technician / team (optional)" style="width:260px">
+        <input id="sender" placeholder="Technician / team (optional)" style="width:100%">
         <textarea id="msgText" style="margin-top:6px" placeholder="FID Number: 14526
 Location: Admin Blk L4 East wing male toilet
 Completion Date: 07/12/26
@@ -422,7 +477,9 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <div class="row-actions"><input type="file" id="msgFiles" multiple accept="image/*,video/*">
           <button onclick="ingestMsg()">Add update</button><span id="msgMsg" class="muted"></span></div>
         </details>
-      </section>
+        </section>
+      </div>
+      </div>
   </div>
 </div>
 <div class="page" id="page-import" hidden>
@@ -704,7 +761,9 @@ async function loadShiftReports() {
   $("#srList").innerHTML = list.map(r => { const c = r.counts || {};
     const n = (c.errors || 0) + (c.warnings || 0);
     const chips = n ? `<span class="sr-chip err">✗ ${n} to fix</span>` : `<span class="sr-chip ok">✓ All correct</span>`;
-    return `<div class="note sr-item" onclick="openShiftReport(${r.id})"><div><b>${esc(srName(r))}</b> <span class="muted">· ${esc(r.submitted_by || "-")} · ${fmtTime(r.submitted_at)} · ${c.fids ?? 0} FIDs${r.deep_pending ? " · checking older FIDs…" : ""}</span></div><div>${chips}</div></div>`;
+    return `<div class="sr-item ${n ? "bad" : "good"}" role="button" tabindex="0" onclick="openShiftReport(${r.id})" onkeydown="if(event.key==='Enter')openShiftReport(${r.id})">
+      <i class="ichip" style="--c:${n ? "#e5484d" : "#12b76a"}">${n ? "✗" : "✓"}</i>
+      <div class="sr-main"><b>${esc(srName(r))}</b><span class="muted">${esc(r.submitted_by || "-")} · ${fmtTime(r.submitted_at)} · ${c.fids ?? 0} FIDs${r.deep_pending ? " · checking older FIDs…" : ""}</span></div>${chips}</div>`;
   }).join("") || '<p class="muted">No reports yet.</p>';
 }
 // Top button: jump to the Shift report form (owner 2026-12-08)
