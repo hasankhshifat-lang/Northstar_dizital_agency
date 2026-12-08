@@ -10,6 +10,11 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="TCP FID">
 <meta name="application-name" content="TCP FID Tracker">
+<script>
+  (function () { const t = localStorage.getItem("fid-theme") || "auto";
+    const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.toggle("dark", dark); })();
+</script>
 <style>
   :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec;
           --green:#12805c; --amber:#b54708; --red:#c01048; --purple:#6941c6; --blue:#3b4a8c; }
@@ -180,6 +185,33 @@
     padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top)); }
   .pagebar h1 { font-size:18px; margin:0; } .pagebar h1 span { font-weight:400; font-size:13px; opacity:.8; }
   .pagebody { max-width:900px; margin:0 auto; padding:14px; }
+  /* ---- dark mode (owner 2026-12-08): html.dark, set by the theme option (Auto follows the phone) ---- */
+  html.dark { color-scheme:dark; --bg:#0f141c; --card:#171d29; --ink:#e6e9ef; --muted:#98a2b3; --line:#2a3242;
+    --green:#47cd89; --amber:#fdb022; --red:#f97066; --purple:#b692f6; --blue:#9aabf5; }
+  html.dark header, html.dark .pagebar { background:#1e2847; }
+  html.dark button { background:#4c5fb3; color:#fff; }
+  html.dark button.ghost { background:#232c44; color:#c7d0fa; }
+  html.dark .tabs button.on { background:#4c5fb3 !important; color:#fff !important; }
+  html.dark input, html.dark select, html.dark textarea { background:#111723; color:var(--ink); border-color:var(--line); }
+  html.dark .search input { background:var(--card); border-color:#5b6cc0; }
+  html.dark dialog { background:var(--card); color:var(--ink); }
+  html.dark .sres, html.dark .menu-pop, html.dark .pcard { background:var(--card); }
+  html.dark .issue { background:#1b2130; }
+  html.dark tr.row:hover, html.dark .sres .hit:hover, html.dark .sres .hit.sel { background:#1f2635; }
+  html.dark .ON_TRACK, html.dark .MET, html.dark .pill.CLOSED, html.dark .sbanner.good, html.dark .sr-chip.ok { background:rgba(71,205,137,.15); color:#6ce9a6; }
+  html.dark .DUE_SOON, html.dark .sr-chip.warn { background:rgba(253,176,34,.15); color:#fec84b; }
+  html.dark .READY { background:rgba(253,176,34,.15); color:#fec84b; }
+  html.dark .OVERDUE, html.dark .URGENT, html.dark .MISSED, html.dark .pill.CANCEL, html.dark .sbanner.bad, html.dark .sr-chip.err { background:rgba(249,112,102,.16); color:#fda29b; }
+  html.dark .NORMAL, html.dark .pill.TRK, html.dark .card.on, html.dark .sbanner.wait { background:rgba(154,171,245,.15); color:#c7d0fa; }
+  html.dark .EOT { background:rgba(182,146,246,.16); color:#d6bbfb; }
+  html.dark .CON { background:rgba(46,144,250,.16); color:#84caff; }
+  html.dark .pill.NOTRK, html.dark .sr-chip { background:#232b3a; color:var(--muted); }
+  html.dark .offbar { background:#3a1418; color:#fda29b; border-bottom-color:#f04438; }
+  html.dark .ptitle { color:#fda29b; } html.dark .pcard.warn .ptitle { color:#fec84b; }
+  html.dark a { color:#9aabf5; } html.dark header a, html.dark .pagebar a { color:#fff; }
+  .iconbtn { font-size:18px; line-height:1; padding:6px 12px; }
+  .iconbtn.spin span { display:inline-block; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -188,10 +220,12 @@
   <div class="shift"><span id="shift"></span>
     <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
     <button class="ghost" onclick="goShiftReport()">📝 Shift report</button>
+    <button class="ghost iconbtn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh" title="Refresh"><span>⟳</span></button>
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
+        <button class="ghost" id="themeBtn" onclick="cycleTheme()">🌓 Dark mode: Auto</button>
         <button class="ghost" onclick="closeMenu();openSettings()">⚙️ Settings</button>
       </div></div>
     <a href="#" style="color:#fff;font-size:12px" id="who" onclick="return whoClick()"></a></div>
@@ -524,6 +558,28 @@ async function loadShiftReports() {
   }).join("") || '<p class="muted">No reports yet.</p>';
 }
 // Top button: jump to the Shift report form (owner 2026-12-08)
+// Refresh (top bar) and dark mode (menu), owner 2026-12-08
+async function refreshAll() {
+  const b = $("#refreshBtn"); if (b.classList.contains("spin")) return;
+  b.classList.add("spin");
+  try { await Promise.all([load(), loadShiftReports(), new Promise((r) => setTimeout(r, 600))]); }
+  catch (e) { alert(e.message); }
+  b.classList.remove("spin");
+}
+const THEMES = {auto: "Auto (follows phone)", dark: "On", light: "Off"};
+const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const t = localStorage.getItem("fid-theme") || "auto";
+  const dark = t === "dark" || (t === "auto" && darkMQ.matches);
+  document.documentElement.classList.toggle("dark", dark);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#1e2847" : "#3b4a8c");
+  const b = $("#themeBtn"); if (b) b.textContent = `${dark ? "🌙" : "☀️"} Dark mode: ${THEMES[t]}`;
+}
+function cycleTheme() { // Auto -> On -> Off -> Auto
+  const t = localStorage.getItem("fid-theme") || "auto";
+  localStorage.setItem("fid-theme", t === "auto" ? "dark" : t === "dark" ? "light" : "auto"); applyTheme();
+}
+darkMQ.addEventListener("change", applyTheme); // Auto switches when the phone switches
 // 3-dot menu: Roster, alerts on this device, Settings (owner 2026-12-08)
 function toggleMenu(e) { e.stopPropagation(); const pop = $("#menuPop"); pop.hidden = !pop.hidden; $("#menuBtn").setAttribute("aria-expanded", String(!pop.hidden)); }
 function closeMenu() { $("#menuPop").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false"); }
@@ -868,7 +924,7 @@ async function testIsmm() {
   const fid = new URLSearchParams(location.search).get("fault"); if (fid) openFault(Number(fid));
 })();
 const dlg = $("#dlg");
-load(); showPage(); loadShiftReports(); $("#srBy").value = myName(); setInterval(load, 30000); setInterval(loadShiftReports, 60000); setInterval(renderFaults, 1000);
+applyTheme(); load(); showPage(); loadShiftReports(); $("#srBy").value = myName(); setInterval(load, 30000); setInterval(loadShiftReports, 60000); setInterval(renderFaults, 1000);
 </script>
 </body>
 </html>
