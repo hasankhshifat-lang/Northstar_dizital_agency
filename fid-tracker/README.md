@@ -82,7 +82,7 @@ and its link were deleted on 2026-12-08 (owner request). The `MODE=redirect` cod
 
 ## Add FID (manual fault tracker)
 
-Button "➕ Add FID" (home banner, sidebar, ⋮ menu; renamed from "Manual tracker" 2026-12-08) opens its own page (`#manual`). Technicians type a fault
+Button "➕ Add FID" (home banner, sidebar; renamed from "Manual tracker" 2026-12-08) opens its own page (`#manual`). Technicians type a fault
 number (14527, FID14527 or MHA-ICA1-FID14527), pick a status (Pending, EOT, Done not closed, Needs review), an optional
 contractor and note, and submit. Tap a fault to change its status later (Work started, Cancelled, Work completed, Closed,
 or back to any earlier status); every change is kept in its history with who made it. The same FID can't be added twice
