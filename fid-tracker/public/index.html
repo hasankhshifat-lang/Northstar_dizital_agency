@@ -82,7 +82,7 @@
   .sres .hit .main { flex:1; min-width:0; }
   .sres .hit .loc { font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sres .foot { padding:8px 12px; }
-  .pill.TRK { background:#eef0f6; color:var(--blue); } .pill.CLOSED { background:#e7f6ef; color:var(--green); } .pill.NOTRK { background:#f2f4f7; color:var(--muted); }
+  .pill.TRK { background:#eef0f6; color:var(--blue); } .pill.CLOSED { background:#e7f6ef; color:var(--green); } .pill.NOTRK { background:#f2f4f7; color:var(--muted); } .pill.CANCEL { background:#fdecec; color:#b42318; }
   .stages { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 10px; }
 
   /* ---------- responsive: every screen size ---------- */
@@ -294,14 +294,15 @@ async function runSearch() {
     box.innerHTML = SHITS.map((h, i) => {
       const [short, site] = splitRef(h);
       const trk = h.kind === "tracked" ? (h.tracker.startsWith("Closed") ? "CLOSED" : (h.sla_status || "TRK")) : "NOTRK";
+      const cancelled = /^Cancel/i.test(h.ismm_status || ""); // cancelled FIDs stay in the search, marked red
       return `<div class="hit ${i === SSEL ? "sel" : ""}" onclick="openHit(${i})">
         <div class="main"><b>${esc(short)}</b> <span class="muted">${esc([site, h.fault_number].filter(Boolean).join(" · "))}</span>
           <div class="loc">${esc(h.location || h.description || (h.kind === "lookup" ? "Not seen yet: tap to look it up in ISMM" : ""))}</div>
           <span class="muted">${h.created_at ? "Raised " + fmtTime(h.created_at) + " · " : ""}ISMM: ${esc(h.ismm_status)}</span>
           ${h.contractor || h.handover_note ? `<div class="hcon">${h.contractor ? `<span class="pill CON">${esc(h.contractor)}</span> ` : ""}<span class="muted hnote">${esc(h.handover_note || "")}</span></div>` : ""}</div>
-        <span class="pill ${trk}">${esc(h.tracker)}</span></div>`;
+        <span class="pill ${cancelled ? "CANCEL" : trk}">${esc(cancelled ? "Cancelled" + (h.kind === "tracked" ? " · " + h.tracker : "") : h.tracker)}</span></div>`;
     }).join("") || `<div class="foot muted">No FID matches "${esc(q)}".</div>`;
-    box.innerHTML += `<div class="foot muted">${r.index_from ? `ISMM history indexed back to ${esc(r.index_from)} (older weeks are added at each 2-hourly ISMM check).` : "ISMM history index is being built."}</div>`;
+    box.innerHTML += `<div class="foot muted">${r.index_from ? `ISMM history indexed back to ${esc(r.index_from)} (cancelled and completed FIDs included; an exact FID number is re-checked in ISMM).` : "ISMM history index is being built."}</div>`;
     box.hidden = false;
   } catch (e) { box.innerHTML = `<div class="foot muted">${esc(e.message)}</div>`; box.hidden = false; }
 }

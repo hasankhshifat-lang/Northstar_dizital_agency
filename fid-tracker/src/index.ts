@@ -3,8 +3,8 @@ import { ISMM_STATUSES } from "./parsers";
 import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
 import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
-import { refreshStep, syncIsmm, trackIsmmFault } from "./ismmSync";
-import { statusLabel } from "./ismmIndex";
+import { ismmStage, refreshStep, syncIsmm, trackIsmmFault } from "./ismmSync";
+import { indexRows, statusLabel } from "./ismmIndex";
 import { alertsState, pushAll, pushIfNew } from "./push";
 // Bundled files (wrangler rules: .html/.js/.webmanifest as text, .png as data)
 // @ts-ignore
@@ -63,6 +63,28 @@ function parseInputDate(v: unknown): string | null {
   return m ? fromLocal(+m[1], +m[2], +m[3], +m[4], +m[5]) : null;
 }
 
+/** Exact FID search: re-read that one fault's current ISMM status (e.g. cancelled since it was last indexed).
+ * One small read-only ISMM request (a 3-day window around its created date), at most once per 10 min per FID. */
+async function refreshOneFromIsmm(env: Env, digits: string) {
+  if (env.ISMM_SYNC === "off" || !env.ISMM_EMAIL) return;
+  const x = await one<any>(env.DB, "SELECT ismm_id, fault_number, site_fault_number, created_at, seen_at FROM ismm_faults WHERE fault_number=? OR site_fault_number LIKE ? ORDER BY (fault_number=?) DESC LIMIT 1",
+    `FID${digits}`, `%FID${digits}`, `FID${digits}`);
+  if (!x?.created_at || (x.seen_at && Date.now() - Date.parse(x.seen_at) < 10 * 60e3)) return;
+  const local = (d: number) => new Date(Date.parse(x.created_at) + 8 * 3600e3 + d * 86400e3).toISOString().slice(0, 10);
+  try {
+    await withSession(env, async (jar, base) => {
+      const page = await ismmFaultRows(env, jar, base, 0, 100, 7, undefined, "", { sd: local(-1), ed: local(1) });
+      const rows = page.rows.filter((r) => Number(r.id) === Number(x.ismm_id));
+      if (rows.length) await indexRows(env, rows);
+    });
+    const row = await one<any>(env.DB, "SELECT status_code, cancel_flag, work_completed_at FROM ismm_faults WHERE ismm_id=?", x.ismm_id);
+    const f = await one<S.Fault>(env.DB, "SELECT * FROM faults WHERE fault_number=?", x.fault_number);
+    const st = row ? ismmStage(row.status_code, row.cancel_flag) : null;
+    if (f && S.isLive(f) && st && (f.ismm_status ?? "") !== st)
+      await S.setIsmmStatus(env, f, st, "search", undefined, st === "Work Completed" ? row.work_completed_at : null);
+  } catch (e) { console.log(`search refresh FID${digits}: ${(e as Error).message}`); }
+}
+
 /** FID search: tracked faults (open or closed) + the ISMM index; any part of FID107600 / MHA-ICA1-FID14511, or words. */
 async function searchFaults(env: Env, q: string) {
   q = q.trim().slice(0, 60);
@@ -70,6 +92,7 @@ async function searchFaults(env: Env, q: string) {
   const digits = q.replace(/^.*?fid\s*(?:number:?)?\s*/i, "").replace(/\D/g, "");
   const numeric = /^\s*(mha-ica1-)?\s*(fid)?\s*[-:]?\s*\d+\s*$/i.test(q) && digits.length >= 2;
   const like = numeric ? `%${digits}%` : `%${q.replace(/[%_]/g, "")}%`;
+  if (numeric && digits.length >= 4) await refreshOneFromIsmm(env, digits);
   const now = nowIso();
   const tracked = numeric
     ? await all<S.Fault>(env.DB, "SELECT * FROM faults WHERE fault_number LIKE ? OR site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 30", like, like)
