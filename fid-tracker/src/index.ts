@@ -205,6 +205,77 @@ function manualConflicts(status: string, row: any): string[] {
 }
 const ismmBrief = (row: any) => ({ site: row.site_fault_number, status: statusLabel(row.status_code, row.cancel_flag), location: row.location,
   trade: row.trade, fault_type: row.fault_type, raised: row.created_at, completed: row.work_completed_at });
+
+// ---- Overview page (owner 2026-12-08): every tracking result in one place + the growth points bar ----
+/** Singapore date (YYYY-MM-DD) of an ISO time. */
+const sgDate = (iso: string) => new Date(Date.parse(iso) + 8 * 3600e3).toISOString().slice(0, 10);
+/** Growth points 0-100: jobs completed in the last 30 days against jobs overdue right now. More completions raise
+ * it, more overdue jobs lower it. Both zero = 100. */
+const growthPoints = (completed: number, overdue: number) => completed + overdue ? Math.round(100 * completed / (completed + overdue)) : 100;
+async function overviewData(env: Env) {
+  const db = env.DB, now = nowIso(), nowMs = Date.parse(now);
+  const open: any[] = (await all<S.Fault>(db, `SELECT * FROM faults WHERE ${S.LIVE_SQL}`)).map((f) => faultOut(f, now));
+  const since60 = new Date(nowMs - 60 * 86400e3).toISOString();
+  // completed = closed in ISMM as Work Completed / Closed; cancellations are counted apart (not a completed job)
+  const closedAll = await all<any>(db, "SELECT contractor, priority, trade, created_at, closed_at, active_deadline, ismm_status FROM faults WHERE closure_status='CLOSED' AND closed_at >= ?", since60);
+  const closed = closedAll.filter((c) => c.ismm_status !== "Cancelled");
+  const cancelled30 = closedAll.filter((c) => c.ismm_status === "Cancelled" && c.closed_at >= new Date(nowMs - 30 * 86400e3).toISOString()).length;
+  const ago = (d: number) => new Date(nowMs - d * 86400e3).toISOString();
+  const today = sgDate(now), todayStart = fromLocal(...(today.split("-").map(Number) as [number, number, number]));
+  const inWin = (c: any, from: string) => c.closed_at >= from;
+  const met = (c: any) => c.closed_at <= c.active_deadline;
+  const done = (from: string) => { const x = closed.filter((c) => inWin(c, from)); return { n: x.length, met: x.filter(met).length, late: x.filter((c) => !met(c)).length }; };
+  const overdue = open.filter((f) => f.sla_status === "OVERDUE");
+  const c30 = done(ago(30));
+  const points = growthPoints(c30.n, overdue.length);
+  // previous 30 days' completions, for a "last month" comparison of the completed side
+  const prev30 = closed.filter((c) => c.closed_at >= ago(60) && c.closed_at < ago(30)).length;
+  // daily history of the points (one value per Singapore day, kept 90 days)
+  const hk = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='growth_history'");
+  const hist: Record<string, number> = hk ? JSON.parse(hk.value) : {};
+  hist[today] = points;
+  const keep = Object.keys(hist).sort().slice(-90), hist2: Record<string, number> = {}; for (const k of keep) hist2[k] = hist[k];
+  await run(db, "INSERT INTO settings (key, value) VALUES ('growth_history', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", JSON.stringify(hist2));
+  const days = Object.keys(hist2).sort(), yesterday = days.filter((d) => d < today).pop();
+  // per contractor
+  const cons: Record<string, any> = {};
+  const C = (k: string | null) => (cons[k || "No contractor"] ??= { name: k || "No contractor", open: 0, overdue: 0, due_soon: 0, on_track: 0, eot: 0, done30: 0, met30: 0 });
+  for (const f of open) { const c = C(f.contractor); c.open++; c[f.sla_status === "OVERDUE" ? "overdue" : f.sla_status === "DUE_SOON" ? "due_soon" : "on_track"]++;
+    if (f.eot_status === "REQUESTED" || f.eot_status === "APPROVED") c.eot++; }
+  for (const x of closed.filter((c) => inWin(c, ago(30)))) { const c = C(x.contractor); c.done30++; if (met(x)) c.met30++; }
+  const contractors = Object.values(cons).map((c: any) => ({ ...c, points: growthPoints(c.done30, c.overdue) })).sort((a: any, b: any) => b.open + b.done30 - (a.open + a.done30));
+  // last 14 days: raised vs completed (on time / late)
+  const raisedRows = await all<any>(db, "SELECT created_at FROM faults WHERE closure_status != 'UNTRACKED' AND created_at >= ?", ago(15));
+  const daily = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = sgDate(new Date(nowMs - i * 86400e3).toISOString());
+    const cd = closed.filter((c) => sgDate(c.closed_at) === d);
+    daily.push({ date: d, raised: raisedRows.filter((r) => sgDate(r.created_at) === d).length, done_met: cd.filter(met).length, done_late: cd.filter((c) => !met(c)).length });
+  }
+  // how long the overdue jobs are past their deadline
+  const ageB = [["Under 1 day", 1], ["1-3 days", 3], ["3-7 days", 7], ["1-4 weeks", 30], ["Over a month", Infinity]] as const;
+  const ages = ageB.map(([label]) => ({ label, n: 0 }));
+  for (const f of overdue) { const d = (nowMs - Date.parse(f.active_deadline)) / 86400e3; ages[ageB.findIndex(([, max]) => d < max)].n++; }
+  const by = (key: "priority" | "trade") => { const m: Record<string, { name: string; open: number; overdue: number }> = {};
+    for (const f of open) { const k = (f as any)[key] || "-"; m[k] ??= { name: k, open: 0, overdue: 0 }; m[k].open++; if (f.sla_status === "OVERDUE") m[k].overdue++; }
+    return Object.values(m).sort((a, b) => b.open - a.open); };
+  const manual = await all<any>(db, "SELECT status, COUNT(*) n FROM manual_faults GROUP BY status");
+  const sr = await one<any>(db, "SELECT id, shift_date, shift, submitted_by, submitted_at, checked FROM shift_reports ORDER BY id DESC LIMIT 1");
+  const src = sr ? JSON.parse(sr.checked ?? "{}").counts ?? {} : null;
+  const oldest = overdue.slice().sort((a, b) => a.active_deadline.localeCompare(b.active_deadline)).slice(0, 5)
+    .map((f) => ({ id: f.id, fid: f.site_fault_number || f.fault_number, contractor: f.contractor, location: f.location_remarks || f.location, deadline: f.active_deadline, priority: f.priority }));
+  return {
+    now, today,
+    points: { value: points, completed30: c30.n, overdue: overdue.length, yesterday: yesterday ? hist2[yesterday] : null, history: days.map((d) => ({ date: d, points: hist2[d] })), prev30 },
+    open: { total: open.length, overdue: overdue.length, due_soon: open.filter((f) => f.sla_status === "DUE_SOON").length, on_track: open.filter((f) => f.sla_status === "ON_TRACK").length,
+      urgent: open.filter((f) => f.priority === "URGENT").length, eot: open.filter((f) => f.eot_status === "REQUESTED" || f.eot_status === "APPROVED").length,
+      ready: open.filter((f) => f.closure_status === "READY").length },
+    completed: { today: done(todayStart), week: done(ago(7)), month: c30, cancelled30 },
+    contractors, daily, ages, priority: by("priority"), trades: by("trade").slice(0, 8), oldest,
+    manual: manual.reduce((o: any, r: any) => (o[r.status] = r.n, o), {}),
+    shift_report: sr ? { id: sr.id, date: sr.shift_date, shift: sr.shift, by: sr.submitted_by, at: sr.submitted_at, fids: src.fids ?? 0, problems: (src.errors ?? 0) + (src.warnings ?? 0) } : null,
+  };
+}
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;
   let r: RegExpMatchArray | null;
@@ -349,6 +420,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       alerts: await alertsState(db),
     });
   }
+  if (p === "/api/overview" && m === "GET") return json(await overviewData(env));
   if (p === "/api/notifications" && m === "GET") return json(await notifications(env, url));
   if (p === "/api/review" && m === "GET") {
     const rows = await all(db, "SELECT * FROM inbound_messages WHERE needs_review=1 ORDER BY id DESC LIMIT 100");
@@ -604,5 +676,7 @@ export default {
     const remMinute = Math.floor(_c.scheduledTime / 60000) % remEvery === 10 % remEvery;
     ctx.waitUntil(ismm.then(() => (remMinute ? S.processDueEvents(env) : 0))
       .then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
+    // growth points history: one value per day even when nobody opens the Overview page (hourly, at :40)
+    if (minute === 40) ctx.waitUntil(overviewData(env).then(() => undefined, (e) => console.log(`overview snapshot: ${(e as Error).message}`)));
   },
 } satisfies ExportedHandler<Env>;

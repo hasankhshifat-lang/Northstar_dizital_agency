@@ -95,3 +95,16 @@ Cancelled on a cancelled fault, Done/Work completed/Closed on a fault ISMM shows
 opens a warning with the details; the technician changes the status or presses "Add/Save anyway", which saves it
 and records the contradiction in the history. The same check runs on every later status change.
 Tables: `manual_faults`, `manual_fault_events` (migration 0008). API: `GET/POST /api/manual`, `GET/POST /api/manual/:id`.
+
+## Overview page and growth points
+
+"📊 Overview" (sidebar, ⋮ menu, "Full overview ›" on the home Overview card) opens `#overview`: the growth points bar,
+count tiles, last 14 days raised vs completed (with a table view), contractors (open jobs split overdue / due soon /
+on track, completed in 30 days, on-time %, points), how late the overdue jobs are, the oldest overdue jobs, open
+faults by priority and trade, the manual tracker and the last shift tech report. Refreshes every minute while open.
+
+Growth points (0-100) = jobs completed in the last 30 days ÷ (those completed + jobs overdue now) × 100. Completed =
+closed in ISMM as Work Completed / Closed; cancelled faults are counted apart and don't count. Completing an overdue
+job counts twice (one more completed, one less overdue). The page shows the next goal (how many overdue jobs to complete
+to reach 40 / 70 / 90 / 100). One value per Singapore day is kept (settings `growth_history`, 90 days; written when
+the page loads and hourly by the cron) for the trend line and "since yesterday". API: `GET /api/overview`.

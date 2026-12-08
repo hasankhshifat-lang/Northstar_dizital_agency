@@ -374,12 +374,56 @@
   #page-manual .fgrid select { width:100%; }
   @media (max-width:720px) { .mf-item .sr-main span { white-space:normal; } .hello .hbtn { flex:1 1 140px; } }
   .sbanner.warnb, html.dark .sbanner.warnb { background:linear-gradient(120deg,#e8890c,#f5b03d); color:#fff; box-shadow:0 8px 20px rgba(232,137,12,.28); }
+
+  /* ---- overview page (owner 2026-12-08) ---- */
+  #page-overview .pagebody { max-width:1240px; }
+  .ptsCard { background:linear-gradient(135deg,var(--brand),#4b3fd1 70%,#6d5dfc); color:#fff; border-radius:22px; padding:20px 22px; box-shadow:0 14px 30px rgba(43,38,113,.3); }
+  html.dark .ptsCard { background:linear-gradient(135deg,#1f1d3d,#3a2f9e 70%,#5b4fe0); }
+  .ptsTop { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:flex-end; }
+  .ptsLabel { font-size:13px; font-weight:600; opacity:.8; text-transform:uppercase; letter-spacing:.8px; }
+  .ptsNum { font-size:64px; font-weight:800; line-height:1; } .ptsNum small { font-size:22px; opacity:.7; font-weight:600; margin-left:4px; }
+  .ptsLvl { margin-top:4px; font-size:16px; font-weight:700; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .ptsDelta { font-size:12px; padding:3px 10px; border-radius:99px; background:rgba(255,255,255,.18); }
+  .ptsDelta.up { background:rgba(71,205,137,.3); } .ptsDelta.down { background:rgba(249,112,102,.35); }
+  .ptsSpark { width:min(320px,100%); } .spark { width:100%; height:56px; display:block; } .sgrid { stroke:rgba(255,255,255,.3); stroke-dasharray:3 4; }
+  .sparkx { display:flex; justify-content:space-between; font-size:11px; opacity:.75; }
+  .ptsBar { position:relative; display:flex; height:34px; border-radius:12px; overflow:hidden; margin:18px 0 4px; background:rgba(255,255,255,.12); gap:3px; }
+  .ptsFill { background:linear-gradient(90deg,#12b76a,#3ccf91); display:flex; align-items:center; padding-left:12px; min-width:6px; border-radius:12px 0 0 12px; transition:width .8s ease; }
+  .ptsRest { flex:1; background:linear-gradient(90deg,#f04438,#ff7a5c); display:flex; align-items:center; justify-content:flex-end; padding-right:12px; border-radius:0 12px 12px 0; }
+  .ptsFill span, .ptsRest span { font-weight:800; font-size:14px; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .ptsTick { position:absolute; top:0; bottom:0; width:2px; background:rgba(255,255,255,.45); }
+  .ptsScale { display:flex; justify-content:space-between; font-size:11px; opacity:.75; }
+  .ptsLeg { display:flex; gap:8px 22px; flex-wrap:wrap; margin-top:10px; font-size:14px; } .ptsLeg i { display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:6px; vertical-align:-1px; border:1.5px solid #fff; }
+  .ptsGoal { margin-top:12px; background:rgba(255,255,255,.14); border-radius:12px; padding:10px 14px; font-size:14px; }
+  .ptsHow { margin-top:10px; font-size:13px; } .ptsHow summary { cursor:pointer; opacity:.85; } .ptsHow p { opacity:.9; margin:6px 0 0; }
+  .ovtiles { margin-top:16px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important; }
+  .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
+  .ovgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; } .ovgrid > * { min-width:0; }
+  @media (max-width:980px) { .ovgrid { grid-template-columns:minmax(0,1fr); } }
+  .lg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:8px; } .lg i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
+  .dchart { display:flex; gap:4px; align-items:stretch; height:190px; padding-top:16px; }
+  .dcol { flex:1; display:flex; flex-direction:column; min-width:0; } .dbars { flex:1; display:flex; gap:2px; align-items:flex-end; border-bottom:1px solid var(--line); }
+  .db { flex:1; position:relative; border-radius:4px 4px 0 0; min-height:0; } .db b { position:absolute; top:-16px; left:0; right:0; text-align:center; font-size:10px; color:var(--ink); }
+  .db.raised { background:var(--bar); } .db.stack { display:flex; flex-direction:column; overflow:visible; }
+  .db.stack span { display:block; min-height:0; } .db.stack .late { background:var(--due); border-radius:4px 4px 0 0; } .db.stack .met { background:var(--ok); }
+  .db.stack .late + .met { border-top:2px solid var(--card); }
+  .dl { text-align:center; font-size:10px; color:var(--muted); margin-top:4px; }
+  .ctable th, .ctable td { white-space:nowrap; } .ctable td.bad { color:var(--late); font-weight:700; } .cbar { width:40%; min-width:110px; }
+  .sbar { display:flex; height:12px; border-radius:4px; overflow:hidden; gap:2px; background:var(--soft); } .sbar span { display:block; height:100%; }
+  .ppill { display:inline-block; min-width:38px; text-align:center; padding:2px 8px; border-radius:99px; font-weight:700; font-size:12px; color:#fff;
+    background:color-mix(in srgb, #12b76a calc(var(--p) * 1%), #e5484d); }
+  .ovh3 { font-size:14px; margin:14px 0 8px; }
+  .sparknote { margin:6px 0 0; font-size:12px; opacity:.85; color:#fff; }
+  #ovBody .bv { white-space:nowrap; }
+  #ovBody .sr-item + .sr-item { margin-top:8px; }
+  @media (max-width:720px) { .ptsNum { font-size:52px; } .ptsCard { padding:16px; border-radius:18px; } .dchart { height:160px; } .db b { font-size:9px; } }
 </style>
 </head>
 <body>
 <nav class="side" aria-label="Main">
   <div class="logo">TCP</div>
   <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
+  <button id="sideOverview" onclick="goPage('#overview')"><span>📊</span>Overview</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
   <button id="sideManual" onclick="goPage('#manual')"><span>🗂️</span>Manual</button>
   <button onclick="openRoster()"><span>👥</span>Roster</button>
@@ -394,6 +438,7 @@
     <button class="ghost iconbtn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh" title="Refresh"><span>⟳</span></button>
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
+        <button class="ghost" onclick="closeMenu();goPage('#overview')">📊 Overview &amp; growth points</button>
         <button class="ghost" onclick="closeMenu();goPage('#manual')">🗂️ Manual fault tracker</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
@@ -433,7 +478,8 @@
       </section>
     </div>
     <div>
-      <section><h2>Overview <span class="muted">(open faults)</span></h2>
+      <section><h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Overview <span class="muted">(open faults)</span>
+        <button class="ghost small" style="margin:0 0 0 auto" onclick="goPage('#overview')">Full overview ›</button></h2>
         <div class="ov"><div><div class="muted" style="margin-bottom:6px">By contractor · tap to filter</div><div class="bars" id="conBars"></div></div>
           <div class="ring" id="slaRing"></div></div></section>
       <section><h2>Alerts</h2>
@@ -524,6 +570,10 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       </section>
     </div>
   </div>
+</div>
+<div class="page" id="page-overview" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Overview <span>(all tracking results)</span></h1></div>
+  <div class="pagebody" id="ovBody"><p class="muted">Loading…</p></div>
 </div>
 <div class="page" id="page-import" hidden>
   <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Add faults from ISMM</h1></div>
@@ -814,7 +864,7 @@ async function loadShiftReports() {
 async function refreshAll() {
   const b = $("#refreshBtn"); if (b.classList.contains("spin")) return;
   b.classList.add("spin");
-  try { await Promise.all([load(), loadShiftReports(), new Promise((r) => setTimeout(r, 600))]); }
+  try { await Promise.all([load(), loadShiftReports(), location.hash === "#overview" ? loadOverview() : 0, new Promise((r) => setTimeout(r, 600))]); }
   catch (e) { alert(e.message); }
   b.classList.remove("spin");
 }
@@ -944,15 +994,105 @@ async function saveManual(id, force = false) {
     else $("#mfSaveMsg").textContent = r.data.detail || "Could not save.";
   } catch (e) { if ($("#mfSaveMsg")) $("#mfSaveMsg").textContent = e.message; }
 }
+// ---- Overview page (owner 2026-12-08): every tracking result + the growth points bar ----
+const pct = (a, b) => b ? Math.round(100 * a / b) : null;
+const ptsLevel = v => v >= 90 ? ["Excellent", "🏆"] : v >= 70 ? ["Good", "🌟"] : v >= 40 ? ["Improving", "📈"] : ["Needs a push", "💪"];
+const sgDay = d => new Date(d + "T00:00:00+08:00").toLocaleDateString("en-SG", {day: "2-digit", month: "short", timeZone: "Asia/Singapore"});
+function ovSpark(hist) {
+  if (hist.length < 2) return `<p class="sparknote">📈 The daily trend line starts tomorrow: one value is saved per day.</p>`;
+  const W = 300, H = 56, n = hist.length, x = i => 6 + i * (W - 12) / (n - 1), y = v => H - 6 - v * (H - 12) / 100;
+  const pts = hist.map((h, i) => `${x(i).toFixed(1)},${y(h.points).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Points per day">
+    <line x1="6" x2="${W - 6}" y1="${y(50)}" y2="${y(50)}" class="sgrid"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    ${hist.map((h, i) => `<circle cx="${x(i)}" cy="${y(h.points)}" r="4" fill="#fff"><title>${sgDay(h.date)}: ${h.points} points</title></circle>`).join("")}</svg>
+    <div class="sparkx"><span>${sgDay(hist[0].date)}</span><span>${sgDay(hist[n - 1].date)}</span></div>`;
+}
+async function loadOverview() {
+  let d; try { d = await api("/api/overview"); } catch (e) { $("#ovBody").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+  const P = d.points, o = d.open, c = d.completed, [lvl, ic] = ptsLevel(P.value);
+  const delta = P.yesterday == null ? null : P.value - P.yesterday;
+  const need = goal => Math.max(0, Math.ceil(goal / 100 * (P.completed30 + P.overdue) - P.completed30)); // completing an overdue job: +1 completed, -1 overdue
+  const nextGoal = [40, 70, 90, 100].find(g => P.value < g);
+  const tot = P.completed30 + P.overdue;
+  const hero = `<section class="ptsCard">
+    <div class="ptsTop"><div><div class="ptsLabel">Growth points</div>
+      <div class="ptsNum">${P.value}<small>/100</small></div>
+      <div class="ptsLvl">${ic} ${lvl}${delta == null ? "" : ` <span class="ptsDelta ${delta > 0 ? "up" : delta < 0 ? "down" : ""}">${delta > 0 ? "▲ +" : delta < 0 ? "▼ " : "■ "}${delta} since yesterday</span>`}</div></div>
+      <div class="ptsSpark">${ovSpark(P.history)}</div></div>
+    <div class="ptsBar" role="img" aria-label="${P.completed30} completed against ${P.overdue} overdue">
+      <div class="ptsFill" style="width:${P.value}%"><span>${P.value >= 12 ? `✅ ${P.completed30}` : ""}</span></div>
+      <div class="ptsRest"><span>${100 - P.value >= 12 ? `⏰ ${P.overdue}` : ""}</span></div>
+      ${[25, 50, 75].map(t => `<i class="ptsTick" style="left:${t}%"></i>`).join("")}</div>
+    <div class="ptsScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+    <div class="ptsLeg"><div><i style="background:var(--ok)"></i><b>${P.completed30}</b> jobs completed (last 30 days)</div>
+      <div><i style="background:var(--late)"></i><b>${P.overdue}</b> jobs overdue right now</div></div>
+    ${nextGoal ? `<div class="ptsGoal">🎯 Next goal: <b>${nextGoal} points</b>: complete <b>${need(nextGoal)}</b> overdue job${need(nextGoal) === 1 ? "" : "s"}.</div>` : `<div class="ptsGoal">🏆 Full points: nothing overdue.</div>`}
+    <details class="ptsHow"><summary>How the points work</summary>
+      <p>Points = jobs completed in the last 30 days ÷ (those completed jobs + jobs overdue now) × 100. Every completed job moves the bar up; every job that goes overdue moves it down. Completing an overdue job counts twice: one more completed, one less overdue. Cancelled faults don't count (${c.cancelled30} cancelled in 30 days). The tracker started following faults on 07 Dec, so older completions are not in the count yet.</p></details>
+  </section>`;
+  const tile = (icon, col, v, l, sub) => `<div class="card ovt" style="--c:${col}"><i class="chip">${icon}</i><b>${v}</b><span>${l}</span>${sub ? `<em>${sub}</em>` : ""}</div>`;
+  const ontime = pct(c.month.met, c.month.n);
+  const tiles = `<div class="cards ovtiles">
+    ${tile("📋", "#6d5dfc", o.total, "Open now")}${tile("⏰", "#e5484d", o.overdue, "Overdue", `${pct(o.overdue, o.total) ?? 0}% of open`)}
+    ${tile("⏳", "#ff9a3d", o.due_soon, "Due soon")}${tile("🟢", "#12b76a", o.on_track, "On track")}
+    ${tile("⚡", "#ff5f6d", o.urgent, "Urgent open")}${tile("📅", "#9e77ed", o.eot, "With EOT")}
+    ${tile("✅", "#12b76a", c.today.n, "Completed today")}${tile("📆", "#22b8cf", c.week.n, "Completed 7 days")}
+    ${tile("🗓️", "#2e90fa", c.month.n, "Completed 30 days", P.prev30 ? `${P.prev30} the 30 days before` : "")}
+    ${tile("🎯", "#16a06a", ontime == null ? "-" : ontime + "%", "On time (30 days)", c.month.n ? `${c.month.met} of ${c.month.n} in SLA` : "no completions yet")}
+    ${tile("✗", "#98a2b3", c.cancelled30, "Cancelled 30 days")}</div>`;
+  // last 14 days: raised vs completed (on time + late)
+  const mx = Math.max(1, ...d.daily.map(x => Math.max(x.raised, x.done_met + x.done_late)));
+  const daily = `<section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">📊</i>Last 14 days: raised vs completed</h2>
+    <div class="lg"><span><i style="background:var(--bar)"></i>Raised</span><span><i style="background:var(--ok)"></i>Completed on time</span><span><i style="background:var(--due)"></i>Completed late</span></div>
+    <div class="dchart">${d.daily.map(x => { const h = v => (v / mx * 100).toFixed(1) + "%";
+      return `<div class="dcol" title="${sgDay(x.date)}: ${x.raised} raised, ${x.done_met} completed on time, ${x.done_late} late">
+        <div class="dbars"><div class="db raised" style="height:${h(x.raised)}">${x.raised ? `<b>${x.raised}</b>` : ""}</div>
+          <div class="db stack" style="height:${h(x.done_met + x.done_late)}">${x.done_met + x.done_late ? `<b>${x.done_met + x.done_late}</b>` : ""}
+            <span class="late" style="flex:${x.done_late}"></span><span class="met" style="flex:${x.done_met}"></span></div></div>
+        <div class="dl">${sgDay(x.date).split(" ")[0]}</div></div>`; }).join("")}</div>
+    <details class="sfold"><summary>Show as a table</summary><table class="srtable"><tr><th>Day</th><th>Raised</th><th>Completed on time</th><th>Completed late</th></tr>
+      ${d.daily.map(x => `<tr><td>${sgDay(x.date)}</td><td>${x.raised}</td><td>${x.done_met}</td><td>${x.done_late}</td></tr>`).join("")}</table></details></section>`;
+  // contractors
+  const conRows = d.contractors.map(k => { const w = v => k.open ? (v / k.open * 100).toFixed(1) + "%" : "0";
+    return `<tr class="row" onclick="ovCon(${esc(JSON.stringify(k.name))})"><td><b>${esc(k.name)}</b></td>
+      <td class="cbar">${k.open ? `<div class="sbar" title="${k.overdue} overdue, ${k.due_soon} due soon, ${k.on_track} on track"><span style="width:${w(k.overdue)};background:var(--late)"></span><span style="width:${w(k.due_soon)};background:var(--due)"></span><span style="width:${w(k.on_track)};background:var(--ok)"></span></div>` : '<span class="muted">none open</span>'}</td>
+      <td>${k.open}</td><td class="${k.overdue ? "bad" : ""}">${k.overdue}</td><td>${k.eot}</td><td>${k.done30}</td><td>${k.done30 ? pct(k.met30, k.done30) + "%" : "-"}</td>
+      <td><span class="ppill" style="--p:${k.points}">${k.points}</span></td></tr>`; }).join("");
+  const cons = `<section><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">🏢</i>Contractors</h2>
+    <div class="lg"><span><i style="background:var(--late)"></i>Overdue</span><span><i style="background:var(--due)"></i>Due soon</span><span><i style="background:var(--ok)"></i>On track</span></div>
+    <div class="twrap"><table class="ctable"><thead><tr><th>Contractor</th><th>Open jobs</th><th>Open</th><th>Overdue</th><th>EOT</th><th>Done 30d</th><th>On time</th><th>Points</th></tr></thead><tbody>${conRows}</tbody></table></div>
+    <p class="muted">Points per contractor use the same formula as the big bar. Tap a contractor to see its open faults.</p></section>`;
+  const amx = Math.max(1, ...d.ages.map(a => a.n));
+  const ages = `<section><h2 class="sh2"><i class="ichip" style="--c:#e5484d">⏰</i>Overdue jobs: how late</h2>
+    <div class="bars">${d.ages.map(a => `<div class="brow" style="cursor:default" title="${a.n} overdue ${esc(a.label.toLowerCase())}"><span class="bn">${esc(a.label)}</span><span class="bt"><span class="bf" style="display:block;background:var(--late);width:${(a.n / amx * 100).toFixed(1)}%"></span></span><span class="bv">${a.n}</span></div>`).join("")}</div>
+    <h3 class="ovh3">Oldest overdue</h3>
+    ${d.oldest.map(f => `<div class="sr-item" role="button" tabindex="0" onclick="openFault(${f.id})"><i class="ichip" style="--c:#e5484d">⏰</i>
+      <div class="sr-main"><b>${esc(String(f.fid).replace(/^MHA-ICA1-/, ""))} ${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span>` : ""}</b><span class="muted">${esc(f.location || "")}</span></div>
+      <span class="sr-chip err">due ${fmtTime(f.deadline)}</span></div>`).join("") || '<p class="muted">Nothing overdue. 🎉</p>'}</section>`;
+  const list = (rows, title, icon, col) => { const m2 = Math.max(1, ...rows.map(r => r.open));
+    return `<section><h2 class="sh2"><i class="ichip" style="--c:${col}">${icon}</i>${title}</h2><div class="bars">${rows.map(r => `<div class="brow" style="cursor:default;grid-template-columns:120px minmax(0,1fr) 78px" title="${esc(r.name)}: ${r.open} open, ${r.overdue} overdue">
+      <span class="bn">${esc(r.name)}</span><span class="bt"><span class="bf" style="display:block;width:${(r.open / m2 * 100).toFixed(1)}%"></span></span><span class="bv">${r.open}<small class="muted"> · ${r.overdue}⏰</small></span></div>`).join("")}</div></section>`; };
+  const mf = Object.entries(d.manual), sr = d.shift_report;
+  const extra = `<section><h2 class="sh2"><i class="ichip" style="--c:#9e77ed">🗂️</i>Manual tracker &amp; last tech report</h2>
+    <div>${mf.length ? mf.map(([k, n]) => `${mfPill(k)} <b>${n}</b>`).join(" &nbsp; ") : '<span class="muted">No manual faults.</span>'}
+      <button class="ghost small" onclick="goPage('#manual')">Open</button></div>
+    ${sr ? `<div class="sr-item" style="margin-top:10px" role="button" tabindex="0" onclick="openShiftReport(${sr.id})"><i class="ichip" style="--c:${sr.problems ? "#e5484d" : "#12b76a"}">${sr.problems ? "✗" : "✓"}</i>
+      <div class="sr-main"><b>${esc(srName({shift_date: sr.date, shift: sr.shift, submitted_at: sr.at}))} tech report</b><span class="muted">${esc(sr.by || "-")} · ${fmtTime(sr.at)} · ${sr.fids} FIDs</span></div>
+      ${sr.problems ? `<span class="sr-chip err">✗ ${sr.problems} to fix</span>` : `<span class="sr-chip ok">✓ All correct</span>`}</div>` : ""}</section>`;
+  $("#ovBody").innerHTML = `${hero}${tiles}<div class="ovgrid"><div>${daily}${cons}</div><div>${ages}${list(d.priority, "By priority", "⚡", "#ff5f6d")}${list(d.trades, "By trade (open)", "🔧", "#22b8cf")}${extra}</div></div>
+    <p class="muted" style="text-align:center">Updated ${fmtTime(d.now)} · refreshes every minute while this page is open</p>`;
+}
+function ovCon(name) { goHome(); setTimeout(() => setCon(name === "No contractor" ? "-" : name), 50); }
+setInterval(() => { if (location.hash === "#overview" && !document.hidden) loadOverview(); }, 60000);
 // Pages: #shift-report and #import open as their own page; Back (or the phone's back) returns home.
-const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual"};
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview"};
 let HOME_Y = 0, FROM_HOME = false;
 function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
-  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideManual").classList.toggle("on", id === "page-manual");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); }
+  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideManual").classList.toggle("on", id === "page-manual"); $("#sideOverview").classList.toggle("on", id === "page-overview");
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }
