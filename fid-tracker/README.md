@@ -29,6 +29,8 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   overdue repeats (urgent 1 h / normal 2 h / EOT 1 h) until ISMM shows Work Completed. Reminders are sent once an hour
   (at :05, REMINDER_EVERY_MIN); only the newest due reminder per fault is sent. ISMM status is checked every 2 hours
   (ISMM_SYNC_EVERY_MIN), old tracked FIDs included.
+- **Not tracked** (new FIDs, owner 2026-12-08): lift, CCTV, door access and panic alarm faults are skipped
+  (`isExcludedFault` in src/services.ts). Any fault can still be tracked by hand from search.
 - **Contractor by fault type** (new FIDs, owner 2026-12-08; can always be changed by hand): ACMV, electrical, plumbing
   -> DS; cleaning -> Nationwell; building -> CBM; hydrant, extinguisher, hose reel, sprinkler pipe -> DS; other fire systems -> Multron; barriers and catclaw -> TC; pest control ->
   X-Terminate; horticulture -> Horticulture; ATS sensors and traffic lights -> ESS; communication and intercom -> Agappe.

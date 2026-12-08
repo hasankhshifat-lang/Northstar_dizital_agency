@@ -36,6 +36,9 @@ describe("lift / CCTV exclusion", () => {
     expect(isExcludedFault({ trade: "Electrical", category: "Distribution Board", description: "Power trip affecting CCTV camera" })).toBe("CCTV");
     expect(isExcludedFault({ trade: "Security", category: "Vehicle Barrier System", description: "Barrier arm not lifting" })).toBeNull();
     expect(isExcludedFault({ trade: "Electrical", category: "Lighting", description: "Lights at lift lobby flickering" })).toBeNull();
+    expect(isExcludedFault({ trade: "Security", category: "Door Access", fault_type: "Card reader faulty" })).toBe("door access");
+    expect(isExcludedFault({ trade: "Security", category: "Panic Alarm" })).toBe("panic alarm");
+    expect(isExcludedFault({ trade: "Building", category: "Door / Gate", description: "door access corridor hinge loose" })).toBeNull();
   });
 });
 

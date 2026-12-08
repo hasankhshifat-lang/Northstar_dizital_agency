@@ -33,9 +33,13 @@ export const UNTRACKED = "UNTRACKED";
 export const isLive = (f: Fault) => f.closure_status !== "CLOSED" && f.closure_status !== UNTRACKED;
 export const LIVE_SQL = "closure_status NOT IN ('CLOSED','UNTRACKED')";
 
-/** Faults the owner does not want auto-tracked (2026-12-08): lifts (ISMM category "Lift / Crane Hoist ...") and CCTV. */
+/** Faults the owner does not want auto-tracked (2026-12-08): lifts (ISMM category "Lift / Crane Hoist ..."), CCTV, door access, panic alarm. */
 export function isExcludedFault(x: { trade?: string | null; category?: string | null; fault_type?: string | null; description?: string | null }) {
   if (/\blift\b/i.test(x.category ?? "")) return "lift";
+  // Owner 2026-12-08: skip door access and panic alarm faults too (ISMM category, or fault type).
+  const cat = [x.category, x.fault_type].filter(Boolean).join(" ");
+  if (/door access/i.test(cat)) return "door access";
+  if (/panic alarm/i.test(cat)) return "panic alarm";
   if (/cctv|camera/i.test([x.trade, x.category, x.fault_type, x.description].filter(Boolean).join(" "))) return "CCTV";
   return null;
 }
