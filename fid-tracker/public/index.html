@@ -175,6 +175,11 @@
     box-shadow:0 8px 24px rgba(16,24,40,.18); padding:6px; display:flex; flex-direction:column; gap:4px; min-width:220px; z-index:50; }
   .menu-pop[hidden] { display:none; }
   .menu-pop button { text-align:left; width:100%; white-space:nowrap; }
+  .page { min-height:100vh; background:var(--bg); }
+  .pagebar { position:sticky; top:0; z-index:20; background:var(--blue); color:#fff; display:flex; align-items:center; gap:12px;
+    padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top)); }
+  .pagebar h1 { font-size:18px; margin:0; } .pagebar h1 span { font-weight:400; font-size:13px; opacity:.8; }
+  .pagebody { max-width:900px; margin:0 auto; padding:14px; }
 </style>
 </head>
 <body>
@@ -212,15 +217,22 @@
           <tbody id="faults"></tbody>
         </table>
       </section>
-      <section>
-        <h2>Add faults from ISMM</h2>
-        <p class="muted">Paste one or more ISMM fault notifications (Fault Number - FID… / Site Fault Number - …).</p>
-        <textarea id="ismmText"></textarea>
-        <div class="row-actions"><button onclick="ingestIsmm()">Import faults</button><span id="ismmMsg" class="muted"></span></div>
-      </section>
+    </div>
+    <div>
+      <section><h2>Alerts</h2>
+        <div class="tabs"><select id="alertCon" onchange="setAlertCon(this.value)" aria-label="Alerts contractor filter"></select></div>
+        <div class="notes" id="notes"></div></section>
+      <section><h2>Needs review</h2><div id="review" class="notes"></div></section>
+    </div>
+  </div>
+</main>
+
+<!-- full pages (owner 2026-12-08): opened from the top button / Settings, with Back -->
+<div class="page" id="page-shift" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Shift report <span>(end of every shift)</span></h1></div>
+  <div class="pagebody">
       <section id="shiftSec">
-        <h2>Shift report <span class="muted">(end of every shift)</span></h2>
-        <p class="muted">Paste the technician's end-of-shift report (Completed FID, Follow up FID, the contractor lists, Others).
+                <p class="muted">Paste the technician's end-of-shift report (Completed FID, Follow up FID, the contractor lists, Others).
           The tracker checks every FID with ISMM and shows anything that doesn't match. Notes are saved on each FID.</p>
         <input id="srBy" placeholder="Technician / team" style="width:260px">
         <textarea id="srText" style="margin-top:6px;min-height:180px" placeholder="07/12/2026 PM Shift
@@ -258,15 +270,18 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
           <button onclick="ingestMsg()">Add update</button><span id="msgMsg" class="muted"></span></div>
         </details>
       </section>
-    </div>
-    <div>
-      <section><h2>Alerts</h2>
-        <div class="tabs"><select id="alertCon" onchange="setAlertCon(this.value)" aria-label="Alerts contractor filter"></select></div>
-        <div class="notes" id="notes"></div></section>
-      <section><h2>Needs review</h2><div id="review" class="notes"></div></section>
-    </div>
   </div>
-</main>
+</div>
+<div class="page" id="page-import" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Add faults from ISMM</h1></div>
+  <div class="pagebody">
+      <section>
+                <p class="muted">Paste one or more ISMM fault notifications (Fault Number - FID… / Site Fault Number - …).</p>
+        <textarea id="ismmText"></textarea>
+        <div class="row-actions"><button onclick="ingestIsmm()">Import faults</button><span id="ismmMsg" class="muted"></span></div>
+      </section>
+  </div>
+</div>
 
 <dialog id="dlg"><div class="body" id="dlgBody"></div></dialog>
 
@@ -514,7 +529,20 @@ function toggleMenu(e) { e.stopPropagation(); const pop = $("#menuPop"); pop.hid
 function closeMenu() { $("#menuPop").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false"); }
 document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) closeMenu(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
-function goShiftReport() { $("#shiftSec").scrollIntoView({behavior: "smooth", block: "start"}); setTimeout(() => $("#srText").focus({preventScroll: true}), 400); }
+// Pages: #shift-report and #import open as their own page; Back (or the phone's back) returns home.
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import"};
+let HOME_Y = 0, FROM_HOME = false;
+function showPage() {
+  const id = PAGES[location.hash];
+  for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
+  for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); }
+  else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
+}
+function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }
+function goHome() { if (FROM_HOME) { FROM_HOME = false; history.back(); } else { history.replaceState(null, "", location.pathname); showPage(); } }
+window.addEventListener("hashchange", showPage);
+function goShiftReport() { goPage("#shift-report"); }
 let SR_TIMER = null;
 async function openShiftReport(id) {
   clearTimeout(SR_TIMER);
@@ -786,8 +814,11 @@ async function openSettings() {
     ${devices.map(d => `<tr><td>${esc(d.user_name)}</td><td class="muted">${esc((d.user_agent || "").replace(/\(.*?\)/, "").slice(0, 60))}</td><td>${fmtTime(d.created_at)}</td><td>${fmtTime(d.last_ok_at)}${d.failures ? ` <span class="muted">(${d.failures} failed)</span>` : ""}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No devices yet. Press "Turn on alerts" on each phone/PC.</td></tr>'}</tbody></table></div>
     <div class="row-actions"><button onclick="testPush()">Send test alert to all devices</button></div>
     <pre id="pushRes" class="muted" style="white-space:pre-wrap"></pre>
+    <h3 style="font-size:14px">Add faults from ISMM</h3>
+    <p class="muted">Paste ISMM fault notifications by hand (normally not needed: the ISMM check adds new faults by itself).</p>
+    <div class="row-actions"><button class="ghost" onclick="goPage('#import')">Open "Add faults from ISMM"</button></div>
     <h3 style="font-size:14px">ISMM auto-sync</h3>
-    <p class="muted">Every 2 hours the tracker reads ISMM (read only): new faults are added, and the ISMM status of every tracked FID is checked (old ones too); changes are applied. "Sync now" checks straight away. Closing faults in ISMM stays manual.</p>
+    <p class="muted">Twice a day (08:02 and 20:02, testing phase) the tracker reads ISMM (read only): new faults are added, and the ISMM status of every tracked FID is checked (old ones too); changes are applied. "Sync now" checks straight away. Closing faults in ISMM stays manual.</p>
     <div id="syncInfo" class="muted">Loading…</div>
     <div class="row-actions"><button onclick="syncNow()">Sync now</button></div>
     <details><summary class="muted">ISMM connection test</summary>
@@ -837,7 +868,7 @@ async function testIsmm() {
   const fid = new URLSearchParams(location.search).get("fault"); if (fid) openFault(Number(fid));
 })();
 const dlg = $("#dlg");
-load(); loadShiftReports(); $("#srBy").value = myName(); setInterval(load, 30000); setInterval(loadShiftReports, 60000); setInterval(renderFaults, 1000);
+load(); showPage(); loadShiftReports(); $("#srBy").value = myName(); setInterval(load, 30000); setInterval(loadShiftReports, 60000); setInterval(renderFaults, 1000);
 </script>
 </body>
 </html>
