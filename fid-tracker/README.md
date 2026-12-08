@@ -130,7 +130,7 @@ The **⬇️ Export** page (sidebar, ⋮ menu or the Overview page) downloads a 
 Every **Open in ISMM** link (a fault's pop-up, its closing package, and a searched FID that isn't tracked) works like this:
 
 - **Computer:** opens the ISMM website at that fault in a new tab.
-- **Phone:** the link reads **Open in ISMM app**. It copies the FID (e.g. `FID14527`) so it can be pasted in the app's
+- **Phone:** on Android the link opens the **ISMM app if it is installed, otherwise the ISMM website** (Chrome `intent:` link with a website fallback). It copies the FID (e.g. `FID14527`) so it can be pasted in the app's
   search, and opens the **iSMM** app (Pangaea Interactive): on Android through an `intent://` link to the app package,
   falling back to the website if the app doesn't open; on iPhone through the iSMM App Store page, which shows **Open**
   when the app is installed. A note at the bottom also offers "Open the website instead".

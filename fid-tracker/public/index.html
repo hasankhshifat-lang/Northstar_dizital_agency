@@ -1289,14 +1289,15 @@ const IS_ANDROID = /Android/i.test(navigator.userAgent);
 const shortFid = v => { const m = String(v || "").match(/FID\s*-?\s*(\d+)/i); return m ? `FID${m[1]}` : String(v || ""); };
 function ismmLink(url, fid, label = "Open in ISMM") {
   if (!url) return "";
-  return `<a href="${esc(url)}" target="_blank" rel="noopener" data-fid="${esc(shortFid(fid))}" onclick="return openIsmm(event, this)">${label}${IS_ANDROID || IS_IOS ? " app" : ""}</a>`;
+  return `<a href="${esc(url)}" target="_blank" rel="noopener" data-fid="${esc(shortFid(fid))}" onclick="return openIsmm(event, this)">${label}${IS_IOS ? " app" : ""}</a>`;
 }
 function openIsmm(ev, a) {
   if (!IS_ANDROID && !IS_IOS) return true; // computer: the ISMM website in a new tab
   ev.preventDefault();
   const url = a.href, fid = a.dataset.fid;
   try { navigator.clipboard && navigator.clipboard.writeText(fid); } catch (e) {}
-  ismmToast(`<b>${esc(fid)} copied</b> · opening the ISMM app. Paste it in the app's search.`, url);
+  ismmToast(IS_ANDROID ? `<b>${esc(fid)} copied</b> · opening ISMM: the app if it's on this phone, otherwise the website.`
+    : `<b>${esc(fid)} copied</b> · opening the ISMM app. Paste it in the app's search.`, url);
   if (IS_ANDROID) {
     // opens the ISMM app when it's installed and takes the link; otherwise Chrome falls back to the ISMM website
     location.href = `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=${ISMM_APP.android};S.browser_fallback_url=${encodeURIComponent(url)};end`;
