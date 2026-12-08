@@ -1295,12 +1295,18 @@ function openIsmm(ev, a) {
   if (!IS_ANDROID && !IS_IOS) return true; // computer: the ISMM website in a new tab
   ev.preventDefault();
   const url = a.href, fid = a.dataset.fid;
-  try { navigator.clipboard && navigator.clipboard.writeText(fid); } catch (e) {}
+  try { navigator.clipboard && navigator.clipboard.writeText(fid).catch(() => {}); } catch (e) {}
   ismmToast(IS_ANDROID ? `<b>${esc(fid)} copied</b> · opening ISMM: the app if it's on this phone, otherwise the website.`
     : `<b>${esc(fid)} copied</b> · opening the ISMM app. Paste it in the app's search.`, url);
   if (IS_ANDROID) {
     // opens the ISMM app when it's installed and takes the link; otherwise Chrome falls back to the ISMM website
+    let left = false; const seen = () => { if (document.hidden) left = true; };
+    document.addEventListener("visibilitychange", seen); window.addEventListener("pagehide", seen);
     location.href = `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=${ISMM_APP.android};S.browser_fallback_url=${encodeURIComponent(url)};end`;
+    // still here after 1.6 s = the app didn't open and the browser didn't fall back: open the website ourselves
+    setTimeout(() => { document.removeEventListener("visibilitychange", seen);
+      if (left || document.hidden) return;
+      const w = window.open(url, "_blank"); if (w) w.opener = null; else location.href = url; }, 1600);
   } else location.href = ISMM_APP.ios; // App Store page of iSMM, which shows "Open" when the app is installed
   return false;
 }
