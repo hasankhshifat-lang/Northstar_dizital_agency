@@ -62,6 +62,16 @@
   button.ghost { background:#eef0f6; color:var(--blue); }
   .muted { color:var(--muted); font-size:12px; }
   .notes { max-height:420px; overflow:auto; }
+  .sbanner { border-radius:10px; padding:12px 14px; margin:6px 0 12px; display:flex; flex-direction:column; gap:2px; }
+  .sbanner b { font-size:18px; } .sbanner span { font-size:13px; }
+  .sbanner.bad { background:#fdecec; color:#b42318; } .sbanner.good { background:#e7f6ef; color:#067647; } .sbanner.wait { background:#eef0f6; color:var(--blue); }
+  .pcard { border:1px solid var(--line); border-left:5px solid #d92d20; border-radius:8px; padding:8px 10px; margin:8px 0; background:#fff; }
+  .pcard.warn { border-left-color:#f79009; } .pcard.info { border-left-color:#98a2b3; }
+  .phead { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; } .phead a, .phead span:first-child { font-weight:700; font-size:16px; }
+  .ptitle { font-weight:600; color:#b42318; } .pcard.warn .ptitle { color:#b54708; } .pcard.info .ptitle { color:var(--muted); }
+  .pdetail { font-size:13px; margin-top:2px; } .pfix { font-size:13px; margin-top:4px; font-weight:600; }
+  .pcard button.small, button.small { margin-top:6px; padding:4px 10px; font-size:12px; }
+  .sfold { margin-top:12px; } .sfold > summary { cursor:pointer; color:var(--blue); font-size:14px; }
   .sr-item { display:flex; justify-content:space-between; gap:8px; align-items:center; cursor:pointer; }
   .sr-chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; margin:2px 4px 2px 0; background:#f2f4f7; }
   .sr-chip.err { background:#fdecec; color:#b42318; } .sr-chip.warn { background:#fff4e5; color:#b54708; } .sr-chip.ok { background:#e7f6ef; color:#067647; }
@@ -469,18 +479,22 @@ const srName = r => `${r.shift_date ? r.shift_date.split("-").reverse().join("/"
 async function submitShift() {
   const text = $("#srText").value.trim();
   if (!text) { $("#srMsg").textContent = "Paste the report first."; return; }
-  $("#srBtn").disabled = true; $("#srMsg").textContent = "Checking with ISMM… (about 10–20 s)";
+  $("#srBtn").disabled = true; $("#srMsg").textContent = "";
+  $("#dlgBody").innerHTML = `${closeBar("Shift report")}<div class="sbanner wait"><b>Checking every FID with ISMM…</b><span>About 10–20 seconds. Keep this open.</span></div>`;
+  if (!dlg.open) dlg.showModal();
   try {
     const r = await api("/api/shift-reports", {method: "POST", body: JSON.stringify({text, by: $("#srBy").value || myName()})});
     $("#srText").value = ""; $("#srMsg").textContent = r.live_error ? "Checked with the last ISMM data (ISMM could not be reached now)." : "";
     await loadShiftReports(); load(); openShiftReport(r.id);
-  } catch (e) { $("#srMsg").textContent = e.message; }
+  } catch (e) { $("#srMsg").textContent = e.message;
+    $("#dlgBody").innerHTML = `${closeBar("Shift report")}<div class="sbanner bad"><b>Could not check the report</b><span>${esc(e.message)}</span></div>`; }
   $("#srBtn").disabled = false;
 }
 async function loadShiftReports() {
   const list = await api("/api/shift-reports");
   $("#srList").innerHTML = list.map(r => { const c = r.counts || {};
-    const chips = c.errors || c.warnings ? `${c.errors ? `<span class="sr-chip err">${c.errors} wrong</span>` : ""}${c.warnings ? `<span class="sr-chip warn">${c.warnings} to check</span>` : ""}` : `<span class="sr-chip ok">All match</span>`;
+    const n = (c.errors || 0) + (c.warnings || 0);
+    const chips = n ? `<span class="sr-chip err">✗ ${n} to fix</span>` : `<span class="sr-chip ok">✓ All correct</span>`;
     return `<div class="note sr-item" onclick="openShiftReport(${r.id})"><div><b>${esc(srName(r))}</b> <span class="muted">· ${esc(r.submitted_by || "-")} · ${fmtTime(r.submitted_at)} · ${c.fids ?? 0} FIDs${r.deep_pending ? " · checking older FIDs…" : ""}</span></div><div>${chips}</div></div>`;
   }).join("") || '<p class="muted">No reports yet.</p>';
 }
@@ -488,31 +502,41 @@ let SR_TIMER = null;
 async function openShiftReport(id) {
   clearTimeout(SR_TIMER);
   const r = await api(`/api/shift-reports/${id}`), c = r.checked || {}, k = c.counts || {}, p = r.parsed || {};
-  const issue = (x, i) => `<div class="issue ${x.level}"><b>${esc(x.fid)}</b><span class="muted">${esc(SR_KIND[x.kind] || x.kind)}</span><br>${esc(x.text)}
-      ${x.action ? `<br><button class="ghost" onclick="srAction(${id}, ${i})">${x.action.type === "contractor" ? "Set contractor to " + esc(x.action.value) : "Track this FID"}</button>` : ""}
-      ${rowFault(c, x.fid) ? ` <button class="ghost" onclick="openFault(${rowFault(c, x.fid)})">Open fault</button>` : ""}</div>`;
-  const groups = [["error", "Wrong (fix in ISMM or in the report)"], ["warn", "Please check"], ["info", "For information"]];
-  window.SR_ISSUES = c.issues || [];
+  const all = c.issues || [];
+  window.SR_ISSUES = all;
+  const probs = all.map((x, i) => [x, i]).filter(([x]) => x.level !== "info");
+  const infos = all.map((x, i) => [x, i]).filter(([x]) => x.level === "info" && x.kind !== "eot");
+  const wrong = probs.filter(([x]) => x.level === "error").length, check = probs.length - wrong;
+  const card = ([x, i]) => { const fid = x.fault_id || rowFault(c, x.fid);
+    return `<div class="pcard ${x.level}">
+      <div class="phead">${fid ? `<a href="#" onclick="openFault(${fid});return false">${esc(x.fid)}</a>` : `<span>${esc(x.fid)}</span>`}
+        <span class="ptitle">${esc(x.title || SR_KIND[x.kind] || x.kind)}</span></div>
+      <div class="pdetail">${esc(x.detail || x.text || "")}</div>
+      ${x.fix ? `<div class="pfix">➜ ${esc(x.fix)}</div>` : ""}
+      ${x.action ? `<button class="ghost small" onclick="srAction(${id}, ${i})">${x.action.type === "contractor" ? "Set tracker to " + esc(x.action.value) : "Track this FID"}</button>` : ""}</div>`; };
   $("#dlgBody").innerHTML = `${closeBar(srName(r) + " report")}
-    <p class="muted">By ${esc(r.submitted_by || "-")} · submitted ${fmtTime(r.submitted_at)} · checked ${fmtTime(c.at)} against ISMM data from ${fmtTime(c.ismm_as_of)}
-      ${r.deep_pending ? "<br>⏳ Older FIDs are being re-read from ISMM now (a few minutes); this page updates by itself." : c.deep_done ? "<br>Older FIDs were re-read from ISMM too." : ""}</p>
-    <div><span class="sr-chip">Completed ${k.completed ?? 0}</span><span class="sr-chip">Follow-up ${k.followup ?? 0}</span><span class="sr-chip">Contractor lists ${k.contractor ?? 0}</span>
-      <span class="sr-chip ${k.errors ? "err" : "ok"}">${k.errors ?? 0} wrong</span><span class="sr-chip ${k.warnings ? "warn" : "ok"}">${k.warnings ?? 0} to check</span></div>
-    ${(c.issues || []).length ? groups.map(([lv, title]) => { const xs = c.issues.map((x, i) => [x, i]).filter(([x]) => x.level === lv);
-        return xs.length ? `<h3 style="font-size:14px;margin:12px 0 4px">${title} (${xs.length})</h3>` + xs.map(([x, i]) => issue(x, i)).join("") : ""; }).join("")
-      : `<p class="sr-chip ok" style="margin-top:10px">Everything in this report matches ISMM and the tracker.</p>`}
-    ${(c.notes_updated || []).length ? `<p class="muted" style="margin-top:10px">Notes saved on ${c.notes_updated.length} FIDs: ${esc(c.notes_updated.join(", "))}</p>` : ""}
-    ${(p.notes || []).length ? `<p style="margin-top:10px"><b>Shift notes:</b> ${p.notes.map(esc).join("<br>")}</p>` : ""}
-    ${(p.others || []).length ? `<p><b>Others:</b><br>${p.others.map(esc).join("<br>")}</p>` : ""}
-    ${(p.unread || []).length ? `<p class="muted"><b>Lines not understood:</b><br>${p.unread.map(esc).join("<br>")}</p>` : ""}
-    <details style="margin-top:10px"><summary>All FIDs in this report (${(c.rows || []).length})</summary>
-      <table class="srtable"><tr><th>FID</th><th>In report</th><th>Contractor (report / tracker)</th><th>ISMM</th><th></th></tr>
+    <p class="muted" style="margin:2px 0 10px">${esc(r.submitted_by || "-")} · ${fmtTime(r.submitted_at)}</p>
+    ${probs.length
+      ? `<div class="sbanner bad"><b>✗ ${probs.length} thing${probs.length === 1 ? "" : "s"} to fix</b><span>${k.fids ?? 0} FIDs checked with ISMM${wrong ? ` · ${wrong} wrong` : ""}${check ? ` · ${check} to check` : ""}</span></div>`
+      : `<div class="sbanner good"><b>✓ All information is correct</b><span>${k.fids ?? 0} FIDs checked with ISMM</span></div>`}
+    ${r.deep_pending ? `<p class="muted">⏳ Still re-checking the older FIDs with ISMM; this updates by itself in a few minutes.</p>` : ""}
+    ${probs.map(card).join("")}
+    ${infos.length ? `<details class="sfold"><summary>Other notes (${infos.length})</summary>${infos.map(card).join("")}</details>` : ""}
+    <details class="sfold"><summary>Report details</summary>
+      <p><span class="sr-chip">Completed ${k.completed ?? 0}</span><span class="sr-chip">Follow-up ${k.followup ?? 0}</span><span class="sr-chip">Contractor lists ${k.contractor ?? 0}</span></p>
+      ${(c.notes_updated || []).length ? `<p class="muted">Notes saved on: ${esc(c.notes_updated.join(", "))}</p>` : ""}
+      ${(p.notes || []).length ? `<p><b>Shift notes:</b><br>${p.notes.map(esc).join("<br>")}</p>` : ""}
+      ${(p.others || []).length ? `<p><b>Others:</b><br>${p.others.map(esc).join("<br>")}</p>` : ""}
+      ${(p.unread || []).length ? `<p class="muted"><b>Lines not understood:</b><br>${p.unread.map(esc).join("<br>")}</p>` : ""}
+      <table class="srtable"><tr><th>FID</th><th>In report</th><th>Contractor</th><th>ISMM</th><th></th></tr>
       ${(c.rows || []).map(x => `<tr><td>${x.fault_id ? `<a href="#" onclick="openFault(${x.fault_id});return false">${esc(x.fid)}</a>` : esc(x.fid)}</td><td>${esc(x.lists.join(", "))}</td>
-        <td>${esc(x.contractor || "-")} / ${esc(x.tracker_contractor || "-")}</td><td>${esc(x.ismm)}</td><td>${x.ok ? "✓" : "✗"}</td></tr>`).join("")}</table></details>
-    <details style="margin-top:8px"><summary>Report text</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(r.text)}</pre></details>
-    <div class="row-actions" style="margin-top:10px"><button class="ghost" onclick="srRecheck(${id})">Check again</button></div>`;
+        <td>${esc(x.contractor || "-")}</td><td>${esc(x.ismm)}</td><td>${x.ok ? "✓" : "✗"}</td></tr>`).join("")}</table>
+      <p class="muted">Checked ${fmtTime(c.at)} with ISMM data from ${fmtTime(c.ismm_as_of)}${c.deep_done ? "; older FIDs re-read from ISMM" : ""}.</p>
+      <details><summary class="muted">Report text</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(r.text)}</pre></details>
+      <button class="ghost small" onclick="srRecheck(${id})">Check again</button>
+    </details>`;
   if (!dlg.open) dlg.showModal();
-  if (r.deep_pending) SR_TIMER = setTimeout(() => { if (dlg.open && $("#dlgBody").innerHTML.includes("report")) openShiftReport(id); }, 20000);
+  if (r.deep_pending) SR_TIMER = setTimeout(() => { if (dlg.open && $("#dlgBody").textContent.includes("shift report")) openShiftReport(id); }, 20000);
 }
 const rowFault = (c, fid) => ((c.rows || []).find(x => x.fid === fid) || {}).fault_id || null;
 async function srAction(id, i) {

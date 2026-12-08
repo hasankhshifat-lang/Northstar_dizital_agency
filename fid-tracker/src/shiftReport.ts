@@ -81,7 +81,7 @@ export function parseShiftReport(text: string): Parsed {
 }
 
 // ---------- check ----------
-export type Issue = { fid: string; level: "error" | "warn" | "info"; kind: string; text: string;
+export type Issue = { fid: string; level: "error" | "warn" | "info"; kind: string; title: string; detail: string; fix: string; fault_id?: number;
   action?: { type: "contractor"; fault_id: number; value: string } | { type: "track"; fault_id: number } | { type: "track_ismm"; ismm_id: number } };
 export type Row = { fid: string; lists: string[]; contractor: string | null; tracker_contractor: string | null; ismm: string; trade: string | null;
   fault_id: number | null; ok: boolean };
@@ -120,41 +120,47 @@ export async function checkShiftReport(env: S.Env, p: Parsed) {
     const ismmText = ix ? statusLabel(ix.status_code, ix.cancel_flag) : f?.ismm_status || "?";
     const before = issues.length;
     const inCompleted = its.some((i) => i.list === "completed"), inOpen = its.some((i) => i.list !== "completed");
+    const where = (l: Item["list"]) => [...new Set(its.filter((i) => i.list === l).map((i) => i.section))].join(" / ");
+    const doneAt = ix?.work_completed_at ? ` on ${fmtLocal(ix.work_completed_at)}` : "";
     if (!ix && !f) {
       const near = await nearMatch(env, n);
-      add({ fid, level: "error", kind: "not_found", text: `Not found in ISMM. Check the number.${near ? ` Did you mean ${near}?` : ""}` });
+      add({ fid, level: "error", kind: "not_found", title: "Wrong FID number", detail: near ? `Not in ISMM. Probably ${near}.` : "Not in ISMM.",
+        fix: "Correct the number in the report." });
     } else {
-      if (inCompleted && inOpen) add({ fid, level: "error", kind: "both", text: `Listed as completed and also for follow-up (${its.filter((i) => i.list !== "completed").map((i) => i.section).join(", ")}).` });
+      if (inCompleted && inOpen) add({ fid, level: "error", kind: "both", title: "In two lists", detail: `In Completed and in ${its.filter((i) => i.list !== "completed").map((i) => i.section).join(", ")}.`,
+        fix: "Keep it in one list only." });
       if (inCompleted && !DONE_CODES.has(stage ?? "")) add({ fid, level: "error", kind: "not_completed",
-        text: stage === "Cancelled" ? `Listed as completed, but ISMM shows it cancelled (${ismmText}).` : `Listed as completed, but ISMM shows "${ismmText}". Complete it in ISMM, or move it to follow-up.` });
+        title: stage === "Cancelled" ? "Cancelled in ISMM" : "Not completed in ISMM", detail: `In report: Completed · ISMM: ${ismmText}.`,
+        fix: stage === "Cancelled" ? "Remove it from Completed." : "Complete it in ISMM, or move it to Follow-up." });
       if (!inCompleted && inOpen && (stage === "Work Completed" || stage === "Cancelled")) add({ fid, level: "error", kind: "already_done",
-        text: `Listed for follow-up, but ISMM shows "${ismmText}"${ix?.work_completed_at && stage === "Work Completed" ? ` (${fmtLocal(ix.work_completed_at)})` : ""}. ${stage === "Cancelled" ? "Take it off the list." : "Move it to completed or take it off the list."}` });
+        title: stage === "Cancelled" ? "Cancelled in ISMM" : "Already completed in ISMM",
+        detail: `In report: ${where("followup") || `${where("contractor")} list`} · ISMM: ${stage === "Cancelled" ? "Cancelled" : `Work Completed${doneAt}`}.`,
+        fix: stage === "Cancelled" ? "Remove it from the report." : "Move it to Completed, or remove it from the report." });
       // contractor
       const cons = [...new Set(its.map((i) => i.contractor).filter(Boolean))] as string[];
-      if (cons.length > 1) add({ fid, level: "warn", kind: "contractor_conflict", text: `Report gives different contractors: ${cons.join(" / ")}.` });
+      if (cons.length > 1) add({ fid, level: "warn", kind: "contractor_conflict", title: "Two contractors", detail: `Report gives ${cons.join(" and ")}.`, fix: "Use one contractor." });
       const rc = cons[0] ?? null, tc = f?.contractor ?? null;
-      if (f && rc && tc && rc.toUpperCase() !== String(tc).toUpperCase()) add({ fid, level: "warn", kind: "contractor", text: `Report says ${rc}, tracker has ${tc}.`, action: { type: "contractor", fault_id: f.id, value: rc } });
-      if (f && rc && !tc) add({ fid, level: "info", kind: "contractor_missing", text: `Tracker has no contractor; report says ${rc}.`, action: { type: "contractor", fault_id: f.id, value: rc } });
+      if (f && rc && tc && rc.toUpperCase() !== String(tc).toUpperCase()) add({ fid, level: "warn", kind: "contractor", title: "Contractor differs",
+        detail: `Report: ${rc} · Tracker: ${tc}.`, fix: "Correct the report, or update the tracker.", action: { type: "contractor", fault_id: f.id, value: rc } });
+      if (f && rc && !tc) add({ fid, level: "info", kind: "contractor_missing", title: "No contractor in tracker", detail: `Report: ${rc}.`, fix: "",
+        action: { type: "contractor", fault_id: f.id, value: rc } });
       // trade
       const rt = its.map((i) => i.trade).find(Boolean) ?? null, it = ix?.trade ?? f?.trade ?? null;
-      if (!tradeOk(rt, it)) add({ fid, level: "warn", kind: "trade", text: `Report says (${rt}), ISMM trade is ${it}${ix?.category ? ` / ${ix.category}` : ""}.` });
-      // EOT
-      const eot = its.map((i) => i.eot).find((e) => e && e.kind !== "needed") ?? null;
-      if (f && S.isLive(f) && eot) {
-        const has = f.eot_status === "REQUESTED" || f.eot_status === "APPROVED";
-        if (eot.kind === "requested" && !has) add({ fid, level: "info", kind: "eot", text: `Report: "${eot.text}", but the tracker has no EOT for it. Add the EOT in the fault, or correct the report.` });
-        if (eot.kind === "none" && has) add({ fid, level: "info", kind: "eot", text: `Report says no EOT, but the tracker has an EOT (${String(f.eot_status).toLowerCase()}) until ${fmtLocal(f.active_deadline)}.` });
-        if (eot.kind === "expired" && has && f.active_deadline > now) add({ fid, level: "info", kind: "eot", text: `Report says the EOT expired, but the tracker's EOT runs until ${fmtLocal(f.active_deadline)}.` });
-      }
-      // listed twice in the same list
+      if (!tradeOk(rt, it)) add({ fid, level: "warn", kind: "trade", title: "Trade differs", detail: `Report: ${rt} · ISMM: ${it}${ix?.category ? ` (${ix.category})` : ""}.`,
+        fix: "Correct the trade in the report." });
+      // listed twice in the same list (EOT is not checked: owner 2026-12-08)
       for (const lst of ["followup", "contractor"] as const) {
         const same = its.filter((i) => i.list === lst);
-        if (same.length > 1) add({ fid, level: "warn", kind: "duplicate", text: `Listed ${same.length} times under ${[...new Set(same.map((i) => i.section))].join(" / ")}: ${same.map((i) => `"${i.line}"`).join(" and ")}.` });
+        const notes = [...new Set(same.map((i) => i.note).filter(Boolean))];
+        if (same.length > 1) add({ fid, level: "warn", kind: "duplicate", title: "Listed twice", detail: `${same.length} times in ${where(lst)}${notes.length > 1 ? `, with different notes: "${notes.join('" and "')}"` : ""}.`,
+          fix: "Keep one line." });
       }
       // not tracked
       if (inOpen && stage !== "Work Completed" && stage !== "Cancelled") {
-        if (f && !S.isLive(f) && f.closure_status === S.UNTRACKED) add({ fid, level: "info", kind: "untracked", text: "In the report, but you stopped tracking it in the tracker.", action: { type: "track", fault_id: f.id } });
-        if (!f && ix) add({ fid, level: "info", kind: "not_tracked", text: `Open in ISMM (${ismmText}) but not in the tracker.`, action: { type: "track_ismm", ismm_id: Number(String(ix.fault_number).replace(/\D/g, "")) } });
+        if (f && !S.isLive(f) && f.closure_status === S.UNTRACKED) add({ fid, level: "info", kind: "untracked", title: "Not tracked", detail: "You stopped tracking it in the tracker.", fix: "",
+          action: { type: "track", fault_id: f.id } });
+        if (!f && ix) add({ fid, level: "info", kind: "not_tracked", title: "Not in the tracker", detail: `Open in ISMM (${ismmText}).`, fix: "",
+          action: { type: "track_ismm", ismm_id: Number(String(ix.fault_number).replace(/\D/g, "")) } });
       }
     }
     rows.push({ fid, lists: [...new Set(its.map((i) => i.section))], contractor: its.map((i) => i.contractor).find(Boolean) ?? null,
@@ -164,7 +170,8 @@ export async function checkShiftReport(env: S.Env, p: Parsed) {
   const live = await all<any>(db, `SELECT id, site_fault_number, fault_number, contractor, created_at FROM faults WHERE ${S.LIVE_SQL} ORDER BY created_at`);
   for (const f of live) {
     const n = String(Number(String(f.site_fault_number || f.fault_number).split("FID").pop()));
-    if (!byN.has(n)) add({ fid: `FID${n}`, level: "warn", kind: "missing", text: `Open in the tracker${f.contractor ? ` (${f.contractor})` : ""}, raised ${fmtLocal(f.created_at)}, but not in this report.` });
+    if (!byN.has(n)) add({ fid: `FID${n}`, level: "warn", kind: "missing", title: "Missing from report", detail: `Open in the tracker${f.contractor ? ` (${f.contractor})` : ""}, raised ${fmtLocal(f.created_at)}.`,
+      fix: "Add it to the report.", fault_id: f.id });
   }
   const order = { error: 0, warn: 1, info: 2 };
   issues.sort((a, b) => order[a.level] - order[b.level]);
@@ -183,7 +190,7 @@ async function nearMatch(env: S.Env, n: string) {
   const hits = rows.filter((r) => { const m = String(r.site_fault_number).split("FID").pop()!; let d = 0; for (let i = 0; i < m.length; i++) if (m[i] !== n[i]) d++; return d === 1; });
   const num = (r: any) => Number(String(r.site_fault_number).split("FID").pop());
   hits.sort((a, b) => Math.abs(num(a) - Number(n)) - Math.abs(num(b) - Number(n))); // closest number first (14627 -> 14527)
-  return hits.slice(0, 2).map((r) => `FID${String(r.site_fault_number).split("FID").pop()} (raised ${fmtLocal(r.created_at)}, ${statusLabel(r.status_code, r.cancel_flag)})`).join(" or ") || null;
+  return hits.slice(0, 1).map((r) => `FID${String(r.site_fault_number).split("FID").pop()} (raised ${fmtLocal(r.created_at)}, ${statusLabel(r.status_code, r.cancel_flag)})`)[0] ?? null;
 }
 
 /** Save each FID's latest note from the report on the tracked fault (only when it changed; an empty note keeps the old one). */
