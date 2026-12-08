@@ -361,6 +361,16 @@
   .sfold > summary { font-weight:600; }
   .srtable th { color:var(--muted); }
   #dlgBody .sr-chip { font-weight:600; }
+
+  /* ---- manual fault tracker (owner 2026-12-08) ---- */
+  #page-manual .pagebody { max-width:1180px; }
+  .mfpill { background:color-mix(in srgb, var(--c) 15%, transparent); color:color-mix(in srgb, var(--c) 80%, var(--ink)); white-space:nowrap; }
+  #mfList { display:flex; flex-direction:column; gap:8px; }
+  .mf-item .sr-main span { white-space:nowrap; }
+  .mfhead { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:4px 0 12px; }
+  .mfchange { background:var(--soft); box-shadow:none; }
+  #page-manual .fgrid select { width:100%; }
+  @media (max-width:720px) { .mf-item .sr-main span { white-space:normal; } .hello .hbtn { flex:1 1 140px; } }
 </style>
 </head>
 <body>
@@ -368,6 +378,7 @@
   <div class="logo">TCP</div>
   <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift</button>
+  <button id="sideManual" onclick="goPage('#manual')"><span>🗂️</span>Manual</button>
   <button onclick="openRoster()"><span>👥</span>Roster</button>
   <button onclick="enablePush()"><span>🔔</span>Alerts</button>
   <button onclick="openSettings()"><span>⚙️</span>Settings</button>
@@ -380,6 +391,7 @@
     <button class="ghost iconbtn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh" title="Refresh"><span>⟳</span></button>
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
+        <button class="ghost" onclick="closeMenu();goPage('#manual')">🗂️ Manual fault tracker</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
         <button class="ghost" id="themeBtn" onclick="cycleTheme()">🌓 Dark mode: Auto</button>
@@ -394,6 +406,7 @@
     <div class="hctl">
       <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
       <button class="hbtn" onclick="goShiftReport()">📝 Shift report</button>
+      <button class="hbtn" onclick="goPage('#manual')">🗂️ Manual tracker</button>
     </div>
   </div>
   <div class="search" role="search">
@@ -480,6 +493,32 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         </section>
       </div>
       </div>
+  </div>
+</div>
+<div class="page" id="page-manual" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Manual fault tracker</h1></div>
+  <div class="pagebody">
+    <div class="hello sr-hero">
+      <div class="htext"><h2>Manual fault tracker</h2>
+        <p>Add any FID by hand with its status. Change the status later (work started, cancelled, work completed…). Every change is kept in its history.</p></div>
+      <div class="sr-steps" id="mfStats"></div>
+    </div>
+    <div class="srgrid">
+      <section><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">➕</i>Add a fault</h2>
+        <label class="fl">Fault number<input id="mfFid" inputmode="numeric" autocomplete="off" placeholder="e.g. 14527 or MHA-ICA1-FID14527" onkeydown="if(event.key==='Enter')addManual()"></label>
+        <div class="fgrid">
+          <label>Status<select id="mfStatus"></select></label>
+          <label>Contractor (optional)<select id="mfCon"></select></label>
+        </div>
+        <label class="fl">Note (optional)<textarea id="mfNote" style="min-height:80px;font:inherit" placeholder="e.g. waiting for spare part, EOT asked till 20 Dec"></textarea></label>
+        <div class="row-actions"><button class="srgo" id="mfBtn" onclick="addManual()">➕ Submit for tracking</button><span id="mfMsg" class="muted"></span></div>
+      </section>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🗂️</i>Manual faults</h2>
+        <input id="mfQ" type="search" placeholder="🔍 Filter by FID, contractor or note" oninput="renderManual()" style="width:100%;margin-bottom:8px">
+        <div class="tabs" id="mfTabs"></div>
+        <div id="mfList"><p class="muted">Loading…</p></div>
+      </section>
+    </div>
   </div>
 </div>
 <div class="page" id="page-import" hidden>
@@ -796,15 +835,83 @@ function toggleMenu(e) { e.stopPropagation(); const pop = $("#menuPop"); pop.hid
 function closeMenu() { $("#menuPop").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false"); }
 document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) closeMenu(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+// ---- Manual fault tracker (owner 2026-12-08) ----
+const MF_START = ["Pending", "EOT", "Done, not closed", "Needs review"];
+const MF_DONE = ["Work completed", "Cancelled", "Closed"];
+const MF_ALL = [...MF_START, "Work started", ...MF_DONE];
+const MF_STYLE = {"Pending": ["⏳", "#e8a317"], "EOT": ["📅", "#9e77ed"], "Done, not closed": ["✅", "#f79009"], "Needs review": ["🔍", "#ff5f6d"],
+  "Work started": ["🔧", "#2e90fa"], "Work completed": ["✔️", "#12b76a"], "Cancelled": ["✗", "#e5484d"], "Closed": ["🔒", "#667085"]};
+let MANUAL = [], MF_TAB = "OPEN";
+const mfPill = st => `<span class="pill mfpill" style="--c:${(MF_STYLE[st] || ["", "#667085"])[1]}">${esc(st)}</span>`;
+const conOptions = (sel, blank) => `<option value="">${blank}</option>` + CONTRACTORS.map(c => `<option ${c === sel ? "selected" : ""}>${esc(c)}</option>`).join("");
+async function loadManual() {
+  if (!$("#mfStatus").options.length) {
+    $("#mfStatus").innerHTML = MF_START.map(x => `<option>${esc(x)}</option>`).join("");
+    $("#mfCon").innerHTML = conOptions("", "None");
+  }
+  try { MANUAL = await api("/api/manual"); } catch (e) { $("#mfList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+  renderManual();
+}
+function renderManual() {
+  const open = MANUAL.filter(x => !MF_DONE.includes(x.status));
+  const count = st => MANUAL.filter(x => x.status === st).length;
+  $("#mfStats").innerHTML = `<span><b>${open.length}</b>Open</span>` + MF_START.filter(count).map(st => `<span><b>${count(st)}</b>${esc(st)}</span>`).join("");
+  const tabs = [["OPEN", "Open", open.length], ...MF_ALL.filter(count).map(st => [st, st, count(st)]), ["ALL", "All", MANUAL.length]];
+  $("#mfTabs").innerHTML = tabs.map(([k, l, n]) => `<button class="ghost ${k === MF_TAB ? "on" : ""}" onclick="MF_TAB=${esc(JSON.stringify(k))};renderManual()">${esc(l)} (${n})</button>`).join("");
+  const q = $("#mfQ").value.trim().toLowerCase();
+  const rows = MANUAL.filter(x => MF_TAB === "ALL" ? true : MF_TAB === "OPEN" ? !MF_DONE.includes(x.status) : x.status === MF_TAB)
+    .filter(x => !q || [x.fid, x.contractor, x.note, x.ismm?.location].join(" ").toLowerCase().includes(q));
+  $("#mfList").innerHTML = rows.map(x => { const [ic, col] = MF_STYLE[x.status] || ["•", "#667085"];
+    return `<div class="sr-item mf-item" role="button" tabindex="0" onclick="openManual(${x.id})" onkeydown="if(event.key==='Enter')openManual(${x.id})">
+      <i class="ichip" style="--c:${col}">${ic}</i>
+      <div class="sr-main"><b>${esc(x.fid)} ${x.contractor ? `<span class="pill CON">${esc(x.contractor)}</span>` : ""}</b>
+        <span class="muted">${esc(x.ismm?.location || x.note || "Not found in ISMM yet")}</span>
+        <span class="muted">Updated ${fmtTime(x.updated_at)}${x.updated_by ? " by " + esc(x.updated_by) : ""}</span></div>${mfPill(x.status)}</div>`; }).join("")
+    || `<p class="muted">${MANUAL.length ? "Nothing in this view." : "No manual faults yet. Add one on the left."}</p>`;
+}
+async function addManual() {
+  const fid = $("#mfFid").value.trim();
+  if (!fid) { $("#mfMsg").textContent = "Type the fault number first."; $("#mfFid").focus(); return; }
+  $("#mfBtn").disabled = true; $("#mfMsg").textContent = "Adding…";
+  try {
+    await api("/api/manual", {method: "POST", body: JSON.stringify({fid, status: $("#mfStatus").value, contractor: $("#mfCon").value, note: $("#mfNote").value})});
+    $("#mfFid").value = ""; $("#mfNote").value = ""; $("#mfMsg").textContent = "✓ Added for tracking.";
+    MF_TAB = "OPEN"; await loadManual();
+  } catch (e) { $("#mfMsg").textContent = e.message; }
+  $("#mfBtn").disabled = false;
+}
+async function openManual(id) {
+  const x = await api(`/api/manual/${id}`), i = x.ismm;
+  $("#dlgBody").innerHTML = `${closeBar(x.fid + " (manual)")}
+    <div class="mfhead">${mfPill(x.status)} ${x.contractor ? `<span class="pill CON">${esc(x.contractor)}</span>` : ""}
+      ${x.tracker_id ? `<a href="#" onclick="openFault(${x.tracker_id});return false">Open in the main tracker</a>` : ""}</div>
+    ${i ? `<dl><dt>ISMM</dt><dd>${esc(i.site)} · ${esc(i.status)}</dd><dt>Location</dt><dd>${esc(i.location || "-")}</dd>
+      <dt>Fault</dt><dd>${esc([i.trade, i.fault_type].filter(Boolean).join(" · ") || "-")}</dd><dt>Raised</dt><dd>${fmtTime(i.raised)}</dd></dl>`
+      : `<p class="muted">Not in the ISMM list the tracker has read (yet).</p>`}
+    <section class="mfchange"><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🔄</i>Change status</h2>
+      <div class="fgrid"><label>Status<select id="mfNew">${MF_ALL.map(st => `<option ${st === x.status ? "selected" : ""}>${esc(st)}</option>`).join("")}</select></label>
+        <label>Contractor<select id="mfNewCon">${conOptions(x.contractor, "None")}</select></label></div>
+      <label class="fl">Note (optional)<textarea id="mfNewNote" style="min-height:70px;font:inherit" placeholder="What changed?"></textarea></label>
+      <div class="row-actions"><button onclick="saveManual(${x.id})">Save</button><span id="mfSaveMsg" class="muted"></span></div></section>
+    <h3 style="font-size:14px;margin:14px 0 6px">History</h3>
+    <div class="tl">${x.events.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.by || "-")}</span><br>${e.status ? mfPill(e.status) + " " : ""}${esc(e.note || "")}</div>`).join("")}</div>`;
+  if (!dlg.open) dlg.showModal();
+}
+async function saveManual(id) {
+  try {
+    await api(`/api/manual/${id}`, {method: "POST", body: JSON.stringify({status: $("#mfNew").value, contractor: $("#mfNewCon").value, note: $("#mfNewNote").value})});
+    await loadManual(); openManual(id);
+  } catch (e) { $("#mfSaveMsg").textContent = e.message; }
+}
 // Pages: #shift-report and #import open as their own page; Back (or the phone's back) returns home.
-const PAGES = {"#shift-report": "page-shift", "#import": "page-import"};
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual"};
 let HOME_Y = 0, FROM_HOME = false;
 function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
-  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); }
+  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideManual").classList.toggle("on", id === "page-manual");
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }

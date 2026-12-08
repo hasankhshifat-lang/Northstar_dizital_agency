@@ -79,3 +79,12 @@ npx wrangler secret put APP_PASSWORD               # change the shared password
 ## Address
 Live at **https://tcp-fid-tracker.khshifat5.workers.dev** (worker `tcp-fid-tracker`). The old `fid-tracker` worker
 and its link were deleted on 2026-12-08 (owner request). The `MODE=redirect` code path is unused now.
+
+## Manual fault tracker
+
+Button "🗂️ Manual tracker" (home banner, sidebar, ⋮ menu) opens its own page (`#manual`). Technicians type a fault
+number (14527, FID14527 or MHA-ICA1-FID14527), pick a status (Pending, EOT, Done not closed, Needs review), an optional
+contractor and note, and submit. Tap a fault to change its status later (Work started, Cancelled, Work completed, Closed,
+or back to any earlier status); every change is kept in its history with who made it. The same FID can't be added twice
+while it is open. The page shows what ISMM knows about the FID (read only) and links to the main tracker when it is there.
+Tables: `manual_faults`, `manual_fault_events` (migration 0008). API: `GET/POST /api/manual`, `GET/POST /api/manual/:id`.

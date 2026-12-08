@@ -150,6 +150,25 @@ async function faultDetail(env: Env, f: S.Fault) {
   };
 }
 
+
+// Manual fault tracker (owner 2026-12-08)
+const MANUAL_START = ["Pending", "EOT", "Done, not closed", "Needs review"];
+const MANUAL_DONE = ["Work completed", "Cancelled", "Closed"];
+const MANUAL_ALL = [...MANUAL_START, "Work started", ...MANUAL_DONE];
+/** "14527", "fid 14527", "MHA-ICA1-FID14527" -> "FID14527" */
+function manualFid(v: unknown): string | null {
+  const t = String(v ?? "").toUpperCase();
+  const d = (t.includes("FID") ? t.split("FID").pop()! : t).replace(/\D/g, "");
+  return d && d.length <= 9 ? `FID${Number(d)}` : null;
+}
+/** Adds what ISMM and the main tracker know about the FID (read only). */
+async function manualInfo(db: D1Database, x: any) {
+  const n = x.fid.replace(/\D/g, "");
+  const ix = await one<any>(db, "SELECT site_fault_number, status_code, cancel_flag, location, trade, fault_type, created_at FROM ismm_faults WHERE site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 1", `%-FID${n}`);
+  const f = await one<any>(db, "SELECT id, closure_status FROM faults WHERE site_fault_number LIKE ? ORDER BY id DESC LIMIT 1", `%-FID${n}`);
+  return { ...x, ismm: ix ? { site: ix.site_fault_number, status: statusLabel(ix.status_code, ix.cancel_flag), location: ix.location, trade: ix.trade, fault_type: ix.fault_type, raised: ix.created_at } : null,
+    tracker_id: f?.id ?? null, tracker_status: f?.closure_status ?? null };
+}
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;
   let r: RegExpMatchArray | null;
@@ -409,6 +428,45 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const old = JSON.parse(x.checked ?? "{}"), c = await SR.checkShiftReport(env, JSON.parse(x.parsed));
     await run(db, "UPDATE shift_reports SET checked=?, checked_at=? WHERE id=?", JSON.stringify({ ...c, notes_updated: old.notes_updated ?? [], deep_done: old.deep_done }), c.at, x.id);
     return json({ ok: true });
+  }
+  // ---- Manual fault tracker (owner 2026-12-08) ----
+  if (p === "/api/manual" && m === "GET") {
+    const rows = await all<any>(db, "SELECT * FROM manual_faults ORDER BY updated_at DESC LIMIT 500");
+    return json(await Promise.all(rows.map((x) => manualInfo(db, x))));
+  }
+  if (p === "/api/manual" && m === "POST") {
+    const b = await req.json<any>().catch(() => ({}));
+    const fid = manualFid(b.fid), status = clean(b.status, 30);
+    if (!fid) return err("Type a fault number, e.g. 14527 or FID14527.");
+    if (!status || !MANUAL_START.includes(status)) return err("Pick a status.");
+    const dup = await one<any>(db, `SELECT id FROM manual_faults WHERE fid=? AND status NOT IN (${MANUAL_DONE.map(() => "?").join(",")})`, fid, ...MANUAL_DONE);
+    if (dup) return json({ detail: `${fid} is already in the manual tracker.`, id: dup.id }, 409);
+    const at = nowIso(), con = clean(b.contractor, 40), note = clean(b.note, 1000);
+    const res = await db.prepare("INSERT INTO manual_faults (fid, status, contractor, note, created_at, created_by, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?)")
+      .bind(fid, status, con, note, at, user, at, user).run();
+    const id = Number(res.meta.last_row_id);
+    await run(db, "INSERT INTO manual_fault_events (manual_id, at, by, status, note) VALUES (?,?,?,?,?)", id, at, user, status, note ?? "Added to the manual tracker");
+    return json({ id });
+  }
+  if ((r = p.match(/^\/api\/manual\/(\d+)$/))) {
+    const x = await one<any>(db, "SELECT * FROM manual_faults WHERE id=?", +r[1]);
+    if (!x) return err("Not found", 404);
+    if (m === "GET") {
+      const ev = await all<any>(db, "SELECT at, by, status, note FROM manual_fault_events WHERE manual_id=? ORDER BY id DESC", x.id);
+      return json({ ...(await manualInfo(db, x)), events: ev });
+    }
+    if (m === "POST") {
+      const b = await req.json<any>().catch(() => ({}));
+      const status = clean(b.status, 30) ?? x.status, note = clean(b.note, 1000);
+      if (!MANUAL_ALL.includes(status)) return err("Unknown status.");
+      const con = b.contractor === undefined ? x.contractor : clean(b.contractor, 40);
+      if (status === x.status && !note && con === x.contractor) return err("Nothing changed.");
+      const at = nowIso();
+      await run(db, "UPDATE manual_faults SET status=?, contractor=?, note=COALESCE(?, note), updated_at=?, updated_by=? WHERE id=?", status, con, note, at, user, x.id);
+      const what = [status !== x.status ? `${x.status} → ${status}` : null, con !== x.contractor ? `Contractor: ${con ?? "none"}` : null, note].filter(Boolean).join(" · ");
+      await run(db, "INSERT INTO manual_fault_events (manual_id, at, by, status, note) VALUES (?,?,?,?,?)", x.id, at, user, status, what);
+      return json({ ok: true });
+    }
   }
   if (p === "/api/ismm/sync" && m === "POST") return json(await syncIsmm(env));
   if (p === "/api/ismm/status" && m === "GET") {
