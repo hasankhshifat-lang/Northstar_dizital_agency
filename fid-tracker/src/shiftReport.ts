@@ -212,7 +212,7 @@ export async function applyNotes(env: S.Env, p: Parsed, tag: string, actor: stri
 export const reportTag = (p: Parsed, at: string) => {
   const s = p.shift_date ? { date: p.shift_date, shift: p.shift } : shiftFor(at);
   const [y, m, d] = String(s.date).split("-");
-  return `Shift report ${d}/${m}/${y} ${s.shift === "NIGHT" ? "PM" : s.shift === "DAY" ? "AM" : ""}`.trim();
+  return `Shift tech report ${d}/${m}/${y} ${s.shift === "NIGHT" ? "PM" : s.shift === "DAY" ? "AM" : ""}`.trim();
 };
 
 export async function saveReport(env: S.Env, text: string, by: string | null) {

@@ -380,7 +380,7 @@
 <nav class="side" aria-label="Main">
   <div class="logo">TCP</div>
   <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
-  <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift</button>
+  <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
   <button id="sideManual" onclick="goPage('#manual')"><span>🗂️</span>Manual</button>
   <button onclick="openRoster()"><span>👥</span>Roster</button>
   <button onclick="enablePush()"><span>🔔</span>Alerts</button>
@@ -408,7 +408,7 @@
     <div class="htext"><h2 id="hello">Hello 👋</h2><p id="shift"></p><a href="#" id="who" onclick="return whoClick()"></a></div>
     <div class="hctl">
       <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
-      <button class="hbtn" onclick="goShiftReport()">📝 Shift report</button>
+      <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
       <button class="hbtn" onclick="goPage('#manual')">🗂️ Manual tracker</button>
     </div>
   </div>
@@ -446,10 +446,10 @@
 
 <!-- full pages (owner 2026-12-08): opened from the top button / Settings, with Back -->
 <div class="page" id="page-shift" hidden>
-  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Shift report <span>(end of every shift)</span></h1></div>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Shift tech report <span>(end of every shift)</span></h1></div>
   <div class="pagebody">
       <div class="hello sr-hero">
-        <div class="htext"><h2>End-of-shift report</h2>
+        <div class="htext"><h2>End-of-shift tech report</h2>
           <p>Paste the technician's report. The tracker checks every FID with ISMM and lists anything that doesn't match. Notes are saved on each FID.</p></div>
         <div class="sr-steps"><span><b>1</b>Paste</span><span><b>2</b>Check with ISMM</span><span><b>3</b>Fix what's wrong</span></div>
       </div>
@@ -789,14 +789,14 @@ async function submitShift() {
   const text = $("#srText").value.trim();
   if (!text) { $("#srMsg").textContent = "Paste the report first."; return; }
   $("#srBtn").disabled = true; $("#srMsg").textContent = "";
-  $("#dlgBody").innerHTML = `${closeBar("Shift report")}<div class="sbanner wait"><b>Checking every FID with ISMM…</b><span>About 10–20 seconds. Keep this open.</span></div>`;
+  $("#dlgBody").innerHTML = `${closeBar("Shift tech report")}<div class="sbanner wait"><b>Checking every FID with ISMM…</b><span>About 10–20 seconds. Keep this open.</span></div>`;
   if (!dlg.open) dlg.showModal();
   try {
     const r = await api("/api/shift-reports", {method: "POST", body: JSON.stringify({text, by: $("#srBy").value || myName()})});
     $("#srText").value = ""; $("#srMsg").textContent = r.live_error ? "Checked with the last ISMM data (ISMM could not be reached now)." : "";
     await loadShiftReports(); load(); openShiftReport(r.id);
   } catch (e) { $("#srMsg").textContent = e.message;
-    $("#dlgBody").innerHTML = `${closeBar("Shift report")}<div class="sbanner bad"><b>Could not check the report</b><span>${esc(e.message)}</span></div>`; }
+    $("#dlgBody").innerHTML = `${closeBar("Shift tech report")}<div class="sbanner bad"><b>Could not check the report</b><span>${esc(e.message)}</span></div>`; }
   $("#srBtn").disabled = false;
 }
 async function loadShiftReports() {
@@ -975,7 +975,7 @@ async function openShiftReport(id) {
       <div class="pdetail">${esc(x.detail || x.text || "")}</div>
       ${x.fix ? `<div class="pfix">➜ ${esc(x.fix)}</div>` : ""}
       ${x.action ? `<button class="ghost small" onclick="srAction(${id}, ${i})">${x.action.type === "contractor" ? "Set tracker to " + esc(x.action.value) : "Track this FID"}</button>` : ""}</div>`; };
-  $("#dlgBody").innerHTML = `${closeBar(srName(r) + " report")}
+  $("#dlgBody").innerHTML = `${closeBar(srName(r) + " tech report")}
     <p class="muted" style="margin:2px 0 10px">${esc(r.submitted_by || "-")} · ${fmtTime(r.submitted_at)}</p>
     ${probs.length
       ? `<div class="sbanner bad"><b>✗ ${probs.length} thing${probs.length === 1 ? "" : "s"} to fix</b><span>${k.fids ?? 0} FIDs checked with ISMM${wrong ? ` · ${wrong} wrong` : ""}${check ? ` · ${check} to check` : ""}</span></div>`
@@ -997,7 +997,7 @@ async function openShiftReport(id) {
       <button class="ghost small" onclick="srRecheck(${id})">Check again</button>
     </details>`;
   if (!dlg.open) dlg.showModal();
-  if (r.deep_pending) SR_TIMER = setTimeout(() => { if (dlg.open && $("#dlgBody").textContent.includes("shift report")) openShiftReport(id); }, 20000);
+  if (r.deep_pending) SR_TIMER = setTimeout(() => { if (dlg.open && $("#dlgBody").textContent.includes("shift tech report")) openShiftReport(id); }, 20000);
 }
 const rowFault = (c, fid) => ((c.rows || []).find(x => x.fid === fid) || {}).fault_id || null;
 async function srAction(id, i) {

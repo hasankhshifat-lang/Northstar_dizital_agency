@@ -422,7 +422,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   if (p === "/api/shift-reports" && m === "POST") {
     const b = await req.json<any>().catch(() => ({}));
     const text = String(b.text ?? "").slice(0, 30000);
-    if (!/\d{4,6}/.test(text)) return err("Paste the shift report first (no FID numbers found).", 400);
+    if (!/\d{4,6}/.test(text)) return err("Paste the shift tech report first (no FID numbers found).", 400);
     const ismmOn = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
     let live: string | null = null;
     if (ismmOn) { // quick read-only look at the last 7 days in ISMM, so recent FIDs are current
