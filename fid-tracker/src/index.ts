@@ -173,7 +173,11 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   if (p === "/api/faults" && m === "GET") {
     const now = nowIso();
     const openOnly = url.searchParams.get("open_only") !== "false";
-    const rows = await all<S.Fault>(db, `SELECT * FROM faults ${openOnly ? "WHERE " + S.LIVE_SQL : ""} ORDER BY active_deadline`);
+    // ?since=ISO: every tracked fault raised since then, open or closed (the "New today" list, owner 2026-12-08)
+    const since = url.searchParams.get("since");
+    const rows = since
+      ? await all<S.Fault>(db, "SELECT * FROM faults WHERE created_at >= ? AND closure_status != 'UNTRACKED' ORDER BY created_at DESC", since)
+      : await all<S.Fault>(db, `SELECT * FROM faults ${openOnly ? "WHERE " + S.LIVE_SQL : ""} ORDER BY active_deadline`);
     return json(rows.map((f) => faultOut(f, now)));
   }
   if (p === "/api/search" && m === "GET") return json(await searchFaults(env, url.searchParams.get("q") ?? ""));
@@ -280,7 +284,8 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       open: open.length, urgent: count((f) => f.priority === "URGENT"), normal: count((f) => f.priority === "NORMAL"),
       overdue: count((f) => f.sla_status === "OVERDUE"), due_soon: count((f) => f.sla_status === "DUE_SOON"),
       ready_to_close: count((f) => f.closure_status === "READY"), eot: count((f) => f.eot_status === "REQUESTED" || f.eot_status === "APPROVED"),
-      new_today: (await one(db, `SELECT COUNT(*) n FROM faults WHERE created_at >= ?${conSql}`, fromLocal(lp.y, lp.mo, lp.d), ...conArgs))?.n ?? 0,
+      new_today: (await one(db, `SELECT COUNT(*) n FROM faults WHERE created_at >= ? AND closure_status != 'UNTRACKED'${conSql}`, fromLocal(lp.y, lp.mo, lp.d), ...conArgs))?.n ?? 0,
+      today_from: fromLocal(lp.y, lp.mo, lp.d),
       contractor: con || null,
       needs_review: (await one(db, "SELECT COUNT(*) n FROM inbound_messages WHERE needs_review=1"))?.n ?? 0,
       ismm_statuses: ISMM_STATUSES,

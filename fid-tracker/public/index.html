@@ -31,7 +31,7 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; }
   .card b { display:block; font-size:24px; }
   .card span { color:var(--muted); font-size:12px; }
-  .card.red b { color:var(--red); } .card.amber b { color:var(--amber); } .card.purple b { color:var(--purple); }
+  .card.on { outline:2px solid var(--blue); background:#eef0f6; } .card.red b { color:var(--red); } .card.amber b { color:var(--amber); } .card.purple b { color:var(--purple); }
   .grid { display:grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap:16px; }
   .grid > * { min-width:0; }
   @media (max-width:900px) { .grid { grid-template-columns:minmax(0,1fr); } }
@@ -177,7 +177,7 @@
   <div class="grid">
     <div>
       <section>
-        <h2>Open faults <span class="muted">(sorted by time left)</span></h2>
+        <h2><span id="listTitle">Open faults</span> <span class="muted" id="listSort">(sorted by time left)</span></h2>
         <div class="tabs" id="tabs"></div>
         <div class="tabs"><select id="conFilter" onchange="setCon(this.value)" aria-label="Contractor filter"></select></div>
         <table class="ftable">
@@ -222,10 +222,15 @@ const $ = s => document.querySelector(s);
 const esc = s => (s ?? "").toString().replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let CON = localStorage.getItem("fid-con") || "";
 if (CON === "ATS") CON = "ESS"; // renamed 2026-12-08
-let FAULTS = [], FILTER = "ALL", FETCHED_AT = Date.now(), CUR_SHIFT = null, ISMM_STATUSES = [];
+let FAULTS = [], TODAY = [], FILTER = "ALL", FETCHED_AT = Date.now(), CUR_SHIFT = null, ISMM_STATUSES = [];
 const FILTERS = {ALL: f => true, URGENT: f => f.priority === "URGENT", NORMAL: f => f.priority === "NORMAL",
   OVERDUE: f => f.sla_status === "OVERDUE", DUE_SOON: f => f.sla_status === "DUE_SOON",
-  READY: f => f.closure_status === "READY", EOT: f => f.eot_status !== "NONE"};
+  READY: f => f.closure_status === "READY", EOT: f => f.eot_status === "REQUESTED" || f.eot_status === "APPROVED",
+  NEW_TODAY: f => f.created_at >= todayFrom()};
+const FILTER_TITLE = {ALL: "Open faults", URGENT: "Urgent faults", NORMAL: "Normal faults", OVERDUE: "Overdue faults", DUE_SOON: "Due soon",
+  READY: "Done in ISMM, not closed", EOT: "Faults with EOT", NEW_TODAY: "New today"};
+// Start of today, Singapore time (UTC+8, no daylight saving)
+const todayFrom = () => new Date(new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) + "T00:00:00+08:00").toISOString();
 
 // With login off, each device picks a name once; it is sent with every change so the history shows who did it.
 const myName = () => localStorage.getItem("fid-name") || "";
@@ -255,6 +260,7 @@ function fmtTime(iso) { return iso ? new Date(iso).toLocaleString("en-SG", {time
 
 async function load() {
   const [d, faults, notes, review] = await Promise.all([api("/api/dashboard" + (CON ? "?contractor=" + encodeURIComponent(CON) : "")), api("/api/faults"), api("/api/notifications"), api("/api/review")]);
+  TODAY = FILTER === "NEW_TODAY" ? await api("/api/faults?since=" + encodeURIComponent(todayFrom())) : [];
   FETCHED_AT = Date.now(); FAULTS = faults;
   ALERTS = d.alerts || {on: true}; renderAlertsBar();
   alertNew(notes);
@@ -265,8 +271,10 @@ async function load() {
   const c = [["Open", d.open, "", "ALL"], ["Urgent", d.urgent, "red", "URGENT"], ["Normal", d.normal, "", "NORMAL"],
     ["Overdue", d.overdue, "red", "OVERDUE"], ["Due soon", d.due_soon, "amber", "DUE_SOON"],
     ["Done, not closed", d.ready_to_close, "amber", "READY"], ["EOT", d.eot, "purple", "EOT"],
-    ["New today", d.new_today, "", "ALL"], ["Needs review", d.needs_review, d.needs_review ? "amber" : "", "ALL"]];
-  $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls}" onclick="setFilter('${f}')"><b>${v}</b><span>${l}</span></div>`).join("");
+    ["New today", d.new_today, "", "NEW_TODAY"], ["Needs review", d.needs_review, d.needs_review ? "amber" : "", "REVIEW"]];
+  $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls} ${f === FILTER ? "on" : ""}" role="button" tabindex="0" onclick="cardClick('${f}')" onkeydown="if(event.key==='Enter')cardClick('${f}')"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("#listTitle").textContent = FILTER_TITLE[FILTER] || "Open faults";
+  $("#listSort").textContent = FILTER === "NEW_TODAY" ? "(raised today, newest first, closed ones included)" : "(sorted by time left)";
   $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
   renderConFilter();
   renderFaults();
@@ -352,6 +360,12 @@ async function trackIsmm(ismmId, btn) {
   catch (e) { btn.disabled = false; btn.textContent = "Start tracking this fault"; alert(e.message); }
 }
 function setFilter(f) { FILTER = f; load(); }
+// Count cards: open the matching list and bring it into view (owner 2026-12-08)
+async function cardClick(f) {
+  if (f === "REVIEW") { $("#review").closest("section").scrollIntoView({behavior: "smooth"}); return; }
+  FILTER = f; await load();
+  $("#faults").closest("section").scrollIntoView({behavior: "smooth", block: "start"});
+}
 // Alerts list contractor filter (server side, so each contractor gets its own latest 50). Remembered per device.
 let ALERT_CON = localStorage.getItem("fid-alert-con") || "";
 if (ALERT_CON === "ATS") ALERT_CON = "ESS";
@@ -368,10 +382,11 @@ function renderAlerts(notes) {
 }
 // Contractor filter: works together with the tab (e.g. OVERDUE + DS). "-" = faults with no contractor set.
 const conOf = f => (f.contractor || "").trim();
+const listSrc = () => FILTER === "NEW_TODAY" ? TODAY : FAULTS; // today's list includes faults already closed
 const conMatch = f => !CON || (CON === "-" ? !conOf(f) : conOf(f).toUpperCase() === CON.toUpperCase());
 function setCon(v) { CON = v; localStorage.setItem("fid-con", v); renderConFilter(); renderFaults(); load(); } // load() refreshes the counts
 function renderConFilter() {
-  const inTab = FAULTS.filter(FILTERS[FILTER]), counts = {};
+  const inTab = listSrc().filter(FILTERS[FILTER]), counts = {};
   for (const f of inTab) { const c = conOf(f) || "-"; counts[c] = (counts[c] || 0) + 1; }
   const names = [...new Set([...CONTRACTORS, ...Object.keys(counts).filter(c => c !== "-")])].sort((a, b) => a.localeCompare(b));
   if (CON && CON !== "-" && !names.some(n => n.toUpperCase() === CON.toUpperCase())) names.push(CON);
@@ -386,14 +401,15 @@ function renderConFilter() {
 }
 function renderFaults() {
   const drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
-  $("#faults").innerHTML = FAULTS.filter(f => FILTERS[FILTER](f) && conMatch(f)).map(f => {
+  $("#faults").innerHTML = listSrc().filter(f => FILTERS[FILTER](f) && conMatch(f)).map(f => {
     const left = f.seconds_left - drift;
     const st = left <= 0 ? "OVERDUE" : f.sla_status;
     return `<tr class="row" onclick="openFault(${f.id})">
       <td class="c-fault"><b class="nw" title="${esc(f.site_fault_number || "")}">${esc(splitRef(f)[0])}</b><br><span class="muted nw">${esc([splitRef(f)[1], f.fault_number].filter(Boolean).join(" · "))}</span></td>
       <td class="c-pri"><span class="pill ${f.priority}">${f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
       <td class="c-loc">${esc(f.location_remarks || f.location)}<br><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
-      <td class="c-left"><span class="pill ${st} left nw">${fmtLeft(left)}</span><br><span class="muted nw">due ${fmtTime(f.active_deadline)}</span></td>
+      <td class="c-left">${f.closure_status === "CLOSED" ? `<span class="pill CLOSED nw">Closed</span><br><span class="muted nw">raised ${fmtTime(f.created_at)}</span>`
+        : `<span class="pill ${st} left nw">${fmtLeft(left)}</span><br><span class="muted nw">${FILTER === "NEW_TODAY" ? "raised " + fmtTime(f.created_at) + " · " : ""}due ${fmtTime(f.active_deadline)}</span>`}</td>
       <td class="c-work">${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span> ` : ""}${esc(pretty(f.work_status))}${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}${f.handover_note ? `<br><span class="muted hnote" title="${esc(f.handover_note)}">${esc(f.handover_note)}</span>` : ""}</td>
       <td class="c-ismm">${esc(f.ismm_status || "-")}</td>
       <td class="c-eot ${f.eot_status !== "NONE" ? "" : "none"}">${f.eot_status !== "NONE" ? `<span class="pill EOT">EOT ${esc(pretty(f.eot_status))}</span>` : "-"}</td></tr>`;
