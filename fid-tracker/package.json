@@ -7,10 +7,14 @@
     "typecheck": "tsc",
     "smoke": "node test/smoke.mjs",
     "deploy": "wrangler deploy",
-    "db:migrate": "wrangler d1 migrations apply fid-tracker --remote"
+    "db:migrate": "wrangler d1 migrations apply fid-tracker --remote",
+    "build:export": "esbuild web/export.js --bundle --minify --format=iife --platform=browser --target=es2019 --external:html2canvas --external:dompurify --external:canvg --outfile=public/export.txt"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
+    "esbuild": "^0.28.2",
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.4",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.1"

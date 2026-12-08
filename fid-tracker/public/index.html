@@ -417,6 +417,42 @@
   #ovBody .bv { white-space:nowrap; }
   #ovBody .sr-item + .sr-item { margin-top:8px; }
   @media (max-width:720px) { .ptsNum { font-size:52px; } .ptsCard { padding:16px; border-radius:18px; } .dchart { height:160px; } .db b { font-size:9px; } }
+  #page-export .pagebody { max-width:1240px; }
+  .exkind { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .exkind label { cursor:pointer; }
+  .exkind input { position:absolute; opacity:0; }
+  .exkind span { display:flex; flex-direction:column; gap:4px; padding:12px 14px; border-radius:14px; border:2px solid var(--line, #e8e6f4); background:var(--card, #fff); height:100%; }
+  .exkind small { color:var(--muted, #6b6a8a); font-size:12px; line-height:1.35; }
+  .exkind input:checked + span { border-color:var(--bar); background:var(--soft); box-shadow:0 6px 16px rgba(109,93,252,.15); }
+  .exkind input:focus-visible + span, .exchk input:focus-visible + span { outline:2px solid var(--bar); outline-offset:2px; }
+  .exlabel { font-weight:700; font-size:13px; margin:12px 0 6px; color:var(--muted, #6b6a8a); }
+  .expre { display:flex; flex-wrap:wrap; gap:6px; }
+  .exchips { display:flex; flex-wrap:wrap; gap:6px; }
+  .exchk { cursor:pointer; }
+  .exchk input { position:absolute; opacity:0; }
+  .exchk span { display:inline-block; padding:7px 12px; border-radius:999px; border:1.5px solid var(--line, #e8e6f4); font-size:13px; font-weight:600; background:var(--card, #fff); }
+  .exchk input:checked + span { background:var(--brand); border-color:var(--brand); color:#fff; }
+  html.dark .exchk input:checked + span { background:var(--bar); border-color:var(--bar); }
+  .exchk input:checked + span::before { content:"✓ "; }
+  .exrow { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:12px; }
+  .excount { font-size:15px; margin-bottom:10px; }
+  .excount > b { font-size:28px; color:var(--brand); margin-right:4px; }
+  html.dark .excount > b { color:var(--bar); }
+  .exstate { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .exbtns { gap:10px; flex-wrap:wrap; }
+  .exbtns .srgo { flex:1 1 160px; }
+  .exbtns .exPdf { background:linear-gradient(120deg, var(--brand), var(--brand2)); }
+  .exbtns button:disabled { opacity:.45; cursor:not-allowed; }
+  .exprow { display:grid; grid-template-columns:auto auto 1fr auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line, #e8e6f4); font-size:13px; }
+  .exprow .xpill { justify-self:start; }
+  .exprow .muted { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .xpill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; background:var(--soft); color:var(--brand); white-space:nowrap; }
+  html.dark .xpill { color:#d8d4ff; }
+  .xpill.red { background:color-mix(in srgb, var(--late) 15%, transparent); color:var(--late); }
+  .xpill.amber { background:color-mix(in srgb, var(--due) 18%, transparent); color:#a86f00; }
+  html.dark .xpill.amber { color:var(--due); }
+  .xpill.green { background:color-mix(in srgb, var(--ok) 15%, transparent); color:var(--ok); }
+  @media (max-width:640px) { .exkind, .exrow { grid-template-columns:1fr; } .exprow { grid-template-columns:auto 1fr; } .exprow .muted { grid-column:1 / -1; } }
 </style>
 </head>
 <body>
@@ -426,6 +462,7 @@
   <button id="sideOverview" onclick="goPage('#overview')"><span>📊</span>Overview</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
   <button id="sideManual" onclick="goPage('#manual')"><span>➕</span>Add FID</button>
+  <button id="sideExport" onclick="goPage('#export')"><span>⬇️</span>Export</button>
   <button onclick="openRoster()"><span>👥</span>Roster</button>
   <button onclick="enablePush()"><span>🔔</span>Alerts</button>
   <button onclick="openSettings()"><span>⚙️</span>Settings</button>
@@ -438,6 +475,7 @@
     <button class="ghost iconbtn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh" title="Refresh"><span>⟳</span></button>
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
+        <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
         <button class="ghost" id="themeBtn" onclick="cycleTheme()">🌓 Dark mode: Auto</button>
@@ -571,8 +609,52 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   </div>
 </div>
 <div class="page" id="page-overview" hidden>
-  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Overview <span>(all tracking results)</span></h1></div>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Overview <span>(all tracking results)</span></h1><button class="ghost small" style="margin-left:auto" onclick="goPage('#export')">⬇️ Export</button></div>
   <div class="pagebody" id="ovBody"><p class="muted">Loading…</p></div>
+</div>
+<div class="page" id="page-export" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Export <span>(report or FID list)</span></h1></div>
+  <div class="pagebody">
+    <div class="hello sr-hero">
+      <div class="htext"><h2>Export report / FID list</h2>
+        <p>Pick the job statuses, then download an Excel (.xlsx) or PDF file. The file is made on this device.</p></div>
+      <div class="sr-steps" id="exStats"></div>
+    </div>
+    <div class="srgrid">
+      <section><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">⚙️</i>What to export</h2>
+        <div class="exkind">
+          <label><input type="radio" name="exKind" value="report" checked onchange="exChanged()"><span><b>📊 Report</b><small>Summary (growth points, counts, contractors, overdue ages) + the FID list</small></span></label>
+          <label><input type="radio" name="exKind" value="list" onchange="exChanged()"><span><b>📋 FID list only</b><small>Just the FIDs that match</small></span></label>
+        </div>
+        <div class="exlabel">Quick pick</div>
+        <div class="expre">
+          <button class="ghost small" onclick="exPreset('open')">All open</button>
+          <button class="ghost small" onclick="exPreset('overdue')">Overdue only</button>
+          <button class="ghost small" onclick="exPreset('done')">Completed</button>
+          <button class="ghost small" onclick="exPreset('all')">Everything</button>
+          <button class="ghost small" onclick="exPreset('none')">Clear</button>
+        </div>
+        <div class="exlabel">Job status (tracker)</div>
+        <div class="exchips" id="exSt"></div>
+        <div class="exlabel">Added FIDs status (Add FID page)</div>
+        <div class="exchips" id="exMst"></div>
+        <div class="exrow">
+          <label class="fl">Contractor<select id="exCon" onchange="exChanged()"></select></label>
+          <label class="fl">Raised from<input type="date" id="exFrom" onchange="exChanged()"></label>
+          <label class="fl">Raised to<input type="date" id="exTo" onchange="exChanged()"></label>
+        </div>
+      </section>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">👀</i>Preview</h2>
+        <div id="exCount" class="excount">…</div>
+        <div class="row-actions exbtns">
+          <button class="srgo" id="exXlsx" onclick="exMake('xlsx')">⬇️ Excel (.xlsx)</button>
+          <button class="srgo exPdf" id="exPdf" onclick="exMake('pdf')">⬇️ PDF</button>
+        </div>
+        <p id="exMsg" class="muted"></p>
+        <div id="exPreview"></div>
+      </section>
+    </div>
+  </div>
 </div>
 <div class="page" id="page-import" hidden>
   <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Add faults from ISMM</h1></div>
@@ -1084,14 +1166,125 @@ async function loadOverview() {
 function ovCon(name) { goHome(); setTimeout(() => setCon(name === "No contractor" ? "-" : name), 50); }
 setInterval(() => { if (location.hash === "#overview" && !document.hidden) loadOverview(); }, 60000);
 // Pages: #shift-report and #import open as their own page; Back (or the phone's back) returns home.
-const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview"};
+
+// ---- Export page (owner 2026-12-08): report / FID list by job status, as Excel or PDF (made in the browser by /export.js) ----
+const EX_GROUPS = [["OPEN", "Open (all)"], ["OVERDUE", "Overdue"], ["DUE_SOON", "Due soon"], ["ON_TRACK", "On track"], ["URGENT", "Urgent"],
+  ["EOT", "With EOT"], ["READY", "Done in ISMM, not closed"], ["COMPLETED", "Completed"], ["CANCELLED", "Cancelled"], ["UNTRACKED", "Not tracked"]];
+const EX_PRESET = {open: [["OPEN"], [...MF_START, "Work started"]], overdue: [["OVERDUE"], []], done: [["COMPLETED"], ["Work completed", "Closed"]],
+  all: [EX_GROUPS.map(g => g[0]), MF_ALL], none: [[], []]};
+const EX_TONE = {"Overdue": "red", "Due soon": "amber", "On track": "green", "Completed on time": "green", "Completed late": "amber", "Done in ISMM, not closed": "amber"};
+let EX_READY = false, EX_T = null, EX_LAST = null;
+const exChip = (name, v, label, on) => `<label class="exchk"><input type="checkbox" name="${name}" value="${esc(v)}" ${on ? "checked" : ""} onchange="exChanged()"><span>${esc(label)}</span></label>`;
+function exInit() {
+  if (!EX_READY) {
+    $("#exSt").innerHTML = EX_GROUPS.map(([v, l]) => exChip("exSt", v, l, v === "OPEN")).join("");
+    $("#exMst").innerHTML = MF_ALL.map(v => exChip("exMst", v, v, false)).join("");
+    $("#exCon").innerHTML = `<option value="">All contractors</option>` + CONTRACTORS.map(c => `<option>${esc(c)}</option>`).join("") + `<option value="-">No contractor</option>`;
+    EX_READY = true;
+  }
+  exChanged(true);
+}
+function exPreset(k) { const [g, m] = EX_PRESET[k];
+  document.querySelectorAll("input[name=exSt]").forEach(i => i.checked = g.includes(i.value));
+  document.querySelectorAll("input[name=exMst]").forEach(i => i.checked = m.includes(i.value)); exChanged(true); }
+const exVals = n => [...document.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value);
+const exKind = () => document.querySelector("input[name=exKind]:checked").value;
+function exParams(report) {
+  const q = new URLSearchParams({st: exVals("exSt").join(","), mst: exVals("exMst").join(",")});
+  if ($("#exCon").value) q.set("contractor", $("#exCon").value);
+  if ($("#exFrom").value) q.set("from", $("#exFrom").value);
+  if ($("#exTo").value) q.set("to", $("#exTo").value);
+  if (report) q.set("report", "1");
+  return q.toString();
+}
+function exChanged(now) { clearTimeout(EX_T); EX_T = setTimeout(exPreview, now ? 0 : 250); }
+const exLeft = m => { if (m === null || m === undefined) return ""; const a = Math.abs(m), d = Math.floor(a / 1440), h = Math.floor(a % 1440 / 60), mm = a % 60;
+  const t = d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; return m < 0 ? `${t} overdue` : `${t} left`; };
+async function exPreview() {
+  const st = exVals("exSt"), mst = exVals("exMst");
+  $("#exXlsx").disabled = $("#exPdf").disabled = !st.length && !mst.length;
+  if (!st.length && !mst.length) { EX_LAST = null; $("#exCount").innerHTML = "Pick at least one job status."; $("#exPreview").innerHTML = ""; $("#exStats").innerHTML = ""; return; }
+  $("#exCount").textContent = "Counting…";
+  try {
+    const d = EX_LAST = await api(`/api/export?${exParams(false)}`);
+    const byState = {}; d.faults.forEach(f => byState[f.state] = (byState[f.state] || 0) + 1);
+    $("#exStats").innerHTML = `<span><b>${d.faults.length}</b>Tracker FIDs</span><span><b>${d.manual.length}</b>Added FIDs</span>`;
+    $("#exCount").innerHTML = `<b>${d.faults.length + d.manual.length}</b> FIDs match` +
+      (Object.keys(byState).length ? `<div class="exstate">${Object.entries(byState).map(([k, n]) => `<span class="xpill ${EX_TONE[k] || ""}">${esc(k)} · ${n}</span>`).join("")}</div>` : "");
+    const rows = [...d.faults.slice(0, 10).map(f => `<div class="exprow"><b>${esc(f.fid.replace(/^MHA-ICA\d*-/, ""))}</b><span class="xpill ${EX_TONE[f.state] || ""}">${esc(f.state)}</span>
+        <span class="muted">${esc(f.contractor || "-")} · ${esc(f.location || "")}</span><span class="muted">${esc(exLeft(f.left_min) || fmtTime(f.closed_at))}</span></div>`),
+      ...d.manual.slice(0, 5).map(m => `<div class="exprow"><b>${esc(m.fid)}</b><span class="xpill">${esc(m.status)}</span><span class="muted">${esc(m.contractor || "-")} · Add FID</span><span class="muted">ISMM: ${esc(m.ismm_status)}</span></div>`)];
+    const more = d.faults.length + d.manual.length - rows.length;
+    $("#exPreview").innerHTML = rows.length ? rows.join("") + (more > 0 ? `<p class="muted">…and ${more} more in the file.</p>` : "") : `<p class="muted">Nothing matches these filters.</p>`;
+  } catch (e) { $("#exCount").textContent = e.message; }
+}
+let EX_LIB = null;
+function exLib() { return EX_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/export.js";
+  sc.onload = () => window.FidExport ? ok(window.FidExport) : bad(new Error("Export tool did not load.")); sc.onerror = () => { EX_LIB = null; bad(new Error("Could not load the export tool (offline?).")); };
+  document.head.appendChild(sc); }); }
+function exSpec(d, report) {
+  const today = new Date().toLocaleDateString("en-CA", {timeZone: "Asia/Singapore"});
+  const stLabels = d.filters.groups.map(g => (EX_GROUPS.find(x => x[0] === g) || [g, g])[1]);
+  const lines = [`Generated ${fmtTime(d.generated)} by ${localStorage.getItem("fid-name") || "this device"}`,
+    `Job status: ${[...stLabels, ...d.filters.manual_statuses.map(s => `Added: ${s}`)].join(", ") || "-"}`,
+    `Contractor: ${d.filters.contractor === "-" ? "No contractor" : d.filters.contractor || "All"}`,
+    ...(d.filters.from || d.filters.to ? [`Raised ${d.filters.from || "…"} to ${d.filters.to || "…"}`] : [])];
+  const fcols = [{h: "FID", w: 22, pw: 82}, {h: "Status", w: 22, pw: 72}, {h: "Priority", w: 10, pw: 44}, {h: "Trade", w: 14, pw: 52}, {h: "Location", w: 30, pw: 110},
+    {h: "Description", w: 44}, {h: "Contractor", w: 13, pw: 54}, {h: "Raised", w: 16, pw: 56}, {h: "Deadline", w: 16, pw: 56}, {h: "Time left / closed", w: 18, pw: 64}];
+  const frows = d.faults.map(f => [f.fid, {v: f.state, tone: EX_TONE[f.state]}, f.priority || "", f.trade || "", f.location || "", f.description || "", f.contractor || "",
+    fmtTime(f.raised), fmtTime(f.deadline), f.left_min === null ? (f.closed_at ? `Closed ${fmtTime(f.closed_at)}` : "") : {v: exLeft(f.left_min), tone: f.left_min < 0 ? "red" : undefined}]);
+  const xcols = [...fcols.slice(0, 9), {h: "Time left", w: 16}, {h: "ISMM status", w: 18}, {h: "Work status", w: 16}, {h: "EOT", w: 11}, {h: "Closed", w: 16}, {h: "Note", w: 30}];
+  const xrows = d.faults.map((f, i) => [...frows[i].slice(0, 9), f.left_min === null ? "" : frows[i][9], f.ismm_status || "", f.work_status || "", f.eot || "", f.closed_at ? fmtTime(f.closed_at) : "", f.note || ""]);
+  const mcols = [{h: "FID", w: 14, pw: 70}, {h: "Status", w: 18, pw: 80}, {h: "Contractor", w: 13, pw: 60}, {h: "ISMM status", w: 18, pw: 80}, {h: "Location", w: 30, pw: 120},
+    {h: "Note", w: 40}, {h: "Added", w: 16, pw: 60}, {h: "Added by", w: 14, pw: 60}, {h: "Updated", w: 16, pw: 60}];
+  const mrows = d.manual.map(m => [m.fid, {v: m.status, tone: ["Work completed", "Closed"].includes(m.status) ? "green" : m.status === "Cancelled" ? undefined : "amber"}, m.contractor || "",
+    {v: m.ismm_status, tone: m.ismm_status === "Not in ISMM" ? "red" : undefined}, m.location || "", m.note || "", fmtTime(m.added), m.added_by || "", fmtTime(m.updated)]);
+  const title = report ? "TCP FID Tracker - Report" : "TCP FID Tracker - FID list";
+  const sheets = [], blocks = [];
+  if (report && d.summary) {
+    const s = d.summary, P = s.points;
+    const kpis = [["Growth points (0-100)", P.value, P.value >= 60 ? "green" : P.value >= 30 ? "amber" : "red"], ["Open jobs", s.open.total], ["Overdue now", s.open.overdue, "red"],
+      ["Due soon", s.open.due_soon, "amber"], ["On track", s.open.on_track, "green"], ["Completed, 30 days", s.completed.month.n, "green"],
+      ["Completed on time, 30 days", s.completed.month.met], ["Completed late, 30 days", s.completed.month.late, "amber"], ["Completed today", s.completed.today.n],
+      ["Completed, 7 days", s.completed.week.n], ["With EOT", s.open.eot], ["Done in ISMM, not closed", s.open.ready]];
+    if (s.completed.cancelled30 !== undefined) kpis.push(["Cancelled in ISMM, 30 days", s.completed.cancelled30]);
+    blocks.push({heading: "Summary", kpis});
+    blocks.push({heading: "Growth points: completed jobs (30 days) against overdue jobs (now)", bar: {value: P.value, left: `Completed ${P.completed30}`, right: `Overdue ${P.overdue}`,
+      note: `Points = completed / (completed + overdue) x 100 = ${P.value}.${P.yesterday !== null && P.yesterday !== undefined ? ` Yesterday: ${P.yesterday}.` : ""}`}});
+    const ccols = [{h: "Contractor", w: 18}, {h: "Open", w: 8}, {h: "Overdue", w: 9}, {h: "Due soon", w: 9}, {h: "On track", w: 9}, {h: "With EOT", w: 9}, {h: "Completed 30 d", w: 14}, {h: "On time 30 d", w: 13}, {h: "Points", w: 8}];
+    const crows = s.contractors.map(c => [c.name, c.open, {v: c.overdue, tone: c.overdue ? "red" : undefined}, c.due_soon, c.on_track, c.eot, c.done30, c.met30, {v: c.points, tone: c.points >= 60 ? "green" : c.points >= 30 ? "amber" : "red"}]);
+    blocks.push({heading: "By contractor", columns: ccols, rows: crows});
+    const arows = s.ages.map(a => [a.label, a.n]);
+    blocks.push({heading: "How long the overdue jobs are past their deadline", columns: [{h: "Past deadline by", w: 18, pw: 160}, {h: "Jobs", w: 8, pw: 60}], rows: arows});
+    sheets.push({name: "Summary", title, lines, columns: [{h: "Item", w: 34}, {h: "Value", w: 14}], filter: false,
+      rows: [...kpis.map(([l, v, t]) => [l, {v, tone: t}]), ["", ""], ...s.ages.map(a => [`Overdue: ${a.label} past deadline`, a.n])]});
+    sheets.push({name: "Contractors", title: "By contractor", lines: [`Growth points per contractor = completed (30 days) / (completed + overdue now) x 100`], columns: ccols, rows: crows});
+  }
+  if (d.filters.groups.length) { blocks.push({heading: `FID list (${d.faults.length})`, columns: fcols, rows: frows});
+    sheets.push({name: "FIDs", title: report ? `FID list (${d.faults.length})` : title, lines: report ? [] : lines, columns: xcols, rows: xrows}); }
+  if (d.filters.manual_statuses.length) { blocks.push({heading: `Added FIDs (${d.manual.length})`, columns: mcols, rows: mrows});
+    sheets.push({name: "Added FIDs", title: `Added FIDs (${d.manual.length})`, lines: [], columns: mcols, rows: mrows}); }
+  return {file: `TCP-FID-${report ? "report" : "list"}-${today}`, sheets, pdf: {title, lines, blocks}};
+}
+async function exMake(type) {
+  const report = exKind() === "report", btn = type === "xlsx" ? $("#exXlsx") : $("#exPdf");
+  btn.disabled = true; $("#exMsg").textContent = "Making the file…";
+  try {
+    const [lib, d] = await Promise.all([exLib(), api(`/api/export?${exParams(report)}`)]);
+    const sp = exSpec(d, report);
+    if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
+    $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.faults.length + d.manual.length} FIDs).`;
+  } catch (e) { $("#exMsg").textContent = e.message; }
+  btn.disabled = false;
+}
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export"};
 let HOME_Y = 0, FROM_HOME = false;
 function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
-  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideManual").classList.toggle("on", id === "page-manual"); $("#sideOverview").classList.toggle("on", id === "page-overview");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); }
+  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideManual").classList.toggle("on", id === "page-manual"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export");
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }

@@ -15,7 +15,9 @@ import LOGIN from "../public/login.html";
 // @ts-ignore
 import SHARE from "../public/share.html";
 // @ts-ignore
-import SW from "../public/sw.txt"; // service worker source, bundled as text (a .js import would be bundled as code)
+import SW from "../public/sw.txt";
+// @ts-ignore
+import EXPORT_JS from "../public/export.txt"; // Excel + PDF maker, built from web/export.js (npm run build:export) // service worker source, bundled as text (a .js import would be bundled as code)
 // @ts-ignore
 import MANIFEST from "../public/manifest.webmanifest";
 // @ts-ignore
@@ -50,6 +52,7 @@ async function sessionUser(req: Request, env: Env): Promise<string | null> {
 
 const PUBLIC_FILES: Record<string, [unknown, string]> = {
   "/sw.js": [SW, "text/javascript"],
+  "/export.js": [EXPORT_JS, "text/javascript"],
   "/manifest.webmanifest": [MANIFEST, "application/manifest+json"],
   "/icon-192.png": [ICON192, "image/png"],
   "/icon-512.png": [ICON512, "image/png"],
@@ -276,6 +279,54 @@ async function overviewData(env: Env) {
     shift_report: sr ? { id: sr.id, date: sr.shift_date, shift: sr.shift, by: sr.submitted_by, at: sr.submitted_at, fids: src.fids ?? 0, problems: (src.errors ?? 0) + (src.warnings ?? 0) } : null,
   };
 }
+
+// ---- Export (owner 2026-12-08): FID list / report by job status, made into Excel or PDF in the browser ----
+const EXPORT_GROUPS = ["OPEN", "OVERDUE", "DUE_SOON", "ON_TRACK", "URGENT", "EOT", "READY", "COMPLETED", "CANCELLED", "UNTRACKED"];
+function trackerState(f: any): string {
+  if (f.closure_status === S.UNTRACKED) return "Not tracked";
+  if (f.closure_status === "CLOSED") return f.ismm_status === "Cancelled" ? "Cancelled" : f.sla_status === "MET" ? "Completed on time" : "Completed late";
+  if (f.closure_status === "READY") return "Done in ISMM, not closed";
+  return f.sla_status === "OVERDUE" ? "Overdue" : f.sla_status === "DUE_SOON" ? "Due soon" : "On track";
+}
+function exportMatch(f: any, g: string): boolean {
+  const live = f.closure_status !== "CLOSED" && f.closure_status !== S.UNTRACKED;
+  switch (g) {
+    case "OPEN": return live;
+    case "OVERDUE": case "DUE_SOON": case "ON_TRACK": return live && f.sla_status === g;
+    case "URGENT": return live && f.priority === "URGENT";
+    case "EOT": return live && (f.eot_status === "REQUESTED" || f.eot_status === "APPROVED");
+    case "READY": return f.closure_status === "READY";
+    case "COMPLETED": return f.closure_status === "CLOSED" && f.ismm_status !== "Cancelled";
+    case "CANCELLED": return f.closure_status === "CLOSED" && f.ismm_status === "Cancelled";
+    case "UNTRACKED": return f.closure_status === S.UNTRACKED;
+  }
+  return false;
+}
+async function exportData(env: Env, url: URL) {
+  const db = env.DB, now = nowIso(), q = url.searchParams;
+  const groups = (q.get("st") ?? "").split(",").filter((g) => EXPORT_GROUPS.includes(g));
+  const mst = (q.get("mst") ?? "").split(",").filter((x) => MANUAL_ALL.includes(x));
+  const con = (q.get("contractor") ?? "").trim(), from = q.get("from") ?? "", to = q.get("to") ?? "";
+  const conOk = (c: string | null) => !con || (con === "-" ? !(c ?? "").trim() : (c ?? "").trim().toUpperCase() === con.toUpperCase());
+  const dayOk = (iso: string | null) => { if (!iso) return !from && !to; const d = sgDate(iso); return (!from || d >= from) && (!to || d <= to); };
+  const all_ = groups.length ? (await all<S.Fault>(db, "SELECT * FROM faults")).map((f) => faultOut(f, now) as any) : [];
+  const faults = all_.filter((f) => groups.some((g) => exportMatch(f, g)) && conOk(f.contractor) && dayOk(f.created_at))
+    .sort((a, b) => { const la = a.closure_status === "CLOSED" || a.closure_status === S.UNTRACKED, lb = b.closure_status === "CLOSED" || b.closure_status === S.UNTRACKED;
+      return la !== lb ? (la ? 1 : -1) : la ? String(b.closed_at ?? b.created_at).localeCompare(String(a.closed_at ?? a.created_at)) : a.active_deadline.localeCompare(b.active_deadline); })
+    .map((f) => ({ fid: f.site_fault_number || f.fault_number, ismm_no: f.fault_number, state: trackerState(f), priority: f.priority, trade: f.trade, fault_type: f.fault_type || f.category,
+      location: f.location_remarks || f.location, description: f.description, contractor: f.contractor, raised: f.created_at, deadline: f.active_deadline,
+      left_min: f.closure_status === "CLOSED" || f.closure_status === S.UNTRACKED ? null : Math.round(f.seconds_left / 60),
+      ismm_status: f.ismm_status, work_status: f.work_status, eot: f.eot_status, closed_at: f.closed_at, note: f.handover_note }));
+  const manualRows = mst.length ? await all<any>(db, "SELECT * FROM manual_faults ORDER BY updated_at DESC") : [];
+  const manual = [];
+  for (const x of manualRows.filter((m) => mst.includes(m.status) && conOk(m.contractor) && dayOk(m.created_at))) {
+    const i = await manualInfo(db, x);
+    manual.push({ fid: x.fid, status: x.status, contractor: x.contractor, note: x.note, ismm_status: i.ismm?.status ?? "Not in ISMM", location: i.ismm?.location ?? null,
+      added: x.created_at, added_by: x.created_by, updated: x.updated_at, updated_by: x.updated_by });
+  }
+  return { generated: now, filters: { groups, manual_statuses: mst, contractor: con || null, from: from || null, to: to || null }, faults, manual,
+    summary: q.get("report") === "1" ? await overviewData(env) : null };
+}
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;
   let r: RegExpMatchArray | null;
@@ -421,6 +472,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     });
   }
   if (p === "/api/overview" && m === "GET") return json(await overviewData(env));
+  if (p === "/api/export" && m === "GET") return json(await exportData(env, url));
   if (p === "/api/notifications" && m === "GET") return json(await notifications(env, url));
   if (p === "/api/review" && m === "GET") {
     const rows = await all(db, "SELECT * FROM inbound_messages WHERE needs_review=1 ORDER BY id DESC LIMIT 100");

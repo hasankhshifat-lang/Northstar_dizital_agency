@@ -108,3 +108,19 @@ closed in ISMM as Work Completed / Closed; cancelled faults are counted apart an
 job counts twice (one more completed, one less overdue). The page shows the next goal (how many overdue jobs to complete
 to reach 40 / 70 / 90 / 100). One value per Singapore day is kept (settings `growth_history`, 90 days; written when
 the page loads and hourly by the cron) for the trend line and "since yesterday". API: `GET /api/overview`.
+
+## Export: report or FID list (Excel / PDF)
+
+The **⬇️ Export** page (sidebar, ⋮ menu or the Overview page) downloads a file of the jobs you pick.
+
+- **What:** *Report* = summary (growth points, open/overdue/due soon/on track, completed today / 7 days / 30 days,
+  per contractor, how long the overdue jobs are late) + the FID list; *FID list only* = just the matching FIDs.
+- **Job status:** tick any of Open (all), Overdue, Due soon, On track, Urgent, With EOT, Done in ISMM not closed,
+  Completed, Cancelled, Not tracked, and any Add FID status. Quick picks: All open, Overdue only, Completed, Everything.
+  Optional contractor and raised-date filters. The preview shows how many FIDs match before you download.
+- **Excel (.xlsx):** sheets Summary, Contractors, FIDs and Added FIDs, with frozen headers, filters and coloured status.
+  **PDF:** A4 landscape with the summary tiles, the growth points bar and the tables, page numbers on every page.
+- Files are named `TCP-FID-report-YYYY-MM-DD` / `TCP-FID-list-YYYY-MM-DD`. They are made on the device; the data
+  comes from `GET /api/export?st=OVERDUE,DUE_SOON&mst=Pending&contractor=DS&from=2026-12-01&to=2026-12-08&report=1`.
+- The Excel/PDF maker is `web/export.js` (jsPDF + a small built-in xlsx writer). After changing it, run
+  `npm run build:export` (writes `public/export.txt`, served at `/export.js`), then deploy.
