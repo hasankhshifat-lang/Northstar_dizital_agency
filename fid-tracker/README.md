@@ -29,6 +29,12 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   overdue repeats (urgent 1 h / normal 2 h / EOT 1 h) until ISMM shows Work Completed. Testing phase (owner 2026-12-08): ISMM status is
   checked twice a day at 08:02 and 20:02 Singapore (ISMM_SYNC_EVERY_MIN=720, old tracked FIDs included) and reminders
   are sent at 08:10 and 20:10 (REMINDER_EVERY_MIN=720); only the newest due reminder per fault is sent.
+- **Shift report** (owner 2026-12-08): before each shift ends the technician pastes the end-of-shift report (Completed
+  FID, Follow up FID, contractor lists, Others) into "Shift report". The tracker reads ISMM's last 7 days live
+  (read-only), checks every FID and shows a pop-up of mismatches: completed but not completed in ISMM, follow-up but
+  already completed/cancelled, FID not found (with the closest real number), contractor / trade / EOT differences,
+  FIDs listed twice, open tracked FIDs missing from the report. Notes are saved on each FID. Older FIDs are re-read
+  from ISMM in the background and the report is checked again (`src/shiftReport.ts`).
 - **Not tracked** (new FIDs, owner 2026-12-08): lift, CCTV, door access and panic alarm faults are skipped
   (`isExcludedFault` in src/services.ts). Any fault can still be tracked by hand from search.
 - **Contractor by fault type** (new FIDs, owner 2026-12-08; can always be changed by hand): ACMV, electrical, plumbing

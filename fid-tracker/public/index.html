@@ -62,6 +62,13 @@
   button.ghost { background:#eef0f6; color:var(--blue); }
   .muted { color:var(--muted); font-size:12px; }
   .notes { max-height:420px; overflow:auto; }
+  .sr-item { display:flex; justify-content:space-between; gap:8px; align-items:center; cursor:pointer; }
+  .sr-chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; margin:2px 4px 2px 0; background:#f2f4f7; }
+  .sr-chip.err { background:#fdecec; color:#b42318; } .sr-chip.warn { background:#fff4e5; color:#b54708; } .sr-chip.ok { background:#e7f6ef; color:#067647; }
+  .issue { border-left:4px solid var(--line); padding:6px 10px; margin:6px 0; background:#fafbfc; border-radius:6px; font-size:13px; }
+  .issue.error { border-color:#d92d20; } .issue.warn { border-color:#f79009; } .issue.info { border-color:#2e90fa; }
+  .issue b { margin-right:6px; } .issue button { margin-top:4px; padding:4px 10px; font-size:12px; }
+  .srtable { width:100%; border-collapse:collapse; font-size:12px; } .srtable td, .srtable th { border-bottom:1px solid var(--line); padding:4px; text-align:left; vertical-align:top; }
   .note { padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; }
   .note.ALERT { color:var(--red); } .note.WARN { color:var(--amber); }
   dialog { width:min(820px,96vw); border:0; border-radius:12px; padding:0; }
@@ -191,8 +198,33 @@
         <textarea id="ismmText"></textarea>
         <div class="row-actions"><button onclick="ingestIsmm()">Import faults</button><span id="ismmMsg" class="muted"></span></div>
       </section>
-      <section>
-        <h2>Add technician update</h2>
+      <section id="shiftSec">
+        <h2>Shift report <span class="muted">(end of every shift)</span></h2>
+        <p class="muted">Paste the technician's end-of-shift report (Completed FID, Follow up FID, the contractor lists, Others).
+          The tracker checks every FID with ISMM and shows anything that doesn't match. Notes are saved on each FID.</p>
+        <input id="srBy" placeholder="Technician / team" style="width:260px">
+        <textarea id="srText" style="margin-top:6px;min-height:180px" placeholder="07/12/2026 PM Shift
+
+Completed FID:
+14507
+14524
+
+Follow up FID :
+14173 DS Pending for materials.
+14212 DS Request for EOT
+
+CBM :
+12078 CBM - (Building) - (EOT Requested 11th September 2026)
+
+DS :
+8900 DS - (Building) - (EOT Requested 8th May 2026)
+
+Others :
+1. Daily inspections."></textarea>
+        <div class="row-actions"><button onclick="submitShift()" id="srBtn">Submit and check with ISMM</button><span id="srMsg" class="muted"></span></div>
+        <h3 style="margin:14px 0 6px;font-size:14px">Recent shift reports</h3>
+        <div id="srList" class="notes"><p class="muted">No reports yet.</p></div>
+        <details style="margin-top:12px"><summary class="muted">Single FID update with photos (old form)</summary>
         <p class="muted">Paste the technician's report form and add its photos/videos. Several forms in one message are fine.</p>
         <input id="sender" placeholder="Technician / team (optional)" style="width:260px">
         <textarea id="msgText" style="margin-top:6px" placeholder="FID Number: 14526
@@ -204,6 +236,7 @@ Action Taken: cleared the choke, WC back to normal
 Remark: Job complete   (or: pending / need eot)"></textarea>
         <div class="row-actions"><input type="file" id="msgFiles" multiple accept="image/*,video/*">
           <button onclick="ingestMsg()">Add update</button><span id="msgMsg" class="muted"></span></div>
+        </details>
       </section>
     </div>
     <div>
@@ -427,6 +460,71 @@ async function form(path, fd) {
   if (!r.ok) throw new Error(data.detail || r.statusText);
   return data;
 }
+
+// ---- end-of-shift reports (owner 2026-12-08) ----
+const SR_KIND = {not_found: "Not in ISMM", both: "Listed twice", not_completed: "Not completed in ISMM", already_done: "Already done in ISMM",
+  contractor: "Contractor differs", contractor_conflict: "Contractor differs", contractor_missing: "No contractor in tracker", trade: "Trade differs",
+  eot: "EOT differs", duplicate: "Listed twice", untracked: "Not tracked", not_tracked: "Not tracked", missing: "Missing from report"};
+const srName = r => `${r.shift_date ? r.shift_date.split("-").reverse().join("/") : fmtTime(r.submitted_at)} ${r.shift === "NIGHT" ? "PM" : r.shift === "DAY" ? "AM" : ""} shift`;
+async function submitShift() {
+  const text = $("#srText").value.trim();
+  if (!text) { $("#srMsg").textContent = "Paste the report first."; return; }
+  $("#srBtn").disabled = true; $("#srMsg").textContent = "Checking with ISMM… (about 10–20 s)";
+  try {
+    const r = await api("/api/shift-reports", {method: "POST", body: JSON.stringify({text, by: $("#srBy").value || myName()})});
+    $("#srText").value = ""; $("#srMsg").textContent = r.live_error ? "Checked with the last ISMM data (ISMM could not be reached now)." : "";
+    await loadShiftReports(); load(); openShiftReport(r.id);
+  } catch (e) { $("#srMsg").textContent = e.message; }
+  $("#srBtn").disabled = false;
+}
+async function loadShiftReports() {
+  const list = await api("/api/shift-reports");
+  $("#srList").innerHTML = list.map(r => { const c = r.counts || {};
+    const chips = c.errors || c.warnings ? `${c.errors ? `<span class="sr-chip err">${c.errors} wrong</span>` : ""}${c.warnings ? `<span class="sr-chip warn">${c.warnings} to check</span>` : ""}` : `<span class="sr-chip ok">All match</span>`;
+    return `<div class="note sr-item" onclick="openShiftReport(${r.id})"><div><b>${esc(srName(r))}</b> <span class="muted">· ${esc(r.submitted_by || "-")} · ${fmtTime(r.submitted_at)} · ${c.fids ?? 0} FIDs${r.deep_pending ? " · checking older FIDs…" : ""}</span></div><div>${chips}</div></div>`;
+  }).join("") || '<p class="muted">No reports yet.</p>';
+}
+let SR_TIMER = null;
+async function openShiftReport(id) {
+  clearTimeout(SR_TIMER);
+  const r = await api(`/api/shift-reports/${id}`), c = r.checked || {}, k = c.counts || {}, p = r.parsed || {};
+  const issue = (x, i) => `<div class="issue ${x.level}"><b>${esc(x.fid)}</b><span class="muted">${esc(SR_KIND[x.kind] || x.kind)}</span><br>${esc(x.text)}
+      ${x.action ? `<br><button class="ghost" onclick="srAction(${id}, ${i})">${x.action.type === "contractor" ? "Set contractor to " + esc(x.action.value) : "Track this FID"}</button>` : ""}
+      ${rowFault(c, x.fid) ? ` <button class="ghost" onclick="openFault(${rowFault(c, x.fid)})">Open fault</button>` : ""}</div>`;
+  const groups = [["error", "Wrong (fix in ISMM or in the report)"], ["warn", "Please check"], ["info", "For information"]];
+  window.SR_ISSUES = c.issues || [];
+  $("#dlgBody").innerHTML = `${closeBar(srName(r) + " report")}
+    <p class="muted">By ${esc(r.submitted_by || "-")} · submitted ${fmtTime(r.submitted_at)} · checked ${fmtTime(c.at)} against ISMM data from ${fmtTime(c.ismm_as_of)}
+      ${r.deep_pending ? "<br>⏳ Older FIDs are being re-read from ISMM now (a few minutes); this page updates by itself." : c.deep_done ? "<br>Older FIDs were re-read from ISMM too." : ""}</p>
+    <div><span class="sr-chip">Completed ${k.completed ?? 0}</span><span class="sr-chip">Follow-up ${k.followup ?? 0}</span><span class="sr-chip">Contractor lists ${k.contractor ?? 0}</span>
+      <span class="sr-chip ${k.errors ? "err" : "ok"}">${k.errors ?? 0} wrong</span><span class="sr-chip ${k.warnings ? "warn" : "ok"}">${k.warnings ?? 0} to check</span></div>
+    ${(c.issues || []).length ? groups.map(([lv, title]) => { const xs = c.issues.map((x, i) => [x, i]).filter(([x]) => x.level === lv);
+        return xs.length ? `<h3 style="font-size:14px;margin:12px 0 4px">${title} (${xs.length})</h3>` + xs.map(([x, i]) => issue(x, i)).join("") : ""; }).join("")
+      : `<p class="sr-chip ok" style="margin-top:10px">Everything in this report matches ISMM and the tracker.</p>`}
+    ${(c.notes_updated || []).length ? `<p class="muted" style="margin-top:10px">Notes saved on ${c.notes_updated.length} FIDs: ${esc(c.notes_updated.join(", "))}</p>` : ""}
+    ${(p.notes || []).length ? `<p style="margin-top:10px"><b>Shift notes:</b> ${p.notes.map(esc).join("<br>")}</p>` : ""}
+    ${(p.others || []).length ? `<p><b>Others:</b><br>${p.others.map(esc).join("<br>")}</p>` : ""}
+    ${(p.unread || []).length ? `<p class="muted"><b>Lines not understood:</b><br>${p.unread.map(esc).join("<br>")}</p>` : ""}
+    <details style="margin-top:10px"><summary>All FIDs in this report (${(c.rows || []).length})</summary>
+      <table class="srtable"><tr><th>FID</th><th>In report</th><th>Contractor (report / tracker)</th><th>ISMM</th><th></th></tr>
+      ${(c.rows || []).map(x => `<tr><td>${x.fault_id ? `<a href="#" onclick="openFault(${x.fault_id});return false">${esc(x.fid)}</a>` : esc(x.fid)}</td><td>${esc(x.lists.join(", "))}</td>
+        <td>${esc(x.contractor || "-")} / ${esc(x.tracker_contractor || "-")}</td><td>${esc(x.ismm)}</td><td>${x.ok ? "✓" : "✗"}</td></tr>`).join("")}</table></details>
+    <details style="margin-top:8px"><summary>Report text</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(r.text)}</pre></details>
+    <div class="row-actions" style="margin-top:10px"><button class="ghost" onclick="srRecheck(${id})">Check again</button></div>`;
+  if (!dlg.open) dlg.showModal();
+  if (r.deep_pending) SR_TIMER = setTimeout(() => { if (dlg.open && $("#dlgBody").innerHTML.includes("report")) openShiftReport(id); }, 20000);
+}
+const rowFault = (c, fid) => ((c.rows || []).find(x => x.fid === fid) || {}).fault_id || null;
+async function srAction(id, i) {
+  const a = (window.SR_ISSUES[i] || {}).action; if (!a) return;
+  try {
+    if (a.type === "contractor") await api(`/api/faults/${a.fault_id}`, {method: "PATCH", body: JSON.stringify({contractor: a.value})});
+    if (a.type === "track") await api(`/api/faults/${a.fault_id}`, {method: "PATCH", body: JSON.stringify({track: true})});
+    if (a.type === "track_ismm") await api(`/api/ismm/fault/${a.ismm_id}/track`, {method: "POST"});
+    await srRecheck(id); load();
+  } catch (e) { alert(e.message); }
+}
+async function srRecheck(id) { await api(`/api/shift-reports/${id}/recheck`, {method: "POST"}); await loadShiftReports(); openShiftReport(id); }
 async function ingestMsg() {
   const fd = new FormData();
   fd.append("text", $("#msgText").value); if ($("#sender").value) fd.append("sender", $("#sender").value);
@@ -698,7 +796,7 @@ async function testIsmm() {
   const fid = new URLSearchParams(location.search).get("fault"); if (fid) openFault(Number(fid));
 })();
 const dlg = $("#dlg");
-load(); setInterval(load, 30000); setInterval(renderFaults, 1000);
+load(); loadShiftReports(); $("#srBy").value = myName(); setInterval(load, 30000); setInterval(loadShiftReports, 60000); setInterval(renderFaults, 1000);
 </script>
 </body>
 </html>

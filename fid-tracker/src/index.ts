@@ -3,7 +3,8 @@ import { ISMM_STATUSES } from "./parsers";
 import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
 import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
-import { ismmStage, refreshStep, syncIsmm, trackIsmmFault } from "./ismmSync";
+import { ismmStage, queueRefreshFor, reconcileFromIndex, refreshStep, syncIsmm, trackIsmmFault } from "./ismmSync";
+import * as SR from "./shiftReport";
 import { indexRows, statusLabel } from "./ismmIndex";
 import { alertsState, pushAll, pushIfNew } from "./push";
 // Bundled files (wrangler rules: .html/.js/.webmanifest as text, .png as data)
@@ -28,6 +29,7 @@ type Env = S.Env;
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const err = (msg: string, status = 400) => json({ detail: msg }, status);
+const clean = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
 
 const loginOff = (env: Env) => env.LOGIN_REQUIRED === "off";
 
@@ -204,7 +206,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       }
       if (b.track === false) await S.untrack(env, f, user, "removed by user");
       if (b.track === true) await S.retrack(env, f, user);
-      const clean = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
+      // clean(): module level
       if (b.contractor !== undefined && clean(b.contractor, 40) !== (f.contractor ?? null)) {
         await run(db, "UPDATE faults SET contractor=? WHERE id=?", clean(b.contractor, 40), f.id);
         await S.event(db, f.id, "USER", "CONTRACTOR", `Contractor: ${f.contractor || "-"} -> ${clean(b.contractor, 40) || "-"}`, user);
@@ -357,6 +359,57 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const b = (await req.json().catch(() => ({}))) as any;
     try { return json(await withSession(env, (jar, base) => ismmFaultRows(env, jar, base, 0, 10, Number(b.days) || 2, b.type || "assigned_to_me", String(b.search ?? "")))); } catch (e) { return err((e as Error).message, 502); }
   }
+  // ---- end-of-shift reports (owner 2026-12-08) ----
+  if (p === "/api/shift-reports" && m === "GET") {
+    const rows = await all<any>(db, "SELECT id, shift_date, shift, submitted_at, submitted_by, checked, checked_at, deep_pending FROM shift_reports ORDER BY id DESC LIMIT 30");
+    return json(rows.map((r) => { const c = JSON.parse(r.checked ?? "{}"); return { ...r, checked: undefined, counts: c.counts ?? null }; }));
+  }
+  if (p === "/api/shift-reports" && m === "POST") {
+    const b = await req.json<any>().catch(() => ({}));
+    const text = String(b.text ?? "").slice(0, 30000);
+    if (!/\d{4,6}/.test(text)) return err("Paste the shift report first (no FID numbers found).", 400);
+    const ismmOn = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
+    let live: string | null = null;
+    if (ismmOn) { // quick read-only look at the last 7 days in ISMM, so recent FIDs are current
+      try {
+        await withSession(env, async (jar, base) => {
+          for (let start = 0; start < 300; start += 100) {
+            if (start) await new Promise((res) => setTimeout(res, 1500));
+            const page = await ismmFaultRows(env, jar, base, start, 100, 7);
+            await indexRows(env, page.rows);
+            if (start + 100 >= page.total || !page.rows.length) break;
+          }
+        });
+        await reconcileFromIndex(env);
+      } catch (e) { live = (e as Error).message.slice(0, 120); }
+    }
+    const by = clean(b.by, 60) ?? user ?? null;
+    const res = await SR.saveReport(env, text, by);
+    // older FIDs: re-read from ISMM in the background, then this report is checked again
+    const week = new Date(Date.now() - 7 * 86400e3).toISOString();
+    const old: string[] = [];
+    for (const n of new Set(res.parsed.items.map((i) => i.n))) {
+      const x = await one<any>(db, "SELECT created_at FROM ismm_faults WHERE site_fault_number LIKE ?", `%-FID${n}`);
+      if (x?.created_at && x.created_at < week) old.push(x.created_at);
+    }
+    const queued = ismmOn ? await queueRefreshFor(env, old) : 0;
+    if (old.length && ismmOn) await run(db, "UPDATE shift_reports SET deep_pending=1 WHERE id=?", res.id);
+    const c = res.checked.counts, n = c.errors + c.warnings;
+    await S.notify(db, `${SR.reportTag(res.parsed, nowIso())} submitted${by ? ` by ${by}` : ""}: ${c.fids} FIDs, ${n ? `${n} problem${n === 1 ? "" : "s"} found` : "all match ISMM"}.`, c.errors ? "WARN" : "INFO", null);
+    return json({ id: res.id, live_error: live, deep_windows: queued, deep_faults: old.length });
+  }
+  if ((r = p.match(/^\/api\/shift-reports\/(\d+)$/)) && m === "GET") {
+    const x = await one<any>(db, "SELECT * FROM shift_reports WHERE id=?", +r[1]);
+    if (!x) return err("Not found", 404);
+    return json({ ...x, parsed: JSON.parse(x.parsed ?? "null"), checked: JSON.parse(x.checked ?? "null") });
+  }
+  if ((r = p.match(/^\/api\/shift-reports\/(\d+)\/recheck$/)) && m === "POST") {
+    const x = await one<any>(db, "SELECT * FROM shift_reports WHERE id=?", +r[1]);
+    if (!x) return err("Not found", 404);
+    const old = JSON.parse(x.checked ?? "{}"), c = await SR.checkShiftReport(env, JSON.parse(x.parsed));
+    await run(db, "UPDATE shift_reports SET checked=?, checked_at=? WHERE id=?", JSON.stringify({ ...c, notes_updated: old.notes_updated ?? [], deep_done: old.deep_done }), c.at, x.id);
+    return json({ ok: true });
+  }
   if (p === "/api/ismm/sync" && m === "POST") return json(await syncIsmm(env));
   if (p === "/api/ismm/status" && m === "GET") {
     const v = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_last_sync'");
@@ -433,7 +486,7 @@ export default {
     const ismm = ismmOn && syncMinute
       ? syncIsmm(env).then((r) => console.log(`ISMM sync: ${r.ok ? "ok" : r.error} seen=${r.seen} new=${r.created.length} status=${r.status_changes.length}`))
       : ismmOn // other minutes: read the queued older FIDs a few pages at a time
-        ? refreshStep(env).then((r) => { if (r) console.log(`ISMM ${r}`); })
+        ? refreshStep(env).then(async (r) => { if (r) console.log(`ISMM ${r}`); if (!r || r.startsWith("refresh done")) await SR.recheckPending(env); })
         : Promise.resolve();
     // reminders once every REMINDER_EVERY_MIN minutes (testing: 08:10 and 20:10 SGT, after the older-FID refresh); new-alert pushes every minute
     const remEvery = Math.max(1, Number(env.REMINDER_EVERY_MIN ?? 60));

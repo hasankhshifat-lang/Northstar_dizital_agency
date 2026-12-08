@@ -193,18 +193,35 @@ export async function applyIsmmEots(env: S.Env) {
 type RefreshQueue = { windows: { sd: string; ed: string; start: number }[]; rows: number; faults: number; queued_at: string };
 const REFRESH_PAGES_PER_RUN = 20;
 
+/** 14-day ISMM date windows (Singapore dates) covering the given created times. */
+function windowsFor(createdAt: string[]) {
+  const local = (ms: number) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10); // site dates are Singapore time
+  const windows: RefreshQueue["windows"] = [];
+  for (const c of [...createdAt].sort()) {
+    const day = local(Date.parse(c));
+    if (windows.length && day <= windows[windows.length - 1].ed) continue;
+    windows.push({ sd: day, ed: local(Date.parse(`${day}T00:00:00Z`) - 8 * 3600e3 + 13 * 86400e3), start: 0 });
+  }
+  return windows;
+}
+
+/** Shift report check (owner 2026-12-08): re-read the report's older FIDs from ISMM too, added to the refresh queue. */
+export async function queueRefreshFor(env: S.Env, createdAt: string[]) {
+  if (!createdAt.length) return 0;
+  const raw = (await env.DB.prepare("SELECT value FROM settings WHERE key='ismm_refresh_queue'").first<{ value: string }>())?.value;
+  const q: RefreshQueue = raw ? JSON.parse(raw) : { windows: [], rows: 0, faults: 0, queued_at: new Date().toISOString() };
+  const add = windowsFor(createdAt).filter((w) => !q.windows.some((x) => x.start === 0 && x.sd <= w.sd && w.ed <= x.ed));
+  q.windows.push(...add); q.faults += createdAt.length;
+  await S.putSettingDb(env, "ismm_refresh_queue", JSON.stringify(q));
+  return add.length;
+}
+
 async function queueTrackedRefresh(env: S.Env) {
   const days = Number(env.ISMM_SYNC_DAYS ?? 7);
   const since = new Date(Date.now() - days * 86400e3).toISOString();
   const rows = (await env.DB.prepare(`SELECT created_at FROM faults WHERE ${S.LIVE_SQL} AND created_at < ? ORDER BY created_at`)
     .bind(since).all<{ created_at: string }>()).results ?? [];
-  const local = (ms: number) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10); // site dates are Singapore time
-  const windows: RefreshQueue["windows"] = [];
-  for (const r of rows) {
-    const day = local(Date.parse(r.created_at));
-    if (windows.length && day <= windows[windows.length - 1].ed) continue;
-    windows.push({ sd: day, ed: local(Date.parse(`${day}T00:00:00Z`) - 8 * 3600e3 + 13 * 86400e3), start: 0 });
-  }
+  const windows = windowsFor(rows.map((r) => r.created_at));
   const q: RefreshQueue = { windows, rows: 0, faults: rows.length, queued_at: new Date().toISOString() };
   await S.putSettingDb(env, "ismm_refresh_queue", JSON.stringify(q));
   return `${rows.length} older tracked faults queued (${windows.length} date windows)`;
