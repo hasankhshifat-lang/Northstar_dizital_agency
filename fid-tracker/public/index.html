@@ -371,6 +371,7 @@
   .mfchange { background:var(--soft); box-shadow:none; }
   #page-manual .fgrid select { width:100%; }
   @media (max-width:720px) { .mf-item .sr-main span { white-space:normal; } .hello .hbtn { flex:1 1 140px; } }
+  .sbanner.warnb, html.dark .sbanner.warnb { background:linear-gradient(120deg,#e8890c,#f5b03d); color:#fff; box-shadow:0 8px 20px rgba(232,137,12,.28); }
 </style>
 </head>
 <body>
@@ -511,6 +512,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
           <label>Contractor (optional)<select id="mfCon"></select></label>
         </div>
         <label class="fl">Note (optional)<textarea id="mfNote" style="min-height:80px;font:inherit" placeholder="e.g. waiting for spare part, EOT asked till 20 Dec"></textarea></label>
+        <p class="muted" style="margin:2px 0 8px">The FID is checked in ISMM first: a number that isn't in ISMM is not added, and a status that contradicts ISMM is shown before saving.</p>
         <div class="row-actions"><button class="srgo" id="mfBtn" onclick="addManual()">➕ Submit for tracking</button><span id="mfMsg" class="muted"></span></div>
       </section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🗂️</i>Manual faults</h2>
@@ -869,14 +871,46 @@ function renderManual() {
         <span class="muted">Updated ${fmtTime(x.updated_at)}${x.updated_by ? " by " + esc(x.updated_by) : ""}</span></div>${mfPill(x.status)}</div>`; }).join("")
     || `<p class="muted">${MANUAL.length ? "Nothing in this view." : "No manual faults yet. Add one on the left."}</p>`;
 }
-async function addManual() {
+// Like api(), but returns the body of a refusal too (not found in ISMM, contradiction) so the pop-up can explain it.
+async function apiBody(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json", ...nameHeader()}, body: JSON.stringify(body)});
+  return {ok: r.ok, status: r.status, data: await r.json().catch(() => ({detail: r.statusText}))};
+}
+const ismmLines = i => i ? `<dl><dt>ISMM</dt><dd>${esc(i.site)} · ${esc(i.status)}${i.completed ? ` (completed ${fmtTime(i.completed)})` : ""}</dd>
+  <dt>Location</dt><dd>${esc(i.location || "-")}</dd><dt>Fault</dt><dd>${esc([i.trade, i.fault_type].filter(Boolean).join(" · ") || "-")}</dd>
+  <dt>Raised</dt><dd>${fmtTime(i.raised)}</dd></dl>` : "";
+let MF_PENDING = null; // the add or status change waiting for "anyway"
+function mfReport(d, retry) {
+  MF_PENDING = retry;
+  let html;
+  if (d.kind === "not_found") html = `<div class="sbanner bad"><b>✗ ${esc(d.fid)} not found in ISMM</b><span>Not added. Check the number and try again.</span></div>
+    ${d.suggestion ? `<div class="pcard warn"><div class="phead"><span>Did you mean?</span></div><div class="pdetail">Probably ${esc(d.suggestion)}.</div>
+      <button class="ghost small" onclick="mfUseFid('${esc(d.suggestion_fid)}')">Use ${esc(d.suggestion_fid)}</button></div>` : ""}`;
+  else if (d.kind === "conflict") html = `<div class="sbanner warnb"><b>⚠ Status contradicts ISMM</b><span>${esc(d.fid)} · nothing saved yet</span></div>
+    ${d.conflicts.map(c => `<div class="pcard warn"><div class="pdetail">${esc(c)}</div></div>`).join("")}
+    ${ismmLines(d.ismm)}
+    <div class="row-actions"><button onclick="dlg.close()">Change the status</button>
+      <button class="ghost" onclick="mfAnyway()">${retry.kind === "add" ? "Add anyway" : "Save anyway"}</button></div>
+    <p class="muted">"Anyway" saves it and notes the contradiction in the history.</p>`;
+  else html = `<div class="sbanner bad"><b>✗ Not added</b><span>${esc(d.detail || "Something went wrong.")}</span></div>
+    ${d.kind === "duplicate" && d.id ? `<button class="ghost" onclick="openManual(${d.id})">Open the existing entry</button>` : ""}`;
+  $("#dlgBody").innerHTML = `${closeBar(d.kind === "conflict" ? "Check the status" : "Manual tracker")}${html}`;
+  if (!dlg.open) dlg.showModal();
+}
+function mfUseFid(fid) { dlg.close(); $("#mfFid").value = fid; $("#mfFid").focus(); $("#mfMsg").textContent = "Number corrected; press Submit again."; }
+async function mfAnyway() { const r = MF_PENDING; MF_PENDING = null; if (!r) return; dlg.close();
+  if (r.kind === "add") await addManual(true); else await saveManual(r.id, true); }
+async function addManual(force = false) {
   const fid = $("#mfFid").value.trim();
   if (!fid) { $("#mfMsg").textContent = "Type the fault number first."; $("#mfFid").focus(); return; }
-  $("#mfBtn").disabled = true; $("#mfMsg").textContent = "Adding…";
+  $("#mfBtn").disabled = true; $("#mfMsg").textContent = "Checking the FID in ISMM…";
   try {
-    await api("/api/manual", {method: "POST", body: JSON.stringify({fid, status: $("#mfStatus").value, contractor: $("#mfCon").value, note: $("#mfNote").value})});
-    $("#mfFid").value = ""; $("#mfNote").value = ""; $("#mfMsg").textContent = "✓ Added for tracking.";
-    MF_TAB = "OPEN"; await loadManual();
+    const r = await apiBody("/api/manual", {fid, status: $("#mfStatus").value, contractor: $("#mfCon").value, note: $("#mfNote").value, force});
+    if (r.ok) {
+      $("#mfFid").value = ""; $("#mfNote").value = "";
+      $("#mfMsg").textContent = `✓ Found in ISMM (${r.data.ismm.site}, ${r.data.ismm.status}) and added for tracking.`;
+      MF_TAB = "OPEN"; await loadManual();
+    } else { $("#mfMsg").textContent = ""; mfReport(r.data, {kind: "add"}); }
   } catch (e) { $("#mfMsg").textContent = e.message; }
   $("#mfBtn").disabled = false;
 }
@@ -897,11 +931,16 @@ async function openManual(id) {
     <div class="tl">${x.events.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.by || "-")}</span><br>${e.status ? mfPill(e.status) + " " : ""}${esc(e.note || "")}</div>`).join("")}</div>`;
   if (!dlg.open) dlg.showModal();
 }
-async function saveManual(id) {
+let MF_EDIT = null; // the change being saved, kept for "Save anyway"
+async function saveManual(id, force = false) {
+  if (!force) MF_EDIT = {status: $("#mfNew").value, contractor: $("#mfNewCon").value, note: $("#mfNewNote").value};
+  if ($("#mfSaveMsg")) $("#mfSaveMsg").textContent = "Checking with ISMM…";
   try {
-    await api(`/api/manual/${id}`, {method: "POST", body: JSON.stringify({status: $("#mfNew").value, contractor: $("#mfNewCon").value, note: $("#mfNewNote").value})});
-    await loadManual(); openManual(id);
-  } catch (e) { $("#mfSaveMsg").textContent = e.message; }
+    const r = await apiBody(`/api/manual/${id}`, {...MF_EDIT, force});
+    if (r.ok) { await loadManual(); openManual(id); }
+    else if (r.data.kind === "conflict") mfReport(r.data, {kind: "edit", id});
+    else $("#mfSaveMsg").textContent = r.data.detail || "Could not save.";
+  } catch (e) { if ($("#mfSaveMsg")) $("#mfSaveMsg").textContent = e.message; }
 }
 // Pages: #shift-report and #import open as their own page; Back (or the phone's back) returns home.
 const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual"};

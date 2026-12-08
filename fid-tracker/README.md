@@ -87,4 +87,11 @@ number (14527, FID14527 or MHA-ICA1-FID14527), pick a status (Pending, EOT, Done
 contractor and note, and submit. Tap a fault to change its status later (Work started, Cancelled, Work completed, Closed,
 or back to any earlier status); every change is kept in its history with who made it. The same FID can't be added twice
 while it is open. The page shows what ISMM knows about the FID (read only) and links to the main tracker when it is there.
+ISMM check (owner 2026-12-08), read only: before a fault is added the FID is looked up in ISMM (a copy older than 10
+minutes is re-read; an unknown FID triggers a read of the last 7 days). A FID that is not in ISMM is never added: the
+pop-up says so and suggests the nearest real number (e.g. 14627 -> 14527). If ISMM can't be reached, nothing is added.
+A status that contradicts ISMM (e.g. Pending/EOT/Work started on a fault ISMM shows as Work Completed, anything but
+Cancelled on a cancelled fault, Done/Work completed/Closed on a fault ISMM shows as open, Cancelled on one that isn't)
+opens a warning with the details; the technician changes the status or presses "Add/Save anyway", which saves it
+and records the contradiction in the history. The same check runs on every later status change.
 Tables: `manual_faults`, `manual_fault_events` (migration 0008). API: `GET/POST /api/manual`, `GET/POST /api/manual/:id`.

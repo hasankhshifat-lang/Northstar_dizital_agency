@@ -183,7 +183,7 @@ export async function checkShiftReport(env: S.Env, p: Parsed) {
 }
 
 /** A typo like 14627 for 14527: an ISMM site FID one digit away, raised in the last 30 days. */
-async function nearMatch(env: S.Env, n: string) {
+export async function nearMatch(env: S.Env, n: string) {
   const since = new Date(Date.now() - 30 * 86400e3).toISOString();
   const rows = await all<any>(env.DB, "SELECT site_fault_number, status_code, cancel_flag, created_at FROM ismm_faults WHERE created_at >= ? AND length(site_fault_number) = ?",
     since, `MHA-ICA1-FID${n}`.length);

@@ -169,6 +169,42 @@ async function manualInfo(db: D1Database, x: any) {
   return { ...x, ismm: ix ? { site: ix.site_fault_number, status: statusLabel(ix.status_code, ix.cancel_flag), location: ix.location, trade: ix.trade, fault_type: ix.fault_type, raised: ix.created_at } : null,
     tracker_id: f?.id ?? null, tracker_status: f?.closure_status ?? null };
 }
+
+/** Live check of one FID in ISMM (read only). Known FIDs are re-read if the copy is older than 10 minutes; unknown ones
+ * trigger a read of the last 7 days (new faults since the last sync). Returns the ISMM row or why it couldn't check. */
+async function ismmVerify(env: Env, n: string): Promise<{ row: any | null; error: string | null }> {
+  const find = () => one<any>(env.DB, "SELECT * FROM ismm_faults WHERE site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 1", `%-FID${n}`);
+  const ismmOn = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
+  let row = await find();
+  if (row) { if (ismmOn) await refreshOneFromIsmm(env, n); return { row: (await find()) ?? row, error: null }; }
+  if (!ismmOn) return { row: null, error: "The ISMM connection is off, so the FID can't be checked." };
+  try {
+    await withSession(env, async (jar, base) => {
+      for (let start = 0; start < 300; start += 100) {
+        if (start) await new Promise((res) => setTimeout(res, 1500));
+        const page = await ismmFaultRows(env, jar, base, start, 100, 7);
+        await indexRows(env, page.rows);
+        if (start + 100 >= page.total || !page.rows.length) break;
+      }
+    });
+  } catch (e) { return { row: null, error: `Could not reach ISMM: ${(e as Error).message.slice(0, 120)}` }; }
+  row = await find();
+  return { row, error: null };
+}
+/** Where the status picked in the manual tracker contradicts ISMM. Empty = no contradiction. */
+function manualConflicts(status: string, row: any): string[] {
+  const stage = ismmStage(row.status_code, row.cancel_flag), label = statusLabel(row.status_code, row.cancel_flag);
+  const done = stage === "Work Completed" || stage === "Closed";
+  const when = row.work_completed_at ? ` on ${fmtLocal(row.work_completed_at)}` : "";
+  const out: string[] = [];
+  if (stage === "Cancelled" && status !== "Cancelled") out.push(`It is Cancelled in ISMM, but you picked "${status}".`);
+  if (done && ["Pending", "EOT", "Work started"].includes(status)) out.push(`It is already Work Completed in ISMM${when}, but you picked "${status}".`);
+  if (["Done, not closed", "Work completed", "Closed"].includes(status) && !done && stage !== "Cancelled") out.push(`You picked "${status}", but ISMM still shows it as ${label} (not completed).`);
+  if (status === "Cancelled" && stage !== "Cancelled") out.push(`You picked "Cancelled", but it is not cancelled in ISMM (ISMM: ${label}).`);
+  return out;
+}
+const ismmBrief = (row: any) => ({ site: row.site_fault_number, status: statusLabel(row.status_code, row.cancel_flag), location: row.location,
+  trade: row.trade, fault_type: row.fault_type, raised: row.created_at, completed: row.work_completed_at });
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;
   let r: RegExpMatchArray | null;
@@ -440,13 +476,22 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     if (!fid) return err("Type a fault number, e.g. 14527 or FID14527.");
     if (!status || !MANUAL_START.includes(status)) return err("Pick a status.");
     const dup = await one<any>(db, `SELECT id FROM manual_faults WHERE fid=? AND status NOT IN (${MANUAL_DONE.map(() => "?").join(",")})`, fid, ...MANUAL_DONE);
-    if (dup) return json({ detail: `${fid} is already in the manual tracker.`, id: dup.id }, 409);
+    if (dup) return json({ kind: "duplicate", detail: `${fid} is already in the manual tracker.`, id: dup.id }, 409);
+    // must exist in ISMM (owner 2026-12-08): never added without it
+    const n = fid.replace(/\D/g, ""), v = await ismmVerify(env, n);
+    if (v.error) return json({ kind: "unchecked", fid, detail: `${fid} was not added: ${v.error}` }, 503);
+    if (!v.row) { const near = await SR.nearMatch(env, n);
+      return json({ kind: "not_found", fid, detail: `${fid} does not exist in ISMM, so it was not added.`, suggestion: near, suggestion_fid: near ? near.split(" ")[0] : null }, 422); }
+    const conflicts = manualConflicts(status, v.row);
+    if (conflicts.length && !b.force) return json({ kind: "conflict", fid, detail: `The status contradicts ISMM.`, conflicts, ismm: ismmBrief(v.row) }, 409);
     const at = nowIso(), con = clean(b.contractor, 40), note = clean(b.note, 1000);
     const res = await db.prepare("INSERT INTO manual_faults (fid, status, contractor, note, created_at, created_by, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?)")
       .bind(fid, status, con, note, at, user, at, user).run();
     const id = Number(res.meta.last_row_id);
-    await run(db, "INSERT INTO manual_fault_events (manual_id, at, by, status, note) VALUES (?,?,?,?,?)", id, at, user, status, note ?? "Added to the manual tracker");
-    return json({ id });
+    const verified = `Checked in ISMM: ${v.row.site_fault_number}, ${statusLabel(v.row.status_code, v.row.cancel_flag)}.`;
+    const forced = conflicts.length ? ` Added although it contradicts ISMM: ${conflicts.join(" ")}` : "";
+    await run(db, "INSERT INTO manual_fault_events (manual_id, at, by, status, note) VALUES (?,?,?,?,?)", id, at, user, status, `${note ?? "Added to the manual tracker"} · ${verified}${forced}`);
+    return json({ id, ismm: ismmBrief(v.row), forced: conflicts });
   }
   if ((r = p.match(/^\/api\/manual\/(\d+)$/))) {
     const x = await one<any>(db, "SELECT * FROM manual_faults WHERE id=?", +r[1]);
@@ -461,9 +506,17 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       if (!MANUAL_ALL.includes(status)) return err("Unknown status.");
       const con = b.contractor === undefined ? x.contractor : clean(b.contractor, 40);
       if (status === x.status && !note && con === x.contractor) return err("Nothing changed.");
+      let forced: string[] = [];
+      if (status !== x.status) {
+        const v = await ismmVerify(env, x.fid.replace(/\D/g, ""));
+        const conflicts = v.row ? manualConflicts(status, v.row) : [];
+        if (conflicts.length && !b.force) return json({ kind: "conflict", fid: x.fid, detail: "The new status contradicts ISMM.", conflicts, ismm: ismmBrief(v.row) }, 409);
+        forced = conflicts;
+      }
       const at = nowIso();
       await run(db, "UPDATE manual_faults SET status=?, contractor=?, note=COALESCE(?, note), updated_at=?, updated_by=? WHERE id=?", status, con, note, at, user, x.id);
-      const what = [status !== x.status ? `${x.status} → ${status}` : null, con !== x.contractor ? `Contractor: ${con ?? "none"}` : null, note].filter(Boolean).join(" · ");
+      const what = [status !== x.status ? `${x.status} → ${status}` : null, con !== x.contractor ? `Contractor: ${con ?? "none"}` : null, note,
+        forced.length ? `Saved although it contradicts ISMM: ${forced.join(" ")}` : null].filter(Boolean).join(" · ");
       await run(db, "INSERT INTO manual_fault_events (manual_id, at, by, status, note) VALUES (?,?,?,?,?)", x.id, at, user, status, what);
       return json({ ok: true });
     }
