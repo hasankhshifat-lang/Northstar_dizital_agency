@@ -425,7 +425,7 @@
   <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
   <button id="sideOverview" onclick="goPage('#overview')"><span>📊</span>Overview</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
-  <button id="sideManual" onclick="goPage('#manual')"><span>🗂️</span>Manual</button>
+  <button id="sideManual" onclick="goPage('#manual')"><span>➕</span>Add FID</button>
   <button onclick="openRoster()"><span>👥</span>Roster</button>
   <button onclick="enablePush()"><span>🔔</span>Alerts</button>
   <button onclick="openSettings()"><span>⚙️</span>Settings</button>
@@ -438,7 +438,7 @@
     <button class="ghost iconbtn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh" title="Refresh"><span>⟳</span></button>
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
-        <button class="ghost" onclick="closeMenu();goPage('#manual')">🗂️ Manual fault tracker</button>
+        <button class="ghost" onclick="closeMenu();goPage('#manual')">➕ Add FID</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
         <button class="ghost" id="themeBtn" onclick="cycleTheme()">🌓 Dark mode: Auto</button>
@@ -453,7 +453,7 @@
     <div class="hctl">
       <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
       <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
-      <button class="hbtn" onclick="goPage('#manual')">🗂️ Manual tracker</button>
+      <button class="hbtn" onclick="goPage('#manual')">➕ Add FID</button>
       <button class="hbtn" onclick="goPage('#overview')">📊 Overview</button>
     </div>
   </div>
@@ -545,10 +545,10 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   </div>
 </div>
 <div class="page" id="page-manual" hidden>
-  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Manual fault tracker</h1></div>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Add FID</h1></div>
   <div class="pagebody">
     <div class="hello sr-hero">
-      <div class="htext"><h2>Manual fault tracker</h2>
+      <div class="htext"><h2>Add FID</h2>
         <p>Add any FID by hand with its status. Change the status later (work started, cancelled, work completed…). Every change is kept in its history.</p></div>
       <div class="sr-steps" id="mfStats"></div>
     </div>
@@ -563,7 +563,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <p class="muted" style="margin:2px 0 8px">The FID is checked in ISMM first: a number that isn't in ISMM is not added, and a status that contradicts ISMM is shown before saving.</p>
         <div class="row-actions"><button class="srgo" id="mfBtn" onclick="addManual()">➕ Submit for tracking</button><span id="mfMsg" class="muted"></span></div>
       </section>
-      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🗂️</i>Manual faults</h2>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🗂️</i>Added FIDs</h2>
         <input id="mfQ" type="search" placeholder="🔍 Filter by FID, contractor or note" oninput="renderManual()" style="width:100%;margin-bottom:8px">
         <div class="tabs" id="mfTabs"></div>
         <div id="mfList"><p class="muted">Loading…</p></div>
@@ -921,7 +921,7 @@ function renderManual() {
       <div class="sr-main"><b>${esc(x.fid)} ${x.contractor ? `<span class="pill CON">${esc(x.contractor)}</span>` : ""}</b>
         <span class="muted">${esc(x.ismm?.location || x.note || "Not found in ISMM yet")}</span>
         <span class="muted">Updated ${fmtTime(x.updated_at)}${x.updated_by ? " by " + esc(x.updated_by) : ""}</span></div>${mfPill(x.status)}</div>`; }).join("")
-    || `<p class="muted">${MANUAL.length ? "Nothing in this view." : "No manual faults yet. Add one on the left."}</p>`;
+    || `<p class="muted">${MANUAL.length ? "Nothing in this view." : "No FIDs added yet. Add one on the left."}</p>`;
 }
 // Like api(), but returns the body of a refusal too (not found in ISMM, contradiction) so the pop-up can explain it.
 async function apiBody(path, body) {
@@ -946,7 +946,7 @@ function mfReport(d, retry) {
     <p class="muted">"Anyway" saves it and notes the contradiction in the history.</p>`;
   else html = `<div class="sbanner bad"><b>✗ Not added</b><span>${esc(d.detail || "Something went wrong.")}</span></div>
     ${d.kind === "duplicate" && d.id ? `<button class="ghost" onclick="openManual(${d.id})">Open the existing entry</button>` : ""}`;
-  $("#dlgBody").innerHTML = `${closeBar(d.kind === "conflict" ? "Check the status" : "Manual tracker")}${html}`;
+  $("#dlgBody").innerHTML = `${closeBar(d.kind === "conflict" ? "Check the status" : "Add FID")}${html}`;
   if (!dlg.open) dlg.showModal();
 }
 function mfUseFid(fid) { dlg.close(); $("#mfFid").value = fid; $("#mfFid").focus(); $("#mfMsg").textContent = "Number corrected; press Submit again."; }
@@ -968,7 +968,7 @@ async function addManual(force = false) {
 }
 async function openManual(id) {
   const x = await api(`/api/manual/${id}`), i = x.ismm;
-  $("#dlgBody").innerHTML = `${closeBar(x.fid + " (manual)")}
+  $("#dlgBody").innerHTML = `${closeBar(x.fid + " (Add FID)")}
     <div class="mfhead">${mfPill(x.status)} ${x.contractor ? `<span class="pill CON">${esc(x.contractor)}</span>` : ""}
       ${x.tracker_id ? `<a href="#" onclick="openFault(${x.tracker_id});return false">Open in the main tracker</a>` : ""}</div>
     ${i ? `<dl><dt>ISMM</dt><dd>${esc(i.site)} · ${esc(i.status)}</dd><dt>Location</dt><dd>${esc(i.location || "-")}</dd>
@@ -1073,8 +1073,8 @@ async function loadOverview() {
     return `<section><h2 class="sh2"><i class="ichip" style="--c:${col}">${icon}</i>${title}</h2><div class="bars">${rows.map(r => `<div class="brow" style="cursor:default;grid-template-columns:120px minmax(0,1fr) 78px" title="${esc(r.name)}: ${r.open} open, ${r.overdue} overdue">
       <span class="bn">${esc(r.name)}</span><span class="bt"><span class="bf" style="display:block;width:${(r.open / m2 * 100).toFixed(1)}%"></span></span><span class="bv">${r.open}<small class="muted"> · ${r.overdue}⏰</small></span></div>`).join("")}</div></section>`; };
   const mf = Object.entries(d.manual), sr = d.shift_report;
-  const extra = `<section><h2 class="sh2"><i class="ichip" style="--c:#9e77ed">🗂️</i>Manual tracker &amp; last tech report</h2>
-    <div>${mf.length ? mf.map(([k, n]) => `${mfPill(k)} <b>${n}</b>`).join(" &nbsp; ") : '<span class="muted">No manual faults.</span>'}
+  const extra = `<section><h2 class="sh2"><i class="ichip" style="--c:#9e77ed">🗂️</i>Added FIDs &amp; last tech report</h2>
+    <div>${mf.length ? mf.map(([k, n]) => `${mfPill(k)} <b>${n}</b>`).join(" &nbsp; ") : '<span class="muted">No FIDs added.</span>'}
       <button class="ghost small" onclick="goPage('#manual')">Open</button></div>
     ${sr ? `<div class="sr-item" style="margin-top:10px" role="button" tabindex="0" onclick="openShiftReport(${sr.id})"><i class="ichip" style="--c:${sr.problems ? "#e5484d" : "#12b76a"}">${sr.problems ? "✗" : "✓"}</i>
       <div class="sr-main"><b>${esc(srName({shift_date: sr.date, shift: sr.shift, submitted_at: sr.at}))} tech report</b><span class="muted">${esc(sr.by || "-")} · ${fmtTime(sr.at)} · ${sr.fids} FIDs</span></div>

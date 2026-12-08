@@ -548,7 +548,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     if (!fid) return err("Type a fault number, e.g. 14527 or FID14527.");
     if (!status || !MANUAL_START.includes(status)) return err("Pick a status.");
     const dup = await one<any>(db, `SELECT id FROM manual_faults WHERE fid=? AND status NOT IN (${MANUAL_DONE.map(() => "?").join(",")})`, fid, ...MANUAL_DONE);
-    if (dup) return json({ kind: "duplicate", detail: `${fid} is already in the manual tracker.`, id: dup.id }, 409);
+    if (dup) return json({ kind: "duplicate", detail: `${fid} is already added (Add FID).`, id: dup.id }, 409);
     // must exist in ISMM (owner 2026-12-08): never added without it
     const n = fid.replace(/\D/g, ""), v = await ismmVerify(env, n);
     if (v.error) return json({ kind: "unchecked", fid, detail: `${fid} was not added: ${v.error}` }, 503);
@@ -562,7 +562,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const id = Number(res.meta.last_row_id);
     const verified = `Checked in ISMM: ${v.row.site_fault_number}, ${statusLabel(v.row.status_code, v.row.cancel_flag)}.`;
     const forced = conflicts.length ? ` Added although it contradicts ISMM: ${conflicts.join(" ")}` : "";
-    await run(db, "INSERT INTO manual_fault_events (manual_id, at, by, status, note) VALUES (?,?,?,?,?)", id, at, user, status, `${note ?? "Added to the manual tracker"} · ${verified}${forced}`);
+    await run(db, "INSERT INTO manual_fault_events (manual_id, at, by, status, note) VALUES (?,?,?,?,?)", id, at, user, status, `${note ?? "Added (Add FID)"} · ${verified}${forced}`);
     return json({ id, ismm: ismmBrief(v.row), forced: conflicts });
   }
   if ((r = p.match(/^\/api\/manual\/(\d+)$/))) {
