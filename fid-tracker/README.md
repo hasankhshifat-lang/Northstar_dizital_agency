@@ -98,7 +98,7 @@ Tables: `manual_faults`, `manual_fault_events` (migration 0008). API: `GET/POST 
 
 ## Overview page and growth points
 
-"📊 Overview" (sidebar, ⋮ menu, "Full overview ›" on the home Overview card) opens `#overview`: the growth points bar,
+"📊 Overview" (home banner beside Manual tracker, sidebar, "Full overview ›" on the home Overview card) opens `#overview`: the growth points bar,
 count tiles, last 14 days raised vs completed (with a table view), contractors (open jobs split overdue / due soon /
 on track, completed in 30 days, on-time %, points), how late the overdue jobs are, the oldest overdue jobs, open
 faults by priority and trade, the manual tracker and the last shift tech report. Refreshes every minute while open.

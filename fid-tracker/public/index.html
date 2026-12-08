@@ -438,7 +438,6 @@
     <button class="ghost iconbtn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh" title="Refresh"><span>⟳</span></button>
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
-        <button class="ghost" onclick="closeMenu();goPage('#overview')">📊 Overview &amp; growth points</button>
         <button class="ghost" onclick="closeMenu();goPage('#manual')">🗂️ Manual fault tracker</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
@@ -455,6 +454,7 @@
       <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
       <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
       <button class="hbtn" onclick="goPage('#manual')">🗂️ Manual tracker</button>
+      <button class="hbtn" onclick="goPage('#overview')">📊 Overview</button>
     </div>
   </div>
   <div class="search" role="search">
