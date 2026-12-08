@@ -6,7 +6,7 @@
 <title>TCP FID Tracker</title>
 <link rel="icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#3b4a8c">
+<meta name="theme-color" content="#2b2671">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="TCP FID">
 <meta name="application-name" content="TCP FID Tracker">
@@ -185,41 +185,150 @@
     padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top)); }
   .pagebar h1 { font-size:18px; margin:0; } .pagebar h1 span { font-weight:400; font-size:13px; opacity:.8; }
   .pagebody { max-width:900px; margin:0 auto; padding:14px; }
-  /* ---- dark mode (owner 2026-12-08): html.dark, set by the theme option (Auto follows the phone) ---- */
-  html.dark { color-scheme:dark; --bg:#0f141c; --card:#171d29; --ink:#e6e9ef; --muted:#98a2b3; --line:#2a3242;
-    --green:#47cd89; --amber:#fdb022; --red:#f97066; --purple:#b692f6; --blue:#9aabf5; }
-  html.dark header, html.dark .pagebar { background:#1e2847; }
-  html.dark button { background:#4c5fb3; color:#fff; }
-  html.dark button.ghost { background:#232c44; color:#c7d0fa; }
-  html.dark .tabs button.on { background:#4c5fb3 !important; color:#fff !important; }
-  html.dark input, html.dark select, html.dark textarea { background:#111723; color:var(--ink); border-color:var(--line); }
-  html.dark .search input { background:var(--card); border-color:#5b6cc0; }
-  html.dark dialog { background:var(--card); color:var(--ink); }
-  html.dark .sres, html.dark .menu-pop, html.dark .pcard { background:var(--card); }
-  html.dark .issue { background:#1b2130; }
-  html.dark tr.row:hover, html.dark .sres .hit:hover, html.dark .sres .hit.sel { background:#1f2635; }
-  html.dark .ON_TRACK, html.dark .MET, html.dark .pill.CLOSED, html.dark .sbanner.good, html.dark .sr-chip.ok { background:rgba(71,205,137,.15); color:#6ce9a6; }
-  html.dark .DUE_SOON, html.dark .sr-chip.warn { background:rgba(253,176,34,.15); color:#fec84b; }
-  html.dark .READY { background:rgba(253,176,34,.15); color:#fec84b; }
-  html.dark .OVERDUE, html.dark .URGENT, html.dark .MISSED, html.dark .pill.CANCEL, html.dark .sbanner.bad, html.dark .sr-chip.err { background:rgba(249,112,102,.16); color:#fda29b; }
-  html.dark .NORMAL, html.dark .pill.TRK, html.dark .card.on, html.dark .sbanner.wait { background:rgba(154,171,245,.15); color:#c7d0fa; }
-  html.dark .EOT { background:rgba(182,146,246,.16); color:#d6bbfb; }
-  html.dark .CON { background:rgba(46,144,250,.16); color:#84caff; }
-  html.dark .pill.NOTRK, html.dark .sr-chip { background:#232b3a; color:var(--muted); }
-  html.dark .offbar { background:#3a1418; color:#fda29b; border-bottom-color:#f04438; }
-  html.dark .ptitle { color:#fda29b; } html.dark .pcard.warn .ptitle { color:#fec84b; }
-  html.dark a { color:#9aabf5; } html.dark header a, html.dark .pagebar a { color:#fff; }
   .iconbtn { font-size:18px; line-height:1; padding:6px 12px; }
   .iconbtn.spin span { display:inline-block; animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ================= theme (owner 2026-12-08): indigo + lavender + orange, after the reference dashboards ================= */
+  :root { --bg:#f3f2fb; --card:#fff; --ink:#1f1d3d; --muted:#6b6a8a; --line:#e8e6f4; --blue:#4b3fd1;
+    --brand:#2b2671; --brand2:#3d3591; --orange:#ff7a3d; --orange2:#ff9a52; --soft:#efedfb;
+    --shadow:0 1px 2px rgba(31,29,61,.05), 0 6px 18px rgba(43,38,113,.07); --bar:#6d5dfc;
+    --ok:#16a06a; --due:#e8a317; --late:#d92d4b; }
+  body { font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { background:var(--brand); color:#fff; padding:12px 18px; justify-content:space-between; flex-wrap:nowrap; }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand h1 { font-size:17px; margin:0; letter-spacing:.2px; white-space:nowrap; } .brand small { display:block; font-size:11px; opacity:.75; }
+  .logo { flex:0 0 auto; width:36px; height:36px; border-radius:11px; display:grid; place-items:center; font-weight:800; font-size:11px; letter-spacing:.5px;
+    background:linear-gradient(135deg,var(--orange),#ff5f6d); color:#fff; box-shadow:0 4px 10px rgba(255,122,61,.35); }
+  .hact { display:flex; gap:8px; align-items:center; }
+  header button.ghost { background:rgba(255,255,255,.14); color:#fff; }
+  header .menu-pop button.ghost { background:var(--soft); color:var(--blue); }
+  button { border-radius:10px; background:var(--blue); font-weight:600; }
+  button.ghost { background:var(--soft); color:var(--blue); }
+  input, select { border-radius:10px; } textarea { border-radius:12px; }
+  section { border:0; border-radius:18px; box-shadow:var(--shadow); padding:14px 16px; }
+  section h2 { font-size:15px; }
+  .tabs button { border-radius:99px; padding:6px 14px; }
+  .tabs button.on { background:var(--brand) !important; color:#fff !important; }
+  .search input { border:0; border-radius:14px; box-shadow:var(--shadow); background:var(--card); color:var(--ink); }
+  .search input:focus { outline:2px solid var(--bar); }
+  .sres, .menu-pop { border-radius:14px; }
+  dialog { border-radius:18px; }
+  .pcard { border-radius:12px; }
+
+  /* greeting banner (shift, team on duty, shift report) */
+  .hello { position:relative; overflow:hidden; border-radius:20px; padding:18px 20px; margin-bottom:14px; color:#fff;
+    background:linear-gradient(120deg,var(--orange) 0%,var(--orange2) 60%,#ffb36b 100%); box-shadow:0 10px 24px rgba(255,122,61,.28);
+    display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; justify-content:space-between; }
+  .hello::after { content:""; position:absolute; right:-40px; top:-60px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,.13); pointer-events:none; }
+  .hello::before { content:""; position:absolute; right:90px; bottom:-90px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,.10); pointer-events:none; }
+  .hello h2 { margin:0; font-size:22px; } .hello p { margin:4px 0 0; font-size:13px; opacity:.95; }
+  .hello .hctl { position:relative; z-index:1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .hello select { border:0; background:rgba(255,255,255,.95); color:#1f1d3d; font-weight:600; }
+  .hello .hbtn { background:#fff; color:#d9531e; box-shadow:0 4px 12px rgba(0,0,0,.08); }
+  .hello #who { color:#fff; font-size:12px; opacity:.9; }
+  .htext { position:relative; z-index:1; min-width:0; }
+
+  /* count cards with coloured icon chips; the selected card is filled orange */
+  .cards { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
+  @media (min-width:1100px) { .cards { grid-template-columns:repeat(9,minmax(0,1fr)); } .card span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; } }
+  .card { border:0; border-radius:16px; padding:12px 14px; box-shadow:var(--shadow); transition:transform .12s, box-shadow .12s; }
+  .card:hover { transform:translateY(-2px); box-shadow:0 10px 22px rgba(43,38,113,.12); }
+  .card .chip { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:17px; font-style:normal; margin-bottom:8px;
+    background:color-mix(in srgb, var(--c) 16%, transparent); }
+  .card b { font-size:26px; line-height:1.1; } .card span { font-size:12px; font-weight:500; }
+  .card.on, html.dark .card.on { outline:0; background:linear-gradient(135deg,var(--orange),var(--orange2)); color:#fff; box-shadow:0 10px 22px rgba(255,122,61,.35); }
+  .card.on b, .card.on span { color:#fff !important; } .card.on .chip { background:rgba(255,255,255,.25); }
+
+  /* overview: open faults by contractor (bars) + time left (ring) */
+  .ov { display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:14px; align-items:center; }
+  .bars { display:flex; flex-direction:column; gap:7px; }
+  .brow { display:grid; grid-template-columns:86px minmax(0,1fr) 28px; gap:8px; align-items:center; font-size:12px; cursor:pointer; border-radius:8px; padding:2px 4px; }
+  .brow:hover { background:var(--soft); } .brow .bn { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); }
+  .brow .bt { height:10px; background:var(--soft); border-radius:4px; overflow:hidden; }
+  .brow .bf { height:100%; background:var(--bar); border-radius:0 4px 4px 0; min-width:3px; }
+  .brow.sel .bf { background:var(--orange); } .brow.sel .bn { font-weight:700; }
+  .brow .bv { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink); }
+  .ring { text-align:center; } .ring svg { width:130px; height:130px; display:block; margin:0 auto; }
+  .ring .rc { font-size:22px; font-weight:800; fill:var(--ink); } .ring .rl { font-size:9px; fill:var(--muted); }
+  .rleg { display:flex; flex-direction:column; gap:3px; margin-top:6px; font-size:12px; text-align:left; }
+  .rleg div { display:flex; align-items:center; gap:6px; cursor:pointer; } .rleg i { width:10px; height:10px; border-radius:3px; flex:0 0 auto; }
+  .rleg b { margin-left:auto; font-variant-numeric:tabular-nums; }
+
+  /* sidebar rail on wide screens */
+  .side { display:none; }
+  @media (min-width:1100px) {
+    body { padding-left:92px; }
+    .side { display:flex; flex-direction:column; align-items:center; gap:6px; position:fixed; left:0; top:0; bottom:0; width:92px; z-index:30;
+      background:linear-gradient(180deg,var(--brand),var(--brand2)); padding:16px 0; }
+    .side .logo { margin-bottom:14px; width:44px; height:44px; font-size:13px; }
+    .side button { width:72px; background:transparent; color:#c9c5f2; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 0; font-size:11px; font-weight:600; border-radius:14px; }
+    .side button span { font-size:19px; } .side button:hover { background:rgba(255,255,255,.08); color:#fff; }
+    .side button.on { background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 3px 0 0 var(--orange); }
+    .side .grow { flex:1; }
+    header { background:transparent; color:var(--ink); padding-top:16px; } header .brand .logo { display:none; }
+    header button.ghost { background:var(--card); color:var(--blue); box-shadow:var(--shadow); }
+    .pagebar { background:var(--bg); color:var(--ink); } .pagebar h1 span { opacity:.7; }
+  }
+  @media (max-width:720px) {
+    header { padding:10px 12px; } .brand small { display:none; }
+    .hello { padding:14px 16px; border-radius:18px; } .hello h2 { font-size:19px; }
+    .hello .hctl { width:100%; } .hello .hctl select { flex:1 1 120px; } .hello .hbtn { flex:1 1 140px; }
+    .cards { grid-template-columns:repeat(3,1fr); gap:8px; }
+    .card { padding:9px 10px; border-radius:14px; } .card .chip { width:28px; height:28px; font-size:14px; border-radius:9px; margin-bottom:5px; }
+    .card b { font-size:21px; }
+    .ov { grid-template-columns:minmax(0,1fr) 120px; } .ring svg { width:110px; height:110px; }
+  }
+  @media (max-width:380px) { .cards { grid-template-columns:repeat(2,1fr); } .ov { grid-template-columns:1fr; } }
+
+  /* ---- dark mode: html.dark, set by the theme option (Auto follows the phone) ---- */
+  html.dark { color-scheme:dark; --bg:#0e0d1a; --card:#1a1930; --ink:#ecebf7; --muted:#a3a1c2; --line:#2d2b4a; --blue:#aaa3ff;
+    --brand:#17162e; --brand2:#1f1d3d; --soft:#24223f; --orange:#e8692e; --orange2:#f08845; --bar:#8d80ff;
+    --green:#47cd89; --amber:#fdb022; --red:#f97066; --purple:#b692f6;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+    --ok:#2c9d68; --due:#c4900f; --late:#e5484d; }
+  html.dark header { background:var(--brand2); }
+  html.dark .pagebar { background:var(--brand2); }
+  @media (min-width:1100px) { html.dark header, html.dark .pagebar { background:transparent; } }
+  html.dark button { background:#5b4fe0; color:#fff; }
+  html.dark .tabs button.on { background:#5b4fe0 !important; color:#fff !important; }
+  html.dark button.ghost, html.dark header .menu-pop button.ghost { background:var(--soft); color:#cfcaff; }
+  html.dark header button.ghost { background:rgba(255,255,255,.08); color:#fff; }
+  html.dark .side button { background:transparent; color:#a9a5d6; } html.dark .side button.on { background:rgba(255,255,255,.1); color:#fff; }
+  html.dark .hello .hbtn { background:#fff; color:#c2491a; }
+  html.dark .hello select { background:rgba(255,255,255,.92); color:#1f1d3d; }
+  html.dark input, html.dark select, html.dark textarea { background:#13122a; color:var(--ink); border-color:var(--line); }
+  html.dark .search input { background:var(--card); }
+  html.dark dialog { background:var(--card); color:var(--ink); }
+  html.dark .sres, html.dark .menu-pop, html.dark .pcard { background:var(--card); }
+  html.dark .issue { background:#201e38; }
+  html.dark tr.row:hover, html.dark .sres .hit:hover, html.dark .sres .hit.sel { background:#22203d; }
+  html.dark .ON_TRACK, html.dark .MET, html.dark .pill.CLOSED, html.dark .sbanner.good, html.dark .sr-chip.ok { background:rgba(71,205,137,.15); color:#6ce9a6; }
+  html.dark .DUE_SOON, html.dark .sr-chip.warn, html.dark .READY { background:rgba(253,176,34,.15); color:#fec84b; }
+  html.dark .OVERDUE, html.dark .URGENT, html.dark .MISSED, html.dark .pill.CANCEL, html.dark .sbanner.bad, html.dark .sr-chip.err { background:rgba(249,112,102,.16); color:#fda29b; }
+  html.dark .NORMAL, html.dark .pill.TRK, html.dark .sbanner.wait { background:rgba(170,163,255,.15); color:#cfcaff; }
+  html.dark .EOT { background:rgba(182,146,246,.16); color:#d6bbfb; }
+  html.dark .CON { background:rgba(46,144,250,.16); color:#84caff; }
+  html.dark .pill.NOTRK, html.dark .sr-chip { background:#24223f; color:var(--muted); }
+  html.dark .offbar { background:#3a1418; color:#fda29b; border-bottom-color:#f04438; }
+  html.dark .ptitle { color:#fda29b; } html.dark .pcard.warn .ptitle { color:#fec84b; }
+  html.dark a { color:var(--blue); } html.dark header a, html.dark .pagebar a, html.dark .hello a { color:#fff; }
 </style>
 </head>
 <body>
+<nav class="side" aria-label="Main">
+  <div class="logo">TCP</div>
+  <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
+  <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift</button>
+  <button onclick="openRoster()"><span>👥</span>Roster</button>
+  <button onclick="enablePush()"><span>🔔</span>Alerts</button>
+  <button onclick="openSettings()"><span>⚙️</span>Settings</button>
+  <div class="grow"></div>
+  <button id="sideTheme" onclick="cycleTheme()" title="Dark mode"><span>🌓</span>Theme</button>
+</nav>
 <header>
-  <h1>TCP FID Tracker</h1>
-  <div class="shift"><span id="shift"></span>
-    <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
-    <button class="ghost" onclick="goShiftReport()">📝 Shift report</button>
+  <div class="brand"><span class="logo">TCP</span><div><h1>TCP FID Tracker</h1><small>24/7 maintenance faults</small></div></div>
+  <div class="hact">
     <button class="ghost iconbtn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh" title="Refresh"><span>⟳</span></button>
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
@@ -228,10 +337,17 @@
         <button class="ghost" id="themeBtn" onclick="cycleTheme()">🌓 Dark mode: Auto</button>
         <button class="ghost" onclick="closeMenu();openSettings()">⚙️ Settings</button>
       </div></div>
-    <a href="#" style="color:#fff;font-size:12px" id="who" onclick="return whoClick()"></a></div>
+  </div>
 </header>
 <div id="alertsOff" class="offbar" hidden></div>
 <main>
+  <div class="hello">
+    <div class="htext"><h2 id="hello">Hello 👋</h2><p id="shift"></p><a href="#" id="who" onclick="return whoClick()"></a></div>
+    <div class="hctl">
+      <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
+      <button class="hbtn" onclick="goShiftReport()">📝 Shift report</button>
+    </div>
+  </div>
   <div class="search" role="search">
     <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
       placeholder="🔍 Search any FID: 14420, FID107600, MHA-ICA1-FID14511 (or a place, e.g. toilet)" oninput="searchSoon()" onkeydown="searchKey(event)">
@@ -253,6 +369,9 @@
       </section>
     </div>
     <div>
+      <section><h2>Overview <span class="muted">(open faults)</span></h2>
+        <div class="ov"><div><div class="muted" style="margin-bottom:6px">By contractor · tap to filter</div><div class="bars" id="conBars"></div></div>
+          <div class="ring" id="slaRing"></div></div></section>
       <section><h2>Alerts</h2>
         <div class="tabs"><select id="alertCon" onchange="setAlertCon(this.value)" aria-label="Alerts contractor filter"></select></div>
         <div class="notes" id="notes"></div></section>
@@ -367,14 +486,18 @@ async function load() {
   ALERTS = d.alerts || {on: true}; renderAlertsBar();
   alertNew(notes);
   CUR_SHIFT = d.shift; ISMM_STATUSES = d.ismm_statuses;
-  $("#shift").textContent = `${d.shift.shift} shift ${d.shift.date} · ends ${fmtTime(d.shift.ends)} ·`;
+  const hr = new Date(Date.now() + 8 * 3600e3).getUTCHours();
+  const team = d.shift.team ? `Team ${d.shift.team}` : (myName() || "team");
+  $("#hello").textContent = `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}, ${team} 👋`;
+  $("#shift").textContent = `${d.shift.shift} shift ${d.shift.date} · ends ${fmtTime(d.shift.ends)} · ${d.open} open${d.overdue ? `, ${d.overdue} overdue` : ""}`;
   $("#dutyTeam").value = d.shift.team ?? "";
   $("#dutyTeam").style.outline = d.shift.team ? "" : "2px solid #fdb022";
   const c = [["Open", d.open, "", "ALL"], ["Urgent", d.urgent, "red", "URGENT"], ["Normal", d.normal, "", "NORMAL"],
     ["Overdue", d.overdue, "red", "OVERDUE"], ["Due soon", d.due_soon, "amber", "DUE_SOON"],
     ["Done, not closed", d.ready_to_close, "amber", "READY"], ["EOT", d.eot, "purple", "EOT"],
     ["New today", d.new_today, "", "NEW_TODAY"], ["Needs review", d.needs_review, d.needs_review ? "amber" : "", "REVIEW"]];
-  $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls} ${f === FILTER ? "on" : ""}" role="button" tabindex="0" onclick="cardClick('${f}')" onkeydown="if(event.key==='Enter')cardClick('${f}')"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls} ${f === FILTER ? "on" : ""}" style="--c:${CARD_ICON[f][1]}" role="button" tabindex="0" onclick="cardClick('${f}')" onkeydown="if(event.key==='Enter')cardClick('${f}')"><i class="chip" aria-hidden="true">${CARD_ICON[f][0]}</i><b>${v}</b><span>${l}</span></div>`).join("");
+  renderOverview();
   $("#listTitle").textContent = FILTER_TITLE[FILTER] || "Open faults";
   $("#listSort").textContent = FILTER === "NEW_TODAY" ? "(raised today, newest first, closed ones included)" : "(sorted by time left)";
   $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
@@ -462,6 +585,33 @@ async function trackIsmm(ismmId, btn) {
   catch (e) { btn.disabled = false; btn.textContent = "Start tracking this fault"; alert(e.message); }
 }
 function setFilter(f) { FILTER = f; load(); }
+// Card icons + chip colours (theme 2026-12-08)
+const CARD_ICON = {ALL: ["📋", "#6d5dfc"], URGENT: ["⚡", "#ff5f6d"], NORMAL: ["🔧", "#22b8cf"], OVERDUE: ["⏰", "#e5484d"], DUE_SOON: ["⏳", "#ff9a3d"],
+  READY: ["✅", "#12b76a"], EOT: ["📅", "#9e77ed"], NEW_TODAY: ["✨", "#2e90fa"], REVIEW: ["🔍", "#f5a524"]};
+// Overview: open faults per contractor (one hue; the filtered contractor in orange) and a time-left ring (status colours + labels)
+function renderOverview() {
+  const open = FAULTS.filter(f => f.closure_status !== "CLOSED"), drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
+  const by = {}; for (const f of open) { const c = conOf(f) || "No contractor"; by[c] = (by[c] || 0) + 1; }
+  const rows = Object.entries(by).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map(r => r[1]));
+  $("#conBars").innerHTML = rows.map(([c, n]) => { const v = c === "No contractor" ? "-" : c, sel = CON && CON.toUpperCase() === v.toUpperCase();
+    const od = open.filter(f => (conOf(f) || "No contractor") === c && f.seconds_left - drift <= 0).length;
+    return `<div class="brow ${sel ? "sel" : ""}" role="button" tabindex="0" title="${esc(c)}: ${n} open${od ? `, ${od} overdue` : ""}" onclick="setCon('${sel ? "" : esc(v)}')">
+      <span class="bn">${esc(c)}</span><span class="bt"><span class="bf" style="display:block;width:${(n / max * 100).toFixed(1)}%"></span></span><span class="bv">${n}</span></div>`; }).join("")
+    || '<p class="muted">No open faults.</p>';
+  const k = {ON_TRACK: 0, DUE_SOON: 0, OVERDUE: 0};
+  for (const f of open) { const st = f.seconds_left - drift <= 0 ? "OVERDUE" : f.sla_status === "DUE_SOON" ? "DUE_SOON" : "ON_TRACK"; k[st]++; }
+  const tot = open.length, css = getComputedStyle(document.documentElement);
+  const segs = [["ON_TRACK", "On track", css.getPropertyValue("--ok"), "ALL"], ["DUE_SOON", "Due soon", css.getPropertyValue("--due"), "DUE_SOON"], ["OVERDUE", "Overdue", css.getPropertyValue("--late"), "OVERDUE"]];
+  const R = 42, C = 2 * Math.PI * R, gap = tot > 1 ? 2 : 0; let off = 0;
+  const arcs = segs.filter(([s]) => k[s]).map(([s, , col]) => { const len = k[s] / tot * C, d = Math.max(len - gap, 0.5);
+    const a = `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${col}" stroke-width="13" stroke-dasharray="${d} ${C - d}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${k[s]} ${s.replace("_", " ").toLowerCase()}</title></circle>`;
+    off += len; return a; }).join("");
+  $("#slaRing").innerHTML = `<svg viewBox="0 0 120 120" role="img" aria-label="${k.ON_TRACK} on track, ${k.DUE_SOON} due soon, ${k.OVERDUE} overdue">
+      <circle r="${R}" cx="60" cy="60" fill="none" stroke="var(--soft)" stroke-width="13"/>${arcs}
+      <text x="60" y="60" text-anchor="middle" class="rc">${tot ? Math.round(k.ON_TRACK / tot * 100) : 100}%</text><text x="60" y="74" text-anchor="middle" class="rl">on track</text></svg>
+    <div class="rleg">${segs.map(([s, l, col, f]) => `<div onclick="cardClick('${f}')"><i style="background:${col}"></i>${l}<b>${k[s]}</b></div>`).join("")}</div>`;
+}
+function sideHome() { if (PAGES[location.hash]) goHome(); else window.scrollTo({top: 0, behavior: "smooth"}); }
 // Count cards: open the matching list and bring it into view (owner 2026-12-08)
 async function cardClick(f) {
   if (f === "REVIEW") { $("#review").closest("section").scrollIntoView({behavior: "smooth"}); return; }
@@ -572,7 +722,9 @@ function applyTheme() {
   const t = localStorage.getItem("fid-theme") || "auto";
   const dark = t === "dark" || (t === "auto" && darkMQ.matches);
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#1e2847" : "#3b4a8c");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#1f1d3d" : "#2b2671");
+  if ($("#sideTheme")) $("#sideTheme").title = `Dark mode: ${THEMES[t]}`;
+  if (FAULTS.length && $("#slaRing")) renderOverview(); // ring colours follow the theme
   const b = $("#themeBtn"); if (b) b.textContent = `${dark ? "🌙" : "☀️"} Dark mode: ${THEMES[t]}`;
 }
 function cycleTheme() { // Auto -> On -> Off -> Auto
@@ -592,6 +744,7 @@ function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
+  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift");
   if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
 }
