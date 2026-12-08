@@ -60,3 +60,11 @@ describe("parseShiftReport", () => {
     expect(p.unread).toEqual([]);
   });
 });
+
+describe("ATT = ESS (owner 2026-12-08)", () => {
+  it("reads ATT as ESS", () => {
+    const p = parseShiftReport("ATT :\n14600 ATT - pending\n14601 - sensor");
+    expect(p.items.map((i) => i.contractor)).toEqual(["ESS", "ESS"]);
+    expect(p.items[0].section).toBe("ESS");
+  });
+});

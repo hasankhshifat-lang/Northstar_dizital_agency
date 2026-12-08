@@ -15,7 +15,7 @@ export type Parsed = { shift_date: string | null; shift: "DAY" | "NIGHT" | null;
 const ALIASES: [RegExp, string][] = [
   [/^ds$/i, "DS"], [/^cbm$/i, "CBM"], [/^tc$/i, "TC"], [/^multron$/i, "Multron"], [/^x[-\s]?terminate$/i, "X-Terminate"],
   [/^(nw|nationwell)$/i, "Nationwell"], [/^(horti|horticulture|bnl|bnl\s*\(horti\))$/i, "Horticulture"],
-  [/^(ats|ess|ess\s*\(ats\))$/i, "ESS"], [/^agappe$/i, "Agappe"],
+  [/^(ats|att|ess|ess\s*\((ats|att)\))$/i, "ESS"], [/^agappe$/i, "Agappe"],
 ];
 export const contractorName = (s: string | null | undefined) => {
   const t = (s ?? "").trim();
@@ -23,7 +23,7 @@ export const contractorName = (s: string | null | undefined) => {
   for (const [re, name] of ALIASES) if (re.test(t)) return name;
   return t;
 };
-const CON_TOKEN = /^(DS|CBM|TC|Multron|X[-\s]?Terminate|NW|Nationwell|Horti(?:culture)?|BNL|ATS|ESS|Agappe)\b/i;
+const CON_TOKEN = /^(DS|CBM|TC|Multron|X[-\s]?Terminate|NW|Nationwell|Horti(?:culture)?|BNL|ATS|ATT|ESS|Agappe)\b/i;
 const TRADE = /\(\s*(Building|ACMV|M\s*&\s*E|P\s*&\s*S|Fire|Electrical|Plumbing|Mechanical|Horti\w*|Cleaning|Comms?|Communications?)\s*\)/i;
 
 function eotOf(t: string): EotNote {
@@ -60,7 +60,7 @@ export function parseShiftReport(text: string): Parsed {
       if (/^follow\s*-?\s*up\s*fids?$/i.test(name)) { list = "followup"; section = "Follow-up"; continue; }
       if (/^others?$/i.test(name)) { list = "others"; section = "Others"; continue; }
       const con = contractorName(name.replace(/\s*\(.*\)\s*$/, "")) ?? name;
-      const known = ALIASES.some(([re]) => re.test(name) || re.test(name.replace(/\s*\(.*\)\s*$/, ""))) || /^att$/i.test(name);
+      const known = ALIASES.some(([re]) => re.test(name) || re.test(name.replace(/\s*\(.*\)\s*$/, "")));
       if (known) { list = "contractor"; section = con; continue; }
     }
     const it = line.match(/^(?:[-•]\s*)?(?:MHA-ICA1-)?(?:FID\s*)?(\d{4,6})\b\s*(.*)$/i);
@@ -142,9 +142,9 @@ export async function checkShiftReport(env: S.Env, p: Parsed) {
       const eot = its.map((i) => i.eot).find((e) => e && e.kind !== "needed") ?? null;
       if (f && S.isLive(f) && eot) {
         const has = f.eot_status === "REQUESTED" || f.eot_status === "APPROVED";
-        if (eot.kind === "requested" && !has) add({ fid, level: "warn", kind: "eot", text: `Report: "${eot.text}", but the tracker has no EOT for it. Add the EOT in the fault, or correct the report.` });
-        if (eot.kind === "none" && has) add({ fid, level: "warn", kind: "eot", text: `Report says no EOT, but the tracker has an EOT (${String(f.eot_status).toLowerCase()}) until ${fmtLocal(f.active_deadline)}.` });
-        if (eot.kind === "expired" && has && f.active_deadline > now) add({ fid, level: "warn", kind: "eot", text: `Report says the EOT expired, but the tracker's EOT runs until ${fmtLocal(f.active_deadline)}.` });
+        if (eot.kind === "requested" && !has) add({ fid, level: "info", kind: "eot", text: `Report: "${eot.text}", but the tracker has no EOT for it. Add the EOT in the fault, or correct the report.` });
+        if (eot.kind === "none" && has) add({ fid, level: "info", kind: "eot", text: `Report says no EOT, but the tracker has an EOT (${String(f.eot_status).toLowerCase()}) until ${fmtLocal(f.active_deadline)}.` });
+        if (eot.kind === "expired" && has && f.active_deadline > now) add({ fid, level: "info", kind: "eot", text: `Report says the EOT expired, but the tracker's EOT runs until ${fmtLocal(f.active_deadline)}.` });
       }
       // listed twice in the same list
       for (const lst of ["followup", "contractor"] as const) {
