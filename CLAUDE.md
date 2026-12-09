@@ -187,6 +187,23 @@ usage limit wait ~60 s and retry (max 3 times); if Figma still fails, thumbnail 
 for anything else, say so with the exact error and stop.
 Generations cost Figma AI credits, so keep them to what the task needs (max 3 per thumbnail).
 
+## UI design: always use all seven UI UX Pro Max skills (owner, 2026-12-09)
+
+Owner: "use always all of these skills for any ui design." For any UI design work (websites, landing pages, web/mobile
+app screens, dashboards, components, design systems and tokens, banners, slides/presentations, brand identity, logos,
+icons, social images), in chat and in every scheduled task, use all seven skills from
+github.com/nextlevelbuilder/ui-ux-pro-max-skill (v2.15.0, MIT), installed in `.claude/skills/`:
+- `ui-ux-pro-max` (controller): start here; run its `scripts/search.py` (`--design-system` for a new page/product,
+  `--domain` / `--stack` for a targeted question) and its pre-delivery checklist (`references/pro-rules.md`).
+- `design-system` (tokens, component specs), `ui-styling` (shadcn/ui + Tailwind, accessible components),
+  `brand` (voice, visual identity, brand consistency), `design` (logo, CIP, icons, social photos), `banner-design`
+  (social/ads/web/print banners) and `slides` (HTML presentations): read each one's SKILL.md and apply it to the
+  parts of the task it covers; say which skills were used.
+- Their AI image generators (the `design` skill's logo/icon/CIP scripts: Gemini, Atlas Cloud, MuAPI, UberLLM) need
+  their own API keys; if a key is missing, say so and continue without generated art.
+- Rules elsewhere in this file still win where they apply: YouTube/Facebook thumbnails follow the universal thumbnail
+  skill, images made in Figma use `gpt-image-2.5-flare`, and videos follow their own engines.
+
 ## YouTube + Facebook thumbnails: universal thumbnail skill (owner, 2026-11-16)
 
 Every new YouTube video (long-form or Short) **and every Facebook Page video/Reel**, on every channel, in chat and in
