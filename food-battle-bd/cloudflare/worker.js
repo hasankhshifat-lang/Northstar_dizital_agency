@@ -6,6 +6,7 @@ export default {
     const url = new URL(request.url);
     let path = decodeURIComponent(url.pathname).replace(/^\/+/, '');
     if (path === '' || path.endsWith('/')) path += 'index.html';
+    if (path.startsWith('_')) return new Response('Not found', { status: 404 });
     const cache = caches.default;
     const hit = await cache.match(request);
     if (hit) return hit;

@@ -9,7 +9,7 @@ token that this cloud environment's proxy replaces, so it is refused (401).
 Update the live site after changing `khaikhai-dhaka/` or `shared/` (run from `food-battle-bd/`):
 
     scripts/build_site.sh                 # builds dist/ (prototype moved to the site root)
-    python3 scripts/deploy_cloudflare.py  # uploads dist/ to KV; live within about a minute
+    python3 scripts/deploy_cloudflare.py  # uploads only changed files to KV (--all for every file); live in ~1-5 min
     npx wrangler@4 deploy                 # only when worker.js or wrangler.jsonc changed
 
 Outside this environment, set CLOUDFLARE_API_TOKEN (Workers Scripts + Workers KV edit) and CLOUDFLARE_ACCOUNT_ID first.
