@@ -17,3 +17,5 @@
 | 10 Dec 2026 | haji-biriyani | 3.9 → 3.9 | 7892 → 7952 |
 | 10 Dec 2026 | kfc-panthapath | 4.0 → 4.1 | 1680 → 1775 | (removed: source page was KFC Uttara, not Panthapath)
 | 10 Dec 2026 | run | 80 checked | 14 changed, 0 failed, 0 closed |
+| 10 Dec 2026 | run | 79 checked | 0 changed, 0 failed, 0 closed |
+| 10 Dec 2026 | run | 79 checked | 0 changed, 0 failed, 0 closed |

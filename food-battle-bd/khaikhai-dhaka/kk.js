@@ -44,6 +44,16 @@
   const item = (id) => { const i = items.find((x) => x.id === id); return i ? decorate(i) : null; };
   const rankOf = (id) => { const i = items.find((x) => x.id === id); return list({ cat: i.cat }).findIndex((x) => x.id === id) + 1; };
   const itemsOf = (rid) => list().filter((i) => i.rid === rid);
+  // Near me: straight-line distance (km) from a point to every branch with a map pin. Position never leaves the browser.
+  const km = (a, b) => { const t = Math.PI / 180, dl = (b[0] - a[0]) * t, dn = (b[1] - a[1]) * t;
+    const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+  function near(pos, maxKm) {
+    const all = list();
+    return restaurants.filter((r) => r.geo).map((r) => ({ r, d: km(pos, r.geo), items: all.filter((i) => i.rid === r.id) }))
+      .filter((x) => x.d <= maxKm).sort((x, y) => x.d - y.d);
+  }
+  const areaCentres = () => { const m = {}; restaurants.forEach((r) => { if (r.geo) (m[r.area] = m[r.area] || []).push(r.geo); });
+    return Object.keys(m).sort().map((a) => [a, [m[a].reduce((s, g) => s + g[0], 0) / m[a].length, m[a].reduce((s, g) => s + g[1], 0) / m[a].length]]); };
 
   // ---- users ----
   const bdPhone = (p) => /^(?:\+?88)?01[3-9]\d{8}$/.test(String(p).replace(/[\s-]/g, ''));
@@ -93,7 +103,7 @@
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'Just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
   function resetDemo() { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
 
-  window.FB = { data: D, areas, categories, restaurants, list, item, rankOf, itemsOf, restaurant: (id) => R(id) || null, bdPhone, login, logout, setAvatar,
+  window.FB = { data: D, areas, categories, restaurants, list, item, rankOf, itemsOf, near, km, areaCentres, restaurant: (id) => R(id) || null, bdPhone, login, logout, setAvatar,
     quota, canVote, castVote, editVote, editLeft, votesFor, allVotes, myVotes: () => mine().map((v) => Object.assign({ item: item(v.itemId) }, v)),
     toggleHelpful, stats, esc, num, ago, on, resetDemo, rules: { DAY_MAX, ITEM_GAP, EDIT_WIN, MIN_TXT },
     get user() { return st.user; }, lang: 'bn' };

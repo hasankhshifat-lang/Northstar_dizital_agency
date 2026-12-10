@@ -7,6 +7,7 @@ Only numbers are read: no review text, reviewer names or pictures.
 
   python3 scripts/update_google_counts.py            # update all branches
   python3 scripts/update_google_counts.py --map      # (re)build wanderlog ids from the list pages
+Also refreshes each branch's map position (GEO block, used by Near me).
 Writes a log line per change to khaikhai-dhaka/google-counts-log.md.
 """
 import json, re, sys, time, datetime, pathlib, urllib.request
@@ -38,7 +39,10 @@ def place_from_html(html, wid):
     tail = html[m.end():m.end() + 8000]
     r = re.search(r'"rating":([0-9.]+),"numRatings":(\d+)', tail)
     closed = re.search(r'"permanentlyClosed":(true|false)', tail)
-    return r and {'g': float(r.group(1)), 'n': int(r.group(2)), 'closed': bool(closed and closed.group(1) == 'true')}
+    # the pin that belongs to this place: mapsPlace directly followed by placeMetadata with the same id
+    geo = re.search(r'"mapsPlace":\{"name":"(?:[^"\\]|\\.)*","latitude":(-?[0-9.]+),"longitude":(-?[0-9.]+)[^{}]*\},"placeMetadata":\{"id":%s[,}]' % wid, html)
+    return r and {'g': float(r.group(1)), 'n': int(r.group(2)), 'closed': bool(closed and closed.group(1) == 'true'),
+                  'geo': geo and [round(float(geo.group(1)), 6), round(float(geo.group(2)), 6)]}
 
 
 def rows():
@@ -68,7 +72,7 @@ def update():
     ids = json.loads(IDS.read_text())
     s, rs = rows()
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=6))).strftime('%-d %b %Y')
-    changes, fails, closed = [], [], []
+    changes, fails, closed, geo = [], [], [], {}
     for rid, g, n, m in rs:
         wid = ids.get(rid)
         if not wid: fails.append(rid + ' (no id)'); continue
@@ -78,12 +82,18 @@ def update():
             fails.append(rid + ' (' + type(e).__name__ + ')'); continue
         if not p: fails.append(rid + ' (not found)'); continue
         if p['closed']: closed.append(rid)
+        if p['geo']: geo[rid] = p['geo']
         if p['g'] != float(g) or p['n'] != int(n):
             changes.append((rid, float(g), int(n), p['g'], p['n']))
         time.sleep(1.5)  # be gentle: ~80 pages once a day
     for rid, g0, n0, g1, n1 in changes:
         s = re.sub(r"(\['%s', (?:\"[^\"]*\"|'(?:[^'\\]|\\.)*'), '[^']+', (?:\"[^\"]*\"|'(?:[^'\\]|\\.)*'), )[0-9.]+, \d+," % re.escape(rid),
                    lambda mm: mm.group(1) + ('%g' % g1) + ', ' + str(n1) + ',', s, count=1)
+    old = dict(re.findall(r"'([a-z0-9-]+)': \[(-?[0-9.]+, -?[0-9.]+)\]", (re.search(r"const GEO = \{(.*?)\};", s, re.S) or [None, ''])[1]))
+    for rid, ll in old.items():  # keep last known position if a page failed today
+        geo.setdefault(rid, [float(x) for x in ll.split(', ')])
+    block = 'const GEO = {\n' + ',\n'.join("    '%s': [%s, %s]" % (k, v[0], v[1]) for k, v in sorted(geo.items())) + '\n  };'
+    s = re.sub(r"const GEO = \{.*?\};", lambda _: block, s, count=1, flags=re.S)
     s = re.sub(r"checked: '[^']*'", "checked: '%s'" % today, s, count=1)
     DATA.write_text(s)
     with LOG.open('a') as f:

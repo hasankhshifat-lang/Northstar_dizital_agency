@@ -215,9 +215,104 @@
     ['big-bite', 'burger', 'Big Bite Burger', 'burger7', ['Value']], ['big-bite', 'sides', 'Crispy Fries', 'fries2', ['Value']]
   ];
 
-  const restaurants = R.map(([id, name, area, loc, g, n, tier, src]) => ({ id, name, area, loc, g, n, tier, src, city: 'Dhaka', verified: false }));
+  // Branch map position [lat, lng] from the same public place page (Google Maps pin); refreshed by the daily script.
+  const GEO = {
+    'american-burger-banani': [23.790804, 90.405264],
+    'american-burger-uttara': [23.861186, 90.397281],
+    'apon-coffee': [23.752155, 90.421912],
+    'arabian-ff': [23.742242, 90.38245],
+    'arabian-nights': [23.737311, 90.377171],
+    'aw-gulshan': [23.781906, 90.416052],
+    'barcode': [23.794596, 90.405904],
+    'bbq-tonight': [23.788334, 90.416866],
+    'bella-italia': [23.786109, 90.416765],
+    'bfc-banani': [23.790189, 90.408052],
+    'bfc-dhanmondi': [23.743939, 90.372597],
+    'bfc-jfp': [23.813284, 90.424379],
+    'bfc-uttara': [23.860995, 90.399732],
+    'big-bite': [23.743497, 90.392023],
+    'bk-banani': [23.791075, 90.403531],
+    'bk-dhanmondi': [23.738344, 90.375666],
+    'brio': [23.795761, 90.41335],
+    'bubble-flavor': [23.829427, 90.419362],
+    'burger-lab': [23.811909, 90.422695],
+    'capawcino': [23.754047, 90.37112],
+    'cfc-mirpur': [23.801108, 90.354258],
+    'cheez': [23.790041, 90.409158],
+    'chillox-banani': [23.790192, 90.408073],
+    'chillox-bashundhara': [23.811861, 90.42269],
+    'chillox-dhanmondi': [23.740109, 90.374841],
+    'chillox-khilgaon': [23.752479, 90.417648],
+    'chows': [23.791132, 90.409467],
+    'coffee-bean': [23.78807, 90.418415],
+    'cp-five-star': [23.828597, 90.417281],
+    'devils-factory': [23.744662, 90.372077],
+    'dhaba-mirpur': [23.80842, 90.373139],
+    'dominos-bashundhara': [23.812642, 90.428209],
+    'dominos-d27': [23.753859, 90.370842],
+    'dominos-rangs': [23.738966, 90.378751],
+    'euro-hut': [23.742396, 90.374261],
+    'haji-biriyani': [23.720798, 90.40583],
+    'helvetia': [23.738147, 90.377201],
+    'herfy-bashundhara': [23.821241, 90.437848],
+    'herfy-gulshan': [23.774502, 90.415993],
+    'istanbul': [23.795761, 90.41335],
+    'kabab-factory': [23.868183, 90.393932],
+    'kacchi-bhai-mirpur': [23.799737, 90.355626],
+    'kacchi-bhai-mohammadpur': [23.763215, 90.358998],
+    'kacchi-darbar': [23.874806, 90.400101],
+    'kfc-gulshan': [23.775277, 90.415849],
+    'kfc-uttara': [23.861554, 90.399048],
+    'khanas-clubhouse': [23.807704, 90.428039],
+    'khanas-khilgaon': [23.752524, 90.417688],
+    'kolkata-kacchi': [23.718192, 90.400493],
+    'la-fiesta': [23.752424, 90.417549],
+    'madchef-banani': [23.79001, 90.409171],
+    'madchef-uttara': [23.877073, 90.390982],
+    'magpie': [23.812051, 90.422061],
+    'mainland-chinese': [23.8624, 90.399502],
+    'matka-momo': [23.80774, 90.35437],
+    'pizza-guy': [23.7902, 90.408047],
+    'pizzaburg-bashundhara': [23.812186, 90.422994],
+    'pizzaburg-mirpur': [23.803445, 90.354816],
+    'pizzahut-dhanmondi': [23.747386, 90.370256],
+    'pizzahut-gulshan': [23.788709, 90.41609],
+    'pizzahut-mirpur': [23.800411, 90.355667],
+    'pizzahut-wari': [23.716153, 90.416154],
+    'shawarma-house-bashundhara': [23.811904, 90.423085],
+    'shawarma-house-mirpur': [23.824563, 90.364075],
+    'spaghetti-jazz': [23.795244, 90.414338],
+    'star-kabab-banani': [23.793236, 90.402876],
+    'star-kabab-dhanmondi': [23.747518, 90.370284],
+    'steakout': [23.791266, 90.401741],
+    'street-oven': [23.744662, 90.372077],
+    'sultans-baily': [23.741732, 90.41042],
+    'sultans-bashundhara': [23.811797, 90.422641],
+    'sultans-dhanmondi': [23.738863, 90.375398],
+    'sultans-mirpur': [23.806471, 90.366648],
+    'sultans-uttara': [23.875538, 90.390573],
+    'takeout-banani': [23.793107, 90.405749],
+    'takeout-dhanmondi': [23.744705, 90.372076],
+    'takeout-jfp': [23.81357, 90.424303],
+    'tasty-treat-bashundhara': [23.812638, 90.428214],
+    'yumcha': [23.745406, 90.371501]
+  };
+
+  // Menu prices (Tk) with their public source. Only prices we could confirm; restaurant owners add the rest when they list.
+  // key: 'Brand|Dish' (all branches) or 'branch-id|Dish' (one branch). [taka, portion, source url, source name]
+  const PRICE = {
+    'KFC|Hot & Crispy Chicken': [329, '2 pc', 'https://kfcbd.com/menu/chicken', 'kfcbd.com menu, 10 Dec 2026'],
+    'BFC|Fried Chicken': [260, '2 pc', 'https://www.tbsnews.net/node/1073616', 'The Business Standard review'],
+    'BFC|Crispy Fried Chicken': [260, '2 pc', 'https://www.tbsnews.net/node/1073616', 'The Business Standard review'],
+    'Haji Biriyani|Mutton Biryani': [240, 'regular box', 'https://hajibiriyani.com', 'hajibiriyani.com menu'],
+    'star-kabab-banani|Mutton Kala Bhuna': [205, 'from', 'https://www.foodpanda.com.bd/restaurant/netd/star-kabab-and-restaurant-banani', 'foodpanda listing'],
+    'Kolkata Kacchi Ghor|Kacchi Biryani': [220, 'plate', 'https://wanderlog.com/place/details/3058028/kolkata-kacchi-ghor', 'diner reports on Wanderlog']
+  };
+  const priceOf = (r, dish) => { const p = PRICE[r.id + '|' + dish] || PRICE[r.name + '|' + dish]; return p ? { tk: p[0], unit: p[1], url: p[2], by: p[3] } : null; };
+
+  const restaurants = R.map(([id, name, area, loc, g, n, tier, src]) => ({ id, name, area, loc, g, n, tier, src, city: 'Dhaka', verified: false, geo: GEO[id] || null }));
   const IMG = (f) => new URL('../shared/img/' + f + '.jpg', document.baseURI).href;
-  const items = I.map(([rid, cat, name, img, tags], k) => ({ id: 'd' + (k + 1), rid, cat, name, img: IMG(img), tags }));
+  const items = I.map(([rid, cat, name, img, tags], k) => ({ id: 'd' + (k + 1), rid, cat, name, img: IMG(img), tags, price: priceOf(restaurants.find((r) => r.id === rid), name) }));
 
   window.FB_DATA = {
     key: 'khaikhai-dhaka:v2', real: true, checked: '10 Dec 2026', listsUpdated: '27 Jul – 1 Aug 2026',
