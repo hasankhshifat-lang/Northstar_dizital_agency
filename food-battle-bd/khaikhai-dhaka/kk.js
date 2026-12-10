@@ -4,13 +4,13 @@
    - A vote = star rating + written review. No photo needed.
    - One user: max 5 votes per day (Dhaka calendar day), each for a different item; one item once per 24 h.
    - A review can be edited for 30 minutes after posting.
-   - Google data is re-fetched twice a day (06:00 and 18:00 Dhaka) by the backend job; this prototype shows the last snapshot. */
+   - Google rating + review count are updated once a day by scripts/update_google_counts.py (numbers only). */
 (function () {
   const D = window.FB_DATA;
   const KEY = D.key || 'khaikhai-dhaka:v2';
   const DAY_MAX = 5, ITEM_GAP = 24 * 3600e3, EDIT_WIN = 30 * 60e3, MIN_TXT = 15;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  let st = Object.assign({ votes: [], user: null, helpful: {}, gbp: {} }, load());
+  let st = Object.assign({ votes: [], user: null, helpful: {} }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn('storage', e); } };
   const subs = []; const on = (f) => subs.push(f); const emit = () => subs.forEach((f) => f());
 
@@ -26,7 +26,7 @@
     const pN = pv.length, pR = pN ? pv.reduce((a, v) => a + v.rating, 0) / pN : 0;
     const N = r.n + pN, avg = N ? (r.n * r.g + pN * pR) / N : 0;
     const sig = primary[r.id] === it.cat;
-    return Object.assign({}, it, { restaurant: Object.assign({ gbp: st.gbp[r.id] || null }, r), category: categories.find((c) => c.id === it.cat), gN: r.n, gR: r.g, pN, pR: Math.round(pR * 10) / 10,
+    return Object.assign({}, it, { restaurant: r, category: categories.find((c) => c.id === it.cat), gN: r.n, gR: r.g, pN, pR: Math.round(pR * 10) / 10,
       total: N, avg: Math.round(avg * 100) / 100, signature: sig, score: bayes(N, avg) - (sig ? 0 : 0.2) });
   }
   function list(f) {
@@ -86,10 +86,6 @@
   const allVotes = () => st.votes.slice();
   const toggleHelpful = (id) => { st.helpful[id] = !st.helpful[id]; save(); emit(); };
 
-  // Google Business Profile link (subscribed owners). Live site: OAuth consent by the owner, then the backend
-  // reads averageRating + totalReviewCount from the Business Profile API at 06:00 and 18:00 Dhaka. Comments are not stored or shown.
-  const gbp = (rid) => st.gbp[rid] || null;
-  function connectGbp(rid, plan) { st.gbp[rid] = { plan, at: Date.now() }; save(); emit(); }
   const stats = () => ({ restaurants: restaurants.length, items: items.length, areas: areas.length, brands: new Set(restaurants.map((r) => r.name)).size,
     googleReviews: restaurants.reduce((a, r) => a + r.n, 0), votes: st.votes.length });
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -97,7 +93,7 @@
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'Just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
   function resetDemo() { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
 
-  window.FB = { data: D, areas, categories, restaurants, list, item, rankOf, itemsOf, restaurant: (id) => { const r = R(id); return r ? Object.assign({ gbp: st.gbp[r.id] || null }, r) : null; }, gbp, connectGbp, bdPhone, login, logout, setAvatar,
+  window.FB = { data: D, areas, categories, restaurants, list, item, rankOf, itemsOf, restaurant: (id) => R(id) || null, bdPhone, login, logout, setAvatar,
     quota, canVote, castVote, editVote, editLeft, votesFor, allVotes, myVotes: () => mine().map((v) => Object.assign({ item: item(v.itemId) }, v)),
     toggleHelpful, stats, esc, num, ago, on, resetDemo, rules: { DAY_MAX, ITEM_GAP, EDIT_WIN, MIN_TXT },
     get user() { return st.user; }, lang: 'bn' };
