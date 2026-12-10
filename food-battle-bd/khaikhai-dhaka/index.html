@@ -462,7 +462,7 @@ function rankPage([cat], qs) {
   const rows = l.map(li); if (rows.length > 6) rows.splice(6, 0, '<div style="padding:8px 0">' + ad(300, 250, 'in-list') + '</div>');
   return catsRow('rank') + '<h2 class="t" style="margin-top:4px">' + (c ? c.name : 'All Items') + ' · ' + an(S.area) + ' <small class="mu" style="font-weight:500">' + l.length + ' items</small></h2>' +
     '<div class="seg" role="group" aria-label="Sort">' + [['rank', 'Ranking'], ['rating', 'Google Rating'], ['reviews', 'Most Reviews'], ['votes', 'KhaiKhai Votes'], ['price', 'Budget']].map(([v, x]) => '<button type="button" data-sort="' + v + '" aria-pressed="' + (S.sort === v) + '">' + x + '</button>').join('') + '</div>' +
-    (S.q ? '<p class="mu">“' + esc(S.q) + '” — ' + l.length + ' results <button class="btn sm" type="button" id="clr">Clear</button></p>' : '') +
+    (S.q ? '<p class="mu">“' + esc(S.q) + '” — ' + l.length + ' results' + (S.sort === 'rank' ? ', best ranked first' : '') + ' <button class="btn sm" type="button" id="clr">Clear</button></p>' : '') +
     '<div class="card list" style="margin-top:8px">' + (l.length ? rows.join('') : '<div class="empty"><b>এই Area-র Restaurant শীঘ্রই আসছে</b><p class="mu">পাশের Area দেখুন অথবা Restaurant যোগ করুন।</p><button class="btn t sm" type="button" data-area="all">All Dhaka</button> <a class="btn sm" href="#/owners">' + icon('plus') + ' List a restaurant</a></div>') + '</div>' +
     '<p class="note" style="margin-top:12px">' + icon('info') + '<span>Ranking = average rating (Google + KhaiKhai votes)। Review সংখ্যা শুধু সমান rating হলে কাজে লাগে। <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
 }
@@ -617,7 +617,7 @@ const setArea = (a) => { S.area = a; chrome(); go.keep = true; go.focus = false;
 function nearArea(a) { const pl = D.places.find((x) => x[1] === a); const c = pl ? [a, [pl[2], pl[3]]] : FB.areaCentres().find(([x]) => x === a); if (!c) return; NEAR.pos = c[1]; NEAR.label = a; NEAR.err = '';
   NEAR.km = [3, 5, 10, 20].find((k) => FB.near(c[1], k).length) || 20; /* widen the circle if nothing is within 3 km */ chrome(); if (location.hash !== '#/near') location.hash = '#/near'; else { go.keep = true; go(); } }
 document.addEventListener('change', async (e) => { if (e.target.id === 'near-area' && e.target.value) nearArea(e.target.value); if (e.target.id === 'area') setArea(e.target.value); if (e.target.id === 'kk-av') { const a = await readAvatar(e.target.files[0]); if (a) { FB.setAvatar(a); toast('Profile picture updated'); } } });
-document.addEventListener('submit', (e) => { if (e.target.id === 'sform') { e.preventDefault(); S.q = e.target.q.value.trim(); if (location.hash.startsWith('#/rank')) go(); else location.hash = '#/rank'; } });
+document.addEventListener('submit', (e) => { if (e.target.id === 'sform') { e.preventDefault(); S.q = e.target.q.value.trim(); S.sort = 'rank'; /* search results always open best-ranked first */ if (location.hash === '#/rank') go(); else location.hash = '#/rank'; } });
 document.addEventListener('click', (e) => {
   const k = e.target.closest('[data-kk]');
   if (k) { e.preventDefault(); const a = k.dataset.kk;

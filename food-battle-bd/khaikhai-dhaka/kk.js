@@ -38,7 +38,7 @@
     if (f.cat && f.cat !== 'all') a = a.filter((i) => i.cat === f.cat);
     if (f.area && f.area !== 'all') a = a.filter((i) => i.restaurant.area === f.area);
     if (f.tier) a = a.filter((i) => i.restaurant.tier <= f.tier);
-    if (f.q) { const q = f.q.toLowerCase(); a = a.filter((i) => (i.name + ' ' + i.restaurant.name + ' ' + i.category.name + ' ' + i.restaurant.area + ' ' + i.restaurant.loc).toLowerCase().includes(q)); }
+    if (f.q) { const ws = f.q.toLowerCase().split(/\s+/).filter(Boolean); a = a.filter((i) => { const t = (i.name + ' ' + i.restaurant.name + ' ' + i.category.name + ' ' + i.cat + ' ' + i.restaurant.area + ' ' + i.restaurant.loc).toLowerCase(); return ws.every((w) => t.includes(w)); }); }
     const s = f.sort || 'rank';
     a.sort((x, y) => s === 'rating' ? y.gR - x.gR || y.gN - x.gN : s === 'reviews' ? y.total - x.total : s === 'votes' ? y.pN - x.pN || y.score - x.score
       : s === 'price' ? x.price.tk - y.price.tk || y.score - x.score : y.score - x.score || y.total - x.total || x.id.localeCompare(y.id));
