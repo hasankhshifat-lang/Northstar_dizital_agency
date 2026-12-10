@@ -44,7 +44,7 @@ a { color: inherit; } img { display: block; max-width: 100%; }
 .feedcol { padding: 16px 0 40px; min-width: 0; }
 .appbar { position: sticky; top: 0; z-index: 30; background: rgba(244,246,243,.92); backdrop-filter: blur(10px); padding: 10px 0; display: flex; gap: 10px; align-items: center; }
 .loc { display: flex; align-items: center; gap: 6px; font-weight: 700; background: var(--card); border-radius: 999px; padding: 0 6px 0 14px; min-height: 44px; box-shadow: inset 0 0 0 1.5px var(--line); }
-.loc .ico { color: var(--chili); } .loc select { border: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: var(--tx); min-height: 40px; cursor: pointer; }
+.loc .ico { color: var(--chili); } a.loc { text-decoration: none; color: var(--tx); padding: 0 16px 0 12px; white-space: nowrap; } .loc select { border: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: var(--tx); min-height: 40px; cursor: pointer; }
 .srch { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 999px; padding: 0 14px; min-height: 44px; box-shadow: inset 0 0 0 1.5px var(--line); min-width: 0; }
 .srch input { border: 0; outline: 0; background: transparent; flex: 1; font: inherit; font-size: 16px; min-width: 0; }
 .srch:focus-within { box-shadow: inset 0 0 0 2px var(--teal); }
@@ -70,7 +70,7 @@ h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weig
 .tot .or { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; background: var(--mango); color: #3b2a00; display: grid; place-items: center; font-weight: 800; box-shadow: 0 0 0 5px var(--card); z-index: 2; font-family: var(--bn); }
 .tot .opt .cam { position: absolute; top: 10px; left: 10px; background: var(--teal); border-radius: 999px; padding: 4px 10px; font-size: .78rem; font-weight: 700; display: inline-flex; gap: 4px; align-items: center; }
 .tot .bar { margin-top: 12px; height: 8px; border-radius: 99px; background: var(--chili); overflow: hidden; } .tot .bar span { display: block; height: 100%; background: var(--teal); }
-.tot .foot { display: flex; justify-content: space-between; font-size: .85rem; margin-top: 6px; color: var(--mu); }
+.tot .foot { display: flex; justify-content: space-between; font-size: .85rem; margin-top: 10px; color: var(--mu); }
 /* feed post */
 .post { margin-bottom: 16px; overflow: hidden; }
 .post .hd { display: flex; gap: 10px; align-items: center; padding: 12px 14px; }
@@ -251,8 +251,7 @@ h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weig
 <script>
 const { icon, stars, toast, modal, close } = FBUI; const { esc, num } = FB; const D = FB.data;
 const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-const S = { area: ls.get('kkd:area') || 'all', cat: 'all', sort: 'rank', q: '' };
-if (S.area !== 'all' && !FB.areas.some((a) => a.id === S.area)) S.area = 'all';
+const S = { area: 'all', cat: 'all', sort: 'rank', q: '' };
 const AR = (id) => FB.areas.find((a) => a.id === id);
 const an = (id) => id === 'all' ? 'All Dhaka' : id;
 const ZN = { north: 'Dhaka North City', south: 'Dhaka South City', upazila: 'Upazila' };
@@ -288,7 +287,7 @@ function chrome() {
   const t = nav.filter(([r]) => ['', 'near', 'rank', 'me'].includes(r)).map(([r, i, b]) => '<a href="#/' + r + '" data-nav="' + r + '">' + icon(i) + b + '</a>');
   t.splice(2, 0, '<button class="cam" type="button" data-kk="vote" aria-label="Vote"><span>' + icon('star') + '</span>Vote</button>');
   document.getElementById('tabs').innerHTML = t.join('');
-  document.getElementById('abar').innerHTML = '<label class="loc">' + icon('pin') + '<span class="fb-sr">Area</span><select id="area">' + areaSelect() + '</select></label>' +
+  document.getElementById('abar').innerHTML = '<a class="loc" href="#/near" data-nav="near">' + icon('locate') + '<span>' + (NEAR.pos ? 'Near ' + esc(NEAR.label === 'Your location' ? 'You' : NEAR.label) : 'Near Me') + '</span></a>' +
     '<form class="srch" role="search" id="sform">' + icon('search') + '<label class="fb-sr" for="sq">Search</label><input id="sq" name="q" type="search" placeholder="Kacchi, Burger, Chillox…" value="' + esc(S.q) + '"></form>';
   side();
 }
@@ -299,18 +298,19 @@ function side() {
     '<div class="card" style="padding:16px"><b style="font-size:1.05rem">Restaurant owner?</b><p class="mu" style="margin:4px 0 12px;font-size:.9rem">Monthly subscription-এ আপনার Restaurant আর Food Item list করুন, Review-এর reply দিন।</p><a class="btn m sm" href="#/owners">' + icon('store') + ' See plans</a></div>' +
     '<div class="card" style="padding:16px;font-size:.9rem"><b>Voting Rules</b><ul style="padding-left:18px;margin:6px 0 0" class="mu"><li>দিনে সর্বোচ্চ 5টি vote, 5টি আলাদা item-এ</li><li>একই item-এ 24 ঘণ্টায় 1 বার</li><li>Review 30 মিনিট পর্যন্ত edit করা যায়</li><li>Advertisement ranking বদলায় না</li></ul></div>';
 }
-const li = (it, i) => '<a class="li" href="#/item/' + it.id + '"><span class="n">' + (i + 1) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) +  + '</small></span><span class="v">' + gb(it) + kv(it) + '</span></a>';
+const li = (it, i) => '<a class="li" href="#/item/' + it.id + '"><span class="n">' + (i + 1) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small></span><span class="v">' + gb(it) + kv(it) + '</span></a>';
 const tile = (it, label) => '<a class="tile" href="#/item/' + it.id + '"><span class="im"><img src="' + it.img + '" alt="" loading="lazy"><span class="rk">#' + FB.rankOf(it.id) + '</span>' + (label ? '<span class="ct">' + esc(label) + '</span>' : '') + '</span><span class="tx"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><small>' + gb(it) + '</small></span></a>';
 
 function battleCard(cat, a, b, head) {
-  const tot = a.total + b.total, pa = tot ? Math.round(a.total / tot * 100) : 50;
-  const opt = (it, pct) => '<button class="opt" type="button" data-kk="vote" data-id="' + it.id + '" aria-label="Vote for ' + esc(it.name) + ' from ' + esc(it.restaurant.name) + '"><img src="' + it.img + '" alt=""><span class="cam">' + icon('star') + 'Vote দিন</span><span class="pct">★ ' + it.gR.toFixed(1) + '</span><span class="lbl"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><small class="rv">' + num(it.gN) + ' Google reviews' + (it.pN ? ' · ' + num(it.pN) + ' votes' : '') + '</small></span></button>';
+  const opt = (it) => '<button class="opt" type="button" data-kk="vote" data-id="' + it.id + '" aria-label="Vote for ' + esc(it.name) + ' from ' + esc(it.restaurant.name) + '"><img src="' + it.img + '" alt=""><span class="cam">' + icon('star') + 'Vote দিন</span><span class="pct">★ ' + it.gR.toFixed(1) + '</span><span class="lbl"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><small class="rv">' + num(it.gN) + ' Google reviews' + (it.pN ? ' · ' + num(it.pN) + ' votes' : '') + '</small></span></button>';
   return '<div class="card tot"><div class="hd"><span class="pill hot">' + icon('flame') + ' ' + (head || 'Battle') + ' · ' + esc(cat.name) + '</span><a class="mu" href="#/battle/' + cat.id + '" style="font-size:.85rem">Details ' + icon('right') + '</a></div>' +
-    '<div class="pair">' + opt(a, pa) + '<span class="or" aria-hidden="true">VS</span>' + opt(b, 100 - pa) + '</div>' +
-    '<div class="bar" aria-hidden="true"><span style="width:' + pa + '%"></span></div><div class="foot"><span><b>' + num(a.total) + '</b> reviews · ' + pa + '%</span><span>' + (100 - pa) + '% · <b>' + num(b.total) + '</b> reviews</span></div>' +
-    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">Google review counts + KhaiKhai votes</p></div>';
+    '<div class="pair">' + opt(a) + '<span class="or" aria-hidden="true">VS</span>' + opt(b) + '</div>' +
+    '<div class="foot"><span><b>★ ' + a.avg.toFixed(1) + '</b> · ' + num(a.total) + ' reviews</span><span><b>★ ' + b.avg.toFixed(1) + '</b> · ' + num(b.total) + ' reviews</span></div>' +
+    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">Rating আর review count: Google + KhaiKhai votes</p></div>';
 }
-const catBattle = (c, area) => { const l = FB.list({ cat: c.id, area: area || 'all' }); return l.length > 1 ? battleCard(c, l[0], l[1]) : ''; };
+// A battle is the category's #1 against the best item from a different restaurant brand.
+const pair = (c, area) => { const l = FB.list({ cat: c.id, area: area || 'all' }); const a = l[0], b = a && l.find((x) => x.restaurant.name !== a.restaurant.name); return b ? [a, b] : null; };
+const catBattle = (c, area) => { const p = pair(c, area); return p ? battleCard(c, p[0], p[1]) : ''; };
 
 function vpost(v) {
   const it = FB.item(v.itemId); const left = FB.editLeft(v);
@@ -332,7 +332,8 @@ function catsRow(base) {
 }
 const railSec = (title, arr, more, label) => arr.length ? '<h2 class="t">' + title + (more ? '<a href="' + more + '">See all ' + icon('right') + '</a>' : '') + '</h2><div class="rail-h">' + arr.map((it) => tile(it, label ? label(it) : '')).join('') + '</div>' : '';
 
-const price = (it) => it.price ? '<b>৳' + num(it.price.tk) + '</b><small>' + esc(it.price.unit) + '</small>' : '<span class="est">' + TIER[it.restaurant.tier] + '</span><small>price range</small>';
+const tk = (p) => (p.unit === 'from' ? 'from ' : '') + '৳' + num(p.tk);
+const price = (it) => '<b>' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : '<small>' + esc(it.price.unit) + '</small>');
 const fmtKm = (d) => d < 1 ? Math.round(d * 1000 / 10) * 10 + ' m' : d.toFixed(1) + ' km';
 const DHAKA = [23.7808, 90.4093];
 const NEAR = { pos: null, label: '', km: 3, cat: 'all', sort: 'near', busy: false, err: '' };
@@ -343,7 +344,7 @@ function locate() {
   navigator.geolocation.getCurrentPosition((p) => {
     const pos = [p.coords.latitude, p.coords.longitude]; NEAR.busy = false;
     if (FB.km(pos, DHAKA) > 45) NEAR.err = 'আপনি এখন Dhaka-র বাইরে আছেন। KhaiKhai এখন শুধু Dhaka-তে, নিচে একটি Area বেছে নিন।';
-    else { NEAR.pos = pos; NEAR.label = 'Your location'; }
+    else { NEAR.pos = pos; NEAR.label = 'Your location'; chrome(); }
     go.keep = true; go.focus = false; go();
   }, (e) => {
     NEAR.busy = false;
@@ -361,7 +362,7 @@ function nearPage() {
     '<h2 class="t">Popular Areas</h2><div class="card" style="padding:14px"><div class="achips">' + FB.areaCentres().map(([a]) => [a, rCount(a)]).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([a, c]) => '<button type="button" class="chip" data-kk="near-area" data-a="' + esc(a) + '">' + esc(a) + ' · ' + c + '</button>').join('') + '</div></div>';
   const all = FB.near(NEAR.pos, NEAR.km);
   const withItems = all.map((x) => Object.assign({}, x, { items: NEAR.cat === 'all' ? x.items : x.items.filter((i) => i.cat === NEAR.cat) })).filter((x) => x.items.length);
-  const minP = (x) => Math.min(...x.items.map((i) => i.price ? i.price.tk : 200 + 250 * x.r.tier));
+  const minP = (x) => Math.min(...x.items.map((i) => i.price.tk));
   const best = (x) => Math.max(...x.items.map((i) => i.score));
   const rs = withItems.slice().sort(NEAR.sort === 'rank' ? (a, b) => best(b) - best(a) : NEAR.sort === 'price' ? (a, b) => minP(a) - minP(b) || a.d - b.d : (a, b) => a.d - b.d);
   const topItems = withItems.flatMap((x) => x.items.map((i) => [i, x.d])).sort((a, b) => b[0].score - a[0].score).slice(0, 8);
@@ -378,7 +379,7 @@ function nearPage() {
     (rs.length ? (topItems.length > 2 ? '<h2 class="t">Best Near You</h2><div class="rail-h">' + topItems.map(([i, d]) => tile(i, fmtKm(d))).join('') + '</div>' : '') +
       '<h2 class="t">Restaurants by ' + (NEAR.sort === 'near' ? 'distance' : NEAR.sort === 'rank' ? 'ranking' : 'price') + '</h2>' + rs.map((x, k) => card(x) + (k === 2 ? inAd() : '')).join('')
       : '<div class="card empty"><b>' + NEAR.km + ' km-এর মধ্যে ' + (NEAR.cat === 'all' ? '' : esc(FB.categories.find((c) => c.id === NEAR.cat).name) + '-এর ') + 'Restaurant এখনো KhaiKhai-তে আসেনি।</b>' + (more ? '<p><button class="btn t sm" type="button" data-kk="near-km" data-v="' + more + '">' + more + ' km পর্যন্ত দেখুন</button></p>' : '') + '</div>') +
-    '<p class="note src">' + icon('info') + '<span>দূরত্ব সোজা লাইনে (রাস্তায় একটু বেশি হতে পারে)। Price: যেখানে ৳ সংখ্যা আছে সেটা restaurant-এর menu বা review থেকে নেওয়া (item page-এ source দেখুন); ৳/৳৳/৳৳৳ মানে price range, exact price restaurant list করার সময় যোগ হয়। Google rating আর review count প্রতিদিন update হয়।</span></p>';
+    '<p class="note src">' + icon('info') + '<span>দূরত্ব সোজা লাইনে (রাস্তায় একটু বেশি হতে পারে)। Price: প্রতিটা item-এর ৳ দাম restaurant-এর নিজের website বা foodpanda / Pathao listing থেকে নেওয়া (item page-এ source link দেখুন); branch বা offer অনুযায়ী একটু আলাদা হতে পারে। Google rating আর review count প্রতিদিন update হয়।</span></p>';
 }
 function home() {
   const st = FB.stats(); const A = S.area; const inA = FB.list({ area: A });
@@ -399,7 +400,7 @@ function home() {
     railSec('Kacchi Kings', FB.list({ cat: 'kacchi', area: A }).slice(0, 8), '#/rank/kacchi') +
     railSec('Burger Battle', FB.list({ cat: 'burger', area: A }).slice(0, 8), '#/rank/burger') +
     '<h2 class="t">Explore by Area<a href="#/map">54 areas ' + icon('right') + '</a></h2><div class="card" style="padding:14px"><div class="achips">' +
-    hubs.slice(0, 12).map(([a, c]) => '<button type="button" data-area="' + a.id + '" aria-pressed="' + (S.area === a.id) + '">' + esc(a.id) + '<span class="c">' + c + '</span></button>').join('') + '</div></div>' +
+    hubs.slice(0, 12).map(([a, c]) => '<button type="button" data-kk="near-area" data-a="' + a.id + '">' + esc(a.id) + '<span class="c">' + c + '</span></button>').join('') + '</div></div>' +
     railSec('Budget Picks ৳', FB.list({ tier: 1, area: A }).slice(0, 8), '#/rank?sort=price') +
     railSec('Most Reviewed on Google', FB.list({ area: A, sort: 'reviews' }).filter((i, k, a) => a.findIndex((x) => x.rid === i.rid) === k).slice(0, 8), '#/rank', (it) => num(it.gN) + ' reviews') +
     inAd() +
@@ -413,9 +414,9 @@ function battlesPage() {
 }
 function battlePage([id]) {
   const c = FB.categories.find((x) => x.id === id); if (!c) return nf();
-  const l = FB.list({ cat: id }); const vs = FB.votesFor(l[0].id).concat(FB.votesFor(l[1].id));
+  const l = pair(c); if (!l) return nf(); const vs = FB.votesFor(l[0].id).concat(FB.votesFor(l[1].id));
   return '<p><a href="#/battles" class="mu">' + icon('left') + ' All battles</a></p>' + battleCard(c, l[0], l[1]) +
-    '<h2 class="t">Next Challengers</h2><div class="card list">' + l.slice(2, 10).map((it, i) => li(it, i + 2)).join('') + '</div>' + inAd() +
+    '<h2 class="t">Next Challengers</h2><div class="card list">' + FB.list({ cat: id }).filter((x) => x !== l[0] && x !== l[1]).slice(0, 8).map((it) => li(it, FB.rankOf(it.id) - 1)).join('') + '</div>' + inAd() +
     (vs.length ? '<h2 class="t">Votes from both sides</h2>' + vs.map(vpost).join('') : '');
 }
 function rankPage([cat], qs) {
@@ -427,7 +428,7 @@ function rankPage([cat], qs) {
     '<div class="seg" role="group" aria-label="Sort">' + [['rank', 'Ranking'], ['rating', 'Google Rating'], ['reviews', 'Most Reviews'], ['votes', 'KhaiKhai Votes'], ['price', 'Budget']].map(([v, x]) => '<button type="button" data-sort="' + v + '" aria-pressed="' + (S.sort === v) + '">' + x + '</button>').join('') + '</div>' +
     (S.q ? '<p class="mu">“' + esc(S.q) + '” — ' + l.length + ' results <button class="btn sm" type="button" id="clr">Clear</button></p>' : '') +
     '<div class="card list" style="margin-top:8px">' + (l.length ? rows.join('') : '<div class="empty"><b>এই Area-র Restaurant শীঘ্রই আসছে</b><p class="mu">পাশের Area দেখুন অথবা Restaurant যোগ করুন।</p><button class="btn t sm" type="button" data-area="all">All Dhaka</button> <a class="btn sm" href="#/owners">' + icon('plus') + ' List a restaurant</a></div>') + '</div>' +
-    '<p class="note" style="margin-top:12px">' + icon('info') + '<span>Ranking = Google rating ও review count + KhaiKhai votes, review সংখ্যা দিয়ে weighted। <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
+    '<p class="note" style="margin-top:12px">' + icon('info') + '<span>Ranking = average rating (Google + KhaiKhai votes)। Review সংখ্যা শুধু সমান rating হলে কাজে লাগে। <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
 }
 function itemPage([id]) {
   const it = FB.item(id); if (!it) return nf(); const r = it.restaurant; const vs = FB.votesFor(id);
@@ -436,7 +437,7 @@ function itemPage([id]) {
     '<div style="padding:14px 4px 0"><span class="pill gold">' + icon('trophy') + ' #' + FB.rankOf(id) + ' ' + esc(it.category.name) + ' · Dhaka</span><h1 style="margin:8px 0 2px;font-size:1.7rem;line-height:1.15">' + esc(it.name) + '</h1>' +
     '<a href="#/r/' + it.rid + '" style="text-decoration:none;font-weight:700;color:var(--teal)">' + esc(r.name) + '</a> <span class="mu">· ' + esc(r.loc) + ', ' + esc(r.area) + '</span>' +
     '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div><div><b>' + num(it.pN) + (it.pN ? ' · ★' + it.pR : '') + '</b><small>KhaiKhai votes</small></div></div>' +
-    '<div class="chips">' + (it.price ? '<a class="chip" href="' + esc(it.price.url) + '" target="_blank" rel="noopener" title="Source: ' + esc(it.price.by) + '">৳' + num(it.price.tk) + ' · ' + esc(it.price.unit) + ' · source</a>' : '<span class="chip">' + TIER[r.tier] + ' price range</span>') + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
+    '<div class="chips">' + '<a class="chip" href="' + esc(it.price.url) + '" target="_blank" rel="noopener" title="Source: ' + esc(it.price.by) + '">' + tk(it.price) + (it.price.unit === 'from' ? '' : ' · ' + esc(it.price.unit)) + ' · ' + esc(it.price.by) + '</a>' + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
     '<div style="display:flex;gap:8px;margin:14px 0">' + (cv.ok || cv.why === 'signin' ? '<button class="btn t" type="button" data-kk="vote" data-id="' + id + '" style="flex:1">' + icon('star') + ' Vote দিন ও Review লিখুন</button>' : '<span class="pill" style="flex:1;justify-content:center;min-height:48px">' + icon('check') + (cv.why === 'item' ? ' Vote দিয়েছেন · আবার দিতে পারবেন ' + FB.ago(Date.now() * 2 - cv.next).replace(' ago', '') + ' পরে' : ' আজকের 5টি vote দেওয়া শেষ') + '</span>') + '<button class="btn" type="button" data-act="share" data-text="' + esc(it.name) + '" aria-label="Share">' + icon('share') + '</button></div></div>' +
     '<h2 class="t">KhaiKhai Reviews <small class="mu" style="font-weight:500">' + vs.length + '</small></h2>' + (vs.length ? vs.map(vpost).join('') : '<div class="card empty"><b>এই খাবার খেয়েছেন?</b><p class="mu">Star rating দিন আর ২–৩ লাইনে লিখুন কেমন লাগল।</p><button class="btn t" type="button" data-kk="vote" data-id="' + id + '">' + icon('star') + ' Vote দিন</button></div>') +
     googleBox(it) + inAd() +
@@ -464,7 +465,7 @@ function restaurantPage([id]) {
   return '<p><a href="#/map" class="mu">' + icon('left') + ' Areas</a></p><div class="card" style="padding:18px"><span class="pill">' + icon('pin') + ' ' + esc(r.area) + '</span>' + '<h1 style="margin:8px 0 4px">' + esc(r.name) + '</h1><p class="mu" style="margin:0">' + esc(r.loc) + ', Dhaka</p>' +
     '<p class="sync" style="margin:10px 0 0">' + syncLine() + '</p><div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div><div><b>' + num(its.reduce((a, i) => a + i.pN, 0)) + '</b><small>KhaiKhai votes</small></div></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' Google Maps</a>' + '<a class="btn m sm" href="#/owners?r=' + r.id + '">' + icon('store') + ' Owner? Claim & list items</a>' + '</div></div>' +
-    '<h2 class="t">Items in Battle</h2><div class="card list">' + its.map((it) => '<a class="li" href="#/item/' + it.id + '"><span class="n">#' + FB.rankOf(it.id) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.category.name) + ' · ' + (it.price ? '৳' + num(it.price.tk) + ' (' + esc(it.price.unit) + ')' : TIER[r.tier]) + '</small></span><span class="v">' + kv(it) + '</span></a>').join('') + '</div>' +
+    '<h2 class="t">Items in Battle</h2><div class="card list">' + its.map((it) => '<a class="li" href="#/item/' + it.id + '"><span class="n">#' + FB.rankOf(it.id) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.category.name) + ' · ' + tk(it.price) + (it.price.unit === 'from' ? '' : ' (' + esc(it.price.unit) + ')') + '</small></span><span class="v">' + kv(it) + '</span></a>').join('') + '</div>' +
     (sib.length ? '<h2 class="t">Other Branches</h2><div class="card list">' + sib.map((x) => '<a class="li" href="#/r/' + x.id + '" style="grid-template-columns:1fr auto"><span><b>' + esc(x.name) + ' · ' + esc(x.area) + '</b><small>' + esc(x.loc) + '</small></span><span class="v">' + gb({ gR: x.g, gN: x.n }) + '</span></a>').join('') + '</div>' : '') + inAd() +
     '<p class="note src">' + icon('info') + '<span>' + 'Google rating and review count from this branch’s public listing (via <a href="' + esc(r.src) + '" target="_blank" rel="noopener">Wanderlog</a>), updated daily by KhaiKhai; last update ' + D.checked + '.' + '</span></p>';
 }
@@ -504,7 +505,7 @@ function planForm(pid) {
 function aboutPage() {
   const s = D.sources;
   return '<div class="card" style="padding:18px"><h1 style="margin:0 0 8px;font-size:1.4rem">How Ranking Works</h1>' +
-    '<ol style="padding-left:18px;margin:0" class="mu"><li><b>Google reviews first.</b> Every item starts with its branch’s Google rating and review count.</li><li><b>KhaiKhai votes add on top.</b> Each vote (star rating + written review) is added to the review count and the average: (Google reviews × Google rating + votes × vote rating) ÷ all reviews.</li><li><b>Weighted by volume.</b> Score = (reviews × average + 300 × 4.0) ÷ (reviews + 300), so a 4.8 from 50 reviews does not beat a 4.4 from 6,000.</li><li><b>Signature dish.</b> A branch’s main dish gets the full score; its other dishes are placed 0.2 lower.</li><li><b>Google data refresh:</b> KhaiKhai updates every branch’s Google rating and review count once a day (last update ' + D.checked + '). Owners don’t need to connect a Google account. Only the numbers are used: Google reviewers’ comments, names and pictures are never shown. Names and pictures appear only for people who vote on KhaiKhai.</li><li><b>Voting limits:</b> 5 votes a day per person, each for a different item; one item once every 24 hours; reviews can be edited for 30 minutes.</li><li><b>No paid ranking.</b> Advertisement and subscriptions never change a rank.</li></ol></div>' +
+    '<ol style="padding-left:18px;margin:0" class="mu"><li><b>Google reviews first.</b> Every item starts with its branch’s Google rating and review count.</li><li><b>KhaiKhai votes add on top.</b> Each vote (star rating + written review) is added to the review count and the average: (Google reviews × Google rating + votes × vote rating) ÷ all reviews.</li><li><b>Rating decides, not review count.</b> More reviews doesn’t mean more positive reviews, so items are ranked by their average rating. Review count is shown, and only breaks a tie between equal ratings.</li><li><b>At least 50 reviews.</b> An item needs 50 reviews (Google + votes) to be ranked; with fewer, it is listed after the ranked items.</li><li><b>Signature dish.</b> A branch’s main dish gets the full score; its other dishes are placed 0.2 lower.</li><li><b>Google data refresh:</b> KhaiKhai updates every branch’s Google rating and review count once a day (last update ' + D.checked + '). Owners don’t need to connect a Google account. Only the numbers are used: Google reviewers’ comments, names and pictures are never shown. Names and pictures appear only for people who vote on KhaiKhai.</li><li><b>Voting limits:</b> 5 votes a day per person, each for a different item; one item once every 24 hours; reviews can be edited for 30 minutes.</li><li><b>No paid ranking.</b> Advertisement and subscriptions never change a rank.</li></ol></div>' +
     '<h2 class="t">Data Sources</h2><div class="card" style="padding:16px"><ul class="srclist src">' +
     [['Wanderlog · best fast food in Dhaka', s.ff], ['Wanderlog · 50 best fast food, Dhaka City', s.ff2], ['Wanderlog · cheap eats, Dhaka City', s.cheap], ['Wanderlog · best restaurants, Dhaka Division', s.div]].map(([t, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></li>').join('') +
     D.editorial.map((e) => '<li><a href="' + e.url + '" target="_blank" rel="noopener">' + esc(e.title) + '</a> — ' + esc(e.note) + '</li>').join('') + '</ul>' +
@@ -573,10 +574,11 @@ function pickItem() {
 }
 
 const main = document.getElementById('main');
-const go = FBUI.router({ '': home, battles: battlesPage, battle: battlePage, rank: rankPage, item: itemPage, near: nearPage, map: mapPage, r: restaurantPage, me: mePage, about: aboutPage, owners: ownersPage, 404: nf }, main);
+const allDhaka = (f) => (...x) => { S.area = 'all'; return f(...x); };
+const go = FBUI.router({ '': allDhaka(home), battles: allDhaka(battlesPage), battle: allDhaka(battlePage), rank: allDhaka(rankPage), item: itemPage, near: nearPage, map: mapPage, r: restaurantPage, me: mePage, about: aboutPage, owners: ownersPage, 404: nf }, main);
 chrome(); FB.on(chrome);
-const setArea = (a) => { S.area = a; ls.set('kkd:area', a); chrome(); go.keep = true; go.focus = false; go(); };
-function nearArea(a) { const c = FB.areaCentres().find(([x]) => x === a); if (!c) return; NEAR.pos = c[1]; NEAR.label = a; NEAR.err = ''; NEAR.km = 3; if (location.hash !== '#/near') location.hash = '#/near'; else { go.keep = true; go(); } }
+const setArea = (a) => { S.area = a; chrome(); go.keep = true; go.focus = false; go(); };
+function nearArea(a) { const c = FB.areaCentres().find(([x]) => x === a); if (!c) return; NEAR.pos = c[1]; NEAR.label = a; NEAR.err = ''; NEAR.km = 3; chrome(); if (location.hash !== '#/near') location.hash = '#/near'; else { go.keep = true; go(); } }
 document.addEventListener('change', async (e) => { if (e.target.id === 'near-area' && e.target.value) nearArea(e.target.value); if (e.target.id === 'area') setArea(e.target.value); if (e.target.id === 'kk-av') { const a = await readAvatar(e.target.files[0]); if (a) { FB.setAvatar(a); toast('Profile picture updated'); } } });
 document.addEventListener('submit', (e) => { if (e.target.id === 'sform') { e.preventDefault(); S.q = e.target.q.value.trim(); if (location.hash.startsWith('#/rank')) go(); else location.hash = '#/rank'; } });
 document.addEventListener('click', (e) => {
@@ -588,7 +590,7 @@ document.addEventListener('click', (e) => {
     else if (a === 'plan') planForm(k.dataset.plan);
     else if (a === 'locate') locate();
     else if (a === 'near-area') nearArea(k.dataset.a);
-    else if (a === 'near-reset') { NEAR.pos = null; NEAR.err = ''; go.keep = true; go(); }
+    else if (a === 'near-reset') { NEAR.pos = null; NEAR.err = ''; chrome(); go.keep = true; go(); }
     else if (a === 'near-km' || a === 'near-cat' || a === 'near-sort') { const v = k.dataset.v; if (a === 'near-km') NEAR.km = +v; else if (a === 'near-cat') NEAR.cat = v; else NEAR.sort = v; go.keep = true; go.focus = false; go(); }
     return; }
   if (!main.contains(e.target)) return;

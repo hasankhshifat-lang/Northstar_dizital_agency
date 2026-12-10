@@ -19,15 +19,18 @@
   const primary = {}; items.forEach((i) => { if (!primary[i.rid]) primary[i.rid] = i.cat; });
   const R = (id) => restaurants.find((r) => r.id === id);
 
-  // Combined score: Google reviews + KhaiKhai votes, Bayesian-weighted (prior: 300 reviews at 4.0).
-  const bayes = (n, avg) => (n * avg + 300 * 4.0) / (n + 300);
+  // Ranking is by rating, not by how many reviews: more reviews doesn't mean more positive reviews.
+  // Score = combined average rating (Google + KhaiKhai votes). Review count only breaks ties.
+  // Items with fewer than MIN_REVIEWS reviews are listed after the ranked ones (too few to trust the average).
+  const MIN_REVIEWS = 50;
+  const rateScore = (n, avg) => (n >= MIN_REVIEWS ? 10 : 0) + avg;
   function decorate(it) {
     const r = R(it.rid); const pv = st.votes.filter((v) => v.itemId === it.id);
     const pN = pv.length, pR = pN ? pv.reduce((a, v) => a + v.rating, 0) / pN : 0;
     const N = r.n + pN, avg = N ? (r.n * r.g + pN * pR) / N : 0;
     const sig = primary[r.id] === it.cat;
     return Object.assign({}, it, { restaurant: r, category: categories.find((c) => c.id === it.cat), gN: r.n, gR: r.g, pN, pR: Math.round(pR * 10) / 10,
-      total: N, avg: Math.round(avg * 100) / 100, signature: sig, score: bayes(N, avg) - (sig ? 0 : 0.2) });
+      total: N, avg: Math.round(avg * 100) / 100, signature: sig, score: rateScore(N, avg) - (sig ? 0 : 0.2) });
   }
   function list(f) {
     f = f || {};
@@ -38,7 +41,7 @@
     if (f.q) { const q = f.q.toLowerCase(); a = a.filter((i) => (i.name + ' ' + i.restaurant.name + ' ' + i.category.name + ' ' + i.restaurant.area + ' ' + i.restaurant.loc).toLowerCase().includes(q)); }
     const s = f.sort || 'rank';
     a.sort((x, y) => s === 'rating' ? y.gR - x.gR || y.gN - x.gN : s === 'reviews' ? y.total - x.total : s === 'votes' ? y.pN - x.pN || y.score - x.score
-      : s === 'price' ? x.restaurant.tier - y.restaurant.tier || y.score - x.score : y.score - x.score || x.id.localeCompare(y.id));
+      : s === 'price' ? x.price.tk - y.price.tk || y.score - x.score : y.score - x.score || y.total - x.total || x.id.localeCompare(y.id));
     return a;
   }
   const item = (id) => { const i = items.find((x) => x.id === id); return i ? decorate(i) : null; };
