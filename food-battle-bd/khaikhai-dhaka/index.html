@@ -389,7 +389,7 @@ function locate() {
     go.keep = true; go.focus = false; go();
   }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 });
 }
-const areaPick = (id) => '<label class="fb-sr" for="' + id + '">Choose your area</label><select id="' + id + '"><option value="">Choose your area…</option>' + FB.areaCentres().map(([a]) => '<option' + (NEAR.label === a ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>';
+const areaPick = (id) => '<label class="fb-sr" for="' + id + '">Choose your area</label><select id="' + id + '"><option value="">Choose your area…</option>' + [...new Set(D.places.map((x) => x[0]))].map((g) => '<optgroup label="' + g + '">' + D.places.filter((x) => x[0] === g).map(([, a]) => '<option' + (NEAR.label === a ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</optgroup>').join('') + '</select>';
 function nearPage() {
   if (!NEAR.pos) return '<section class="welcome near-in"><h1>' + icon('locate') + ' Near Me</h1><p>আপনার কাছের সব Restaurant দেখুন: প্রতিটি item-এর picture, price, Google rating আর ranking, দূরত্ব অনুযায়ী সাজানো।</p>' +
     '<div class="row"><button class="btn m" type="button" data-kk="locate"' + (NEAR.busy ? ' aria-busy="true" disabled' : '') + '>' + icon('locate') + '<span>' + (NEAR.busy ? 'Location খোঁজা হচ্ছে…' : 'Use my location') + '</span></button>' +
@@ -614,7 +614,8 @@ const allDhaka = (f) => (...x) => { S.area = 'all'; return f(...x); };
 const go = FBUI.router({ '': allDhaka(home), battles: allDhaka(battlesPage), battle: allDhaka(battlePage), rank: allDhaka(rankPage), item: itemPage, near: nearPage, map: mapPage, r: restaurantPage, me: mePage, about: aboutPage, owners: ownersPage, 404: nf }, main);
 chrome(); FB.on(chrome);
 const setArea = (a) => { S.area = a; chrome(); go.keep = true; go.focus = false; go(); };
-function nearArea(a) { const c = FB.areaCentres().find(([x]) => x === a); if (!c) return; NEAR.pos = c[1]; NEAR.label = a; NEAR.err = ''; NEAR.km = 3; chrome(); if (location.hash !== '#/near') location.hash = '#/near'; else { go.keep = true; go(); } }
+function nearArea(a) { const pl = D.places.find((x) => x[1] === a); const c = pl ? [a, [pl[2], pl[3]]] : FB.areaCentres().find(([x]) => x === a); if (!c) return; NEAR.pos = c[1]; NEAR.label = a; NEAR.err = '';
+  NEAR.km = [3, 5, 10, 20].find((k) => FB.near(c[1], k).length) || 20; /* widen the circle if nothing is within 3 km */ chrome(); if (location.hash !== '#/near') location.hash = '#/near'; else { go.keep = true; go(); } }
 document.addEventListener('change', async (e) => { if (e.target.id === 'near-area' && e.target.value) nearArea(e.target.value); if (e.target.id === 'area') setArea(e.target.value); if (e.target.id === 'kk-av') { const a = await readAvatar(e.target.files[0]); if (a) { FB.setAvatar(a); toast('Profile picture updated'); } } });
 document.addEventListener('submit', (e) => { if (e.target.id === 'sform') { e.preventDefault(); S.q = e.target.q.value.trim(); if (location.hash.startsWith('#/rank')) go(); else location.hash = '#/rank'; } });
 document.addEventListener('click', (e) => {
