@@ -55,7 +55,6 @@
     ['chillox-dhanmondi', 'Chillox', 'Dhanmondi', 'AMM Center, Road 3A', 4.3, 9400, 2, SRC.ff],
     ['bk-dhanmondi', 'Burger King', 'Dhanmondi', 'Road 2A, Satmasjid Rd', 4.1, 2814, 2, SRC.ff],
     ['star-kabab-dhanmondi', 'Star Kabab', 'Dhanmondi', 'Satmasjid Rd', 4.1, 5270, 1, SRC.ff2],
-    ['arabian-ff', 'Arabian Fast Food', 'Dhanmondi', 'Road 5, Mirpur Rd', 4.2, 3093, 1, SRC.ff],
     ['euro-hut', 'Euro Hut', 'Dhanmondi', 'Anam Rangs Plaza, Road 6/A', 4.1, 700, 1, SRC.ff],
     ['bfc-dhanmondi', 'BFC', 'Dhanmondi', 'Keari Plaza, Road 8A', 4.2, 1957, 1, SRC.ff],
     ['pizzahut-dhanmondi', 'Pizza Hut', 'Dhanmondi', 'Satmasjid Rd', 4.3, 7283, 2, SRC.ff2],
@@ -76,7 +75,6 @@
     ['spaghetti-jazz', 'Spaghetti Jazz', 'Gulshan', 'Gulshan Circle 2', 4.2, 1051, 3, SRC.div],
     ['istanbul', 'Istanbul Restaurant', 'Gulshan', 'Weavers, Road 53', 4.1, 1921, 3, SRC.div],
     ['bbq-tonight', 'Bar.B.Q Tonight', 'Gulshan', 'The Grand Belvistaa, Road 113', 4.3, 1082, 3, SRC.div],
-    ['coffee-bean', 'The Coffee Bean & Tea Leaf', 'Gulshan', 'Road 117, Gulshan 2', 4.3, 4359, 2, SRC.div],
     ['takeout-banani', 'Takeout', 'Banani', "Abedin Tower, Road 17", 4.4, 5929, 2, SRC.p + '3499783/takeout-banani'],
     ['chillox-banani', 'Chillox', 'Banani', 'Genetic, Road 11', 4.4, 5775, 2, SRC.cheap],
     ['madchef-banani', 'Madchef', 'Banani', 'Block H, Road 11', 4.3, 4000, 2, SRC.p + '10618357/madchef-banani-dhaka'],
@@ -104,7 +102,6 @@
     ['pizzahut-mirpur', 'Pizza Hut', 'Mirpur', 'Sony Cinema Bhaban, Mirpur 2', 4.1, 1674, 2, SRC.ff2],
     ['sultans-mirpur', "Sultan's Dine", 'Mirpur', "S. Ali Tower, Mirpur 6", 4, 7182, 2, SRC.p + '5975174/sultans-dine'],
     ['dhaba-mirpur', 'Dhaba', 'Mirpur', 'Lane 14, Mirpur', 4.0, 862, 1, SRC.ff2],
-    ['matka-momo', 'Matka Cha & Momo', 'Mirpur', "Commerce College Rd, Mirpur", 3.9, 170, 1, SRC.p + '3560728'],
     ['kacchi-bhai-mirpur', 'Kacchi Bhai', 'Darus Salam', "Shadhin Bangla Super Market, Mirpur 1", 4.1, 2571, 1, SRC.p + '12373967/kacchi-bhai-mirpur-1'],
     ['shawarma-house-mirpur', 'Shawarma House', 'Pallabi', 'Mirpur 11.5', 3.9, 1079, 1, SRC.p + '3339658/shawarma-house-mirpur-115'],
     ['kfc-uttara', 'KFC', 'Uttara', "Ahmed Plaza, Road 2, Uttara", 4.1, 1775, 2, SRC.ff2],
@@ -159,7 +156,6 @@
     ["bella-italia", "pizza", "Pizza Margherita", "pizza5", ["Thin crust", "Italian"], "Bella Italia"],
     ["bella-italia", "pasta", "Fettuccine Alfredo", "pasta2", ["Creamy", "Italian"], "Bella Italia"],
     ["brio", "pizza", "Beef Pepperoni Pizza", "pizza4", ["Premium"], "Brio Italian"],
-    ["brio", "pasta", "Shrimp Carbonara", "pasta1", ["Seafood"], "Brio Italian"],
     ["istanbul", "kebab", "Beef Kebab with Tomato", "kebab1", ["Grill", "Turkish"], "Istanbul Restaurant"],
     ["takeout-banani", "burger", "Smash Burger", "burger6", ["Smash", "Signature"], "Takeout"],
     ["takeout-banani", "burger", "Chicken Smash", "burger2", ["Smash", "Chicken"], "Takeout"],
@@ -220,13 +216,11 @@
     ["kacchi-bhai-mohammadpur", "kacchi", "Basmati Kacchi", "biryani2", ["Value"], "Kacchi Bhai"],
     ["sultans-baily", "kacchi", "Mutton Kacchi Biryani", "biryani3", ["Mutton"], "Sultan's Dine"],
     ["haji-biriyani", "kacchi", "Mutton Biryani", "biryani4", ["Old Dhaka", "Since 1939"], "Haji Biriyani"],
-    ["kolkata-kacchi", "kacchi", "Kacchi Biryani", "biryani1", ["Old Dhaka"], "Kolkata Kacchi Ghor"],
+    ["kolkata-kacchi", "kacchi", "Mutton Kacchi Biryani", "biryani1", ["Old Dhaka"], "Kolkata Kacchi Ghor"],
     ["pizzahut-wari", "pasta", "Baked Fusilli Chicken Arrabiata Pasta", "pasta1", ["Baked"], "Pizza Hut"],
     ["pizzahut-wari", "pizza", "Chicken Classic Pan Pizza", "pizza2", ["Classic"], "Pizza Hut"],
     ["big-bite", "burger", "Special Burger", "burger7", ["Value"], "Big Bite"],
     ["big-bite", "sides", "Cheese Meatbox", "fries2", ["Value"], "Big Bite"],
-    ["arabian-ff", "fried-chicken", "Danish Chicken", "chicken5", ["Crispy", "Value"], "Arabian Fast Food"],
-    ["arabian-ff", "wrap", "Beef Shawarma", "wrap2", ["Value"], "Arabian Fast Food"],
     ["euro-hut", "burger", "Beef Cheese Burger", "burger3", ["Cheesy", "Value"], "Euro Hut"],
     ["euro-hut", "burger", "Chicken Cheese Burger", "burger1", ["Chicken"], "Euro Hut"],
     ["yumcha", "momo", "Hargao", "momo1", ["Steamed", "Prawn"], "Yum Cha District"],
@@ -236,10 +230,7 @@
     ["spaghetti-jazz", "pasta", "Beef Lasagne", "pasta2", ["Baked"], "Spaghetti Jazz"],
     ["bbq-tonight", "kebab", "Beef Seekh Kebab", "kebab1", ["Grill", "Spicy"], "Bar.B.Q Tonight"],
     ["shawarma-house-mirpur", "wrap", "Arabian Beef Shawarma", "wrap1", ["Value"], "Shawarma House Mirpur"],
-    ["magpie", "kebab", "Grilled Chicken (Quarter)", "chicken3", ["Family"], "Magpie"],
-    ["coffee-bean", "drinks", "Mocha Ice Blended", "shake2", ["Cold"], "The Coffee Bean & Tea Leaf"],
-    ["matka-momo", "momo", "Momo", "momo1", ["Budget", "Street"], "Matka Cha & Momo"],
-    ["matka-momo", "drinks", "Matka Cha", "shake2", ["Deshi"], "Matka Cha & Momo"]
+    ["magpie", "kebab", "Grilled Chicken (Quarter)", "chicken3", ["Family"], "Magpie"]
   ];
 
   // Branch map position [lat, lng] from the same public place page (Google Maps pin); refreshed by the daily script.
@@ -247,7 +238,6 @@
     'american-burger-banani': [23.790804, 90.405264],
     'american-burger-uttara': [23.861186, 90.397281],
     'apon-coffee': [23.752155, 90.421912],
-    'arabian-ff': [23.742242, 90.38245],
     'arabian-nights': [23.737311, 90.377171],
     'aw-gulshan': [23.781906, 90.416052],
     'barcode': [23.794596, 90.405904],
@@ -268,7 +258,6 @@
     'chillox-bashundhara': [23.811861, 90.42269],
     'chillox-dhanmondi': [23.740109, 90.374841],
     'chillox-khilgaon': [23.752479, 90.417648],
-    'coffee-bean': [23.78807, 90.418415],
     'cp-five-star': [23.828597, 90.417281],
     'dhaba-mirpur': [23.80842, 90.373139],
     'dominos-bashundhara': [23.812642, 90.428209],
@@ -292,7 +281,6 @@
     'madchef-banani': [23.79001, 90.409171],
     'madchef-uttara': [23.877073, 90.390982],
     'magpie': [23.812051, 90.422061],
-    'matka-momo': [23.80774, 90.35437],
     'pizza-guy': [23.7902, 90.408047],
     'pizzaburg-bashundhara': [23.812186, 90.422994],
     'pizzaburg-mirpur': [23.803445, 90.354816],
@@ -325,7 +313,7 @@
     "Apon Coffee House|Regular Cold Coffee": [120, "1 glass", "https://www.aponcoffeehouse.com/our-menus", "aponcoffeehouse.com menu"],
     "Arabian Nights|Arabian Special Pizza": [604, "from", "https://www.foodpanda.com.bd/restaurant/s2jz/arabian-nights-mohammadpur", "foodpanda, Arabian Nights Mohammadpur"],
     "Arabian Nights|Oven-baked Pasta": [289, "regular", "https://www.foodpanda.com.bd/restaurant/s2jz/arabian-nights-mohammadpur", "foodpanda, Arabian Nights Mohammadpur"],
-    "BFC|Fried Chicken": [260, "2 pc", "https://www.tbsnews.net/node/1073616", "The Business Standard"],
+    "BFC|Fried Chicken": [260, "regular", "https://www.foodpanda.com.bd/restaurant/u6ys/best-fried-chicken-bfc-banani", "foodpanda, BFC Banani"],
     "BFC|Hot Wings": [250, "8 pcs", "https://www.foodpanda.com.bd/restaurant/u9yk/best-fried-chicken-bfc-dhanmondi", "foodpanda, BFC"],
     "BFC|Spicy Burger": [210, "regular", "https://www.foodpanda.com.bd/restaurant/u9yk/best-fried-chicken-bfc-dhanmondi", "foodpanda, BFC Dhanmondi"],
     "Barcode Cafe|Beef Bolognese Linguine": [365, "1 plate", "https://www.foodpanda.com.bd/chain/co9jz/barcode", "foodpanda, Barcode"],
@@ -335,7 +323,6 @@
     "Big Bite|Cheese Meatbox": [190, "fries + chicken", "https://www.foodpanda.com.bd/restaurant/atj5/big-bite-atj5", "foodpanda, Big Bite"],
     "Big Bite|Special Burger": [225, "1 pc", "https://www.foodpanda.com.bd/restaurant/atj5/big-bite-atj5", "foodpanda, Big Bite"],
     "Brio Italian|Beef Pepperoni Pizza": [1590, "12\"", "https://www.foodpanda.com.bd/restaurant/ayjj/brio-italian-restaurant", "foodpanda, Brio"],
-    "Brio Italian|Shrimp Carbonara": [1290, "1 plate", "https://www.tripadvisor.com/Restaurant_Review-g293936-d32681513-Reviews-Brio_Italian_Restaurant-Dhaka_City_Dhaka_Division.html", "Tripadvisor menu"],
     "Burger King|Crispy King": [399, "1 pc", "https://www.foodpanda.com.bd/restaurant/s7tz/burger-king-banani", "foodpanda, Burger King Banani"],
     "Burger King|Fried Chicken": [349, "2 pcs", "https://www.foodpanda.com.bd/restaurant/s7tz/burger-king-banani", "foodpanda, Burger King Banani"],
     "Burger Lab|Steak Inside: Lite": [265, "1 pc", "https://reserveit.com.bd/restaurant/VTJGc2RHVmtYMStxN2ljaDgzTWRJMVlhakx1ODBTTEd1amlBeUx1ZjFrTT0=", "Reserveit menu"],
@@ -372,7 +359,7 @@
     "Khana's|Peri Peri Wings Barrel": [274, "1 barrel", "https://www.foodpanda.com.bd/restaurant/s2ys/khanas-bashundhara", "foodpanda, Khana's Bashundhara"],
     "Khana's|Smoked Chicken Sandwich": [259, "1 pc", "https://www.foodpanda.com.bd/restaurant/s2ys/khanas-bashundhara", "foodpanda, Khana's Bashundhara"],
     "Khana's|Truffle Fried Wings": [279, "1 portion", "https://www.foodpanda.com.bd/restaurant/s2ys/khanas-bashundhara", "foodpanda, Khana's Bashundhara"],
-    "Kolkata Kacchi Ghor|Kacchi Biryani": [220, "plate", "https://wanderlog.com/place/details/3058028/kolkata-kacchi-ghor", "diner reports on Wanderlog"],
+    "Kolkata Kacchi Ghor|Mutton Kacchi Biryani": [395, "full", "https://food.pathao.com/restaurants/gizdcni/kolkata-kacchi-ghor", "Pathao Food, Kolkata Kacchi Ghor Bongshal"],
     "Madchef|Crispy Chicken Wrap": [285, "1 pc", "https://www.foodpanda.com.bd/restaurant/wq13/madchef-bailey-road", "foodpanda, Madchef"],
     "Madchef|Shah Poutine": [499, "1 box", "https://www.foodpanda.com.bd/restaurant/wq13/madchef-bailey-road", "foodpanda, Madchef Bailey Road"],
     "Pizza Guy|Sausage Carnival Pizza": [349, "from", "https://www.foodpanda.com.bd/restaurant/t8jd/pizza-guy-bashundhara-t8jd", "foodpanda, Pizza Guy Bashundhara"],
@@ -398,8 +385,6 @@
     "Takeout|Smash Burger": [435, "1 pc", "https://www.foodpanda.com.bd/restaurant/s7zs/takeout-banani", "foodpanda, Takeout Banani"],
     "Takeout|Thai Chili Wings": [235, "1 portion", "https://www.foodpanda.com.bd/restaurant/s7zs/takeout-banani", "foodpanda, Takeout Banani"],
     "Tasty Treat|Chicken Momo": [150, "5 pcs", "https://www.foodpanda.com.bd/chain/cf5ty/tasty-treat-dhaka-and-others-chain", "foodpanda, Tasty Treat"],
-    "Arabian Fast Food|Danish Chicken": [260, "with fries", "https://www.tiktok.com/@lifeblogofsara/video/7365440726643100933", "diner post (TikTok), Dhanmondi 2 branch"],
-    "Arabian Fast Food|Beef Shawarma": [180, "1 pc", "https://www.tiktok.com/@lifeblogofsara/video/7365440726643100933", "diner post (TikTok), Dhanmondi 2 branch"],
     "Euro Hut|Beef Cheese Burger": [325, "1 pc", "https://eurohut.bikri.io/", "Euro Hut online shop, Dhanmondi 6A"],
     "Euro Hut|Chicken Cheese Burger": [285, "1 pc", "https://eurohut.bikri.io/", "Euro Hut online shop, Dhanmondi 6A"],
     "Yum Cha District|Hargao": [470, "5 pcs", "https://www.yumchadistrict.com/menu", "yumchadistrict.com menu"],
@@ -409,10 +394,7 @@
     "Spaghetti Jazz|Beef Lasagne": [1350, "1 plate", "https://www.foodpanda.com.bd/restaurant/o4ot/spaghetti-jazz-o4ot", "foodpanda, Spaghetti Jazz"],
     "Bar.B.Q Tonight|Beef Seekh Kebab": [1109, "1 portion", "https://food.pathao.com/restaurants/gqztsmq/bar-b-q-tonight", "Pathao Food, Bar.B.Q Tonight Gulshan 1"],
     "Shawarma House Mirpur|Arabian Beef Shawarma": [315, "1 pc", "https://www.foodpanda.com.bd/restaurant/s7sk/shawarma-house-mirpur", "foodpanda, Shawarma House Mirpur"],
-    "Magpie|Grilled Chicken (Quarter)": [110, "quarter", "https://bd.pricelisto.com/menu-prices/magpie-restaurant-bashundhara-bd", "PriceListo menu list, Magpie Bashundhara"],
-    "The Coffee Bean & Tea Leaf|Mocha Ice Blended": [380, "small · 2017 price", "https://www.thedailystar.net/lifestyle/eating-out/the-coffee-bean-tea-leaf-the-ultimate-coffeehouse-1445074", "The Daily Star review (2017 price, may be higher now)"],
-    "Matka Cha & Momo|Momo": [60, "small plate · 2019 price", "https://www.tbsnews.net/feature/food/steamy-allure-tandoor-cha-and-momo-38989", "The Business Standard feature (2019 price, may be higher now)"],
-    "Matka Cha & Momo|Matka Cha": [35, "1 cup · 2019 price", "https://www.tbsnews.net/feature/food/steamy-allure-tandoor-cha-and-momo-38989", "The Business Standard feature (2019 price, may be higher now)"]
+    "Magpie|Grilled Chicken (Quarter)": [110, "quarter", "https://bd.pricelisto.com/menu-prices/magpie-restaurant-bashundhara-bd", "PriceListo menu list, Magpie Bashundhara"]
   };
   const priceOf = (brand, dish) => { const p = PRICE[brand + '|' + dish]; return p ? { tk: p[0], unit: p[1], url: p[2], by: p[3] } : null; };
 
@@ -421,7 +403,7 @@
   const items = I.map(([rid, cat, name, img, tags, brand], k) => ({ id: 'd' + (k + 1), rid, cat, name, img: IMG(img), tags, price: priceOf(brand, name) }));
 
   window.FB_DATA = {
-    key: 'khaikhai-dhaka:v5', real: true, checked: '10 Dec 2026', listsUpdated: '27 Jul – 1 Aug 2026',
+    key: 'khaikhai-dhaka:v6', real: true, checked: '10 Dec 2026', listsUpdated: '27 Jul – 1 Aug 2026',
     cities: ['Dhaka'], areas, categories, restaurants, items, sources: SRC,
     editorial: [
       { title: 'TBS: best 5 Dhakai kacchi', url: 'https://www.tbsnews.net/feature/food/best-5-dhakai-kacchi-town-137398', note: 'Kolkata Kacchi Ghor 10/10, Kacchi Bhai 8/10, Sultan’s Dine 7.5/10' },
