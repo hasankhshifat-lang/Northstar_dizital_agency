@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Upload dist/ to the Workers KV namespace the khaikhai-dhaka Worker serves from.
-Only files whose content changed are uploaded (hashes kept in the KV key _manifest.json); --all uploads everything.
+Page/code files always upload; images only when their content changed (hashes kept in the KV key _manifest.json); --all uploads everything.
 Run scripts/build_site.sh first, then this, then `npx wrangler@4 deploy` (only needed when worker.js changes).
 Needs CLOUDFLARE_ACCOUNT_ID and an API token (CLOUDFLARE_API_TOKEN) with Workers KV edit, unless a proxy adds it."""
 import base64, hashlib, json, os, pathlib, sys, urllib.error, urllib.request
@@ -17,7 +17,8 @@ except urllib.error.HTTPError as e:
     old = {}
 files = {p.relative_to(dist).as_posix(): p.read_bytes() for p in sorted(dist.rglob('*')) if p.is_file()}
 manifest = {k: hashlib.sha256(v).hexdigest() for k, v in files.items()}
-items = [{'key': k, 'value': base64.b64encode(v).decode(), 'base64': True} for k, v in files.items() if old.get(k) != manifest[k]]
+items = [{'key': k, 'value': base64.b64encode(v).decode(), 'base64': True} for k, v in files.items()
+         if k.endswith(('.html', '.js', '.css')) or old.get(k) != manifest[k]]  # small text files always go: KV reads of the manifest can be ~60 s stale
 for i in range(0, len(items), 20):
     r = json.load(urllib.request.urlopen(urllib.request.Request(BASE + '/bulk', data=json.dumps(items[i:i+20]).encode(), method='PUT', headers=HDR)))
     if not r.get('success'): sys.exit(f'KV upload failed: {r}')
