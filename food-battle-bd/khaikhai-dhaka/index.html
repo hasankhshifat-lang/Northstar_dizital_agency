@@ -195,6 +195,8 @@ h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weig
 .vitem img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; } .vitem b { display: block; line-height: 1.2; } .vitem small { color: var(--mu); font-size: .78rem; }
 .gbox { padding: 16px; margin-top: 18px; }
 .ghd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sync { margin: 8px 0 0; font-size: .82rem; color: var(--mu); display: flex; gap: 6px; align-items: center; } .sync .ico { width: 16px; height: 16px; } .sync.on { color: var(--teal-d); font-weight: 600; }
+.perm { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; } .perm li { display: flex; gap: 8px; align-items: center; } .perm .ico { width: 18px; height: 18px; color: var(--teal); } .perm li.no { color: var(--mu); } .perm li.no .ico { color: var(--chili); }
 .gby { font-size: .74rem; color: var(--mu); } .gby b { font-family: 'Product Sans', Arial, sans-serif; color: #4285f4; }
 .gsum { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; } .gsum > b { font-size: 2rem; line-height: 1; }
 .glist { display: grid; gap: 10px; }
@@ -215,7 +217,7 @@ h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weig
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="demo">KhaiKhai Dhaka · UI design · Google ratings updated twice a day · <button type="button" data-act="reset">Reset demo</button> · <a href="../index.html">All concepts</a></div>
+<div class="demo">KhaiKhai Dhaka · UI design · Google rating & review counts + KhaiKhai votes · <button type="button" data-act="reset">Reset demo</button> · <a href="../index.html">All concepts</a></div>
 <div class="topad"><div><span class="mu" style="display:block;text-align:center;font-size:.64rem;letter-spacing:.06em;margin-bottom:4px">ADVERTISEMENT</span><div id="ad-top"></div></div></div>
 <div class="app">
   <aside class="rail" aria-label="Sidebar"><a class="logo" href="#/"><i>খা</i><span><b>খাইখাই</b><small>KhaiKhai · Dhaka Food Battles</small></span></a><nav aria-label="Main" id="rnav"></nav><div class="foot" id="rfoot"></div></aside>
@@ -280,7 +282,7 @@ function side() {
     '<div class="card" style="padding:16px"><b style="font-size:1.05rem">Restaurant owner?</b><p class="mu" style="margin:4px 0 12px;font-size:.9rem">Monthly subscription-এ আপনার Restaurant আর Food Item list করুন, Review-এর reply দিন।</p><a class="btn m sm" href="#/owners">' + icon('store') + ' See plans</a></div>' +
     '<div class="card" style="padding:16px;font-size:.9rem"><b>Voting Rules</b><ul style="padding-left:18px;margin:6px 0 0" class="mu"><li>দিনে সর্বোচ্চ 5টি vote, 5টি আলাদা item-এ</li><li>একই item-এ 24 ঘণ্টায় 1 বার</li><li>Review 30 মিনিট পর্যন্ত edit করা যায়</li><li>Advertisement ranking বদলায় না</li></ul></div>';
 }
-const li = (it, i) => '<a class="li" href="#/item/' + it.id + '"><span class="n">' + (i + 1) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small></span><span class="v">' + gb(it) + kv(it) + '</span></a>';
+const li = (it, i) => '<a class="li" href="#/item/' + it.id + '"><span class="n">' + (i + 1) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + (it.restaurant.gbp ? ' · <span class="ok">' + icon('shield') + ' Synced</span>' : '') + '</small></span><span class="v">' + gb(it) + kv(it) + '</span></a>';
 const tile = (it, label) => '<a class="tile" href="#/item/' + it.id + '"><span class="im"><img src="' + it.img + '" alt="" loading="lazy"><span class="rk">#' + FB.rankOf(it.id) + '</span>' + (label ? '<span class="ct">' + esc(label) + '</span>' : '') + '</span><span class="tx"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><small>' + gb(it) + '</small></span></a>';
 
 function battleCard(cat, a, b, head) {
@@ -289,7 +291,7 @@ function battleCard(cat, a, b, head) {
   return '<div class="card tot"><div class="hd"><span class="pill hot">' + icon('flame') + ' ' + (head || 'Battle') + ' · ' + esc(cat.name) + '</span><a class="mu" href="#/battle/' + cat.id + '" style="font-size:.85rem">Details ' + icon('right') + '</a></div>' +
     '<div class="pair">' + opt(a, pa) + '<span class="or" aria-hidden="true">VS</span>' + opt(b, 100 - pa) + '</div>' +
     '<div class="bar" aria-hidden="true"><span style="width:' + pa + '%"></span></div><div class="foot"><span><b>' + num(a.total) + '</b> reviews · ' + pa + '%</span><span>' + (100 - pa) + '% · <b>' + num(b.total) + '</b> reviews</span></div>' +
-    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">Google reviews + KhaiKhai votes · Google data updated twice a day</p></div>';
+    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">Google review counts + KhaiKhai votes</p></div>';
 }
 const catBattle = (c, area) => { const l = FB.list({ cat: c.id, area: area || 'all' }); return l.length > 1 ? battleCard(c, l[0], l[1]) : ''; };
 
@@ -299,13 +301,14 @@ function vpost(v) {
     '<div class="bd"><a class="vitem" href="#/item/' + it.id + '"><img src="' + it.img + '" alt=""><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + ' · #' + FB.rankOf(it.id) + ' in ' + esc(it.category.name) + '</small></span></a>' + stars(v.rating) + '<p>' + esc(v.text) + '</p>' + (v.tags && v.tags.length ? '<div class="chips">' + v.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>' +
     '<div class="acts"><button type="button" data-kk="helpful" data-id="' + v.id + '" aria-pressed="' + !!v.helpful + '">' + icon('thumb') + 'Helpful ' + (v.helpful || 0) + '</button>' + (v.mine && left ? '<button type="button" data-kk="edit" data-id="' + v.id + '">' + icon('clock') + 'Edit · ' + Math.ceil(left / 60e3) + ' min left</button>' : '') + '<button type="button" data-act="share" data-text="' + esc(it.name) + ' on KhaiKhai">' + icon('share') + '</button><button type="button" data-act="report" data-what="review" aria-label="Report">' + icon('flag') + '</button></div></article>';
 }
+const syncLine = (r) => r.gbp ? icon('check') + ' Live from ' + esc(r.name) + '’s Google Business Profile · syncs 06:00 & 18:00' : icon('clock') + ' Last checked ' + D.checked;
 function googleBox(it) {
   const r = it.restaurant;
-  return '<section class="card gbox" aria-labelledby="gh"><div class="ghd"><h2 id="gh" class="t" style="margin:0">Google Reviews</h2><span class="gby">Reviews courtesy of <b>Google</b></span></div>' +
-    '<div class="gsum"><b>' + r.g.toFixed(1) + '</b>' + stars(r.g) + '<span class="mu">' + num(r.n) + ' reviews · ' + esc(r.name) + ', ' + esc(r.area) + '</span></div>' +
-    '<div class="glist" data-place="' + esc(r.id) + '">' + [1, 2, 3, 4, 5].map(() => '<div class="grev sk"><span class="gn"></span><span class="gt"></span><span class="gt s"></span></div>').join('') + '</div>' +
-    '<p class="mu" style="font-size:.8rem;margin:8px 0 0">এখানে Google Places API থেকে এই branch-এর সাম্প্রতিক Google reviews (reviewer-এর নাম ও comment) দেখাবে, Google-এর attribution সহ। Places API একটি place-এর জন্য সর্বোচ্চ 5টি review দেয়।</p>' +
-    '<a class="btn sm" style="margin-top:10px" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' Read all ' + num(r.n) + ' reviews on Google Maps</a></section>';
+  return '<section class="card gbox" aria-labelledby="gh"><div class="ghd"><h2 id="gh" class="t" style="margin:0">Google Rating</h2>' + (r.gbp ? '<span class="pill">' + icon('shield') + ' Connected</span>' : '') + '</div>' +
+    '<div class="gsum"><b>' + r.g.toFixed(1) + '</b>' + stars(r.g) + '<span class="mu"><b style="color:var(--tx)">' + num(r.n) + '</b> Google reviews · ' + esc(r.name) + ', ' + esc(r.area) + '</span></div>' +
+    '<p class="sync ' + (r.gbp ? 'on' : '') + '">' + syncLine(r) + '</p>' +
+    (r.gbp ? '' : '<p class="mu" style="font-size:.82rem;margin:6px 0 0">Restaurant owner? Google Business Profile connect করলে rating আর review count দিনে দুবার নিজে থেকেই update হবে। <a href="#/owners" style="color:var(--teal)">See plans</a></p>') +
+    '<a class="btn sm" style="margin-top:10px" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' View on Google Maps</a></section>';
 }
 function catsRow(base) {
   return '<div class="cats" role="list"><a role="listitem" href="#/rank" aria-current="' + (S.cat === 'all' && base === 'rank') + '"><img src="' + FB.list({ cat: 'kacchi' })[0].img + '" alt=""><span>All</span></a>' +
@@ -338,7 +341,7 @@ function home() {
     inAd() +
     '<h2 class="t">Latest Votes</h2>' + (votes.length ? votes.slice(0, 10).map(vpost).join('') : '') +
     '<div class="card list"><p class="mu" style="margin:8px 12px 4px;font-size:.85rem">আপনার পছন্দের খাবারে Vote দিন:</p>' + inA.slice(0, 6).map(li).join('') + '</div>' +
-    '<p class="note" style="margin-top:16px">' + icon('info') + '<span>Google rating and review count are for each restaurant branch, updated twice a day. Last update: ' + D.checked + '. <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
+    '<p class="note" style="margin-top:16px">' + icon('info') + '<span>Google rating and review count are for each restaurant branch. Connected restaurants sync twice a day; others last checked ' + D.checked + '. <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
 }
 function battlesPage() {
   return '<h2 class="t" style="margin-top:6px">All Battles · ' + an(S.area) + '</h2><p class="mu" style="margin-top:0">প্রতিটি Category-র Top 2, একই খাবার দুই Restaurant-এর।</p>' +
@@ -394,46 +397,53 @@ function mapPage() {
 }
 function restaurantPage([id]) {
   const r = FB.restaurant(id); if (!r) return nf(); const its = FB.itemsOf(id); const sib = FB.restaurants.filter((x) => x.name === r.name && x.id !== id);
-  return '<p><a href="#/map" class="mu">' + icon('left') + ' Areas</a></p><div class="card" style="padding:18px"><span class="pill">' + icon('pin') + ' ' + esc(r.area) + '</span><h1 style="margin:8px 0 4px">' + esc(r.name) + '</h1><p class="mu" style="margin:0">' + esc(r.loc) + ', Dhaka</p>' +
-    '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div><div><b>' + num(its.reduce((a, i) => a + i.pN, 0)) + '</b><small>KhaiKhai votes</small></div></div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' Google Maps</a><a class="btn m sm" href="#/owners">' + icon('store') + ' Owner? Claim & list items</a></div></div>' +
+  return '<p><a href="#/map" class="mu">' + icon('left') + ' Areas</a></p><div class="card" style="padding:18px"><span class="pill">' + icon('pin') + ' ' + esc(r.area) + '</span>' + (r.gbp ? ' <span class="pill">' + icon('shield') + ' Google Business Profile connected</span>' : '') + '<h1 style="margin:8px 0 4px">' + esc(r.name) + '</h1><p class="mu" style="margin:0">' + esc(r.loc) + ', Dhaka</p>' +
+    '<p class="sync ' + (r.gbp ? 'on' : '') + '" style="margin:10px 0 0">' + syncLine(r) + '</p><div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div><div><b>' + num(its.reduce((a, i) => a + i.pN, 0)) + '</b><small>KhaiKhai votes</small></div></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' Google Maps</a>' + (r.gbp ? '' : '<a class="btn m sm" href="#/owners?r=' + r.id + '">' + icon('store') + ' Owner? Claim & connect Google</a>') + '</div></div>' +
     '<h2 class="t">Items in Battle</h2><div class="card list">' + its.map((it) => '<a class="li" href="#/item/' + it.id + '"><span class="n">#' + FB.rankOf(it.id) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.category.name) + ' · ' + TIER[r.tier] + '</small></span><span class="v">' + kv(it) + '</span></a>').join('') + '</div>' +
     (sib.length ? '<h2 class="t">Other Branches</h2><div class="card list">' + sib.map((x) => '<a class="li" href="#/r/' + x.id + '" style="grid-template-columns:1fr auto"><span><b>' + esc(x.name) + ' · ' + esc(x.area) + '</b><small>' + esc(x.loc) + '</small></span><span class="v">' + gb({ gR: x.g, gN: x.n }) + '</span></a>').join('') + '</div>' : '') + inAd() +
-    '<p class="note src">' + icon('info') + '<span>Google rating and reviews via <a href="' + esc(r.src) + '" target="_blank" rel="noopener">Wanderlog</a> · ' + D.checked + '. Updated twice a day.</span></p>';
+    '<p class="note src">' + icon('info') + '<span>' + (r.gbp ? 'Google rating and review count: live from this restaurant’s Google Business Profile, synced 06:00 and 18:00.' : 'Google rating and review count via <a href="' + esc(r.src) + '" target="_blank" rel="noopener">Wanderlog</a>, checked ' + D.checked + '.') + '</span></p>';
 }
 const PLANS = [
-  { id: 'starter', name: 'Starter', price: 1500, f: ['1 branch', 'Up to 10 food items listed', 'Reply to reviews', 'Monthly review report'] },
-  { id: 'growth', name: 'Growth', price: 3500, hot: true, f: ['Up to 3 branches', 'Up to 40 food items', 'Reply to reviews', 'Weekly insights: rank, votes, Google trend', '“Sponsored” card on your area page (labelled)'] },
-  { id: 'chain', name: 'Chain', price: 9000, f: ['Unlimited branches and items', 'Menu sync & bulk upload', 'Competitor battle insights', 'Priority support'] }
+  { id: 'starter', name: 'Starter', price: 1500, f: ['1 branch', 'Google Business Profile sync: rating & review count, twice a day', 'Up to 10 food items listed', 'Reply to reviews', 'Monthly review report'] },
+  { id: 'growth', name: 'Growth', price: 3500, hot: true, f: ['Up to 3 branches', 'Google Business Profile sync for every branch', 'Up to 40 food items', 'Reply to reviews', 'Weekly insights: rank, votes, Google trend', '“Sponsored” card on your area page (labelled)'] },
+  { id: 'chain', name: 'Chain', price: 9000, f: ['Unlimited branches and items', 'Google Business Profile sync for every branch', 'Menu sync & bulk upload', 'Competitor battle insights', 'Priority support'] }
 ];
-function ownersPage() {
+function ownersPage(_, qs) {
+  S.claim = qs && qs.r ? qs.r : S.claim;
   return '<section class="welcome"><h1>List your Restaurant on KhaiKhai</h1><p>আপনার Restaurant আর Food Item list করুন, customer-এর Review পান, reply দিন, আর দেখুন আপনার item কোন Area-তে কত নম্বরে।</p></section>' +
     '<h2 class="t">Monthly Subscription</h2><div class="plans">' + PLANS.map((p) => '<div class="card plan' + (p.hot ? ' hot' : '') + '">' + (p.hot ? '<span class="pill gold">Most popular</span>' : '') + '<h3>' + p.name + '</h3><p class="price"><b>৳' + num(p.price) + '</b>/month</p><ul>' + p.f.map((x) => '<li>' + icon('check') + x + '</li>').join('') + '</ul><button class="btn ' + (p.hot ? 't' : '') + ' sm" type="button" data-kk="plan" data-plan="' + p.id + '">Choose ' + p.name + '</button></div>').join('') + '</div>' +
     '<p class="note" style="margin-top:12px">' + icon('shield') + '<span>Subscription ranking কিনে না। Rank শুধু Google reviews আর customer votes থেকে আসে; Sponsored card সবসময় “Sponsored” লেখা থাকে। Payment: bKash, Nagad, Visa/Mastercard. Cancel anytime.</span></p>' +
-    '<h2 class="t">How it works</h2><div class="card" style="padding:16px"><ol class="steps"><li><b>Choose a plan</b> and submit your restaurant and items.</li><li><b>Verify</b> with trade licence or a call to the outlet number (24–48 h).</li><li><b>Go live:</b> your items join the battles in your area and customers start voting.</li><li><b>Grow:</b> reply to reviews, track rank and votes every week.</li></ol></div>' + inAd();
+    '<h2 class="t">How it works</h2><div class="card" style="padding:16px"><ol class="steps"><li><b>Choose a plan</b> and submit your restaurant and items.</li><li><b>Connect Google Business Profile:</b> sign in with the Google account that manages your listing and allow read access. We read only your Google rating and review count, twice a day (06:00 and 18:00). We never show or store reviewers’ comments, names or pictures.</li><li><b>Verify</b> with trade licence or a call to the outlet number (24–48 h).</li><li><b>Go live:</b> your items join the battles in your area and customers start voting.</li><li><b>Grow:</b> reply to KhaiKhai reviews, track rank and votes every week.</li></ol></div>' + inAd();
 }
 function planForm(pid) {
   const p = PLANS.find((x) => x.id === pid) || PLANS[1];
   const w = modal('<p class="fb-kicker">' + icon('store') + ' ' + p.name + ' · ৳' + num(p.price) + '/month</p><h2 id="fb-mt">List your restaurant</h2>' +
-    '<form class="fb-form" id="kk-of" novalidate><label for="o1">Restaurant name</label><input id="o1" required placeholder="e.g. Chillox">' +
+    '<form class="fb-form" id="kk-of" novalidate><label for="o0">Your branch</label><select id="o0"><option value="">New restaurant (not on KhaiKhai yet)</option>' + FB.restaurants.slice().sort((a, b) => (a.name + a.area).localeCompare(b.name + b.area)).map((r) => '<option value="' + r.id + '"' + (S.claim === r.id ? ' selected' : '') + '>' + esc(r.name) + ' · ' + esc(r.area) + '</option>').join('') + '</select>' +
+    '<div id="o-new"><label for="o1">Restaurant name</label><input id="o1" placeholder="e.g. Chillox">' +
     '<label for="o2">Branch area</label><select id="o2">' + FB.areas.map((a) => '<option>' + esc(a.id) + '</option>').join('') + '</select>' +
-    '<label for="o3">Branch address</label><input id="o3" placeholder="House, Road, Area">' +
-    '<label for="o4">Google Maps link (optional)</label><input id="o4" inputmode="url" placeholder="https://maps.google.com/…">' +
+    '<label for="o3">Branch address</label><input id="o3" placeholder="House, Road, Area"></div>' +
+    
     '<label for="o5">Food items (one per line, with price)</label><textarea id="o5" rows="4" placeholder="Beef Smash Burger – 390&#10;Chicken Wings (6 pc) – 320"></textarea>' +
     '<label for="o6">Owner / manager name</label><input id="o6" autocomplete="name"><label for="o7">Mobile number</label><input id="o7" inputmode="tel" placeholder="01712 345678">' +
     '<fieldset class="fb-chips"><legend>Payment</legend>' + ['bKash', 'Nagad', 'Card'].map((x, i) => '<button type="button" class="fb-chip" aria-pressed="' + (i === 0) + '">' + x + '</button>').join('') + '</fieldset>' +
-    '<p class="fb-err" id="o-e" role="alert"></p><button class="fb-btn" type="submit">Submit for verification</button></form>');
+    '<p class="fb-err" id="o-e" role="alert"></p><button class="fb-btn" type="submit">Next: connect Google</button></form>' +
+    '<div id="kk-gc" hidden><h3 style="margin:0 0 6px">Connect Google Business Profile</h3><p class="fb-sub">Google account দিয়ে sign in করুন যেটা দিয়ে আপনার Google Maps listing manage করেন। KhaiKhai শুধু পড়বে:</p><ul class="perm"><li>' + icon('check') + ' Google rating (average stars)</li><li>' + icon('check') + ' Google review count</li><li class="no">' + icon('x') + ' Reviewers’ comments, names, pictures: never read or shown</li></ul><p class="fb-help">Updates twice a day at 06:00 and 18:00. Disconnect anytime from your dashboard.</p><div class="fb-row"><button class="fb-btn ghost" type="button" id="kk-skip">Later</button><button class="fb-btn" type="button" id="kk-g">' + icon('globe') + ' Continue with Google</button></div><p class="fb-help">UI design: the live site opens Google’s own sign-in and consent screen here.</p></div>');
+  const nw = () => { w.querySelector('#o-new').hidden = !!w.querySelector('#o0').value; }; nw(); w.querySelector('#o0').addEventListener('change', nw);
   w.querySelectorAll('.fb-chip').forEach((b) => b.addEventListener('click', () => w.querySelectorAll('.fb-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))));
   w.querySelector('#kk-of').addEventListener('submit', (e) => {
     e.preventDefault(); const v = (id) => w.querySelector(id).value.trim();
-    if (!v('#o1') || !v('#o5') || !FB.bdPhone(v('#o7'))) { w.querySelector('#o-e').textContent = 'Restaurant name, at least one item and a valid BD mobile number are needed.'; return; }
-    close(); toast('Request received. Our team will call you within 48 hours.');
+    const rid = v('#o0');
+    if ((!rid && !v('#o1')) || !v('#o5') || !FB.bdPhone(v('#o7'))) { w.querySelector('#o-e').textContent = 'Restaurant, at least one item and a valid BD mobile number are needed.'; return; }
+    e.target.hidden = true; w.querySelector('#kk-gc').hidden = false; w.querySelector('#kk-g').focus();
+    w.querySelector('#kk-skip').onclick = () => { close(); toast('Request received. Connect Google anytime from your dashboard.'); };
+    w.querySelector('#kk-g').onclick = () => { if (rid) FB.connectGbp(rid, p.id); close(); toast(rid ? 'Google Business Profile connected. Rating & review count now sync twice a day.' : 'Request received. Google connects after we verify your new listing (24–48 h).'); if (rid) location.hash = '#/r/' + rid; };
   });
 }
 function aboutPage() {
   const s = D.sources;
   return '<div class="card" style="padding:18px"><h1 style="margin:0 0 8px;font-size:1.4rem">How Ranking Works</h1>' +
-    '<ol style="padding-left:18px;margin:0" class="mu"><li><b>Google reviews first.</b> Every item starts with its branch’s Google rating and review count.</li><li><b>KhaiKhai votes add on top.</b> Each vote (star rating + written review) is added to the review count and the average: (Google reviews × Google rating + votes × vote rating) ÷ all reviews.</li><li><b>Weighted by volume.</b> Score = (reviews × average + 300 × 4.0) ÷ (reviews + 300), so a 4.8 from 50 reviews does not beat a 4.4 from 6,000.</li><li><b>Signature dish.</b> A branch’s main dish gets the full score; its other dishes are placed 0.2 lower.</li><li><b>Google data refresh:</b> twice a day, 06:00 and 18:00 Dhaka time.</li><li><b>Voting limits:</b> 5 votes a day per person, each for a different item; one item once every 24 hours; reviews can be edited for 30 minutes.</li><li><b>No paid ranking.</b> Advertisement and subscriptions never change a rank.</li></ol></div>' +
+    '<ol style="padding-left:18px;margin:0" class="mu"><li><b>Google reviews first.</b> Every item starts with its branch’s Google rating and review count.</li><li><b>KhaiKhai votes add on top.</b> Each vote (star rating + written review) is added to the review count and the average: (Google reviews × Google rating + votes × vote rating) ÷ all reviews.</li><li><b>Weighted by volume.</b> Score = (reviews × average + 300 × 4.0) ÷ (reviews + 300), so a 4.8 from 50 reviews does not beat a 4.4 from 6,000.</li><li><b>Signature dish.</b> A branch’s main dish gets the full score; its other dishes are placed 0.2 lower.</li><li><b>Google data refresh:</b> restaurants that connect their Google Business Profile (subscription) sync their Google rating and review count twice a day, 06:00 and 18:00 Dhaka time. Other branches are checked by the KhaiKhai team. Only the numbers are used: Google reviewers’ comments, names and pictures are never shown. Names and pictures appear only for people who vote on KhaiKhai.</li><li><b>Voting limits:</b> 5 votes a day per person, each for a different item; one item once every 24 hours; reviews can be edited for 30 minutes.</li><li><b>No paid ranking.</b> Advertisement and subscriptions never change a rank.</li></ol></div>' +
     '<h2 class="t">Data Sources</h2><div class="card" style="padding:16px"><ul class="srclist src">' +
     [['Wanderlog · best fast food in Dhaka', s.ff], ['Wanderlog · 50 best fast food, Dhaka City', s.ff2], ['Wanderlog · cheap eats, Dhaka City', s.cheap], ['Wanderlog · best restaurants, Dhaka Division', s.div]].map(([t, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></li>').join('') +
     D.editorial.map((e) => '<li><a href="' + e.url + '" target="_blank" rel="noopener">' + esc(e.title) + '</a> — ' + esc(e.note) + '</li>').join('') + '</ul>' +
