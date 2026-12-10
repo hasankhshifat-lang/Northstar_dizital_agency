@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "khaikhai-dhaka",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-10",
+  // Site files live in KV (uploaded by scripts/deploy_cloudflare.py), not Workers static assets.
+  "kv_namespaces": [{ "binding": "SITE", "id": "2ce0fd4b01c8484f9cc8c957900debb0" }],
+  "workers_dev": true,
+  "preview_urls": false
+}
