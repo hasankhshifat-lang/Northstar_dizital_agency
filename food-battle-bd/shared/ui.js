@@ -33,7 +33,8 @@
     globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
     zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
-    menu: '<path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/>'
+    menu: '<path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   };
   const icon = (n, cls) => '<svg class="ico ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || '') + '</svg>';
   const stars = (r) => { let s = '<span class="stars" aria-label="' + r + ' out of 5">'; for (let i = 1; i <= 5; i++) s += '<span class="' + (i <= Math.round(r) ? 'on' : '') + '">' + icon('star') + '</span>'; return s + '</span>'; };
@@ -236,7 +237,7 @@
     const w = modal('<h2 id="fb-mt">Add a restaurant or item</h2><p class="fb-sub">Suggest a delivery restaurant or a menu item that should be in the battles. Owners can claim their page after verification.</p>' +
       '<form class="fb-form" id="fb-ar" novalidate>' +
       '<label for="ar1">Restaurant name</label><input id="ar1" required>' +
-      '<label for="ar2">Area</label><select id="ar2">' + FB.areas.map((a) => '<option>' + a + '</option>').join('') + '</select>' +
+      '<label for="ar2">Area</label><select id="ar2">' + FB.areas.map((a) => '<option>' + FB.esc(a.id || a) + '</option>').join('') + '</select>' +
       '<label for="ar3">Item name</label><input id="ar3" placeholder="e.g. Naga Chicken Burger" required>' +
       '<label for="ar4">Category</label><select id="ar4">' + FB.categories.map((c) => '<option>' + c.name + '</option>').join('') + '</select>' +
       '<label for="ar5">Price (৳)</label><input id="ar5" inputmode="numeric" placeholder="350">' +

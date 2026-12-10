@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>খাইখাই KhaiKhai — Dhaka's best food, ranked by real photos</title>
+<meta name="claude:search" content="KhaiKhai Dhaka food battle directory: 80 real restaurant branches, 128 dishes, 54 Dhaka District areas, Google ratings, photo votes, ad slots">
+<meta name="description" content="ঢাকার কোন রেস্টুরেন্টের খাবার সেরা? ৮০টি শাখা, ১২৮টি আইটেম, ৫৪টি এলাকা। Google রেটিং দিয়ে শুরু, আসল ছবি-ভোটে র‍্যাংক।">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+:root {
+  --bg: #f4f6f3; --card: #fff; --tx: #10201d; --mu: #52625e; --line: #e2e8e4; --teal: #0f766e; --teal-d: #0b5a54; --teal-l: #ccfbf1; --mango: #fbbf24; --chili: #dc2626;
+  --fb-bg: #f4f6f3; --fb-fg: #10201d; --fb-muted: #52625e; --fb-card: #fff; --fb-line: #d7dfdb; --fb-accent: #0f766e; --fb-on-accent: #fff; --fb-radius: 20px;
+  --fb-font: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif; --bn: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--tx); font-family: var(--fb-font); line-height: 1.5; }
+a { color: inherit; } img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--mango); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; z-index: 300; background: var(--mango); padding: 10px; }
+.bn { font-family: var(--bn); }
+.mu { color: var(--mu); }
+.demo { background: var(--teal-d); color: #d1fae5; font-size: .78rem; text-align: center; padding: 5px 10px; }
+.demo button, .demo a { color: #fff; background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+.app { display: grid; grid-template-columns: 240px minmax(0, 640px) 320px; gap: 24px; justify-content: center; padding: 0 16px; }
+.rail { position: sticky; top: 0; height: 100vh; padding: 20px 0; display: flex; flex-direction: column; gap: 4px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 6px 10px 18px; }
+.logo i { width: 42px; height: 42px; border-radius: 14px; background: var(--teal); color: var(--mango); display: grid; place-items: center; font-style: normal; font-family: var(--bn); font-weight: 700; font-size: 1.2rem; }
+.logo b { font-family: var(--bn); font-size: 1.45rem; line-height: 1; } .logo small { display: block; color: var(--mu); font-size: .72rem; font-weight: 600; }
+.rail nav a { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-weight: 600; color: var(--mu); }
+.rail nav a .ico { width: 22px; height: 22px; } .rail nav a span small { display: block; font-size: .7rem; font-weight: 500; }
+.rail nav a:hover { background: var(--card); color: var(--tx); } .rail nav a[aria-current=page] { background: var(--teal-l); color: var(--teal-d); }
+.rail .foot { margin-top: auto; display: grid; gap: 8px; }
+.side { position: sticky; top: 0; height: 100vh; overflow: auto; padding: 20px 0; display: grid; gap: 16px; align-content: start; }
+.btn { font: inherit; font-weight: 700; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--card); color: var(--tx); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--line); transition: transform .12s, background .15s; }
+.btn:hover { background: #fafcfb; } .btn:active { transform: scale(.97); }
+.btn.t { background: var(--teal); color: #fff; box-shadow: none; } .btn.t:hover { background: var(--teal-d); }
+.btn.m { background: var(--mango); color: #3b2a00; box-shadow: none; }
+.btn.sm { min-height: 40px; padding: 0 14px; font-size: .88rem; }
+.card { background: var(--card); border-radius: 22px; box-shadow: 0 1px 2px rgba(16,32,29,.06), 0 8px 24px -12px rgba(16,32,29,.12); }
+.feedcol { padding: 16px 0 40px; min-width: 0; }
+.appbar { position: sticky; top: 0; z-index: 30; background: rgba(244,246,243,.92); backdrop-filter: blur(10px); padding: 10px 0; display: flex; gap: 10px; align-items: center; }
+.loc { display: flex; align-items: center; gap: 6px; font-weight: 700; background: var(--card); border-radius: 999px; padding: 0 6px 0 14px; min-height: 44px; box-shadow: inset 0 0 0 1.5px var(--line); }
+.loc .ico { color: var(--chili); } .loc select { border: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: var(--tx); min-height: 40px; cursor: pointer; }
+.srch { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 999px; padding: 0 14px; min-height: 44px; box-shadow: inset 0 0 0 1.5px var(--line); min-width: 0; }
+.srch input { border: 0; outline: 0; background: transparent; flex: 1; font: inherit; font-size: 16px; min-width: 0; }
+.srch:focus-within { box-shadow: inset 0 0 0 2px var(--teal); }
+.cats { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; }
+.cats a { flex: none; display: grid; justify-items: center; gap: 4px; text-decoration: none; width: 76px; }
+.cats img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--line); }
+.cats a[aria-current=true] img { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--teal); }
+.cats span { font-size: .78rem; font-weight: 700; text-align: center; line-height: 1.2; } .cats small { display: block; font-weight: 500; color: var(--mu); font-size: .68rem; }
+h2.t { font-size: 1.2rem; margin: 22px 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weight: 700; } h2.t .bn { font-weight: 700; }
+/* this or that */
+.tot { padding: 14px; }
+.tot .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--teal-l); color: var(--teal-d); }
+.pill.hot { background: #fee2e2; color: #991b1b; } .pill.gold { background: #fef3c7; color: #92400e; }
+.tot .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; }
+.tot .opt { position: relative; border-radius: 18px; overflow: hidden; text-align: left; border: 0; padding: 0; background: #000; color: #fff; cursor: pointer; font: inherit; aspect-ratio: 3/4; }
+.tot .opt img { width: 100%; height: 100%; object-fit: cover; opacity: .9; transition: transform .3s, opacity .2s; }
+.tot .opt:hover img { transform: scale(1.04); opacity: 1; }
+.tot .opt .lbl { position: absolute; inset: auto 0 0 0; padding: 40px 12px 12px; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+.tot .opt .lbl b { display: block; line-height: 1.2; } .tot .opt .lbl small { opacity: .85; }
+.tot .opt .pct { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,.6); border-radius: 999px; padding: 2px 10px; font-weight: 800; }
+.tot .or { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; background: var(--mango); color: #3b2a00; display: grid; place-items: center; font-weight: 800; box-shadow: 0 0 0 5px var(--card); z-index: 2; font-family: var(--bn); }
+.tot .opt .cam { position: absolute; top: 10px; left: 10px; background: var(--teal); border-radius: 999px; padding: 4px 10px; font-size: .78rem; font-weight: 700; display: inline-flex; gap: 4px; align-items: center; }
+.tot .bar { margin-top: 12px; height: 8px; border-radius: 99px; background: var(--chili); overflow: hidden; } .tot .bar span { display: block; height: 100%; background: var(--teal); }
+.tot .foot { display: flex; justify-content: space-between; font-size: .85rem; margin-top: 6px; color: var(--mu); }
+/* feed post */
+.post { margin-bottom: 16px; overflow: hidden; }
+.post .hd { display: flex; gap: 10px; align-items: center; padding: 12px 14px; }
+.av { width: 40px; height: 40px; border-radius: 50%; background: var(--teal-l); color: var(--teal-d); display: grid; place-items: center; font-weight: 800; flex: none; }
+.post .hd b { display: block; line-height: 1.2; } .post .hd small { color: var(--mu); }
+.post .ph { position: relative; } .post .ph img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.post .tagit { position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; justify-content: space-between; gap: 8px; align-items: end; }
+.post .tagit a { background: rgba(255,255,255,.95); border-radius: 14px; padding: 8px 12px; text-decoration: none; display: grid; font-size: .85rem; } .post .tagit a b { font-size: .95rem; }
+.post .tagit .rk { background: var(--mango); color: #3b2a00; border-radius: 12px; font-weight: 800; padding: 6px 10px; }
+.post .bd { padding: 12px 14px 14px; } .post .bd p { margin: 6px 0; }
+.post .acts { display: flex; gap: 6px; padding: 0 8px 10px; }
+.post .acts button { font: inherit; font-weight: 600; font-size: .88rem; min-height: 44px; padding: 0 12px; border: 0; background: transparent; border-radius: 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--mu); }
+.post .acts button:hover { background: var(--bg); } .post .acts button[aria-pressed=true] { color: var(--teal); }
+.ok { color: var(--teal); font-weight: 700; font-size: .78rem; display: inline-flex; gap: 4px; align-items: center; } .pend { color: #a16207; font-weight: 700; font-size: .78rem; }
+/* lists */
+.li { display: grid; grid-template-columns: 34px 60px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; text-decoration: none; border-radius: 16px; position: relative; }
+.li:hover { background: var(--bg); }
+.li .n { font-weight: 800; font-size: 1.1rem; text-align: center; color: var(--mu); } .li:nth-child(1) .n { color: #b45309; }
+.li img { width: 60px; height: 60px; border-radius: 14px; object-fit: cover; }
+.li b { display: block; line-height: 1.25; } .li small { color: var(--mu); display: block; }
+.li .v { text-align: right; font-weight: 800; } .li .v small { font-weight: 500; }
+.list { padding: 6px; }
+.seg { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.seg a, .seg button { flex: none; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 600; font-size: .88rem; font: inherit; border: 0; cursor: pointer; }
+.seg [aria-current=true], .seg [aria-pressed=true] { background: var(--tx); color: #fff; box-shadow: none; }
+.hero { border-radius: 22px; overflow: hidden; position: relative; } .hero img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.hero .back { position: absolute; top: 12px; left: 12px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.95); display: grid; place-items: center; }
+.kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; } .kp div { background: var(--card); border-radius: 16px; padding: 12px; text-align: center; } .kp b { display: block; font-size: 1.25rem; } .kp small { color: var(--mu); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; } .chip { font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; border-radius: 18px; overflow: hidden; } .grid3 img { aspect-ratio: 1; object-fit: cover; width: 100%; }
+.map { padding: 12px; } .map svg { width: 100%; height: auto; display: block; }
+.map .pin { cursor: pointer; } .map .pin circle { transition: r .15s; } .map .pin:hover circle.o, .map .pin:focus circle.o { stroke: var(--mango); stroke-width: 4; }
+.map .pin text { font: 700 12px var(--fb-font); fill: var(--tx); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.empty { padding: 32px 20px; text-align: center; }
+.tabbar { display: none; }
+@media (max-width: 1240px) { .app { grid-template-columns: 220px minmax(0, 640px); } .side { display: none; } }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; padding: 0 14px; } .rail { display: none; }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 60; align-items: end; }
+  .tabbar a, .tabbar button { display: grid; justify-items: center; gap: 2px; text-decoration: none; font: inherit; font-size: .7rem; font-weight: 600; color: var(--mu); background: none; border: 0; min-height: 48px; padding: 4px 0; cursor: pointer; font-family: var(--bn); }
+  .tabbar .ico { width: 22px; height: 22px; } .tabbar a[aria-current=page] { color: var(--teal); }
+  .tabbar .cam span { width: 58px; height: 58px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; margin-top: -26px; box-shadow: 0 0 0 5px var(--bg), 0 8px 20px rgba(15,118,110,.45); }
+  .tabbar .cam .ico { width: 26px; height: 26px; }
+  body { padding-bottom: 84px; }
+}
+/* ---- KhaiKhai Dhaka additions ---- */
+.loc { flex: 0 1 auto; min-width: 0; } .loc select { max-width: 210px; min-width: 0; text-overflow: ellipsis; }
+@media (max-width: 860px) { .loc select { max-width: 118px; } }
+.demo { background: #134e4a; }
+.gr { display: inline-flex; align-items: baseline; gap: 3px; font-weight: 800; color: #92400e; white-space: nowrap; }
+.gr small { font-weight: 500; color: var(--mu); font-size: .72rem; }
+.gtag { font-size: .66rem; font-weight: 700; letter-spacing: .02em; color: var(--mu); display: block; }
+.li .v .gr { font-size: .95rem; }
+.li .v small.z { display: block; font-weight: 600; color: var(--teal); font-size: .72rem; }
+.li .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.mini { font-size: .68rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--bg); color: var(--mu); }
+.mini.t { background: var(--teal-l); color: var(--teal-d); }
+/* ads: fixed-size reserved boxes so the layout never jumps when a real ad loads */
+.ad { display: grid; place-items: center; align-content: center; gap: 2px; margin: 0 auto; background: repeating-linear-gradient(135deg, #eef2ef 0 10px, #e6ece8 10px 20px); border: 1px dashed #b6c4bd; border-radius: 6px; color: #64748b; text-align: center; font-size: .72rem; font-weight: 600; max-width: 100%; }
+.ad b { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; } .ad small { font-weight: 500; }
+.ad-wrap { margin: 18px 0; } .ad-wrap > .lbl { display: block; text-align: center; font-size: .64rem; color: var(--mu); margin-bottom: 4px; letter-spacing: .06em; }
+.ad-728 { width: 728px; height: 90px; } .ad-300x250 { width: 300px; height: 250px; } .ad-300x600 { width: 300px; height: 600px; } .ad-320 { width: 320px; height: 50px; border-radius: 0; }
+.topad { display: flex; justify-content: center; padding: 12px 16px 0; }
+.mad { display: none; }
+/* hero + stats */
+.welcome { padding: 18px; background: linear-gradient(135deg, #0f766e, #115e59); color: #ecfdf5; border-radius: 22px; position: relative; overflow: hidden; }
+.welcome h1 { margin: 0 0 6px; font-size: 1.45rem; line-height: 1.25; font-family: var(--bn); color: #fff; }
+.welcome p { margin: 0 0 14px; opacity: .92; font-size: .92rem; }
+.welcome .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 0; }
+.stats div { background: rgba(255,255,255,.12); border-radius: 14px; padding: 8px 6px; text-align: center; }
+.stats b { display: block; font-size: 1.15rem; color: var(--mango); } .stats small { font-family: var(--bn); font-size: .72rem; }
+/* horizontal rails */
+.rail-h { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.tile { scroll-snap-align: start; text-decoration: none; background: var(--card); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,32,29,.06), 0 6px 16px -10px rgba(16,32,29,.18); display: grid; }
+.tile .im { position: relative; } .tile img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.tile .rk { position: absolute; top: 8px; left: 8px; background: var(--mango); color: #3b2a00; font-weight: 800; font-size: .78rem; border-radius: 10px; padding: 2px 8px; }
+.tile .ct { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,.65); color: #fff; font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; font-family: var(--bn); }
+.tile .tx { padding: 8px 10px 10px; } .tile b { display: block; font-size: .88rem; line-height: 1.25; } .tile small { color: var(--mu); font-size: .74rem; display: block; }
+/* areas */
+.zones { display: grid; gap: 14px; }
+.zone h3 { margin: 0 0 8px; font-size: .95rem; font-family: var(--bn); }
+.achips { display: flex; flex-wrap: wrap; gap: 6px; }
+.achips button { font: inherit; font-size: .84rem; font-weight: 600; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.achips button .c { background: var(--teal-l); color: var(--teal-d); border-radius: 999px; padding: 0 7px; font-size: .72rem; font-weight: 800; }
+.achips button.none { color: var(--mu); } .achips button.none .c { background: var(--bg); color: var(--mu); }
+.achips button[aria-pressed=true] { background: var(--tx); color: #fff; box-shadow: none; }
+/* notes */
+.note { font-size: .82rem; color: var(--mu); padding: 12px 14px; border-radius: 16px; background: #fff; border: 1px solid var(--line); display: flex; gap: 8px; align-items: flex-start; }
+.note .ico { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--teal); }
+.first { display: flex; gap: 12px; align-items: center; padding: 14px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 18px; }
+.first .ico { width: 30px; height: 30px; color: #b45309; flex: none; }
+.first b { display: block; font-family: var(--bn); } .first small { color: #78350f; }
+.hero .stock { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: .7rem; border-radius: 999px; padding: 3px 10px; }
+.tot .zero { margin-top: 12px; font-size: .85rem; text-align: center; color: var(--teal-d); font-weight: 700; font-family: var(--bn); background: var(--teal-l); border-radius: 12px; padding: 8px; }
+.tot .opt .pct { font-size: .8rem; }
+.src a { color: var(--teal); word-break: break-all; }
+.srclist { margin: 0; padding-left: 18px; font-size: .85rem; } .srclist li { margin: 4px 0; }
+@media (max-width: 860px) {
+  .topad { display: none; }
+  .mad { display: flex; justify-content: center; position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 59; background: #fff; border-top: 1px solid var(--line); }
+  .mad .ad { border: 0; border-radius: 0; }
+  body { padding-bottom: 140px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .welcome h1 { font-size: 1.25rem; }
+}
+@media (max-width: 340px) { .ad-300x250 { transform: scale(.93); transform-origin: top center; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo">UI design · real Dhaka restaurants with Google ratings · photo votes start at 0 · <button type="button" data-act="reset">Reset demo</button> · <a href="../index.html">All concepts</a></div>
+<div class="topad"><div><span class="mu" style="display:block;text-align:center;font-size:.64rem;letter-spacing:.06em;margin-bottom:4px">ADVERTISEMENT</span><div id="ad-top"></div></div></div>
+<div class="app">
+  <aside class="rail" aria-label="Sidebar"><a class="logo" href="#/"><i>খা</i><span><b>খাইখাই</b><small>KhaiKhai · Dhaka food battles</small></span></a><nav aria-label="Main" id="rnav"></nav><div class="foot" id="rfoot"></div></aside>
+  <div class="feedcol">
+    <div class="appbar" id="abar"></div>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <aside class="side" aria-label="Top in your area" id="side"></aside>
+</div>
+<div class="mad" id="ad-m"></div>
+<nav class="tabbar" aria-label="Main mobile" id="tabs"></nav>
+<script src="data-dhaka.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+const { icon, stars } = FBUI; const { esc, num } = FB; const D = FB.data;
+const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const S = { area: ls.get('kkd:area') || 'all', cat: 'all', sort: 'votes', q: '' };
+if (S.area !== 'all' && !FB.areas.some((a) => a.id === S.area)) S.area = 'all';
+const L = (bn, en) => '<span><span class="bn">' + bn + '</span>' + (en ? ' <small class="mu" style="font-weight:500;font-size:.8rem">' + en + '</small>' : '') + '</span>';
+const AR = (id) => FB.areas.find((a) => a.id === id);
+const abn = (id) => id === 'all' ? 'সারা ঢাকা' : (AR(id) ? AR(id).bn : id);
+const topIn = (a) => a === 'all' ? 'ঢাকার সেরা' : abn(a) + '-এ সেরা';
+const ZN = { north: 'ঢাকা উত্তর সিটি', south: 'ঢাকা দক্ষিণ সিটি', upazila: 'উপজেলা' };
+const TIER = ['', '৳', '৳৳', '৳৳৳'];
+const initials = (n) => n.split(' ').map((x) => x[0]).join('').slice(0, 2);
+const rCount = (a) => FB.restaurants.filter((r) => r.area === a).length;
+const g = (r) => '<span class="gr" title="Google rating of this branch">★ ' + r.g.toFixed(1) + ' <small>(' + num(r.n) + ')</small></span>';
+const lk = (n, k) => n >= 100000 ? (n / 100000).toFixed(2).replace(/\.?0+$/, '') + ' লাখ' : num(n);
+const sv = (n) => n ? num(n) + ' ছবি-ভোট' : 'প্রথম ভোট বাকি';
+
+function ad(w, h, note) {
+  const c = w === 728 ? 'ad-728' : w === 320 ? 'ad-320' : 'ad-' + w + 'x' + h;
+  return '<div class="ad ' + c + '" role="complementary" aria-label="Advertisement slot ' + w + ' by ' + h + '"><b>Advertisement · বিজ্ঞাপন</b><small>Google AdSense · ' + w + '×' + h + (note ? ' · ' + note : '') + '</small></div>';
+}
+const inAd = () => '<div class="ad-wrap">' + ad(300, 250, 'in-feed') + '</div>';
+
+const nav = [['', 'home', 'হোম', 'Home'], ['battles', 'swords', 'লড়াই', 'Battles'], ['rank', 'trophy', 'সেরা তালিকা', 'Top lists'], ['map', 'pin', 'এলাকা', 'Areas'], ['me', 'user', 'আমার', 'Me']];
+function areaSelect() {
+  const opt = (a) => { const c = rCount(a.id); return '<option value="' + a.id + '"' + (a.id === S.area ? ' selected' : '') + '>' + a.bn + ' · ' + esc(a.id) + (c ? ' (' + c + ')' : '') + '</option>'; };
+  return '<option value="all"' + (S.area === 'all' ? ' selected' : '') + '>সারা ঢাকা · All Dhaka</option>' +
+    Object.keys(ZN).map((z) => '<optgroup label="' + ZN[z] + '">' + FB.areas.filter((a) => a.zone === z).map(opt).join('') + '</optgroup>').join('');
+}
+function chrome() {
+  const u = FB.user;
+  document.getElementById('rnav').innerHTML = nav.map(([r, i, b, e]) => '<a href="#/' + r + '" data-nav="' + r + '">' + icon(i) + '<span class="bn">' + b + '<small>' + e + '</small></span></a>').join('') + '<a href="#/about" data-nav="about">' + icon('info') + '<span class="bn">কীভাবে র‍্যাংক হয়<small>Method & sources</small></span></a>';
+  document.getElementById('rfoot').innerHTML = '<button class="btn t" type="button" data-act="vote">' + icon('camera') + '<span class="bn">ছবি দিয়ে ভোট</span></button><button class="btn sm" type="button" data-act="add">' + icon('plus') + '<span class="bn">রেস্টুরেন্ট যোগ করুন</span></button>' +
+    (u ? '<button class="btn sm" type="button" data-act="signout">' + esc(u.name) + ' · Sign out</button>' : '<button class="btn sm" type="button" data-act="signin"><span class="bn">সাইন ইন</span> · Sign in</button>');
+  const t = nav.map(([r, i, b]) => '<a href="#/' + r + '" data-nav="' + r + '">' + icon(i) + b + '</a>');
+  t.splice(2, 0, '<button class="cam" type="button" data-act="vote" aria-label="Vote with a photo"><span>' + icon('camera') + '</span>ভোট</button>');
+  document.getElementById('tabs').innerHTML = t.filter((_, i) => i !== 4).join('');
+  document.getElementById('abar').innerHTML = '<label class="loc">' + icon('pin') + '<span class="fb-sr">Area</span><select id="area">' + areaSelect() + '</select></label>' +
+    '<form class="srch" role="search" id="sform">' + icon('search') + '<label class="fb-sr" for="sq">Search</label><input id="sq" name="q" type="search" placeholder="কাচ্চি, বার্গার, Chillox…" value="' + esc(S.q) + '"></form>';
+  side();
+}
+function side() {
+  const l = FB.list({ area: S.area }).filter((i, k, a) => a.findIndex((x) => x.rid === i.rid) === k).slice(0, 5);
+  document.getElementById('side').innerHTML = '<div class="card list"><h2 class="t" style="margin:8px 10px">' + L(topIn(S.area), 'Top 5') + '</h2>' + (l.length ? l.map(li).join('') : '<p class="mu" style="padding:0 12px">No listed restaurants here yet.</p>') + '</div>' +
+    '<div>' + '<span class="mu" style="display:block;text-align:center;font-size:.64rem;letter-spacing:.06em;margin-bottom:4px">ADVERTISEMENT</span>' + ad(300, 600, 'sticky') + '</div>' +
+    '<div class="card" style="padding:16px"><b class="bn" style="font-size:1.05rem">রেস্টুরেন্টের মালিক?</b><p class="mu" style="margin:4px 0 12px;font-size:.9rem">Claim your branch page, add your menu and reply to photo reviews. Ads never change a rank.</p><button class="btn m sm" type="button" data-act="add">' + icon('store') + ' Claim your restaurant</button></div>' +
+    '<div class="card" style="padding:16px;font-size:.9rem"><b class="bn">ভোটের নিয়ম</b><ul style="padding-left:18px;margin:6px 0 0" class="mu"><li>ছবি ছাড়া ভোট নেই — no photo, no vote</li><li>এক নম্বর, এক ভোটার</li><li>প্রতি আইটেমে একবার ভোট</li><li>বিজ্ঞাপন র‍্যাংক বদলায় না</li></ul></div>';
+}
+const li = (it, i) => '<a class="li" href="#/item/' + it.id + '"><span class="n">' + (i + 1) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + abn(it.restaurant.area) + '</small></span><span class="v">' + g(it.restaurant) + '<small class="z bn">' + sv(it.votes) + '</small></span></a>';
+const tile = (it, i, label) => '<a class="tile" href="#/item/' + it.id + '"><span class="im"><img src="' + it.img + '" alt="" loading="lazy"><span class="rk">#' + (i != null ? i + 1 : FB.rankOf(it.id)) + '</span>' + (label ? '<span class="ct">' + label + '</span>' : '') + '</span><span class="tx"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + abn(it.restaurant.area) + '</small><small>' + g(it.restaurant) + '</small></span></a>';
+
+function thisOrThat(b) {
+  const opt = (it, pct) => '<button class="opt" type="button" data-act="vote" data-id="' + it.id + '" aria-label="Vote for ' + esc(it.name) + ' from ' + esc(it.restaurant.name) + ' with a photo"><img src="' + it.img + '" alt=""><span class="cam">' + icon('camera') + (FB.hasVoted(it.id) ? 'ভোট দিয়েছেন' : 'ভোট দিন') + '</span><span class="pct">' + (b.total ? pct + '%' : '★ ' + it.restaurant.g.toFixed(1)) + '</span><span class="lbl"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + abn(it.restaurant.area) + '</small></span></button>';
+  return '<div class="card tot"><div class="hd"><span class="pill hot">' + icon('flame') + ' আজকের লড়াই · ' + esc(b.category.bn) + '</span><a class="mu" href="#/battle/' + b.id + '" style="font-size:.85rem">বিস্তারিত ' + icon('right') + '</a></div>' +
+    '<div class="pair">' + opt(b.a, b.pctA) + '<span class="or" aria-hidden="true">নাকি</span>' + opt(b.b, 100 - b.pctA) + '</div>' +
+    (b.total ? '<div class="bar" aria-hidden="true"><span style="width:' + b.pctA + '%"></span></div><div class="foot"><span>' + num(b.total) + ' ছবি-ভোট</span><span>' + icon('clock') + ' Week 50</span></div>'
+      : '<div class="zero">এই লড়াইয়ে এখনও কোনো ছবি-ভোট নেই — প্রথম ভোটটা আপনার হোক</div><div class="foot"><span>শুরুর অবস্থান: Google রেটিং</span><span>' + icon('clock') + ' Week 50</span></div>') + '</div>';
+}
+function post(r) {
+  const it = FB.item(r.itemId);
+  return '<article class="card post"><div class="hd"><span class="av" aria-hidden="true">' + esc(initials(r.user)) + '</span><div style="flex:1"><b>' + esc(r.user) + '</b><small>' + esc(r.when) + ' · ' + abn(it.restaurant.area) + ' · ' + esc(r.via) + '</small></div>' + (r.pending ? '<span class="pend">Moderation</span>' : '<span class="ok">' + icon('shield') + ' আসল ছবি</span>') + '</div>' +
+    '<div class="ph"><img src="' + r.photo + '" alt="' + esc(it.name) + ' photo by ' + esc(r.user) + '" loading="lazy"><div class="tagit"><a href="#/item/' + it.id + '"><b>' + esc(it.name) + '</b><span class="mu">' + esc(it.restaurant.name) + '</span></a><span class="rk">#' + FB.rankOf(it.id) + '</span></div></div>' +
+    '<div class="bd">' + stars(r.rating) + (r.text ? '<p>' + esc(r.text) + '</p>' : '') + (r.tags && r.tags.length ? '<div class="chips">' + r.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>' +
+    '<div class="acts"><button type="button" data-act="helpful" data-id="' + r.id + '" aria-pressed="' + !!r.helpedByMe + '">' + icon('thumb') + '<span class="bn">কাজের</span> ' + r.helpful + '</button><button type="button" data-act="share" data-text="' + esc(it.name) + ' on KhaiKhai">' + icon('share') + '</button><button type="button" data-act="report" data-what="photo" aria-label="Report">' + icon('flag') + '</button></div></article>';
+}
+function catsRow(base) {
+  return '<div class="cats" role="list">' + '<a role="listitem" href="#/rank" aria-current="' + (S.cat === 'all' && base === 'rank') + '"><img src="' + FB.list({ cat: 'kacchi' })[0].img + '" alt=""><span class="bn">সব<small>All</small></span></a>' +
+    FB.categories.map((c) => '<a role="listitem" href="#/rank/' + c.id + '" aria-current="' + (S.cat === c.id && base === 'rank') + '"><img src="' + FB.list({ cat: c.id })[0].img + '" alt=""><span class="bn">' + c.bn + '<small>' + c.name + '</small></span></a>').join('') + '</div>';
+}
+const railSec = (bn, en, arr, more, label) => arr.length ? '<h2 class="t">' + L(bn, en) + (more ? '<a href="' + more + '">সব দেখুন ' + icon('right') + '</a>' : '') + '</h2><div class="rail-h">' + arr.map((it, i) => tile(it, label === 'rank' ? null : i, typeof label === 'function' ? label(it) : '')).join('') + '</div>' : '';
+const firstNote = () => '<div class="first">' + icon('trophy') + '<div><b>প্রথম ছবি-ভোটার হন, “পথিকৃৎ” ব্যাজ নিন</b><small>Photo voting opened on 10 Dec 2026. Every list starts from Google ratings; your photo votes decide who stays #1.</small></div></div>';
+
+function home() {
+  const st = FB.stats(); const A = S.area;
+  const inA = FB.list({ area: A });
+  const bs = FB.battles();
+  const used = new Set(); const winners = FB.categories.map((c) => { const l = FB.list({ cat: c.id, area: A }); const w = l.find((i) => !used.has(i.rid)) || l[0]; if (w) used.add(w.rid); return w; }).filter(Boolean);
+  const mine = FB.myVotes().filter((r) => A === 'all' || r.item.restaurant.area === A);
+  const hubs = FB.areas.map((a) => [a, rCount(a.id)]).filter(([, c]) => c).sort((x, y) => y[1] - x[1]);
+  return catsRow('home') +
+    '<section class="welcome"><h1>' + (A === 'all' ? 'ঢাকার কোন দোকানের খাবার সত্যিই সেরা?' : abn(A) + '-এ কোন খাবার সেরা?') + '</h1><p>' + (A === 'all' ? 'একই খাবার, ভিন্ন রেস্টুরেন্ট: কাচ্চি থেকে বার্গার, এলাকা ধরে লড়াই। শুরু Google রেটিং দিয়ে, শেষ কথা আপনার আসল ছবি-ভোটের।' : num(inA.length) + 'টি আইটেম · ' + rCount(A) + 'টি শাখা। আপনার ছবি-ভোট ঠিক করবে কে #১।') + '</p>' +
+    '<div class="btns"><button class="btn m" type="button" data-act="vote">' + icon('camera') + '<span class="bn">ছবি দিয়ে ভোট দিন</span></button><a class="btn" href="#/rank" style="background:rgba(255,255,255,.14);color:#fff;box-shadow:none">' + icon('trophy') + '<span class="bn">সেরা তালিকা</span></a></div>' +
+    '<div class="stats"><div><b>' + st.restaurants + '</b><small>রেস্টুরেন্ট শাখা</small></div><div><b>' + st.items + '</b><small>লড়াইয়ে আইটেম</small></div><div><b>' + st.areas + '</b><small>ঢাকা জেলার এলাকা</small></div><div><b>' + lk(st.googleReviews) + '</b><small>Google রিভিউ যাচাই</small></div></div></section>' +
+    '<h2 class="t">' + L('আজকের লড়াই', 'Battle of the day') + '<a href="#/battles">সব লড়াই ' + icon('right') + '</a></h2>' + thisOrThat(bs[new Date().getDate() % bs.length]) +
+    '<h2 class="t">' + L('প্রতিটি ক্যাটাগরির সেরা', A === 'all' ? 'Category leaders' : 'Leaders in ' + A) + '<a href="#/rank">সব দেখুন ' + icon('right') + '</a></h2><div class="rail-h">' + winners.map((it) => tile(it, null, it.category.bn)).join('') + '</div>' +
+    inAd() +
+    railSec('কাচ্চি কিংস', 'Kacchi kings, Old Dhaka to Uttara', FB.list({ cat: 'kacchi', area: A }).slice(0, 8), '#/rank/kacchi') +
+    railSec('বার্গার লড়াই', 'Burger battle', FB.list({ cat: 'burger', area: A }).slice(0, 8), '#/rank/burger') +
+    '<h2 class="t">' + L('এলাকা ধরে খুঁজুন', 'Explore by area') + '<a href="#/map">৫৪ এলাকা ' + icon('right') + '</a></h2><div class="card" style="padding:14px"><div class="achips">' +
+    hubs.slice(0, 12).map(([a, c]) => '<button type="button" data-area="' + a.id + '" aria-pressed="' + (S.area === a.id) + '"><span class="bn">' + a.bn + '</span><span class="c">' + c + '</span></button>').join('') + '</div></div>' +
+    railSec('বাজেট বান্ধব', 'Budget picks (৳)', FB.list({ tier: 1, area: A }).slice(0, 8), '#/rank') +
+    railSec('Google-এ ৫,০০০+ রিভিউ', 'Crowd favourites', FB.list({ area: A, sort: 'reviews' }).filter((i, k, a) => a.findIndex((x) => x.rid === i.rid) === k && i.restaurant.n >= 5000).slice(0, 8), '#/rank', (it) => num(it.restaurant.n) + ' রিভিউ') +
+    inAd() +
+    '<h2 class="t">' + L('টাটকা ছবি-ভোট', 'Fresh photo votes') + '</h2>' +
+    (mine.length ? mine.map(post).join('') : firstNote() + '<div class="card list" style="margin-top:10px"><p class="mu" style="margin:8px 12px 4px;font-size:.85rem">এখনও কেউ ভোট দেয়নি এমন জনপ্রিয় আইটেম:</p>' + inA.slice(0, 5).map(li).join('') + '</div>') +
+    '<p class="note" style="margin-top:16px">' + icon('info') + '<span>Ratings shown are each branch’s Google rating and review count (via Wanderlog, lists updated ' + D.listsUpdated + ', checked ' + D.checked + '). Food photos are representative stock photos until voters add real ones. <a href="#/about" style="color:var(--teal)">How ranking works</a></span></p>';
+}
+function battlesPage() {
+  return '<h2 class="t" style="margin-top:6px">' + L('সব লড়াই', 'All battles · week 50') + '</h2><p class="mu" style="margin-top:0">প্রতিটি ক্যাটাগরির শীর্ষ দুই, ' + abn(S.area) + '। Same dish, two restaurants.</p>' +
+    FB.categories.map((c) => { const l = FB.list({ cat: c.id, area: S.area }); return l.length > 1 ? thisOrThat({ id: c.id, category: c, a: l[0], b: l[1], total: l[0].votes + l[1].votes, pctA: l[0].votes + l[1].votes ? Math.round(l[0].votes / (l[0].votes + l[1].votes) * 100) : 50 }) : ''; }).filter(Boolean).map((h, i) => h + (i === 2 ? inAd() : '<div style="height:14px"></div>')).join('');
+}
+function battlePage([id]) {
+  const c = FB.categories.find((x) => x.id === id); if (!c) return nf();
+  const l = FB.list({ cat: id });
+  const b = { id, category: c, a: l[0], b: l[1], total: l[0].votes + l[1].votes, pctA: 50 };
+  return '<p><a href="#/battles" class="mu">' + icon('left') + ' সব লড়াই</a></p>' + thisOrThat(b) +
+    '<h2 class="t">' + L('পরের চ্যালেঞ্জাররা', 'Next challengers') + '</h2><div class="card list">' + l.slice(2, 10).map((it, i) => li(it, i + 2)).join('') + '</div>' + inAd() +
+    '<h2 class="t">' + L('দুই পক্ষের ছবি', 'Photos from both sides') + '</h2>' + (FB.reviews(b.a.id).concat(FB.reviews(b.b.id)).map(post).join('') || firstNote());
+}
+function rankPage([cat]) {
+  S.cat = cat || 'all';
+  const l = FB.list({ cat: S.cat, area: S.area, sort: S.sort, q: S.q });
+  const c = FB.categories.find((x) => x.id === S.cat);
+  const rows = l.map(li); if (rows.length > 6) rows.splice(6, 0, '<div style="padding:8px 0">' + ad(300, 250, 'in-list') + '</div>');
+  return catsRow('rank') + '<h2 class="t" style="margin-top:4px">' + L((c ? c.bn : 'সব খাবার') + ' · ' + abn(S.area), l.length + ' items') + '</h2>' +
+    '<div class="seg" role="group" aria-label="Sort">' + [['votes', 'র‍্যাংক (ছবি-ভোট)'], ['rating', 'Google রেটিং'], ['reviews', 'সবচেয়ে বেশি রিভিউ'], ['price', 'কম দামে']].map(([v, x]) => '<button type="button" class="bn" data-sort="' + v + '" aria-pressed="' + (S.sort === v) + '">' + x + '</button>').join('') + '</div>' +
+    (S.q ? '<p class="mu">“' + esc(S.q) + '” — ' + l.length + ' results <button class="btn sm" type="button" id="clr">Clear</button></p>' : '') +
+    '<div class="card list" style="margin-top:8px">' + (l.length ? rows.join('') : '<div class="empty"><b class="bn">এই এলাকায় এখনও কিছু তালিকাভুক্ত নেই</b><p class="mu">Nothing listed in ' + esc(S.area) + ' yet.</p><button class="btn t sm" type="button" data-area="all">সারা ঢাকা দেখুন</button> <button class="btn sm" type="button" data-act="add">' + icon('plus') + ' যোগ করুন</button></div>') + '</div>' +
+    '<p class="note" style="margin-top:12px">' + icon('info') + '<span>Rank = photo-verified votes. Until an item has votes, it is placed by its branch’s Google rating, weighted by the number of reviews. <a href="#/about" style="color:var(--teal)">Method</a></span></p>';
+}
+function itemPage([id]) {
+  const it = FB.item(id); if (!it) return nf(); const r = it.restaurant; const rv = FB.reviews(id);
+  const rivals = FB.list({ cat: it.cat }).filter((x) => x.id !== id).slice(0, 6);
+  return '<div class="hero"><img src="' + it.img + '" alt="Representative photo of ' + esc(it.name) + '"><a class="back" href="#/rank/' + it.cat + '" aria-label="Back">' + icon('left') + '</a><span class="stock">প্রতীকী ছবি · stock photo</span></div>' +
+    '<div style="padding:14px 4px 0"><span class="pill gold">' + icon('trophy') + ' #' + FB.rankOf(id) + ' ' + esc(it.category.bn) + ' · ঢাকা</span><h1 style="margin:8px 0 2px;font-size:1.7rem;line-height:1.15">' + esc(it.name) + '</h1>' +
+    '<a href="#/r/' + it.rid + '" style="text-decoration:none;font-weight:700;color:var(--teal)">' + esc(r.name) + '</a> <span class="mu">· ' + esc(r.loc) + ', ' + abn(r.area) + '</span>' +
+    '<div class="kp"><div><b>' + num(it.votes) + '</b><small class="bn">ছবি-ভোট</small></div><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google · শাখা</small></div><div><b>' + num(r.n) + '</b><small>Google রিভিউ</small></div></div>' +
+    '<div class="chips"><span class="chip">' + TIER[r.tier] + ' আনুমানিক দাম</span>' + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
+    '<div style="display:flex;gap:8px;margin:14px 0">' + (FB.hasVoted(id) ? '<span class="pill">' + icon('check') + ' ভোট দিয়েছেন</span>' : '<button class="btn t" type="button" data-act="vote" data-id="' + id + '" style="flex:1">' + icon('camera') + ' <span class="bn">খেয়েছি — ছবি দিয়ে ভোট দিই</span></button>') + '<button class="btn" type="button" data-act="share" data-text="' + esc(it.name) + '" aria-label="Share">' + icon('share') + '</button></div>' +
+    (it.votes ? '' : firstNote()) + '</div>' +
+    '<h2 class="t">' + L('একই লড়াইয়ে', 'Same dish, other restaurants') + '<a href="#/battle/' + it.cat + '">লড়াই ' + icon('right') + '</a></h2><div class="rail-h">' + rivals.map((x) => tile(x, null)).join('') + '</div>' + inAd() +
+    '<h2 class="t">' + L('ভোটারদের ছবি', 'Voter photos') + ' (' + rv.length + ')</h2>' + (rv.length ? rv.map(post).join('') : '<div class="card empty"><b class="bn">এখনও কোনো আসল ছবি নেই</b><p class="mu">The photo above is a stock picture. Be the first to show what ' + esc(r.name) + ' really serves.</p><button class="btn t" type="button" data-act="vote" data-id="' + id + '">' + icon('camera') + ' প্রথম ছবি দিন</button></div>') +
+    '<p class="note src" style="margin-top:14px">' + icon('info') + '<span>Google rating ' + r.g.toFixed(1) + ' from ' + num(r.n) + ' reviews is for the ' + esc(r.name) + ' ' + esc(r.area) + ' branch, not this dish alone. Source: <a href="' + esc(r.src) + '" target="_blank" rel="noopener">Wanderlog</a>, checked ' + D.checked + '.</span></p>';
+}
+const POS = { Uttara: [175, 40], Khilkhet: [228, 84], Vatara: [262, 122], Pallabi: [72, 70], Mirpur: [84, 112], 'Darus Salam': [42, 150], Banani: [170, 142], Gulshan: [222, 168], Mohammadpur: [78, 206], Kalabagan: [152, 206], Dhanmondi: [96, 262], Ramna: [182, 238], Khilgaon: [246, 230], Bangshal: [148, 306], Wari: [204, 300] };
+function mapPage() {
+  const pins = Object.entries(POS).map(([a, [x, y]]) => { const v = FB.restaurants.filter((r) => r.area === a).reduce((s, r) => s + r.n, 0); const rr = 8 + Math.sqrt(v) / 22; const on = S.area === a;
+    return '<g class="pin" tabindex="0" role="button" aria-label="' + a + ', ' + rCount(a) + ' restaurants" data-area="' + a + '"><circle class="o" cx="' + x + '" cy="' + y + '" r="' + rr.toFixed(0) + '" fill="' + (on ? '#0f766e' : '#99f6e4') + '" fill-opacity=".85" stroke="#fff" stroke-width="3"/><text x="' + x + '" y="' + (y + rr + 13).toFixed(0) + '" text-anchor="middle">' + AR(a).bn + '</text></g>'; }).join('');
+  const rs = FB.restaurants.filter((r) => S.area === 'all' || r.area === S.area).sort((a, b) => FB.gScore(b) - FB.gScore(a));
+  const zone = (z) => '<div class="zone"><h3>' + ZN[z] + '</h3><div class="achips">' + FB.areas.filter((a) => a.zone === z).map((a) => { const c = rCount(a.id); return '<button type="button" data-area="' + a.id + '" aria-pressed="' + (S.area === a.id) + '" class="' + (c ? '' : 'none') + '" title="' + esc(a.also) + '"><span class="bn">' + a.bn + '</span><span class="c">' + c + '</span></button>'; }).join('') + '</div></div>';
+  const cur = AR(S.area);
+  const near = cur ? FB.areas.filter((a) => a.zone === cur.zone && rCount(a.id)).slice(0, 6) : [];
+  return '<h2 class="t" style="margin-top:6px">' + L('ঢাকা জেলার এলাকা', '54 areas · city corporations + upazilas') + '</h2>' +
+    '<div class="card map"><svg viewBox="0 0 320 340" role="group" aria-label="Schematic map of Dhaka areas with listed restaurants"><path d="M30 40 Q140 0 290 60 Q310 200 260 310 Q150 345 40 305 Q5 170 30 40Z" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/><path d="M10 330 Q120 300 200 334" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/><text x="16" y="322" style="font:600 10px sans-serif;fill:#0369a1">বুড়িগঙ্গা</text>' + pins + '</svg><p class="mu" style="font-size:.8rem;margin:4px 6px">Schematic, not to scale · bubble size = Google reviews of listed branches · tap a bubble</p>' +
+    '<div class="seg"><button type="button" data-area="all" aria-pressed="' + (S.area === 'all') + '" class="bn">সারা ঢাকা</button></div></div>' +
+    '<div class="card zones" style="padding:16px;margin-top:14px">' + zone('north') + zone('south') + zone('upazila') + '<p class="mu" style="margin:0;font-size:.8rem">সংখ্যা = তালিকাভুক্ত শাখা। Grey areas have no listed branch yet — add one.</p></div>' +
+    inAd() +
+    '<h2 class="t">' + L(S.area === 'all' ? 'সব রেস্টুরেন্ট' : abn(S.area) + '-এর রেস্টুরেন্ট', rs.length + ' branches') + '</h2>' +
+    (cur && cur.also ? '<p class="mu" style="margin-top:-4px;font-size:.85rem">Includes: ' + esc(cur.also) + '</p>' : '') +
+    (rs.length ? '<div class="card list">' + rs.map((r) => { const its = FB.itemsOf(r.id); return '<a class="li" href="#/r/' + r.id + '" style="grid-template-columns:60px 1fr auto"><img src="' + its[0].img + '" alt="" loading="lazy"><span><b>' + esc(r.name) + '</b><small>' + esc(r.loc) + ' · ' + abn(r.area) + '</small><span class="meta"><span class="mini t">' + its.length + ' আইটেম</span><span class="mini">' + TIER[r.tier] + '</span></span></span><span class="v">' + g(r) + '</span></a>'; }).join('') + '</div>'
+      : '<div class="card empty"><b class="bn">' + abn(S.area) + '-এ এখনও কোনো রেস্টুরেন্ট তালিকাভুক্ত নেই</b><p class="mu">We list a branch only once its Google rating can be sourced. Know a great spot here?</p><button class="btn t" type="button" data-act="add">' + icon('plus') + ' রেস্টুরেন্ট যোগ করুন</button>' + (near.length ? '<p class="mu" style="margin:14px 0 6px">কাছাকাছি:</p><div class="achips" style="justify-content:center">' + near.map((a) => '<button type="button" data-area="' + a.id + '"><span class="bn">' + a.bn + '</span><span class="c">' + rCount(a.id) + '</span></button>').join('') + '</div>' : '') + '</div>');
+}
+function restaurantPage([id]) {
+  const r = FB.restaurant(id); if (!r) return nf(); const its = FB.itemsOf(id);
+  const sib = FB.restaurants.filter((x) => x.name === r.name && x.id !== id);
+  return '<p><a href="#/map" class="mu">' + icon('left') + ' এলাকা</a></p><div class="card" style="padding:18px"><span class="pill">' + icon('pin') + ' ' + abn(r.area) + ' · ' + esc(r.area) + '</span><h1 style="margin:8px 0 4px">' + esc(r.name) + '</h1><p class="mu" style="margin:0">' + esc(r.loc) + ', Dhaka</p>' +
+    '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google</small></div><div><b>' + num(r.n) + '</b><small>Google রিভিউ</small></div><div><b>' + num(its.reduce((a, i) => a + i.votes, 0)) + '</b><small class="bn">ছবি-ভোট</small></div></div>' +
+    '<button class="btn m sm" type="button" data-act="add">' + icon('store') + ' এটা কি আপনার রেস্টুরেন্ট? Claim</button></div>' +
+    '<h2 class="t">' + L('লড়াইয়ে থাকা আইটেম', 'Items in battle') + '</h2><div class="card list">' + its.map((it) => '<a class="li" href="#/item/' + it.id + '"><span class="n">#' + FB.rankOf(it.id) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.category.bn) + ' · ' + TIER[r.tier] + '</small></span><span class="v"><small class="z bn">' + sv(it.votes) + '</small></span></a>').join('') + '</div>' +
+    (sib.length ? '<h2 class="t">' + L('অন্যান্য শাখা', 'Other branches') + '</h2><div class="card list">' + sib.map((x) => '<a class="li" href="#/r/' + x.id + '" style="grid-template-columns:1fr auto"><span><b>' + esc(x.name) + ' · ' + abn(x.area) + '</b><small>' + esc(x.loc) + '</small></span><span class="v">' + g(x) + '</span></a>').join('') + '</div>' : '') + inAd() +
+    '<p class="note src">' + icon('info') + '<span>Rating and review count: Google, via <a href="' + esc(r.src) + '" target="_blank" rel="noopener">Wanderlog</a>, checked ' + D.checked + '. Item photos are representative stock photos.</span></p>';
+}
+function aboutPage() {
+  const s = D.sources;
+  return '<div class="card" style="padding:18px"><h1 style="margin:0 0 8px;font-size:1.4rem" class="bn">কীভাবে র‍্যাংক হয়</h1>' +
+    '<ol style="padding-left:18px;margin:0" class="mu"><li><b>ছবি-ভোট আগে।</b> An item’s rank is its number of photo-verified votes (one per person per item).</li><li><b>শুরুর র‍্যাংক Google থেকে।</b> Before votes arrive, and to break ties, items are ordered by their branch’s Google rating, weighted by review count: (reviews × rating + 300 × 4.0) ÷ (reviews + 300). A 4.8 from 50 reviews does not beat a 4.4 from 6,000.</li><li><b>শাখা ধরে।</b> Ratings belong to the branch, not to one dish. Each branch is listed in its own area. A branch’s signature dish gets its full score; its other dishes are placed 0.2 lower, so a pizza shop’s rating does not crown its burger.</li><li><b>বিজ্ঞাপন র‍্যাংক কেনে না।</b> Ad slots are labelled and never change a position.</li></ol></div>' +
+    '<h2 class="t">' + L('ডেটার উৎস', 'Data sources') + '</h2><div class="card" style="padding:16px"><ul class="srclist src">' +
+    [['Wanderlog · best fast food in Dhaka', s.ff], ['Wanderlog · 50 best fast food, Dhaka City', s.ff2], ['Wanderlog · cheap eats, Dhaka City', s.cheap], ['Wanderlog · best restaurants, Dhaka Division', s.div]].map(([t, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></li>').join('') +
+    D.editorial.map((e) => '<li><a href="' + e.url + '" target="_blank" rel="noopener">' + esc(e.title) + '</a> — ' + esc(e.note) + '</li>').join('') + '</ul>' +
+    '<p class="mu" style="font-size:.85rem;margin:10px 0 0">Lists updated ' + D.listsUpdated + '; branch pages checked ' + D.checked + '. Permanently closed branches are removed. Price tiers (৳–৳৳৳) are estimates. Food photos: Unsplash (free licence), representative only. Areas: the police-station areas of Dhaka North and South City Corporations and the five upazilas of Dhaka District.</p></div>' + inAd();
+}
+function mePage() {
+  if (!FB.user) return '<div class="card empty"><span class="av" style="margin:0 auto 10px;width:64px;height:64px">' + icon('user') + '</span><b class="bn" style="font-size:1.2rem">ফোন নম্বর দিয়ে সাইন ইন</b><p class="mu">Sign in with your mobile number to vote, save photos and earn badges.</p><button class="btn t" type="button" data-act="signin">Sign in</button></div>' + inAd();
+  const mv = FB.myVotes(); const lvl = mv.length >= 10 ? 'খাদক সম্রাট' : mv.length >= 3 ? 'ফুডি' : 'নতুন খাদক';
+  return '<div class="card" style="padding:18px;display:flex;gap:14px;align-items:center"><span class="av" style="width:64px;height:64px;font-size:1.3rem">' + esc(initials(FB.user.name)) + '</span><div><b style="font-size:1.2rem">' + esc(FB.user.name) + '</b><div class="pill gold bn">' + icon('trophy') + ' ' + lvl + '</div></div></div>' +
+    '<div class="kp"><div><b>' + mv.length + '</b><small class="bn">ভোট</small></div><div><b>' + mv.filter((r) => !r.pending).length + '</b><small class="bn">লাইভ ছবি</small></div><div><b>' + mv.length * 10 + '</b><small class="bn">পয়েন্ট</small></div></div>' +
+    '<h2 class="t">' + L('আমার ছবি-ভোট', 'My photo votes') + '</h2>' + (mv.length ? mv.map(post).join('') : '<div class="card empty"><p class="bn">এখনও কোনো ভোট দেননি</p><button class="btn t" type="button" data-act="vote">' + icon('camera') + ' প্রথম ভোট দিন</button></div>');
+}
+const nf = () => '<div class="card empty"><b>Not found</b><p><a href="#/">Home</a></p></div>';
+
+const main = document.getElementById('main');
+const go = FBUI.router({ '': home, battles: battlesPage, battle: battlePage, rank: rankPage, item: itemPage, map: mapPage, restaurants: mapPage, r: restaurantPage, me: mePage, about: aboutPage, 404: nf }, main);
+chrome(); FB.on(chrome);
+const setArea = (a) => { S.area = a; ls.set('kkd:area', a); chrome(); go.keep = true; go.focus = false; go(); };
+document.addEventListener('change', (e) => { if (e.target.id === 'area') setArea(e.target.value); });
+document.addEventListener('submit', (e) => { if (e.target.id === 'sform') { e.preventDefault(); S.q = e.target.q.value.trim(); if (location.hash.startsWith('#/rank')) go(); else location.hash = '#/rank'; } });
+main.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-area]'); if (a) return setArea(a.dataset.area);
+  const s = e.target.closest('[data-sort]'); if (s) { S.sort = s.dataset.sort; go.keep = true; go.focus = false; go(); }
+  if (e.target.id === 'clr') { S.q = ''; chrome(); go(); }
+});
+main.addEventListener('keydown', (e) => { const a = e.target.closest('[data-area]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setArea(a.dataset.area); } });
+document.getElementById('ad-top').innerHTML = ad(728, 90, 'leaderboard');
+document.getElementById('ad-m').innerHTML = ad(320, 50, 'mobile anchor');
+</script>
+</body>
+</html>

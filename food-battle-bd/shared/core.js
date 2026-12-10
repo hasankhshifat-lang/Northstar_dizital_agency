@@ -4,10 +4,11 @@
 (function () {
   const IMG = (n) => new URL('../shared/img/' + n + '.jpg', document.baseURI).href;
 
-  const cities = ['Dhaka', 'Chattogram', 'Sylhet'];
-  const areas = ['Dhanmondi', 'Gulshan', 'Banani', 'Mirpur', 'Uttara', 'Mohammadpur', 'Bashundhara', 'GEC Circle', 'Zindabazar'];
+  const D = window.FB_DATA || null; // real-data mode (KhaiKhai Dhaka): no sample votes or reviews
+  let cities = ['Dhaka', 'Chattogram', 'Sylhet'];
+  let areas = ['Dhanmondi', 'Gulshan', 'Banani', 'Mirpur', 'Uttara', 'Mohammadpur', 'Bashundhara', 'GEC Circle', 'Zindabazar'];
 
-  const categories = [
+  let categories = [
     { id: 'burger', name: 'Burger', bn: 'বার্গার' },
     { id: 'pizza', name: 'Pizza', bn: 'পিৎজা' },
     { id: 'fried-chicken', name: 'Fried Chicken', bn: 'ফ্রাইড চিকেন' },
@@ -17,7 +18,7 @@
     { id: 'pasta', name: 'Pasta', bn: 'পাস্তা' }
   ];
 
-  const restaurants = [
+  let restaurants = [
     { id: 'patty-lab', name: 'Patty Lab', area: 'Dhanmondi', city: 'Dhaka', since: 2021, eta: '25–35 min', open: '12pm–2am', verified: true },
     { id: 'smoke-bun', name: 'Smoke & Bun', area: 'Gulshan', city: 'Dhaka', since: 2019, eta: '30–45 min', open: '11am–11pm', verified: true },
     { id: 'burger-bhai', name: 'Burger Bhai', area: 'Mirpur', city: 'Dhaka', since: 2022, eta: '20–30 min', open: '1pm–1am', verified: false },
@@ -33,7 +34,7 @@
   ];
 
   // votes = photo-verified votes. rating = average of those voters' 1–5 stars.
-  const items = [
+  let items = [
     { id: 'b1', cat: 'burger', rid: 'smoke-bun', name: 'Smoky Double Cheese', price: 590, img: IMG('burger1'), votes: 2841, rating: 4.7, trend: 12, tags: ['Juicy', 'Big portion', 'Cheesy'] },
     { id: 'b2', cat: 'burger', rid: 'patty-lab', name: 'Lab Classic Smash', price: 420, img: IMG('burger4'), votes: 2610, rating: 4.6, trend: 18, tags: ['Value', 'Crispy edges'] },
     { id: 'b3', cat: 'burger', rid: 'burger-bhai', name: 'Bhai Special Beef', price: 350, img: IMG('burger3'), votes: 1975, rating: 4.4, trend: 31, tags: ['Spicy', 'Value'] },
@@ -79,11 +80,15 @@
     }
     return out;
   }
+  if (D) { cities = D.cities; areas = D.areas; categories = D.categories; restaurants = D.restaurants; items = D.items.map((i) => Object.assign({ votes: 0, trend: 0, price: 0 }, i)); }
+  // Starting score from Google (Bayesian average: few reviews pull toward the city mean of 4.0).
+  const gScore = (r) => r && r.g ? Math.round(((r.n * r.g + 300 * 4.0) / (r.n + 300)) * 1000) / 1000 : 0;
+  const primary = {}; if (D) items.forEach((i) => { if (!primary[i.rid]) primary[i.rid] = i.cat; });
   const seeded = {};
-  items.forEach((it, k) => (seeded[it.id] = seedReviews(it, k)));
+  if (!D) items.forEach((it, k) => (seeded[it.id] = seedReviews(it, k)));
 
   // ---------- storage ----------
-  const KEY = 'fbbd:v1';
+  const KEY = (D && D.key) || 'fbbd:v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   let st = Object.assign({ votes: {}, reviews: [], hashes: [], user: null, lang: 'en', helpful: {} }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn('storage full', e); } };
@@ -96,11 +101,15 @@
     const sum = it.rating * it.votes + mine.reduce((a, r) => a + r.rating, 0);
     return Math.round((sum / (it.votes + mine.length)) * 10) / 10;
   };
-  const decorate = (it) => Object.assign({}, it, {
-    votes: itemVotes(it), rating: itemRating(it),
-    restaurant: restaurants.find((r) => r.id === it.rid),
-    category: categories.find((c) => c.id === it.cat)
-  });
+  const decorate = (it) => {
+    const r = restaurants.find((x) => x.id === it.rid);
+    const mine = st.reviews.filter((x) => x.itemId === it.id);
+    return Object.assign({}, it, {
+      votes: itemVotes(it), rating: D ? r.g : itemRating(it), score: D ? Math.round((gScore(r) - (primary[r.id] === it.cat ? 0 : 0.2)) * 1000) / 1000 : it.rating, signature: D ? primary[r.id] === it.cat : true,
+      community: mine.length ? Math.round(mine.reduce((a, x) => a + x.rating, 0) / mine.length * 10) / 10 : null,
+      restaurant: r, category: categories.find((c) => c.id === it.cat)
+    });
+  };
 
   function list(f) {
     f = f || {};
@@ -108,16 +117,19 @@
     if (f.cat && f.cat !== 'all') arr = arr.filter((i) => i.cat === f.cat);
     if (f.area && f.area !== 'all') arr = arr.filter((i) => i.restaurant.area === f.area);
     if (f.city && f.city !== 'all') arr = arr.filter((i) => i.restaurant.city === f.city);
+    if (f.tier) arr = arr.filter((i) => i.restaurant.tier <= f.tier);
+    if (f.rid) arr = arr.filter((i) => i.rid === f.rid);
     if (f.maxPrice) arr = arr.filter((i) => i.price <= f.maxPrice);
     if (f.q) {
       const q = f.q.toLowerCase();
       arr = arr.filter((i) => (i.name + ' ' + i.restaurant.name + ' ' + i.category.name + ' ' + i.restaurant.area).toLowerCase().includes(q));
     }
     const sort = f.sort || 'votes';
-    arr.sort((a, b) => sort === 'rating' ? b.rating - a.rating || b.votes - a.votes
+    arr.sort((a, b) => sort === 'rating' ? b.rating - a.rating || b.votes - a.votes || b.restaurant.n - a.restaurant.n
+      : sort === 'reviews' ? b.restaurant.n - a.restaurant.n
       : sort === 'trending' ? b.trend - a.trend
-      : sort === 'price' ? a.price - b.price
-      : b.votes - a.votes || b.rating - a.rating);
+      : sort === 'price' ? (D ? a.restaurant.tier - b.restaurant.tier || b.score - a.score : a.price - b.price)
+      : b.votes - a.votes || b.score - a.score || a.id.localeCompare(b.id));
     return arr;
   }
   // Official rank inside a category = most photo-verified votes (owner's rule), rating breaks ties.
@@ -133,7 +145,7 @@
   const allReviews = () => st.reviews.concat(...Object.values(seeded));
   const recentPhotos = (n) => {
     const mine = st.reviews.map((r) => ({ photo: r.photo, item: item(r.itemId), user: r.user, when: r.when }));
-    const base = items.map((it, k) => ({ photo: it.img, item: decorate(it), user: names[k % names.length], when: ago[k % ago.length] }));
+    const base = D ? [] : items.map((it, k) => ({ photo: it.img, item: decorate(it), user: names[k % names.length], when: ago[k % ago.length] }));
     return mine.concat(base).slice(0, n || 12);
   };
 
@@ -144,14 +156,15 @@
       if (l.length < 2) return null;
       const a = l[0], b = l[1];
       const total = a.votes + b.votes;
-      return { id: c.id, category: c, a, b, total, pctA: Math.round((a.votes / total) * 100), endsIn: ((c.id.length * 7) % 23 + 2) + 'h', round: 'Week 50' };
+      return { id: c.id, category: c, a, b, total, pctA: total ? Math.round((a.votes / total) * 100) : 50, endsIn: ((c.id.length * 7) % 23 + 2) + 'h', round: 'Week 50' };
     }).filter(Boolean);
   }
   const battle = (id) => battles().find((b) => b.id === id);
 
   const stats = () => {
     const v = items.reduce((a, i) => a + itemVotes(i), 0);
-    return { votes: v, photos: v, items: items.length, restaurants: restaurants.length, areas: areas.length, cities: cities.length };
+    const g = restaurants.reduce((a, r) => a + (r.n || 0), 0);
+    return { votes: v, photos: v, items: items.length, restaurants: restaurants.length, areas: areas.length, cities: cities.length, googleReviews: g, brands: new Set(restaurants.map((r) => r.name)).size };
   };
 
   // ---------- photo verification (client-side pre-checks; the server repeats them) ----------
@@ -233,7 +246,7 @@
   const myVotes = () => st.reviews.filter((r) => r.mine).map((r) => Object.assign({ item: item(r.itemId) }, r));
   const hasVoted = (id) => st.reviews.some((r) => r.itemId === id);
   function toggleHelpful(rid) { st.helpful[rid] = !st.helpful[rid]; save(); emit(); }
-  function resetDemo() { localStorage.removeItem(KEY); location.reload(); }
+  function resetDemo() { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
 
   // ---------- language ----------
   const dict = {
@@ -254,7 +267,7 @@
   const emit = () => subs.forEach((fn) => fn());
 
   window.FB = {
-    cities, areas, categories, restaurants, list, item, restaurant, itemsOf, reviews, allReviews, recentPhotos,
+    cities, areas, categories, data: D, gScore, restaurants, list, item, restaurant, itemsOf, reviews, allReviews, recentPhotos,
     battles, battle, rankOf, stats, verifyPhoto, bdPhone, login, logout, castVote, myVotes, hasVoted, toggleHelpful,
     resetDemo, t, setLang, num, tk, esc, on,
     get user() { return st.user; }, get lang() { return st.lang; }
