@@ -119,7 +119,7 @@ h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weig
 .ni { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
 .ni img { width: 76px; height: 76px; border-radius: 14px; object-fit: cover; } .ni b { display: block; } .ni small { display: block; color: var(--mu); font-size: .8rem; }
 .ni .rk { display: inline-block; font-size: .72rem; font-weight: 800; color: var(--teal); }
-.pr { text-align: right; white-space: nowrap; } .pr b { font-size: 1.05rem; } .pr small { font-size: .72rem; } .pr .est { font-weight: 700; color: var(--mu); }
+.pr { text-align: right; white-space: nowrap; } .pr b { font-size: 1.35rem; font-weight: 900; color: var(--tx); } .pr small { font-size: .72rem; } .pr .est { font-weight: 700; color: var(--mu); }
 @media (max-width: 420px) { .ni { grid-template-columns: 64px minmax(0, 1fr); } .ni img { width: 64px; height: 64px; } .ni .pr { grid-column: 2; text-align: left; } }
 .tabbar { display: none; }
 @media (max-width: 1240px) { .app { grid-template-columns: 220px minmax(0, 640px); } .side { display: none; } }
@@ -229,6 +229,22 @@ h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weig
 .pic { display: flex; gap: 12px; align-items: center; }
 .cats span { font-size: .76rem; }
 @media (max-width: 700px) { .plans { grid-template-columns: 1fr; } }
+
+/* battle sliders + prices */
+.bsec { margin-bottom: 4px; } .bsec h2.t { align-items: center; gap: 8px; }
+.bnav { margin-left: auto; display: inline-flex; gap: 8px; } .bnav button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); display: grid; place-items: center; cursor: pointer; color: var(--tx); }
+.bnav button:hover { background: var(--teal-l); } .bnav button:focus-visible, .bslide:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.bslide { display: grid; grid-auto-flow: column; grid-auto-columns: 90%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 2px 2px 8px; scrollbar-width: thin; }
+.bslide.one { grid-auto-columns: 100%; } .bs-it { scroll-snap-align: start; min-width: 0; } .bs-it .card { height: 100%; margin: 0; }
+.bhint { display: flex; align-items: center; gap: 4px; justify-content: center; margin: 2px 0 14px; font-size: .8rem; color: var(--mu); font-family: var(--bn); } .bhint .ico { width: 14px; height: 14px; }
+.tot .opt .lbl .bp { display: inline-block; background: var(--mango); color: #3b2a00; font-weight: 900; font-size: 1.3rem; line-height: 1; padding: 6px 10px; border-radius: 10px; margin-bottom: 6px; }
+.tot .foot .fp { font-size: 1.25rem; color: var(--tx); font-weight: 900; } .tot .foot small { margin-left: 4px; }
+.tile .tp { display: block; font-weight: 900; font-size: 1.15rem; color: var(--tx); margin: 2px 0; }
+.li .lp { font-size: 1.1rem; color: var(--tx); font-weight: 900; }
+.chip.pchip { font-size: 1rem; padding: 6px 12px; } .chip.pchip b { font-size: 1.3rem; font-weight: 900; margin-right: 2px; }
+@media (max-width: 520px) { .bs-it .tot .opt .cam span { display: none; } .bs-it .tot .opt .cam { padding: 6px; } .bs-it .tot .opt .lbl { padding: 34px 10px 10px; } .bs-it .tot .or { width: 44px; height: 44px; top: 30%; } }
+
+.side .li { grid-template-columns: 22px 44px minmax(0, 1fr) auto; gap: 8px; padding: 8px 6px; } .side .li img { width: 44px; height: 44px; } .side .li .v { max-width: 92px; }
 </style>
 </head>
 <body>
@@ -299,18 +315,39 @@ function side() {
     '<div class="card" style="padding:16px;font-size:.9rem"><b>Voting Rules</b><ul style="padding-left:18px;margin:6px 0 0" class="mu"><li>দিনে সর্বোচ্চ 5টি vote, 5টি আলাদা item-এ</li><li>একই item-এ 24 ঘণ্টায় 1 বার</li><li>Review 30 মিনিট পর্যন্ত edit করা যায়</li><li>Advertisement ranking বদলায় না</li></ul></div>';
 }
 const li = (it, i) => '<a class="li" href="#/item/' + it.id + '"><span class="n">' + (i + 1) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small></span><span class="v">' + gb(it) + kv(it) + '</span></a>';
-const tile = (it, label) => '<a class="tile" href="#/item/' + it.id + '"><span class="im"><img src="' + it.img + '" alt="" loading="lazy"><span class="rk">#' + FB.rankOf(it.id) + '</span>' + (label ? '<span class="ct">' + esc(label) + '</span>' : '') + '</span><span class="tx"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><small>' + gb(it) + '</small></span></a>';
+const tile = (it, label) => '<a class="tile" href="#/item/' + it.id + '"><span class="im"><img src="' + it.img + '" alt="" loading="lazy"><span class="rk">#' + FB.rankOf(it.id) + '</span>' + (label ? '<span class="ct">' + esc(label) + '</span>' : '') + '</span><span class="tx"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><span class="tp">' + tk(it.price) + '</span><small>' + gb(it) + '</small></span></a>';
 
 function battleCard(cat, a, b, head) {
-  const opt = (it) => '<button class="opt" type="button" data-kk="vote" data-id="' + it.id + '" aria-label="Vote for ' + esc(it.name) + ' from ' + esc(it.restaurant.name) + '"><img src="' + it.img + '" alt=""><span class="cam">' + icon('star') + 'Vote দিন</span><span class="pct">★ ' + it.gR.toFixed(1) + '</span><span class="lbl"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><small class="rv">' + num(it.gN) + ' Google reviews' + (it.pN ? ' · ' + num(it.pN) + ' votes' : '') + '</small></span></button>';
-  return '<div class="card tot"><div class="hd"><span class="pill hot">' + icon('flame') + ' ' + (head || 'Battle') + ' · ' + esc(cat.name) + '</span><a class="mu" href="#/battle/' + cat.id + '" style="font-size:.85rem">Details ' + icon('right') + '</a></div>' +
+  const opt = (it) => '<button class="opt" type="button" data-kk="vote" data-id="' + it.id + '" aria-label="Vote for ' + esc(it.name) + ' from ' + esc(it.restaurant.name) + '"><img src="' + it.img + '" alt=""><span class="cam">' + icon('star') + '<span>Vote দিন</span></span><span class="pct">★ ' + it.gR.toFixed(1) + '</span><span class="lbl"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><small class="rv">' + num(it.gN) + ' Google reviews' + (it.pN ? ' · ' + num(it.pN) + ' votes' : '') + '</small></span></button>';
+  return '<div class="card tot"><div class="hd"><span class="pill hot">' + icon('flame') + ' ' + (head || 'Battle') + ' · ' + esc(cat.name) + '</span><a class="mu" href="#/battle/' + a.id + '-' + b.id + '" style="font-size:.85rem">Details ' + icon('right') + '</a></div>' +
     '<div class="pair">' + opt(a) + '<span class="or" aria-hidden="true">VS</span>' + opt(b) + '</div>' +
-    '<div class="foot"><span><b>★ ' + a.avg.toFixed(1) + '</b> · ' + num(a.total) + ' reviews</span><span><b>★ ' + b.avg.toFixed(1) + '</b> · ' + num(b.total) + ' reviews</span></div>' +
-    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">Rating আর review count: Google + KhaiKhai votes</p></div>';
+    '<div class="foot">' + [a, b].map((x, i) => '<span' + (i ? ' style="text-align:right"' : '') + '><b class="fp">' + tk(x.price) + '</b>' + (x.price.unit === 'from' ? '' : '<small>' + esc(x.price.unit) + '</small>') + '<br><b>★ ' + x.avg.toFixed(1) + '</b> · ' + num(x.total) + ' reviews</span>').join('') + '</div>' +
+    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">একই রকম খাবার, কাছাকাছি দাম · Rating আর review count: Google + KhaiKhai votes</p></div>';
 }
-// A battle is the category's #1 against the best item from a different restaurant brand.
-const pair = (c, area) => { const l = FB.list({ cat: c.id, area: area || 'all' }); const a = l[0], b = a && l.find((x) => x.restaurant.name !== a.restaurant.name); return b ? [a, b] : null; };
-const catBattle = (c, area) => { const p = pair(c, area); return p ? battleCard(c, p[0], p[1]) : ''; };
+// Battles: similar dish (same category and main ingredient), two different restaurant brands, prices within ~40%.
+const KIND = [['seafood', /prawn|shrimp|sea|fish|squid|calamari|hargao/i], ['mutton', /mutton|kacchi/i], ['beef', /beef|steak|pepperoni|smash burger|double the smash|whopper|herfy|double decker|papa/i], ['chicken', /chicken|wing|crispy king|broast|reshmi|tandoori|siu mai|momo/i]];
+const kindOf = (it) => (KIND.find(([, re]) => re.test(it.name)) || ['any'])[0];
+const MAX_RATIO = 1.4;
+function pairs(cat, area) {
+  const key = (x) => x.restaurant.name + '|' + x.name; // one battle per dish, even if the chain has many branches
+  const l = FB.list({ cat: cat.id || cat, area: area || 'all' }), used = new Set(), out = [];
+  for (const a of l) {
+    if (used.has(key(a))) continue;
+    let best = null, bs = 9;
+    for (const b of l) {
+      if (b === a || used.has(key(b)) || b.restaurant.name === a.restaurant.name) continue;
+      const ka = kindOf(a), kb = kindOf(b); if (ka !== kb && (ka !== 'any' && kb !== 'any' || ka === 'seafood' || kb === 'seafood')) continue;
+      const r = Math.max(a.price.tk, b.price.tk) / Math.min(a.price.tk, b.price.tk); if (r > MAX_RATIO) continue;
+      const sc = Math.log(r) + (ka === kb ? 0 : 0.15);
+      if (sc < bs) { bs = sc; best = b; }
+    }
+    if (best) { used.add(key(a)); used.add(key(best)); out.push([a, best]); }
+  }
+  return out;
+}
+const findBattle = (id) => { const [x, y] = String(id).split('-'); for (const c of FB.categories) { const p = pairs(c).find(([a, b]) => a.id === x && b.id === y); if (p) return [c, p]; } const c = FB.categories.find((k) => k.id === id); const p = c && pairs(c)[0]; return p ? [c, p] : null; };
+const bsSlider = (c, ps, opt) => { opt = opt || {}; return '<section class="bsec" aria-label="' + esc(c.name) + ' battles"><h2 class="t">' + (opt.title || esc(c.name)) + ' <small class="mu" style="font-weight:600;font-size:.8rem">' + ps.length + ' battle' + (ps.length > 1 ? 's' : '') + '</small>' + (ps.length > 1 ? '<span class="bnav"><button type="button" data-kk="bs" data-d="-1" aria-label="Previous ' + esc(c.name) + ' battle">' + icon('left') + '</button><button type="button" data-kk="bs" data-d="1" aria-label="Next ' + esc(c.name) + ' battle">' + icon('right') + '</button></span>' : '') + '</h2>' +
+  '<div class="bslide' + (ps.length > 1 ? '' : ' one') + '" tabindex="0" aria-label="' + esc(c.name) + ' battles, scroll sideways">' + ps.map(([a, b], i) => '<div class="bs-it">' + battleCard(c, a, b, (opt.head || 'Battle') + (ps.length > 1 ? ' ' + (i + 1) + '/' + ps.length : '')) + '</div>').join('') + '</div>' + (ps.length > 1 ? '<p class="bhint">' + icon('left') + ' Slide করে আরও ' + esc(c.name) + ' battle দেখুন</p>' : '') + '</section>'; };
 
 function vpost(v) {
   const it = FB.item(v.itemId); const left = FB.editLeft(v);
@@ -394,7 +431,7 @@ function home() {
     '<div class="btns"><button class="btn m" type="button" data-kk="vote">' + icon('star') + '<span>Vote দিন</span></button><a class="btn" href="#/near" style="background:rgba(255,255,255,.14);color:#fff;box-shadow:none">' + icon('locate') + '<span>Near Me</span></a></div>' +
     '<div class="stats"><div><b>' + st.restaurants + '</b><small>Restaurant branches</small></div><div><b>' + st.items + '</b><small>Food items</small></div><div><b>' + st.areas + '</b><small>Areas</small></div><div><b>' + lk(st.googleReviews) + '</b><small>Google reviews</small></div></div></section>' +
     (FB.user ? '<p class="quota">' + icon('check') + (q.left ? ' আজ আপনি আরও <b>' + q.left + '</b>টি vote দিতে পারবেন (দিনে ' + q.max + 'টি)।' : ' আজকের ' + q.max + 'টি vote দেওয়া হয়েছে, ধন্যবাদ! কাল আবার Vote দিন।') + '</p>' : '') +
-    '<h2 class="t">Today’s Battle<a href="#/battles">All battles ' + icon('right') + '</a></h2>' + battleCard(today, ...FB.list({ cat: today.id, area: A }).slice(0, 2), 'Today') +
+    ((ps) => ps.length ? bsSlider(today, ps, { title: 'Today’s Battle · ' + esc(today.name), head: 'Today' }) + '<p style="margin:-6px 0 12px;text-align:right"><a class="mu" href="#/battles">All battles ' + icon('right') + '</a></p>' : '')(pairs(today, A)) +
     '<h2 class="t">Category Leaders<a href="#/rank">See all ' + icon('right') + '</a></h2><div class="rail-h">' + winners.map((it) => tile(it, it.category.name)).join('') + '</div>' +
     inAd() +
     railSec('Kacchi Kings', FB.list({ cat: 'kacchi', area: A }).slice(0, 8), '#/rank/kacchi') +
@@ -409,14 +446,13 @@ function home() {
     '<p class="note" style="margin-top:16px">' + icon('info') + '<span>Google rating and review count are for each restaurant branch. KhaiKhai updates every branch once a day; last update ' + D.checked + '. <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
 }
 function battlesPage() {
-  return '<h2 class="t" style="margin-top:6px">All Battles · ' + an(S.area) + '</h2><p class="mu" style="margin-top:0">প্রতিটি Category-র Top 2, একই খাবার দুই Restaurant-এর।</p>' +
-    FB.categories.map((c) => catBattle(c, S.area)).filter(Boolean).map((h, i) => h + (i === 2 ? inAd() : '<div style="height:14px"></div>')).join('');
+  return '<h2 class="t" style="margin-top:6px">All Battles · ' + an(S.area) + '</h2><p class="mu" style="margin-top:0">একই রকম খাবার, আলাদা Restaurant, কাছাকাছি দাম। প্রতিটি Category-তে slide করে আরও battle দেখুন।</p>' +
+    FB.categories.map((c) => { const ps = pairs(c, S.area); return ps.length ? bsSlider(c, ps) : ''; }).filter(Boolean).map((h, i) => h + (i === 2 ? inAd() : '')).join('');
 }
 function battlePage([id]) {
-  const c = FB.categories.find((x) => x.id === id); if (!c) return nf();
-  const l = pair(c); if (!l) return nf(); const vs = FB.votesFor(l[0].id).concat(FB.votesFor(l[1].id));
+  const f = findBattle(id); if (!f) return nf(); const [c, l] = f; const more = pairs(c).filter((p) => p[0].id !== l[0].id); const vs = FB.votesFor(l[0].id).concat(FB.votesFor(l[1].id));
   return '<p><a href="#/battles" class="mu">' + icon('left') + ' All battles</a></p>' + battleCard(c, l[0], l[1]) +
-    '<h2 class="t">Next Challengers</h2><div class="card list">' + FB.list({ cat: id }).filter((x) => x !== l[0] && x !== l[1]).slice(0, 8).map((it) => li(it, FB.rankOf(it.id) - 1)).join('') + '</div>' + inAd() +
+    (more.length ? bsSlider(c, more, { title: 'More ' + esc(c.name) + ' Battles' }) : '') + inAd() +
     (vs.length ? '<h2 class="t">Votes from both sides</h2>' + vs.map(vpost).join('') : '');
 }
 function rankPage([cat], qs) {
@@ -437,11 +473,11 @@ function itemPage([id]) {
     '<div style="padding:14px 4px 0"><span class="pill gold">' + icon('trophy') + ' #' + FB.rankOf(id) + ' ' + esc(it.category.name) + ' · Dhaka</span><h1 style="margin:8px 0 2px;font-size:1.7rem;line-height:1.15">' + esc(it.name) + '</h1>' +
     '<a href="#/r/' + it.rid + '" style="text-decoration:none;font-weight:700;color:var(--teal)">' + esc(r.name) + '</a> <span class="mu">· ' + esc(r.loc) + ', ' + esc(r.area) + '</span>' +
     '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div><div><b>' + num(it.pN) + (it.pN ? ' · ★' + it.pR : '') + '</b><small>KhaiKhai votes</small></div></div>' +
-    '<div class="chips">' + '<a class="chip" href="' + esc(it.price.url) + '" target="_blank" rel="noopener" title="Source: ' + esc(it.price.by) + '">' + tk(it.price) + (it.price.unit === 'from' ? '' : ' · ' + esc(it.price.unit)) + ' · ' + esc(it.price.by) + '</a>' + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
+    '<div class="chips">' + '<a class="chip pchip" href="' + esc(it.price.url) + '" target="_blank" rel="noopener" title="Source: ' + esc(it.price.by) + '"><b>' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : ' · ' + esc(it.price.unit)) + ' · ' + esc(it.price.by) + '</a>' + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
     '<div style="display:flex;gap:8px;margin:14px 0">' + (cv.ok || cv.why === 'signin' ? '<button class="btn t" type="button" data-kk="vote" data-id="' + id + '" style="flex:1">' + icon('star') + ' Vote দিন ও Review লিখুন</button>' : '<span class="pill" style="flex:1;justify-content:center;min-height:48px">' + icon('check') + (cv.why === 'item' ? ' Vote দিয়েছেন · আবার দিতে পারবেন ' + FB.ago(Date.now() * 2 - cv.next).replace(' ago', '') + ' পরে' : ' আজকের 5টি vote দেওয়া শেষ') + '</span>') + '<button class="btn" type="button" data-act="share" data-text="' + esc(it.name) + '" aria-label="Share">' + icon('share') + '</button></div></div>' +
     '<h2 class="t">KhaiKhai Reviews <small class="mu" style="font-weight:500">' + vs.length + '</small></h2>' + (vs.length ? vs.map(vpost).join('') : '<div class="card empty"><b>এই খাবার খেয়েছেন?</b><p class="mu">Star rating দিন আর ২–৩ লাইনে লিখুন কেমন লাগল।</p><button class="btn t" type="button" data-kk="vote" data-id="' + id + '">' + icon('star') + ' Vote দিন</button></div>') +
     googleBox(it) + inAd() +
-    '<h2 class="t">Same Dish, Other Restaurants<a href="#/battle/' + it.cat + '">Battle ' + icon('right') + '</a></h2><div class="rail-h">' + rivals.map((x) => tile(x)).join('') + '</div>' +
+    '<h2 class="t">Same Dish, Other Restaurants<a href="#/battle/' + ((pairs(it.category).find((p) => p[0].id === it.id || p[1].id === it.id) || pairs(it.category)[0] || []).map((x) => x.id).join('-') || it.cat) + '">Battle ' + icon('right') + '</a></h2><div class="rail-h">' + rivals.map((x) => tile(x)).join('') + '</div>' +
     '<p class="note src" style="margin-top:14px">' + icon('info') + '<span>Google rating ' + r.g.toFixed(1) + ' (' + num(r.n) + ' reviews) is for the ' + esc(r.name) + ' ' + esc(r.area) + ' branch. Source: <a href="' + esc(r.src) + '" target="_blank" rel="noopener">Wanderlog</a> · ' + D.checked + '.</span></p>';
 }
 const POS = { Uttara: [175, 40], Khilkhet: [228, 84], Vatara: [262, 122], Pallabi: [72, 70], Mirpur: [84, 112], 'Darus Salam': [42, 150], Banani: [170, 142], Gulshan: [222, 168], Mohammadpur: [78, 206], Kalabagan: [152, 206], Dhanmondi: [96, 262], Ramna: [182, 238], Khilgaon: [246, 230], Bangshal: [148, 306], Wari: [204, 300] };
@@ -465,7 +501,7 @@ function restaurantPage([id]) {
   return '<p><a href="#/map" class="mu">' + icon('left') + ' Areas</a></p><div class="card" style="padding:18px"><span class="pill">' + icon('pin') + ' ' + esc(r.area) + '</span>' + '<h1 style="margin:8px 0 4px">' + esc(r.name) + '</h1><p class="mu" style="margin:0">' + esc(r.loc) + ', Dhaka</p>' +
     '<p class="sync" style="margin:10px 0 0">' + syncLine() + '</p><div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div><div><b>' + num(its.reduce((a, i) => a + i.pN, 0)) + '</b><small>KhaiKhai votes</small></div></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' Google Maps</a>' + '<a class="btn m sm" href="#/owners?r=' + r.id + '">' + icon('store') + ' Owner? Claim & list items</a>' + '</div></div>' +
-    '<h2 class="t">Items in Battle</h2><div class="card list">' + its.map((it) => '<a class="li" href="#/item/' + it.id + '"><span class="n">#' + FB.rankOf(it.id) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.category.name) + ' · ' + tk(it.price) + (it.price.unit === 'from' ? '' : ' (' + esc(it.price.unit) + ')') + '</small></span><span class="v">' + kv(it) + '</span></a>').join('') + '</div>' +
+    '<h2 class="t">Items in Battle</h2><div class="card list">' + its.map((it) => '<a class="li" href="#/item/' + it.id + '"><span class="n">#' + FB.rankOf(it.id) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.category.name) + ' · ' + '<b class="lp">' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : ' (' + esc(it.price.unit) + ')') + '</small></span><span class="v">' + kv(it) + '</span></a>').join('') + '</div>' +
     (sib.length ? '<h2 class="t">Other Branches</h2><div class="card list">' + sib.map((x) => '<a class="li" href="#/r/' + x.id + '" style="grid-template-columns:1fr auto"><span><b>' + esc(x.name) + ' · ' + esc(x.area) + '</b><small>' + esc(x.loc) + '</small></span><span class="v">' + gb({ gR: x.g, gN: x.n }) + '</span></a>').join('') + '</div>' : '') + inAd() +
     '<p class="note src">' + icon('info') + '<span>' + 'Google rating and review count from this branch’s public listing (via <a href="' + esc(r.src) + '" target="_blank" rel="noopener">Wanderlog</a>), updated daily by KhaiKhai; last update ' + D.checked + '.' + '</span></p>';
 }
@@ -589,6 +625,7 @@ document.addEventListener('click', (e) => {
     else if (a === 'edit') { const v = FB.allVotes().find((x) => x.id === k.dataset.id); if (v) voteForm(v.itemId, v); }
     else if (a === 'plan') planForm(k.dataset.plan);
     else if (a === 'locate') locate();
+    else if (a === 'bs') { const sl = k.closest('.bsec').querySelector('.bslide'); sl.scrollBy({ left: +k.dataset.d * sl.clientWidth * 0.9, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     else if (a === 'near-area') nearArea(k.dataset.a);
     else if (a === 'near-reset') { NEAR.pos = null; NEAR.err = ''; chrome(); go.keep = true; go(); }
     else if (a === 'near-km' || a === 'near-cat' || a === 'near-sort') { const v = k.dataset.v; if (a === 'near-km') NEAR.km = +v; else if (a === 'near-cat') NEAR.cat = v; else NEAR.sort = v; go.keep = true; go.focus = false; go(); }
