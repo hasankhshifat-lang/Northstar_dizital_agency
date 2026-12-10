@@ -319,23 +319,23 @@ const tile = (it, label) => '<a class="tile" href="#/item/' + it.id + '"><span c
 
 function battleCard(cat, a, b, head) {
   const opt = (it) => '<button class="opt" type="button" data-kk="vote" data-id="' + it.id + '" aria-label="Vote for ' + esc(it.name) + ' from ' + esc(it.restaurant.name) + '"><img src="' + it.img + '" alt=""><span class="cam">' + icon('star') + '<span>Vote দিন</span></span><span class="pct">★ ' + it.gR.toFixed(1) + '</span><span class="lbl"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><small class="rv">' + num(it.gN) + ' Google reviews' + (it.pN ? ' · ' + num(it.pN) + ' votes' : '') + '</small></span></button>';
-  return '<div class="card tot"><div class="hd"><span class="pill hot">' + icon('flame') + ' ' + (head || 'Battle') + ' · ' + esc(cat.name) + '</span><a class="mu" href="#/battle/' + a.id + '-' + b.id + '" style="font-size:.85rem">Details ' + icon('right') + '</a></div>' +
+  return '<div class="card tot"><div class="hd"><span class="pill hot">' + icon('flame') + ' ' + (head || 'Battle') + ' · ' + esc(cat.name) + '</span><span class="pill" style="margin-left:6px">' + icon('pin') + ' ' + esc(a.restaurant.area) + '</span><a class="mu" href="#/battle/' + a.id + '-' + b.id + '" style="font-size:.85rem">Details ' + icon('right') + '</a></div>' +
     '<div class="pair">' + opt(a) + '<span class="or" aria-hidden="true">VS</span>' + opt(b) + '</div>' +
     '<div class="foot">' + [a, b].map((x, i) => '<span' + (i ? ' style="text-align:right"' : '') + '><b class="fp">' + tk(x.price) + '</b>' + (x.price.unit === 'from' ? '' : '<small>' + esc(x.price.unit) + '</small>') + '<br><b>★ ' + x.avg.toFixed(1) + '</b> · ' + num(x.total) + ' reviews</span>').join('') + '</div>' +
-    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">একই রকম খাবার, কাছাকাছি দাম · Rating আর review count: Google + KhaiKhai votes</p></div>';
+    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">একই খাবার, একই এলাকা, কাছাকাছি দাম · Rating আর review count: Google + KhaiKhai votes</p></div>';
 }
-// Battles: similar dish (same category and main ingredient), two different restaurant brands, prices within ~40%.
+// Battles: same kind of dish (category + main ingredient), same area, two different restaurant brands, prices within ~40%.
 const KIND = [['seafood', /prawn|shrimp|sea|fish|squid|calamari|hargao/i], ['mutton', /mutton|kacchi/i], ['beef', /beef|steak|pepperoni|smash burger|double the smash|whopper|herfy|double decker|papa/i], ['chicken', /chicken|wing|crispy king|broast|reshmi|tandoori|siu mai|momo/i]];
 const kindOf = (it) => (KIND.find(([, re]) => re.test(it.name)) || ['any'])[0];
 const MAX_RATIO = 1.4;
 function pairs(cat, area) {
-  const key = (x) => x.restaurant.name + '|' + x.name; // one battle per dish, even if the chain has many branches
+  const key = (x) => x.restaurant.name + '|' + x.restaurant.area + '|' + x.name; // one battle per dish per area
   const l = FB.list({ cat: cat.id || cat, area: area || 'all' }), used = new Set(), out = [];
   for (const a of l) {
     if (used.has(key(a))) continue;
     let best = null, bs = 9;
     for (const b of l) {
-      if (b === a || used.has(key(b)) || b.restaurant.name === a.restaurant.name) continue;
+      if (b === a || used.has(key(b)) || b.restaurant.name === a.restaurant.name || b.restaurant.area !== a.restaurant.area) continue;
       const ka = kindOf(a), kb = kindOf(b); if (ka !== kb && (ka !== 'any' && kb !== 'any' || ka === 'seafood' || kb === 'seafood')) continue;
       const r = Math.max(a.price.tk, b.price.tk) / Math.min(a.price.tk, b.price.tk); if (r > MAX_RATIO) continue;
       const sc = Math.log(r) + (ka === kb ? 0 : 0.15);
@@ -446,7 +446,7 @@ function home() {
     '<p class="note" style="margin-top:16px">' + icon('info') + '<span>Google rating and review count are for each restaurant branch. KhaiKhai updates every branch once a day; last update ' + D.checked + '. <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
 }
 function battlesPage() {
-  return '<h2 class="t" style="margin-top:6px">All Battles · ' + an(S.area) + '</h2><p class="mu" style="margin-top:0">একই রকম খাবার, আলাদা Restaurant, কাছাকাছি দাম। প্রতিটি Category-তে slide করে আরও battle দেখুন।</p>' +
+  return '<h2 class="t" style="margin-top:6px">All Battles · ' + an(S.area) + '</h2><p class="mu" style="margin-top:0">একই খাবার, একই এলাকা, আলাদা Restaurant, কাছাকাছি দাম। প্রতিটি Category-তে slide করে আরও battle দেখুন।</p>' +
     FB.categories.map((c) => { const ps = pairs(c, S.area); return ps.length ? bsSlider(c, ps) : ''; }).filter(Boolean).map((h, i) => h + (i === 2 ? inAd() : '')).join('');
 }
 function battlePage([id]) {
