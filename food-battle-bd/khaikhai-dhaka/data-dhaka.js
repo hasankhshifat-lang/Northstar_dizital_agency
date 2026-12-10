@@ -222,7 +222,7 @@
   const items = I.map(([rid, cat, name, img, tags], k) => ({ id: 'd' + (k + 1), rid, cat, name, img: IMG(img), tags }));
 
   window.FB_DATA = {
-    key: 'khaikhai-dhaka:v1', real: true, checked: '10 Dec 2026', listsUpdated: '27 Jul – 1 Aug 2026',
+    key: 'khaikhai-dhaka:v2', real: true, checked: '10 Dec 2026', listsUpdated: '27 Jul – 1 Aug 2026',
     cities: ['Dhaka'], areas, categories, restaurants, items, sources: SRC,
     editorial: [
       { title: 'TBS: best 5 Dhakai kacchi', url: 'https://www.tbsnews.net/feature/food/best-5-dhakai-kacchi-town-137398', note: 'Kolkata Kacchi Ghor 10/10, Kacchi Bhai 8/10, Sultan’s Dine 7.5/10' },

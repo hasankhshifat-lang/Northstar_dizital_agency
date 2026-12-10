@@ -140,3 +140,14 @@ The concepts can be mixed: for example D's mobile app layout with C's guide page
 - Voting works in the browser (saved in localStorage): sign in with any BD mobile number and the demo code
   `123456`, upload a real photo, and watch the vote count and rank change. "Reset demo" clears it.
 - The photo checks run in the browser as a demo; the real product repeats them on the server.
+
+## Update 10 Dec 2026: owner's rules for KhaiKhai Dhaka (chosen design)
+
+- **Ranking starts from Google.** Each item starts with its branch's Google rating and review count. KhaiKhai votes are counted separately and added on top: combined average = (Google reviews × Google rating + votes × vote rating) ÷ all reviews, then weighted by volume ((n × avg + 300 × 4.0) ÷ (n + 300)). A branch's non-signature dishes sit 0.2 lower.
+- **Google refresh twice a day.** A scheduled job runs at 06:00 and 18:00 Asia/Dhaka. It calls Places API (New) Place Details (`rating`, `userRatingCount`, `reviews`) for every listed place_id and updates the snapshot. Google's terms: keep place_id indefinitely, refresh other fields (don't store them for more than 30 days), and show Google attribution wherever the data is shown.
+- **Google reviews on item pages.** Places API returns at most **5 reviews per place**, about the branch (not one dish). Show author name + comment + rating + relative time with "Reviews courtesy of Google" and a link to the place on Google Maps. Not possible: 10 reviews per item, or reviews about only that dish.
+- **Votes = text reviews, no photo.** Star rating (1–5) plus a written review (15–600 characters), optional tags. The voter's name and profile picture show with the vote.
+- **Limits.** Max 5 votes per user per Dhaka calendar day, each for a different item; one item once per 24 hours per user; a review can be edited for 30 minutes after posting. Enforce on the server (unique index on user_id + item_id + time bucket, daily counter), not only in the browser.
+- **Restaurant subscriptions.** Owners list restaurants and items on a monthly plan (suggested: Starter ৳1,500, Growth ৳3,500, Chain ৳9,000), paid by bKash, Nagad or card (e.g. SSLCommerz). Subscriptions and ads never change a rank; sponsored cards are labelled "Sponsored".
+- **Ads.** 728×90 leaderboard, 300×600 sticky sidebar and 300×250 in-feed on desktop; 320×50 anchor above the bottom nav on mobile.
+- **Language.** Bangla sentences, technical words stay in English (Vote, Review, Ranking, Battle, Google, Restaurant, Item, Area, category names).
