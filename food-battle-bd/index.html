@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Battle BD — 4 UI concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f5f3ef; color: #161412; line-height: 1.55; }
+.wrap { width: min(1180px, 100% - 32px); margin: 0 auto; padding: 40px 0 60px; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 10px; }
+.lead { font-size: 1.1rem; color: #4d4740; max-width: 70ch; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 32px; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+a.c { display: grid; text-decoration: none; color: inherit; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 32px -16px rgba(0,0,0,.25); transition: transform .15s, box-shadow .15s; }
+a.c:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 20px 40px -16px rgba(0,0,0,.3); }
+a.c:focus-visible { outline: 3px solid #0f766e; outline-offset: 3px; }
+.sw { height: 150px; display: flex; align-items: flex-end; padding: 18px; color: #fff; font-weight: 800; font-size: 1.8rem; letter-spacing: -.02em; }
+.a .sw { background: #ff5a1f; color: #141414; border-bottom: 4px solid #141414; background-image: radial-gradient(#141414 1.5px, transparent 1.5px); background-size: 18px 18px; }
+.b .sw { background: radial-gradient(70% 120% at 10% 0%, rgba(198,244,50,.45), transparent 60%), radial-gradient(70% 120% at 90% 0%, rgba(255,77,141,.45), transparent 60%), #0a0a10; }
+.c .sw { background: #faf7f2; color: #1a1714; font-family: Georgia, serif; border-bottom: 3px double #1a1714; }
+.c .sw em { color: #b4232c; }
+.d .sw { background: #0f766e; color: #fbbf24; }
+.bd { padding: 18px 20px 22px; } .bd h2 { margin: 0 0 4px; font-size: 1.25rem; } .bd p { margin: 6px 0; color: #4d4740; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .tags span { font-size: .78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #f1ede6; }
+.go { margin-top: 12px; font-weight: 800; color: #0f766e; }
+.box { margin-top: 36px; background: #fff; border-radius: 20px; padding: 22px 24px; }
+.box h3 { margin: 0 0 8px; } .box ul { margin: 0; padding-left: 20px; } code { background: #f1ede6; padding: 1px 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p style="font-weight:700;color:#0f766e;margin:0 0 8px;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem">Food Battle BD · UI concepts · Dec 2026</p>
+  <h1>Four directions for Bangladesh's fast food battle site</h1>
+  <p class="lead">The same food from different delivery restaurants, head to head. People vote only with a real photo of what they ate, and the most-voted item ranks first. Every concept below has all the features (battles, rankings with filters, item and restaurant pages, photo voting with checks, phone sign-in, reviews, reports, profile, add/claim restaurant, Bangla/English). Pick the one you like, or tell me what to mix.</p>
+  <div class="grid">
+    <a class="c a" href="concept-a-bite-battle/index.html"><div class="sw">A · Bite Battle</div><div class="bd"><h2>Loud &amp; playful</h2><p>Neo-brutalist blocks, thick outlines, bright orange and yellow. The homepage is a giant VS battle. Made for sharing and Gen Z energy.</p><div class="tags"><span>Viral</span><span>Big VS hero</span><span>Podiums</span><span>Bottom nav on mobile</span></div><div class="go">Open concept A →</div></div></a>
+    <a class="c b" href="concept-b-food-arena/index.html"><div class="sw">B · Food Arena</div><div class="bd"><h2>Live scoreboard</h2><p>Dark esports look, neon green vs pink, a live ticker, leaderboard tables with 7-day sparklines, a podium and a photo wall. For rank-watchers.</p><div class="tags"><span>Dark mode</span><span>Data-heavy</span><span>Live ticker</span><span>Photo wall</span></div><div class="go">Open concept B →</div></div></a>
+    <a class="c c" href="concept-c-ruchi-index/index.html"><div class="sw">C · The Ruchi <em>&nbsp;Index</em></div><div class="bd"><h2>Food magazine</h2><p>Editorial serif typography, monthly "The best burgers in Bangladesh" guides, verdict pages, A–Z directory and a public method page. Builds trust and ranks on Google.</p><div class="tags"><span>Trust</span><span>SEO guides</span><span>Press-friendly</span><span>Method page</span></div><div class="go">Open concept C →</div></div></a>
+    <a class="c d" href="concept-d-khaikhai/index.html"><div class="sw">D · খাইখাই KhaiKhai</div><div class="bd"><h2>Bangla-first app</h2><p>Feels like a mobile app: area picker, "this or that" battle of the day, Instagram-style photo-vote feed, area map, camera button in the bottom nav.</p><div class="tags"><span>Mobile-first</span><span>Bangla UI</span><span>Area map</span><span>Social feed</span></div><div class="go">Open concept D →</div></div></a>
+  </div>
+  <div class="box"><h3>Try the voting flow</h3><ul>
+    <li>Click any <b>Vote</b> button, sign in with any Bangladeshi mobile number (e.g. <code>1712 345678</code>) and the demo code <code>123456</code>.</li>
+    <li>Upload a real photo (at least 480 px). The checks run instantly: screenshots, tiny images and a photo used twice are rejected.</li>
+    <li>Rate, tag and submit: the vote count and rank update and your photo appears in reviews and in “My votes”.</li>
+    <li>All data is sample data with fictional restaurants. “Reset demo” in the top bar clears your votes. The full plan is in <code>PLAN.md</code>.</li>
+  </ul></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ruchi Index — Concept C</title>
+<meta name="description" content="The monthly guide to Bangladesh's best fast food, ranked by readers' photo-verified votes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=Work+Sans:wght@400;500;600&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+:root {
+  --paper: #faf7f2; --ink: #1a1714; --mu: #5c554d; --rule: #d9d1c5; --red: #b4232c; --cream: #f1eadf;
+  --fb-bg: #faf7f2; --fb-fg: #1a1714; --fb-muted: #5c554d; --fb-card: #fffdf9; --fb-line: #d9d1c5; --fb-accent: #b4232c; --fb-on-accent: #fff; --fb-radius: 4px;
+  --fb-font: 'Work Sans', 'Hind Siliguri', system-ui, sans-serif; --serif: 'Fraunces', 'Hind Siliguri', Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--fb-font); font-size: 17px; line-height: 1.6; }
+a { color: inherit; text-underline-offset: 3px; } img { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; z-index: 300; background: var(--ink); color: #fff; padding: 10px; }
+.wrap { width: min(1180px, 100% - 40px); margin: 0 auto; }
+.serif { font-family: var(--serif); }
+.demo { font-size: .78rem; text-align: center; padding: 6px; background: var(--ink); color: #e9e2d6; }
+.demo button { background: none; border: 0; color: #fff; text-decoration: underline; font: inherit; cursor: pointer; } .demo a { color: #fff; }
+/* masthead */
+.mast { border-bottom: 1px solid var(--ink); }
+.mast .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; font-size: .85rem; color: var(--mu); border-bottom: 1px solid var(--rule); }
+.mast .top .tools { display: flex; gap: 6px; align-items: center; }
+.mast h1.brand { font-family: var(--serif); font-weight: 900; font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: -.035em; line-height: 1; text-align: center; margin: 18px 0 4px; }
+.mast h1.brand a { text-decoration: none; } .mast h1.brand em { color: var(--red); font-style: italic; font-weight: 500; }
+.mast .tag { text-align: center; font-family: var(--serif); font-style: italic; color: var(--mu); margin: 0 0 14px; }
+.mast nav { display: flex; justify-content: center; gap: 4px; border-top: 1px solid var(--rule); flex-wrap: wrap; }
+.mast nav a { text-decoration: none; text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 600; padding: 12px 14px; min-height: 44px; display: inline-flex; align-items: center; border-bottom: 3px solid transparent; }
+.mast nav a:hover { color: var(--red); } .mast nav a[aria-current=page] { border-bottom-color: var(--red); color: var(--red); }
+.lnk { font: inherit; font-size: .85rem; background: none; border: 0; cursor: pointer; color: var(--ink); min-height: 40px; padding: 0 10px; display: inline-flex; gap: 6px; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.btn { font: inherit; font-weight: 600; min-height: 46px; padding: 0 20px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; text-decoration: none; border-radius: 2px; transition: background .15s, color .15s; }
+.btn:hover { background: var(--red); border-color: var(--red); }
+.btn.out { background: transparent; color: var(--ink); } .btn.out:hover { background: var(--ink); color: #fff; }
+.btn.red { background: var(--red); border-color: var(--red); } .btn.red:hover { background: var(--ink); border-color: var(--ink); }
+.btn.sm { min-height: 40px; padding: 0 14px; font-size: .88rem; }
+.kick { text-transform: uppercase; letter-spacing: .14em; font-size: .74rem; font-weight: 600; color: var(--red); margin: 0 0 6px; }
+.mu { color: var(--mu); }
+h2.sec { font-family: var(--serif); font-size: 1.9rem; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
+.secbar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 3px double var(--ink); padding-top: 12px; margin: 48px 0 20px; flex-wrap: wrap; }
+/* front page */
+.front { display: grid; grid-template-columns: 2fr 1fr; gap: 36px; margin-top: 28px; }
+.lead img { aspect-ratio: 16/10; object-fit: cover; width: 100%; }
+.lead h2 { font-family: var(--serif); font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.02; letter-spacing: -.03em; margin: 14px 0 10px; }
+.lead h2 a { text-decoration: none; } .lead h2 a:hover { text-decoration: underline; }
+.lead .dek { font-size: 1.15rem; color: var(--mu); margin: 0 0 14px; max-width: 60ch; }
+.by { font-size: .85rem; color: var(--mu); }
+.col { border-left: 1px solid var(--rule); padding-left: 28px; display: grid; gap: 22px; align-content: start; }
+.verdict { border: 1px solid var(--ink); padding: 18px; background: #fffdf9; }
+.verdict h3 { font-family: var(--serif); font-size: 1.35rem; line-height: 1.15; margin: 4px 0 12px; }
+.verdict .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; }
+.verdict .vs img { aspect-ratio: 1; object-fit: cover; width: 100%; }
+.verdict .vs b { font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: var(--red); }
+.verdict .score { display: flex; justify-content: space-between; font-family: var(--serif); font-size: 2rem; font-weight: 700; margin-top: 10px; }
+.verdict .bar { height: 4px; background: var(--rule); margin: 4px 0 10px; } .verdict .bar span { display: block; height: 100%; background: var(--ink); }
+.brief { border-top: 1px solid var(--rule); padding-top: 14px; }
+.brief h4 { font-family: var(--serif); font-size: 1.15rem; margin: 0 0 4px; line-height: 1.2; } .brief h4 a { text-decoration: none; } .brief h4 a:hover { text-decoration: underline; }
+@media (max-width: 900px) { .front { grid-template-columns: 1fr; } .col { border: 0; padding: 0; } }
+.guides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.guide a { text-decoration: none; display: grid; gap: 8px; } .guide img { aspect-ratio: 4/5; object-fit: cover; width: 100%; filter: saturate(.95); transition: filter .2s; }
+.guide a:hover img { filter: saturate(1.15); } .guide a:hover h3 { text-decoration: underline; }
+.guide h3 { font-family: var(--serif); font-size: 1.3rem; line-height: 1.15; margin: 0; }
+@media (max-width: 900px) { .guides { grid-template-columns: 1fr 1fr; } }
+.method { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--ink); }
+.method div { padding: 22px; border-right: 1px solid var(--ink); } .method div:last-child { border: 0; }
+.method .n { font-family: var(--serif); font-size: 3rem; font-style: italic; color: var(--red); line-height: 1; }
+.method h3 { font-family: var(--serif); margin: 8px 0 6px; font-size: 1.25rem; }
+@media (max-width: 800px) { .method { grid-template-columns: 1fr; } .method div { border-right: 0; border-bottom: 1px solid var(--ink); } }
+.essay { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 180px; gap: 8px; }
+.essay a { position: relative; overflow: hidden; } .essay a:nth-child(1) { grid-column: span 2; grid-row: span 2; } .essay a:nth-child(6) { grid-column: span 2; }
+.essay img { width: 100%; height: 100%; object-fit: cover; } .essay figcaption { position: absolute; left: 0; bottom: 0; background: var(--paper); font-size: .75rem; padding: 2px 8px; }
+@media (max-width: 700px) { .essay { grid-template-columns: 1fr 1fr; grid-auto-rows: 140px; } .essay a:nth-child(6) { grid-column: span 1; } }
+/* guide (ranking) page */
+.ghead { text-align: center; max-width: 820px; margin: 36px auto 24px; }
+.ghead h1 { font-family: var(--serif); font-size: clamp(2.2rem, 5.5vw, 4rem); line-height: 1; letter-spacing: -.035em; margin: 8px 0 14px; }
+.ghead p { font-size: 1.15rem; color: var(--mu); }
+.cats { display: flex; justify-content: center; gap: 4px 14px; flex-wrap: wrap; margin: 0 0 8px; }
+.cats a { text-decoration: none; font-family: var(--serif); font-size: 1.05rem; padding: 6px 2px; border-bottom: 2px solid transparent; }
+.cats a[aria-current=true] { border-color: var(--red); color: var(--red); } .cats a:hover { color: var(--red); }
+.fbar { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-bottom: 30px; font-size: .9rem; }
+.fbar label { display: inline-flex; align-items: center; gap: 8px; } .fbar select, .fbar input { font: inherit; font-size: 16px; min-height: 40px; border: 1px solid var(--rule); background: #fffdf9; padding: 0 10px; border-radius: 2px; }
+.entry { display: grid; grid-template-columns: 110px 1fr 1.1fr; gap: 28px; padding: 30px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+.entry .no { font-family: var(--serif); font-size: 5rem; line-height: .8; font-weight: 900; color: var(--red); letter-spacing: -.05em; }
+.entry img { aspect-ratio: 4/3; object-fit: cover; width: 100%; }
+.entry h2 { font-family: var(--serif); font-size: 2rem; line-height: 1.05; letter-spacing: -.02em; margin: 0 0 6px; } .entry h2 a { text-decoration: none; } .entry h2 a:hover { text-decoration: underline; }
+.entry blockquote { font-family: var(--serif); font-style: italic; font-size: 1.15rem; border-left: 3px solid var(--red); margin: 14px 0; padding-left: 14px; }
+.facts { display: flex; gap: 20px; flex-wrap: wrap; font-size: .88rem; margin: 8px 0 14px; } .facts b { display: block; font-family: var(--serif); font-size: 1.4rem; }
+.entry:nth-of-type(even) { grid-template-columns: 110px 1.1fr 1fr; } .entry:nth-of-type(even) .pic { order: -1; grid-column: 2; grid-row: 1; } .entry:nth-of-type(even) .txt { grid-column: 3; }
+@media (max-width: 860px) { .entry, .entry:nth-of-type(even) { grid-template-columns: 1fr; gap: 12px; } .entry .no { font-size: 3.4rem; } .entry:nth-of-type(even) .pic, .entry:nth-of-type(even) .txt { grid-column: auto; grid-row: auto; order: 0; } }
+/* item */
+.art { max-width: 780px; margin: 0 auto; }
+.art h1 { font-family: var(--serif); font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1; letter-spacing: -.03em; margin: 8px 0 12px; }
+.art .hero { margin: 24px calc(50% - min(590px, 50vw - 20px)); } .art .hero img { width: 100%; aspect-ratio: 21/10; object-fit: cover; }
+.art .hero figcaption { font-size: .82rem; color: var(--mu); margin-top: 6px; }
+.scorecard { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 20px 0; }
+.scorecard div { padding: 14px; border-right: 1px solid var(--rule); } .scorecard div:last-child { border: 0; }
+.scorecard b { display: block; font-family: var(--serif); font-size: 1.7rem; line-height: 1.1; } .scorecard span { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--mu); }
+@media (max-width: 600px) { .scorecard { grid-template-columns: 1fr 1fr; } .scorecard div:nth-child(2) { border-right: 0; } .scorecard div:nth-child(-n+2) { border-bottom: 1px solid var(--rule); } }
+.pull { font-family: var(--serif); font-size: 1.7rem; line-height: 1.25; font-style: italic; margin: 28px 0; padding: 0 0 0 20px; border-left: 4px solid var(--red); }
+.pull cite { display: block; font-family: var(--fb-font); font-style: normal; font-size: .85rem; color: var(--mu); margin-top: 8px; }
+.letter { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 22px 0; border-top: 1px solid var(--rule); }
+.letter img { width: 150px; aspect-ratio: 1; object-fit: cover; }
+.letter p { margin: 6px 0; } .letter .acts { display: flex; gap: 6px; }
+.letter .acts button { font: inherit; font-size: .85rem; background: none; border: 1px solid var(--rule); min-height: 38px; padding: 0 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; border-radius: 2px; }
+.letter .acts button[aria-pressed=true] { border-color: var(--red); color: var(--red); }
+.ver { color: #15803d; font-size: .78rem; font-weight: 600; display: inline-flex; gap: 4px; align-items: center; text-transform: uppercase; letter-spacing: .08em; } .pen { color: #a16207; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+@media (max-width: 600px) { .letter { grid-template-columns: 1fr; } .letter img { width: 100%; aspect-ratio: 16/10; } }
+.az { columns: 3 260px; column-gap: 36px; }
+.az section { break-inside: avoid; margin-bottom: 20px; } .az h3 { font-family: var(--serif); font-size: 2rem; color: var(--red); margin: 0; border-bottom: 1px solid var(--rule); }
+.az a { display: block; padding: 8px 0; text-decoration: none; border-bottom: 1px dotted var(--rule); } .az a:hover b { text-decoration: underline; } .az small { display: block; color: var(--mu); }
+.cardrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+.cardrow article a { text-decoration: none; } .cardrow img { aspect-ratio: 4/3; object-fit: cover; width: 100%; } .cardrow h3 { font-family: var(--serif); margin: 10px 0 2px; font-size: 1.25rem; line-height: 1.15; }
+.box { border: 1px solid var(--ink); padding: 40px; text-align: center; margin: 40px auto; max-width: 640px; background: #fffdf9; }
+.box h2 { font-family: var(--serif); font-size: 2rem; margin: 0 0 8px; }
+footer { margin-top: 64px; border-top: 3px double var(--ink); padding: 28px 0 40px; font-size: .9rem; }
+footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; } footer a { display: block; text-decoration: none; padding: 3px 0; } footer a:hover { text-decoration: underline; }
+footer .brand { font-family: var(--serif); font-weight: 900; font-size: 1.6rem; }
+@media (max-width: 700px) { footer .cols { grid-template-columns: 1fr; } .hide-m { display: none !important; } .mast nav a { padding: 10px 8px; letter-spacing: .06em; } }
+.fab { position: fixed; right: 20px; bottom: 20px; z-index: 40; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo">Concept C · “The Ruchi Index” · sample data, fictional restaurants · <button type="button" data-act="reset">Reset demo</button> · <a href="../index.html">All concepts</a></div>
+<header class="mast"><div class="wrap">
+  <div class="top" id="mtop"></div>
+  <h1 class="brand"><a href="#/">The Ruchi <em>Index</em></a></h1>
+  <p class="tag">Bangladesh's fast food, ranked by the people who ordered it.</p>
+  <nav aria-label="Main" id="mnav"></nav>
+</div></header>
+<main id="main" tabindex="-1" class="wrap"></main>
+<button class="btn red fab" type="button" data-act="vote">{{}}</button>
+<footer><div class="wrap cols">
+  <div><div class="brand">The Ruchi Index</div><p class="mu">An independent, reader-ranked guide to delivery fast food in Bangladesh. Every vote carries a photo the reader took. Restaurants cannot pay for a position.</p></div>
+  <div><b>Guides</b><a href="#/guide/burger">Best burgers</a><a href="#/guide/pizza">Best pizza</a><a href="#/guide/fried-chicken">Best fried chicken</a><a href="#/guide/momo">Best momo</a></div>
+  <div><b>The Index</b><a href="#/how">Our method</a><a href="#" data-act="add">Suggest a restaurant</a><a href="#/restaurants">Restaurant directory</a></div>
+</div></footer>
+<script src="../shared/core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+const { icon, stars } = FBUI; const { esc, num, tk, t } = FB;
+const S = { cat: 'burger', city: 'all', area: 'all', sort: 'votes' };
+const MONTH = 'December 2026';
+const PL = { burger: 'burgers', pizza: 'pizza', 'fried-chicken': 'fried chicken', fries: 'fries', shawarma: 'shawarma & wraps', momo: 'momo', pasta: 'pasta' };
+document.querySelector('.fab').innerHTML = icon('camera') + 'Cast a photo vote';
+
+function chrome() {
+  const u = FB.user;
+  document.getElementById('mtop').innerHTML = '<span>' + MONTH + ' edition · Dhaka · Chattogram · Sylhet</span><span class="tools">' +
+    '<button class="lnk" type="button" data-act="lang">' + (FB.lang === 'en' ? 'বাংলা' : 'English') + '</button>' +
+    (u ? '<a class="lnk" href="#/me">' + esc(u.name) + '</a><button class="lnk" type="button" data-act="signout">Sign out</button>' : '<button class="lnk" type="button" data-act="signin">' + t('signin') + '</button>') + '</span>';
+  document.getElementById('mnav').innerHTML = [['', 'Front page'], ['guide', 'The guides'], ['battles', 'Verdicts'], ['restaurants', 'Directory'], ['how', 'Method'], ['me', 'My votes']]
+    .map(([r, l]) => '<a href="#/' + r + '" data-nav="' + r + '">' + l + '</a>').join('');
+}
+const voteBtn = (it, cls, label) => FB.hasVoted(it.id) ? '<span class="ver">' + icon('check') + ' You voted' + (label ? ': ' + esc(label) : '') + '</span>' : '<button class="btn sm ' + (cls || '') + '" type="button" data-act="vote" data-id="' + it.id + '">' + icon('camera') + (label ? ' Vote: ' + esc(label) : ' Vote with a photo') + '</button>';
+const topQuote = (id) => FB.reviews(id).find((r) => r.text) || {};
+
+function verdict(b, big) {
+  return '<div class="verdict"><p class="kick">The verdict · ' + esc(b.category.name) + '</p><h3><a href="#/battle/' + b.id + '" style="text-decoration:none">' + esc(b.a.name) + ' or ' + esc(b.b.name) + '?</a></h3>' +
+    '<div class="vs"><a href="#/item/' + b.a.id + '"><img src="' + b.a.img + '" alt="' + esc(b.a.name) + '"></a><b>vs</b><a href="#/item/' + b.b.id + '"><img src="' + b.b.img + '" alt="' + esc(b.b.name) + '"></a></div>' +
+    '<div class="score"><span>' + b.pctA + '</span><span class="mu">' + (100 - b.pctA) + '</span></div><div class="bar" role="img" aria-label="' + b.pctA + ' to ' + (100 - b.pctA) + '"><span style="width:' + b.pctA + '%"></span></div>' +
+    '<p class="by">' + num(b.total) + ' readers have voted with photos · closes in ' + b.endsIn + '</p>' + (big ? '<div style="display:grid;gap:8px">' + voteBtn(b.a, '', b.a.name) + voteBtn(b.b, 'out', b.b.name) + '</div>' : '') + '</div>';
+}
+function home() {
+  const lead = FB.list({ cat: 'burger' }); const bs = FB.battles();
+  return '<section class="front"><article class="lead"><a href="#/guide/burger"><img src="' + lead[0].img + '" alt="' + esc(lead[0].name) + '"></a>' +
+    '<p class="kick" style="margin-top:14px">The ' + MONTH + ' guide</p><h2><a href="#/guide/burger">The ' + lead.length + ' best burgers you can get delivered in Bangladesh, ranked by you</a></h2>' +
+    '<p class="dek">' + num(lead.reduce((a, i) => a + i.votes, 0)) + ' readers sent a photo of the burger they ordered this month. ' + esc(lead[0].restaurant.name) + '\'s ' + esc(lead[0].name) + ' holds the top spot — by just ' + num(lead[0].votes - lead[1].votes) + ' votes.</p>' +
+    '<p class="by">Updated live · Methodology: one photo, one phone, one vote per item</p></article>' +
+    '<div class="col">' + verdict(bs[1], true) +
+    bs.slice(2, 5).map((b) => '<div class="brief"><p class="kick">' + esc(b.category.name) + '</p><h4><a href="#/battle/' + b.id + '">' + esc(b.a.name) + ' leads ' + esc(b.b.name) + ', ' + b.pctA + '–' + (100 - b.pctA) + '</a></h4><p class="by" style="margin:0">' + esc(b.a.restaurant.name) + ' vs ' + esc(b.b.restaurant.name) + '</p></div>').join('') + '</div></section>' +
+    '<div class="secbar"><h2 class="sec">This month\'s guides</h2><a href="#/guide">All guides →</a></div><div class="guides">' +
+    FB.categories.slice(0, 8).map((c) => { const top = FB.list({ cat: c.id })[0]; return '<div class="guide"><a href="#/guide/' + c.id + '"><img src="' + top.img + '" alt="" loading="lazy"><p class="kick" style="margin:6px 0 0">The best ' + esc(PL[c.id]) + '</p><h3>No. 1: ' + esc(top.name) + '</h3><span class="by">' + esc(top.restaurant.name) + ' · ' + num(top.votes) + ' votes</span></a></div>'; }).join('') + '</div>' +
+    '<div class="secbar"><h2 class="sec">How the Index is made</h2><a href="#/how">Read the method →</a></div><div class="method">' +
+    '<div><span class="n">i.</span><h3>Readers photograph</h3><p>Every vote carries a photo of the actual food, taken by the voter. No screenshots, no stock images.</p></div>' +
+    '<div><span class="n">ii.</span><h3>We verify</h3><p>Phone sign-in, duplicate-photo detection and moderators keep it one person, one vote per item.</p></div>' +
+    '<div><span class="n">iii.</span><h3>The count decides</h3><p>Rank = verified votes. No editors\' picks, no paid placements.</p></div></div>' +
+    '<div class="secbar"><h2 class="sec">From readers\' plates</h2><span class="by">A photo essay of this week\'s votes</span></div><div class="essay">' +
+    FB.recentPhotos(8).map((p) => '<a href="#/item/' + p.item.id + '"><img src="' + p.photo + '" alt="' + esc(p.item.name) + '" loading="lazy"><figcaption>' + esc(p.item.name) + ' — ' + esc(p.user) + '</figcaption></a>').join('') + '</div>';
+}
+function guidePage([cat]) {
+  if (cat) S.cat = cat;
+  const c = FB.categories.find((x) => x.id === S.cat) || FB.categories[0];
+  const l = FB.list({ cat: c.id, city: S.city, area: S.area, sort: S.sort });
+  const opt = (arr, v) => arr.map((a) => '<option' + (a === v ? ' selected' : '') + '>' + a + '</option>').join('');
+  return '<header class="ghead"><p class="kick">The ' + MONTH + ' guide</p><h1>The best ' + esc(PL[c.id]) + ' in Bangladesh</h1><p>Ranked by ' + num(l.reduce((a, i) => a + i.votes, 0)) + ' photo-verified reader votes. Updated every time someone votes.</p></header>' +
+    '<nav class="cats" aria-label="Guides">' + FB.categories.map((x) => '<a href="#/guide/' + x.id + '" aria-current="' + (x.id === c.id) + '">' + esc(x.name) + '</a>').join('') + '</nav>' +
+    '<div class="fbar"><label>City <select id="fc"><option value="all">All</option>' + opt(FB.cities, S.city) + '</select></label><label>Area <select id="fa"><option value="all">All</option>' + opt(FB.areas, S.area) + '</select></label>' +
+    '<label>Order <select id="fs">' + [['votes', 'Most votes'], ['rating', 'Highest rated'], ['trending', 'Rising fastest'], ['price', 'Best value']].map(([v, x]) => '<option value="' + v + '"' + (S.sort === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></div>' +
+    (l.length ? l.map((it, i) => { const q = topQuote(it.id);
+      return '<article class="entry"><div class="no">' + (S.sort === 'votes' && S.area === 'all' && S.city === 'all' ? FB.rankOf(it.id) : i + 1) + '</div><div class="pic"><a href="#/item/' + it.id + '"><img src="' + it.img + '" alt="' + esc(it.name) + '" loading="lazy"></a></div><div class="txt">' +
+        '<p class="kick">' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</p><h2><a href="#/item/' + it.id + '">' + esc(it.name) + '</a></h2>' +
+        '<div class="facts"><span><b>' + num(it.votes) + '</b>votes</span><span><b>' + it.rating + '</b>rating</span><span><b>' + tk(it.price) + '</b>price</span><span><b>' + (it.trend >= 0 ? '+' : '') + it.trend + '%</b>this week</span></div>' +
+        (q.text ? '<blockquote>“' + esc(q.text) + '”<br><small class="mu" style="font-style:normal;font-family:var(--fb-font);font-size:.82rem">— ' + esc(q.user) + ', verified photo</small></blockquote>' : '') + voteBtn(it) + '</div></article>'; }).join('')
+      : '<div class="box"><h2>Nothing here yet</h2><p class="mu">No ' + esc(PL[c.id]) + ' in this area so far. Suggest one.</p><button class="btn" type="button" data-act="add">Suggest a restaurant</button></div>');
+}
+function battlesPage() {
+  return '<header class="ghead"><p class="kick">The verdicts</p><h1>This week\'s head-to-heads</h1><p>The top two in every category, side by side. Readers settle it with photos.</p></header><div class="cardrow">' + FB.battles().map((b) => verdict(b)).join('') + '</div>';
+}
+function battlePage([id]) {
+  const b = FB.battle(id); if (!b) return nf();
+  const side = (it) => { const q = topQuote(it.id); return '<div><img src="' + it.img + '" alt="' + esc(it.name) + '" style="aspect-ratio:4/3;object-fit:cover;width:100%"><p class="kick" style="margin-top:12px">' + esc(it.restaurant.name) + '</p><h2 class="sec"><a href="#/item/' + it.id + '" style="text-decoration:none">' + esc(it.name) + '</a></h2><div class="facts"><span><b>' + num(it.votes) + '</b>votes</span><span><b>' + it.rating + '</b>rating</span><span><b>' + tk(it.price) + '</b>price</span></div>' + (q.text ? '<blockquote class="pull" style="font-size:1.2rem">“' + esc(q.text) + '”<cite>' + esc(q.user) + '</cite></blockquote>' : '') + voteBtn(it) + '</div>'; };
+  return '<header class="ghead"><p class="kick">The verdict · ' + esc(b.category.name) + '</p><h1>' + esc(b.a.name) + ' <em style="color:var(--red)">vs</em> ' + esc(b.b.name) + '</h1><p>' + num(b.total) + ' photo votes so far. Currently ' + b.pctA + '–' + (100 - b.pctA) + '. Closes in ' + b.endsIn + '.</p></header>' +
+    '<div class="front" style="grid-template-columns:1fr 1fr">' + side(b.a) + side(b.b) + '</div><p style="text-align:center;margin-top:28px"><button class="btn out" type="button" data-act="share" data-text="' + esc(b.a.name + ' vs ' + b.b.name) + '">' + icon('share') + ' Share this verdict</button></p>';
+}
+function letter(r) {
+  return '<article class="letter"><img src="' + r.photo + '" alt="Photo by ' + esc(r.user) + '" loading="lazy"><div><div><b>' + esc(r.user) + '</b> <span class="mu">· ' + esc(r.when) + ' · ' + esc(r.via) + '</span></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + stars(r.rating) + (r.pending ? '<span class="pen">Awaiting moderation</span>' : '<span class="ver">' + icon('shield') + ' Verified photo</span>') + '</div>' +
+    (r.text ? '<p>' + esc(r.text) + '</p>' : '') + '<div class="acts"><button type="button" data-act="helpful" data-id="' + r.id + '" aria-pressed="' + !!r.helpedByMe + '">' + icon('thumb') + ' Helpful (' + r.helpful + ')</button><button type="button" data-act="report" data-what="review">' + icon('flag') + ' Report</button></div></div></article>';
+}
+function itemPage([id]) {
+  const it = FB.item(id); if (!it) return nf(); const rv = FB.reviews(id); const q = topQuote(id); const rk = FB.rankOf(id);
+  return '<article class="art"><p class="kick" style="margin-top:36px"><a href="#/guide/' + it.cat + '">The best ' + esc(PL[it.cat]) + '</a> · No. ' + rk + '</p><h1>' + esc(it.name) + '</h1>' +
+    '<p class="mu" style="font-size:1.15rem;margin:0">From <a href="#/r/' + it.rid + '">' + esc(it.restaurant.name) + '</a>, ' + esc(it.restaurant.area) + ', ' + esc(it.restaurant.city) + '. Delivered in ' + esc(it.restaurant.eta) + '.</p>' +
+    '<figure class="hero"><img src="' + it.img + '" alt="' + esc(it.name) + '"><figcaption>Reader photo. Every image on this page was sent with a vote.</figcaption></figure>' +
+    '<div class="scorecard"><div><b>No. ' + rk + '</b><span>in ' + esc(it.category.name) + '</span></div><div><b>' + num(it.votes) + '</b><span>photo votes</span></div><div><b>' + it.rating + ' / 5</b><span>reader rating</span></div><div><b>' + tk(it.price) + '</b><span>price</span></div></div>' +
+    '<p>Readers most often call it <b>' + it.tags.map(esc).join('</b>, <b>') + '</b>. Votes are ' + (it.trend >= 0 ? 'up ' : 'down ') + Math.abs(it.trend) + '% on last week.</p>' +
+    (q.text ? '<blockquote class="pull">“' + esc(q.text) + '”<cite>' + esc(q.user) + ', with a verified photo</cite></blockquote>' : '') +
+    '<p style="display:flex;gap:10px;flex-wrap:wrap">' + voteBtn(it, 'red') + '<button class="btn out sm" type="button" data-act="share" data-text="' + esc(it.name) + ' — No. ' + rk + ' on The Ruchi Index">' + icon('share') + ' Share</button></p>' +
+    '<div class="secbar"><h2 class="sec">Letters from readers (' + rv.length + ')</h2></div>' + rv.map(letter).join('') + '</article>';
+}
+function restaurantsPage() {
+  const g = {}; FB.restaurants.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((r) => (g[r.name[0]] = (g[r.name[0]] || []).concat(r)));
+  return '<header class="ghead"><p class="kick">Directory</p><h1>Every restaurant in the Index</h1><p>' + FB.restaurants.length + ' delivery restaurants across ' + FB.cities.length + ' cities.</p><button class="btn out" type="button" data-act="add">Suggest one we\'re missing</button></header><div class="az">' +
+    Object.keys(g).map((k) => '<section><h3>' + k + '</h3>' + g[k].map((r) => '<a href="#/r/' + r.id + '"><b>' + esc(r.name) + '</b>' + (r.verified ? ' <span class="ver">' + icon('shield') + '</span>' : '') + '<small>' + esc(r.area) + ', ' + esc(r.city) + ' · ' + FB.itemsOf(r.id).length + ' items ranked</small></a>').join('') + '</section>').join('') + '</div>';
+}
+function restaurantPage([id]) {
+  const r = FB.restaurant(id); if (!r) return nf(); const its = FB.itemsOf(id);
+  return '<header class="ghead"><p class="kick">' + esc(r.area) + ', ' + esc(r.city) + '</p><h1>' + esc(r.name) + '</h1><p>Open ' + esc(r.open) + ' · Delivers in ' + esc(r.eta) + ' · In business since ' + r.since + (r.verified ? ' · <span class="ver">' + icon('shield') + ' Owner verified</span>' : '') + '</p>' + (r.verified ? '' : '<button class="btn out" type="button" data-act="add">Own this restaurant? Claim the page</button>') + '</header>' +
+    '<div class="cardrow">' + its.map((it) => '<article><a href="#/item/' + it.id + '"><img src="' + it.img + '" alt=""><p class="kick" style="margin-top:10px">No. ' + FB.rankOf(it.id) + ' in ' + esc(it.category.name) + '</p><h3>' + esc(it.name) + '</h3><span class="by">' + num(it.votes) + ' votes · ' + it.rating + ' · ' + tk(it.price) + '</span></a></article>').join('') + '</div>';
+}
+function howPage() {
+  return '<article class="art"><p class="kick" style="margin-top:36px">Method</p><h1>How the Ruchi Index ranks food</h1>' +
+    '<p style="font-size:1.2rem">The Index has no critics. Its rankings are the sum of readers\' votes, and a vote only counts with a photo the reader took of the food they ordered.</p>' +
+    '<h2 class="sec" style="margin-top:28px">The rules</h2><ol><li>One verified Bangladeshi mobile number per reader.</li><li>One vote per item per reader. You may vote for many items.</li><li>Each vote needs a fresh photo: screenshots, internet images and reused photos are rejected automatically.</li><li>Photos without camera data or older than 14 days are checked by a moderator first.</li><li>Rank inside a category is the count of verified votes; average rating breaks ties.</li><li>Restaurants cannot pay for rank. Advertising is labelled and kept outside the guides.</li></ol></article>';
+}
+function mePage() {
+  if (!FB.user) return '<div class="box"><h2>Your reader file</h2><p class="mu">Sign in with your mobile number to vote and keep your photos in one place.</p><button class="btn" type="button" data-act="signin">' + t('signin') + '</button></div>';
+  const mv = FB.myVotes();
+  return '<article class="art"><p class="kick" style="margin-top:36px">Reader file</p><h1>' + esc(FB.user.name) + '</h1><div class="scorecard"><div><b>' + mv.length + '</b><span>votes</span></div><div><b>' + mv.filter((r) => !r.pending).length + '</b><span>published</span></div><div><b>' + mv.filter((r) => r.pending).length + '</b><span>in review</span></div><div><b>' + esc(FB.user.joined) + '</b><span>member since</span></div></div>' +
+    (mv.length ? mv.map((r) => letter(Object.assign({}, r, { user: r.item.name + ' · ' + r.item.restaurant.name }))).join('') : '<div class="box"><h2>No votes yet</h2><button class="btn red" type="button" data-act="vote">' + icon('camera') + ' Cast a photo vote</button></div>') + '</article>';
+}
+const nf = () => '<div class="box"><h2>Page not found</h2><a class="btn" href="#/">Front page</a></div>';
+
+const main = document.getElementById('main');
+const go = FBUI.router({ '': home, guide: guidePage, rank: guidePage, battles: battlesPage, battle: battlePage, item: itemPage, restaurants: restaurantsPage, r: restaurantPage, how: howPage, me: mePage, 404: nf }, main);
+chrome(); FB.on(chrome);
+main.addEventListener('change', (e) => { const k = { fc: 'city', fa: 'area', fs: 'sort' }[e.target.id]; if (k) { S[k] = e.target.value; go.keep = true; go.focus = false; go(); const el = document.getElementById(e.target.id); el && el.focus(); } });
+</script>
+</body>
+</html>
