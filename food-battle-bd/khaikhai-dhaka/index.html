@@ -325,8 +325,7 @@ function battleCard(cat, a, b, head) {
     '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">একই খাবার, একই এলাকা, কাছাকাছি দাম · Rating আর review count: Google + KhaiKhai votes</p></div>';
 }
 // Battles: same kind of dish (category + main ingredient), same area, two different restaurant brands, prices within 70%.
-const KIND = [['seafood', /prawn|shrimp|sea|fish|squid|calamari|hargao/i], ['mutton', /mutton|kacchi/i], ['beef', /beef|steak|pepperoni|smash burger|double the smash|whopper|herfy|double decker|papa/i], ['chicken', /chicken|wing|crispy king|broast|reshmi|tandoori|siu mai|momo/i]];
-const kindOf = (it) => (KIND.find(([, re]) => re.test(it.name)) || ['any'])[0];
+const kindOf = FB.kindOf;
 const MAX_RATIO = 1.7;
 function pairs(cat, area) {
   const key = (x) => x.restaurant.name + '|' + x.restaurant.area + '|' + x.name; // one battle per dish per area

@@ -32,13 +32,23 @@
     return Object.assign({}, it, { restaurant: r, category: categories.find((c) => c.id === it.cat), gN: r.n, gR: r.g, pN, pR: Math.round(pR * 10) / 10,
       total: N, avg: Math.round(avg * 100) / 100, signature: sig, score: rateScore(N, avg) - (sig ? 0 : 0.2) });
   }
+  // Main ingredient of each dish, from its name. Used for battles and so that a search for "chicken burger" also finds Crispy King.
+  const KIND = [['seafood', /prawn|shrimp|sea|fish|squid|calamari|hargao/i], ['mutton', /mutton|kacchi/i], ['beef', /beef|steak|pepperoni|smash burger|double the smash|whopper|herfy|double decker|papa/i], ['chicken', /chicken|wing|crispy king|broast|reshmi|tandoori|siu mai|momo/i]];
+  const kindOf = (it) => (KIND.find(([, re]) => re.test(it.name)) || ['any'])[0];
   function list(f) {
     f = f || {};
     let a = items.map(decorate);
     if (f.cat && f.cat !== 'all') a = a.filter((i) => i.cat === f.cat);
     if (f.area && f.area !== 'all') a = a.filter((i) => i.restaurant.area === f.area);
     if (f.tier) a = a.filter((i) => i.restaurant.tier <= f.tier);
-    if (f.q) { const ws = f.q.toLowerCase().split(/\s+/).filter(Boolean); a = a.filter((i) => { const t = (i.name + ' ' + i.restaurant.name + ' ' + i.category.name + ' ' + i.cat + ' ' + i.restaurant.area + ' ' + i.restaurant.loc).toLowerCase(); return ws.every((w) => t.includes(w)); }); }
+    if (f.q) {
+      // Dish matches first ("chicken burger" = burgers made with chicken). If the search names a restaurant ("burger king"), show all its items.
+      const q = f.q.toLowerCase().trim(), ws = q.split(/\s+/).filter(Boolean), all = (t) => ws.every((w) => t.toLowerCase().includes(w));
+      const dishText = (i) => i.name + ' ' + kindOf(i) + ' ' + i.cat + ' ' + i.category.name;
+      const full = a.filter((i) => all(dishText(i) + ' ' + i.restaurant.name + ' ' + i.restaurant.area + ' ' + i.restaurant.loc));
+      const dish = full.filter((i) => all(dishText(i)));
+      a = dish.length && !restaurants.some((r) => r.name.toLowerCase().includes(q)) ? dish : full;
+    }
     const s = f.sort || 'rank';
     a.sort((x, y) => s === 'rating' ? y.gR - x.gR || y.gN - x.gN : s === 'reviews' ? y.total - x.total : s === 'votes' ? y.pN - x.pN || y.score - x.score
       : s === 'price' ? x.price.tk - y.price.tk || y.score - x.score : y.score - x.score || y.total - x.total || x.id.localeCompare(y.id));
@@ -106,7 +116,7 @@
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'Just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
   function resetDemo() { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
 
-  window.FB = { data: D, areas, categories, restaurants, list, item, rankOf, itemsOf, near, km, areaCentres, restaurant: (id) => R(id) || null, bdPhone, login, logout, setAvatar,
+  window.FB = { data: D, kindOf, areas, categories, restaurants, list, item, rankOf, itemsOf, near, km, areaCentres, restaurant: (id) => R(id) || null, bdPhone, login, logout, setAvatar,
     quota, canVote, castVote, editVote, editLeft, votesFor, allVotes, myVotes: () => mine().map((v) => Object.assign({ item: item(v.itemId) }, v)),
     toggleHelpful, stats, esc, num, ago, on, resetDemo, rules: { DAY_MAX, ITEM_GAP, EDIT_WIN, MIN_TXT },
     get user() { return st.user; }, lang: 'bn' };
