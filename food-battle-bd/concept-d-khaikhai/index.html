@@ -133,8 +133,8 @@ h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weig
 <script src="../shared/ui.js"></script>
 <script>
 const { icon, stars } = FBUI; const { esc, num, tk } = FB;
-const S = { area: localStorage.getItem('kk:area') || 'all', cat: 'all', sort: 'votes', q: '' };
-const BN = FB.lang === 'bn' || !localStorage.getItem('fbbd:v1');
+const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const S = { area: ls.get('kk:area') || 'all', cat: 'all', sort: 'votes', q: '' };
 const L = (bn, en) => '<span><span class="bn">' + bn + '</span>' + (en ? ' <small class="mu" style="font-weight:500;font-size:.8rem">' + en + '</small>' : '') + '</span>';
 const topIn = (a) => a === 'all' ? 'সারা দেশে সেরা' : a + '-এ সেরা';
 const areaName = (a) => a === 'all' ? 'সব এলাকা' : a;
@@ -240,7 +240,7 @@ const nf = () => '<div class="card empty"><b>Not found</b><p><a href="#/">Home</
 const main = document.getElementById('main');
 const go = FBUI.router({ '': home, battles: battlesPage, battle: battlePage, rank: rankPage, item: itemPage, map: mapPage, restaurants: mapPage, r: restaurantPage, me: mePage, 404: nf }, main);
 chrome(); FB.on(chrome);
-const setArea = (a) => { S.area = a; localStorage.setItem('kk:area', a); chrome(); go.keep = true; go.focus = false; go(); };
+const setArea = (a) => { S.area = a; ls.set('kk:area', a); chrome(); go.keep = true; go.focus = false; go(); };
 document.addEventListener('change', (e) => { if (e.target.id === 'area') setArea(e.target.value); });
 main.addEventListener('click', (e) => {
   const a = e.target.closest('[data-area]'); if (a) return setArea(a.dataset.area);
