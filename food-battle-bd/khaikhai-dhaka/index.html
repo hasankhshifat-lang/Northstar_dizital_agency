@@ -246,7 +246,11 @@ dialog.full .fvn { font-size: .8rem; }
 .tot .foot .fp { font-size: 1.25rem; color: var(--tx); font-weight: 900; } .tot .foot small { margin-left: 4px; }
 .tile .tp { display: block; font-weight: 900; font-size: 1.15rem; color: var(--tx); margin: 2px 0; }
 .li .lp { font-size: 1.1rem; color: var(--tx); font-weight: 900; }
-.chip.pchip { font-size: 1rem; padding: 6px 12px; } .chip.pchip b { font-size: 1.3rem; font-weight: 900; margin-right: 2px; }
+.chip.pchip { font-size: 1rem; padding: 6px 12px; }
+.prow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 14px 0 2px; } .prow .pv b { font-size: 1.5rem; font-weight: 900; } .prow .pv small { color: var(--mu); margin-left: 4px; }
+.fpl { color: #d70f64; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; } .fpl .ico { width: 17px; height: 17px; flex: none; } .fpl:hover span, .fpl:focus-visible span { text-decoration: underline; } .fpl.alt { color: var(--teal-d, #0f5e57); }
+.psrc { display: block; color: var(--mu); font-size: .8rem; margin: 0 0 6px; }
+.foot .fpl { min-height: 32px; font-size: .82rem; } .chip.pchip b { font-size: 1.3rem; font-weight: 900; margin-right: 2px; }
 @media (max-width: 520px) { .bs-it .tot .opt .lbl { padding: 34px 10px 10px; } .bs-it .tot .or { width: 44px; height: 44px; top: 30%; } }
 
 .side .li { grid-template-columns: 22px 44px minmax(0, 1fr) auto; gap: 8px; padding: 8px 6px; } .side .li img { width: 44px; height: 44px; } .side .li .v { max-width: 92px; }
@@ -342,6 +346,16 @@ const orderOf = (it) => { const r = it.restaurant;
   const p = it.price; if (!p || !p.url) return null; const h = new URL(p.url).hostname.replace(/^www\./, '');
   if (/pricelisto|reserveit|tripadvisor|tbsnews/.test(h) || h.includes('foodpanda')) return null; /* a foodpanda page of another branch is not offered */
   return { url: p.url, fp: h.includes('foodpanda'), label: h.includes('foodpanda') ? 'Order on foodpanda' : h.includes('pathao') ? 'Order on Pathao Food' : 'Order on ' + h, by: p.by }; };
+/* Pink link beside every price: the same branch's foodpanda page. Branches without a foodpanda page get their own
+   ordering page (Pathao Food or the restaurant's site) in teal, or no link. */
+function fpLink(it, short) {
+  const r = it.restaurant;
+  if (r.fp) return '<a class="fpl" href="' + esc(r.fp) + '" target="_blank" rel="noopener noreferrer" aria-label="foodpanda page of ' + esc(r.name) + ', ' + esc(r.area) + ' branch (opens in a new tab)">' + icon('link') + '<span>foodpanda' + (short ? '' : ' ' + esc(r.area) + ' branch') + '</span></a>';
+  const o = orderOf(it); if (!o) return '';
+  return '<a class="fpl alt" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(o.label) + ' (opens in a new tab)">' + icon('link') + '<span>' + esc(o.label.replace(/^Order on /, '')) + '</span></a>';
+}
+/* Honest note when the price was read on another branch's listing */
+const priceSrc = (it) => { const p = it.price, r = it.restaurant; return p.url && /foodpanda/.test(p.url) && p.url !== r.fp ? '<small class="psrc">Price seen on ' + esc(p.by.replace(/^foodpanda,\s*/, '')) + ' foodpanda listing</small>' : ''; };
 function fullView(id) {
   const it = FB.item(id); if (!it) return; const o = orderOf(it);
   const d = document.createElement('dialog'); d.className = 'full'; d.setAttribute('aria-label', it.name + ', ' + it.restaurant.name);
@@ -361,7 +375,7 @@ function battleCard(cat, a, b, head) {
   return '<div class="card tot"><div class="hd"><span class="pill hot">' + icon('flame') + ' ' + (head || 'Battle') + ' · ' + esc(cat.name) + '</span><span class="pill" style="margin-left:6px">' + icon('pin') + ' ' + esc(a.restaurant.area) + '</span><a class="mu" href="#/battle/' + a.id + '-' + b.id + '" style="font-size:.85rem">Details ' + icon('right') + '</a></div>' +
     '<div class="pair">' + opt(a) + '<span class="or" aria-hidden="true">VS</span>' + opt(b) + '</div>' +
     '<div class="vrow">' + [a, b].map((x) => '<button class="btn m" type="button" data-kk="vote" data-id="' + x.id + '" aria-label="Vote for ' + esc(x.name) + ' from ' + esc(x.restaurant.name) + '">' + icon('star') + '<span>Vote দিন</span></button>').join('') + '</div>' +
-    '<div class="foot">' + [a, b].map((x, i) => '<span' + (i ? ' style="text-align:right"' : '') + '><b class="fp">' + tk(x.price) + '</b>' + (x.price.unit === 'from' ? '' : '<small>' + esc(x.price.unit) + '</small>') + '<br><b>★ ' + x.avg.toFixed(1) + '</b> · ' + num(x.total) + ' reviews</span>').join('') + '</div>' +
+    '<div class="foot">' + [a, b].map((x, i) => '<span' + (i ? ' style="text-align:right"' : '') + '><b class="fp">' + tk(x.price) + '</b>' + (x.price.unit === 'from' ? '' : '<small>' + esc(x.price.unit) + '</small>') + '<br><b>★ ' + x.avg.toFixed(1) + '</b> · ' + num(x.total) + ' reviews' + (fpLink(x, true) ? '<br>' + fpLink(x, true) : '') + '</span>').join('') + '</div>' +
     '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">' + (kindOf(a) !== 'any' ? 'দুটোতেই ' + KIND_NAME[kindOf(a)] + ' · ' : '') + 'একই খাবার, একই এলাকা, কাছাকাছি দাম · Rating আর review count: Google + KhaiKhai votes</p></div>';
 }
 // Battles: same kind of dish (category + main ingredient), same area, two different restaurant brands, prices within 70%.
@@ -546,7 +560,7 @@ function itemPage([id]) {
     '<div style="padding:14px 4px 0"><span class="pill gold">' + icon('trophy') + ' #' + FB.rankOf(id) + ' ' + esc(it.category.name) + ' · Dhaka</span><h1 style="margin:8px 0 2px;font-size:1.7rem;line-height:1.15">' + esc(it.name) + '</h1>' +
     '<a href="#/r/' + it.rid + '" style="text-decoration:none;font-weight:700;color:var(--teal)">' + esc(r.name) + '</a> <span class="mu">· ' + esc(r.loc) + ', ' + esc(r.area) + '</span>' +
     '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div><div><b>' + num(it.pN) + (it.pN ? ' · ★' + it.pR : '') + '</b><small>KhaiKhai votes</small></div></div>' +
-    '<div class="chips">' + '<a class="chip pchip" href="' + esc(it.price.url) + '" target="_blank" rel="noopener" title="Source: ' + esc(it.price.by) + '"><b>' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : ' · ' + esc(it.price.unit)) + ' · ' + esc(it.price.by) + '</a>' + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
+    '<div class="prow"><span class="pv"><b>' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : '<small>' + esc(it.price.unit) + '</small>') + '</span>' + fpLink(it) + '</div>' + priceSrc(it) + '<div class="chips">' + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
     '<div style="display:flex;gap:8px;margin:14px 0">' + (cv.ok || cv.why === 'off' ? '<button class="btn t" type="button" data-kk="vote" data-id="' + id + '" style="flex:1">' + icon('star') + ' Vote দিন ও Review লিখুন</button>' : '<span class="pill" style="flex:1;justify-content:center;min-height:48px">' + icon('check') + (cv.why === 'item' ? ' Vote দিয়েছেন · আবার দিতে পারবেন ' + FB.ago(Date.now() * 2 - cv.next).replace(' ago', '') + ' পরে' : ' আজকের 5টি vote দেওয়া শেষ') + '</span>') + '<button class="btn" type="button" data-act="share" data-text="' + esc(it.name) + '" aria-label="Share">' + icon('share') + '</button></div></div>' +
     '<h2 class="t">KhaiKhai Reviews <small class="mu" style="font-weight:500">' + vs.length + '</small></h2>' + (vs.length ? vs.map(vpost).join('') : '<div class="card empty"><b>এই খাবার খেয়েছেন?</b><p class="mu">Star rating দিন আর ২–৩ লাইনে লিখুন কেমন লাগল।</p><button class="btn t" type="button" data-kk="vote" data-id="' + id + '">' + icon('star') + ' Vote দিন</button></div>') +
     googleBox(it) + inAd() +
