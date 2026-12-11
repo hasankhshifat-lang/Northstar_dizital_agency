@@ -23,8 +23,6 @@ a { color: inherit; } img { display: block; max-width: 100%; }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; z-index: 300; background: var(--mango); padding: 10px; }
 .bn { font-family: var(--bn); }
 .mu { color: var(--mu); }
-.demo { background: var(--teal-d); color: #d1fae5; font-size: .78rem; text-align: center; padding: 5px 10px; }
-.demo button, .demo a { color: #fff; background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }
 .app { display: grid; grid-template-columns: 240px minmax(0, 640px) 320px; gap: 24px; justify-content: center; padding: 0 16px; }
 .rail { position: sticky; top: 0; height: 100vh; padding: 20px 0; display: flex; flex-direction: column; gap: 4px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 6px 10px 18px; }
@@ -146,7 +144,6 @@ dialog.full .fvn { font-size: .8rem; }
 /* ---- KhaiKhai Dhaka additions ---- */
 .loc { flex: 0 1 auto; min-width: 0; } .loc select { max-width: 210px; min-width: 0; text-overflow: ellipsis; }
 @media (max-width: 860px) { .loc select { max-width: 118px; } }
-.demo { background: #134e4a; }
 .gr { display: inline-flex; align-items: baseline; gap: 3px; font-weight: 800; color: #92400e; white-space: nowrap; }
 .gr small { font-weight: 500; color: var(--mu); font-size: .72rem; }
 .gtag { font-size: .66rem; font-weight: 700; letter-spacing: .02em; color: var(--mu); display: block; }
@@ -258,7 +255,6 @@ dialog.full .fvn { font-size: .8rem; }
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="demo">KhaiKhai Dhaka · UI design · Google rating & review counts + KhaiKhai votes · <button type="button" data-act="reset">Reset demo</button> · <a href="../index.html">All concepts</a></div>
 <div class="topad"><div id="ad-top"></div></div>
 <div class="app">
   <aside class="rail" aria-label="Sidebar"><a class="logo" href="#/"><i>খা</i><span><b>খাইখাই</b><small>KhaiKhai · Dhaka Food Battles</small></span></a><nav aria-label="Main" id="rnav"></nav><div class="foot" id="rfoot"></div></aside>

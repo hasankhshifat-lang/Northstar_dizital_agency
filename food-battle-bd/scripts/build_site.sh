@@ -10,6 +10,5 @@ cp -r shared/img dist/shared/img
 [ -f khaikhai-dhaka/ads.txt ] && cp khaikhai-dhaka/ads.txt dist/ads.txt
 # The prototype lives one folder down; on the site it sits at the root.
 sed -i 's#\.\./shared/#shared/#g' dist/index.html dist/data-dhaka.js
-sed -i 's# · <a href="\.\./index\.html">All concepts</a>##' dist/index.html
 grep -q '\.\./' dist/index.html dist/data-dhaka.js && { echo "relative ../ path left in build" >&2; exit 1; }
 echo "built dist/ ($(find dist -type f | wc -l) files, $(du -sh dist | cut -f1))"
