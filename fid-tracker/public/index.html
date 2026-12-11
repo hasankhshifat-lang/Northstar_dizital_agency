@@ -960,7 +960,7 @@ async function form(path, fd) {
 
 // ---- end-of-shift reports (owner 2026-12-08) ----
 const SR_KIND = {not_found: "Not in ISMM", both: "Listed twice", not_completed: "Not completed in ISMM", already_done: "Already done in ISMM",
-  contractor: "Contractor differs", contractor_conflict: "Contractor differs", contractor_missing: "No contractor in tracker", trade: "Trade differs",
+  contractor: "Contractor differs", contractor_conflict: "Contractor differs", contractor_missing: "No contractor in tracker", handover: "Passed from CBM", trade: "Trade differs",
   eot: "EOT differs", duplicate: "Listed twice", untracked: "Not tracked", not_tracked: "Not tracked", missing: "Missing from report"};
 const srName = r => `${r.shift_date ? r.shift_date.split("-").reverse().join("/") : fmtTime(r.submitted_at)} ${r.shift === "NIGHT" ? "PM" : r.shift === "DAY" ? "AM" : ""} shift`;
 async function submitShift() {

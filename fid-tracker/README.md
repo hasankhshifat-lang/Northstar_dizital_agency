@@ -158,3 +158,11 @@ part is replaced.
 - Tabs: Pending approval, Approved (to replace), Done, All. The oldest quotations are at the top.
 - API: `GET /api/approvals`, `POST /api/approvals`, `GET/POST /api/approvals/:id`. Tables in
   `migrations/0009_replacement_approvals.sql`.
+
+## CBM faults passed to another contractor
+
+CBM faults are often handed to another contractor (DS, TC, Agappe, ESS…). The shift tech report check doesn't call that
+a mistake: a CBM FID written under another contractor, CBM next to another contractor for the same FID, or a FID the
+tracker has under CBM while the report gives another contractor (or the reverse) shows as **Passed from CBM** under
+"Other notes", not as "Contractor differs". When the tracker still says CBM, the note offers "Set tracker to …". Two
+different non-CBM contractors for one FID are still flagged.

@@ -137,11 +137,21 @@ export async function checkShiftReport(env: S.Env, p: Parsed) {
         detail: `In report: ${where("followup") || `${where("contractor")} list`} · ISMM: ${stage === "Cancelled" ? "Cancelled" : `Work Completed${doneAt}`}.`,
         fix: stage === "Cancelled" ? "Remove it from the report." : "Move it to Completed, or remove it from the report." });
       // contractor
+      // CBM faults are often passed to another contractor (DS, TC, Agappe, ESS…) (owner 2026-12-11): a CBM FID written under
+      // another contractor, or CBM next to another one, is a handover, not a mistake. The other contractor is the one doing it now.
+      const isCbm = (c: string | null | undefined) => String(c ?? "").trim().toUpperCase() === "CBM";
       const cons = [...new Set(its.map((i) => i.contractor).filter(Boolean))] as string[];
-      if (cons.length > 1) add({ fid, level: "warn", kind: "contractor_conflict", title: "Two contractors", detail: `Report gives ${cons.join(" and ")}.`, fix: "Use one contractor." });
-      const rc = cons[0] ?? null, tc = f?.contractor ?? null;
-      if (f && rc && tc && rc.toUpperCase() !== String(tc).toUpperCase()) add({ fid, level: "warn", kind: "contractor", title: "Contractor differs",
-        detail: `Report: ${rc} · Tracker: ${tc}.`, fix: "Correct the report, or update the tracker.", action: { type: "contractor", fault_id: f.id, value: rc } });
+      const others = cons.filter((c) => !isCbm(c));
+      if (others.length > 1) add({ fid, level: "warn", kind: "contractor_conflict", title: "Two contractors", detail: `Report gives ${cons.join(" and ")}.`, fix: "Use one contractor." });
+      const rc = others[0] ?? cons[0] ?? null, tc = f?.contractor ?? null;
+      const handover = cons.some(isCbm) && others.length === 1 ? others[0] : null;
+      if (f && rc && tc && rc.toUpperCase() !== String(tc).toUpperCase()) {
+        if (isCbm(tc) || isCbm(rc)) add({ fid, level: "info", kind: "handover", title: "Passed from CBM",
+          detail: isCbm(tc) ? `CBM fault, now with ${rc} (report) · Tracker: CBM.` : `Report lists it under CBM · Tracker: ${tc} (passed from CBM).`, fix: "",
+          ...(isCbm(tc) ? { action: { type: "contractor" as const, fault_id: f.id, value: rc } } : {}) });
+        else add({ fid, level: "warn", kind: "contractor", title: "Contractor differs",
+          detail: `Report: ${rc} · Tracker: ${tc}.`, fix: "Correct the report, or update the tracker.", action: { type: "contractor", fault_id: f.id, value: rc } });
+      } else if (handover && !f) add({ fid, level: "info", kind: "handover", title: "Passed from CBM", detail: `CBM fault, now with ${handover}.`, fix: "" });
       if (f && rc && !tc) add({ fid, level: "info", kind: "contractor_missing", title: "No contractor in tracker", detail: `Report: ${rc}.`, fix: "",
         action: { type: "contractor", fault_id: f.id, value: rc } });
       // trade
@@ -164,7 +174,7 @@ export async function checkShiftReport(env: S.Env, p: Parsed) {
       }
     }
     rows.push({ fid, lists: [...new Set(its.map((i) => i.section))], contractor: its.map((i) => i.contractor).find(Boolean) ?? null,
-      tracker_contractor: f?.contractor ?? null, ismm: ismmText, trade: ix?.trade ?? f?.trade ?? null, fault_id: f?.id ?? null, ok: issues.length === before });
+      tracker_contractor: f?.contractor ?? null, ismm: ismmText, trade: ix?.trade ?? f?.trade ?? null, fault_id: f?.id ?? null, ok: issues.slice(before).every((i) => i.level === "info") });
   }
   // open in the tracker but missing from the report
   const live = await all<any>(db, `SELECT id, site_fault_number, fault_number, contractor, created_at FROM faults WHERE ${S.LIVE_SQL} ORDER BY created_at`);
