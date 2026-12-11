@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <title>খাইখাই KhaiKhai — Dhaka's best food, ranked by Google reviews and your votes</title>
-<meta name="claude:search" content="KhaiKhai Dhaka food battle directory: 80 real restaurant branches, 128 dishes, 54 Dhaka District areas, Google ratings, text votes and reviews, restaurant subscriptions, ad slots">
-<meta name="description" content="ঢাকার কোন রেস্টুরেন্টের খাবার সেরা? ৮০টি শাখা, ১২৮টি আইটেম, ৫৪টি এলাকা। Google রেটিং দিয়ে শুরু, Google reviews আর আপনার Vote দিয়ে Ranking।">
+<meta name="description" content="ঢাকার কোন রেস্টুরেন্টের খাবার সেরা? একই খাবার, একই এলাকা, আলাদা Restaurant-এর Battle। Google রেটিং, আসল দাম, Near Me আর আপনার Vote।">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/ui.css">
@@ -426,9 +425,9 @@ setInterval(() => {
 
 function vpost(v) {
   const it = FB.item(v.itemId); const left = FB.editLeft(v);
-  return '<article class="card post"><div class="hd">' + avatar(v.user, v.avatar) + '<div style="flex:1"><b>' + esc(v.user) + '</b><small>' + FB.ago(v.at) + (v.edited ? ' · Edited' : '') + ' · KhaiKhai vote</small></div><span class="ok">' + icon('shield') + ' Verified phone</span></div>' +
+  return '<article class="card post"><div class="hd">' + avatar(v.user, v.avatar) + '<div style="flex:1"><b>' + esc(v.user) + '</b><small>' + FB.ago(v.at) + (v.edited ? ' · Edited' : '') + ' · KhaiKhai vote</small></div></div>' +
     '<div class="bd"><a class="vitem" href="#/item/' + it.id + '"><img src="' + it.img + '" alt=""><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + ' · #' + FB.rankOf(it.id) + ' in ' + esc(it.category.name) + '</small></span></a>' + stars(v.rating) + '<p>' + esc(v.text) + '</p>' + (v.tags && v.tags.length ? '<div class="chips">' + v.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>' +
-    '<div class="acts"><button type="button" data-kk="helpful" data-id="' + v.id + '" aria-pressed="' + !!v.helpful + '">' + icon('thumb') + 'Helpful ' + (v.helpful || 0) + '</button>' + (v.mine && left ? '<button type="button" data-kk="edit" data-id="' + v.id + '">' + icon('clock') + 'Edit · ' + Math.ceil(left / 60e3) + ' min left</button>' : '') + '<button type="button" data-act="share" data-text="' + esc(it.name) + ' on KhaiKhai">' + icon('share') + '</button><button type="button" data-act="report" data-what="review" aria-label="Report">' + icon('flag') + '</button></div></article>';
+    '<div class="acts"><button type="button" data-kk="helpful" data-id="' + v.id + '" aria-pressed="' + !!v.helpful + '">' + icon('thumb') + 'Helpful ' + (v.helpful || 0) + '</button>' + (v.mine && left ? '<button type="button" data-kk="edit" data-id="' + v.id + '">' + icon('clock') + 'Edit · ' + Math.ceil(left / 60e3) + ' min left</button>' : '') + '<button type="button" data-act="share" data-text="' + esc(it.name) + ' on KhaiKhai">' + icon('share') + '</button>' + (v.mine ? '' : '<button type="button" data-act="report" data-what="review" aria-label="Report">' + icon('flag') + '</button>') + '</div></article>';
 }
 const syncLine = () => icon('clock') + ' Updated daily by KhaiKhai · last update ' + D.checked;
 function googleBox(it) {
@@ -589,7 +588,7 @@ function ownersPage(_, qs) {
   S.claim = qs && qs.r ? qs.r : S.claim;
   return '<section class="welcome"><h1>List your Restaurant on KhaiKhai</h1><p>আপনার Restaurant আর Food Item list করুন, customer-এর Review পান, reply দিন, আর দেখুন আপনার item কোন Area-তে কত নম্বরে।</p></section>' +
     '<h2 class="t">Monthly Subscription</h2><div class="plans">' + PLANS.map((p) => '<div class="card plan' + (p.hot ? ' hot' : '') + '">' + (p.hot ? '<span class="pill gold">Most popular</span>' : '') + '<h3>' + p.name + '</h3><p class="price"><b>৳' + num(p.price) + '</b>/month</p><ul>' + p.f.map((x) => '<li>' + icon('check') + x + '</li>').join('') + '</ul><button class="btn ' + (p.hot ? 't' : '') + ' sm" type="button" data-kk="plan" data-plan="' + p.id + '">Choose ' + p.name + '</button></div>').join('') + '</div>' +
-    '<p class="note" style="margin-top:12px">' + icon('shield') + '<span>Subscription ranking কিনে না। Rank শুধু Google reviews আর customer votes থেকে আসে; Sponsored card সবসময় “Sponsored” লেখা থাকে। Payment: bKash, Nagad, Visa/Mastercard. Cancel anytime.</span></p>' +
+    '<p class="note" style="margin-top:12px">' + icon('shield') + '<span>Subscription ranking কিনে না। Rank শুধু Google reviews আর customer votes থেকে আসে; Sponsored card সবসময় “Sponsored” লেখা থাকে। Request পাঠানোর পর আমরা ফোন করে plan আর payment (bKash, Nagad বা card) confirm করব। Cancel anytime.</span></p>' +
     '<h2 class="t">How it works</h2><div class="card" style="padding:16px"><ol class="steps"><li><b>Choose a plan</b> and submit your restaurant and items.</li><li><b>No Google account needed:</b> KhaiKhai finds your branch’s Google rating and review count and updates them once a day. Only the numbers are shown, never reviewers’ comments, names or pictures.</li><li><b>Verify</b> with trade licence or a call to the outlet number (24–48 h).</li><li><b>Go live:</b> your items join the battles in your area and customers start voting.</li><li><b>Grow:</b> reply to KhaiKhai reviews, track rank and votes every week.</li></ol></div>' + inAd();
 }
 function planForm(pid) {
@@ -602,7 +601,7 @@ function planForm(pid) {
     
     '<label for="o5">Food items (one per line, with price)</label><textarea id="o5" rows="4" placeholder="Beef Smash Burger – 390&#10;Chicken Wings (6 pc) – 320"></textarea>' +
     '<label for="o6">Owner / manager name</label><input id="o6" autocomplete="name"><label for="o7">Mobile number</label><input id="o7" inputmode="tel" placeholder="01712 345678">' +
-    '<fieldset class="fb-chips"><legend>Payment</legend>' + ['bKash', 'Nagad', 'Card'].map((x, i) => '<button type="button" class="fb-chip" aria-pressed="' + (i === 0) + '">' + x + '</button>').join('') + '</fieldset>' +
+    '<fieldset class="fb-chips"><legend>Preferred payment</legend>' + ['bKash', 'Nagad', 'Card'].map((x, i) => '<button type="button" class="fb-chip" aria-pressed="' + (i === 0) + '">' + x + '</button>').join('') + '</fieldset>' +
     '<p class="fb-err" id="o-e" role="alert"></p><button class="fb-btn" type="submit">Submit request</button></form>');
   const nw = () => { w.querySelector('#o-new').hidden = !!w.querySelector('#o0').value; }; nw(); w.querySelector('#o0').addEventListener('change', nw);
   w.querySelectorAll('.fb-chip').forEach((b) => b.addEventListener('click', () => w.querySelectorAll('.fb-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))));
@@ -610,7 +609,12 @@ function planForm(pid) {
     e.preventDefault(); const v = (id) => w.querySelector(id).value.trim();
     const rid = v('#o0');
     if ((!rid && !v('#o1')) || !v('#o5') || !FB.bdPhone(v('#o7'))) { w.querySelector('#o-e').textContent = 'Restaurant, at least one item and a valid BD mobile number are needed.'; return; }
-    close(); toast('Request received. We verify within 24–48 h; your Google rating and review count are added automatically.');
+    const btn = e.target.querySelector('.fb-btn'); btn.disabled = true; btn.textContent = 'Sending…';
+    const r = FB.restaurant(rid), pay = (w.querySelector('.fb-chip[aria-pressed=true]') || {}).textContent || '';
+    const body = { plan: p.id, branch: rid || '', restaurant: rid ? r.name : v('#o1'), area: rid ? r.area : v('#o2'), address: rid ? r.loc : v('#o3'), items: v('#o5'), owner: v('#o6'), phone: v('#o7'), payment: pay };
+    fetch('/api/owner-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then((res) => { if (!res.ok) throw new Error(res.status); close(); toast('Request received. আমরা 24–48 ঘণ্টার মধ্যে ' + body.phone + ' নম্বরে ফোন করব।'); })
+      .catch(() => { btn.disabled = false; btn.textContent = 'Submit request'; w.querySelector('#o-e').textContent = 'Request পাঠানো যায়নি। Internet connection দেখে আবার চেষ্টা করুন।'; });
   });
 }
 function aboutPage() {
@@ -620,10 +624,10 @@ function aboutPage() {
     '<h2 class="t">Data Sources</h2><div class="card" style="padding:16px"><ul class="srclist src">' +
     [['Wanderlog · best fast food in Dhaka', s.ff], ['Wanderlog · 50 best fast food, Dhaka City', s.ff2], ['Wanderlog · cheap eats, Dhaka City', s.cheap], ['Wanderlog · best restaurants, Dhaka Division', s.div]].map(([t, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></li>').join('') +
     D.editorial.map((e) => '<li><a href="' + e.url + '" target="_blank" rel="noopener">' + esc(e.title) + '</a> — ' + esc(e.note) + '</li>').join('') + '</ul>' +
-    '<p class="mu" style="font-size:.85rem;margin:10px 0 0">Google ratings and reviews © Google. Food photos: Unsplash. Price ranges are estimates. Areas: Dhaka North and South City Corporation thanas and the five upazilas of Dhaka District.</p></div>' + inAd();
+    '<p class="mu" style="font-size:.85rem;margin:10px 0 0">Google ratings and review counts © Google, updated daily. Prices come from each restaurant’s foodpanda or Pathao Food listing or its own website and can change. Food photos are illustrative (Unsplash), not taken at the restaurant. Areas: Dhaka North and South City Corporation thanas and the five upazilas of Dhaka District.</p></div>' + inAd();
 }
 function mePage() {
-  if (!FB.user) return '<div class="card empty"><span class="av" style="margin:0 auto 10px;width:64px;height:64px">' + icon('user') + '</span><b style="font-size:1.2rem">Sign in to vote</b><p class="mu">Mobile number দিয়ে Sign in করুন, নাম আর profile picture দিন।</p><button class="btn t" type="button" data-kk="signin">Sign in</button></div>' + inAd();
+  if (!FB.user) return '<div class="card empty"><span class="av" style="margin:0 auto 10px;width:64px;height:64px">' + icon('user') + '</span><b style="font-size:1.2rem">Sign in to vote</b><p class="mu">Mobile number আর নাম দিয়ে Sign in করুন।</p><button class="btn t" type="button" data-kk="signin">Sign in</button></div>' + inAd();
   const mv = FB.myVotes(); const q = FB.quota(); const lvl = mv.length >= 25 ? 'Food Legend' : mv.length >= 5 ? 'Foodie' : 'New Taster';
   return '<div class="card" style="padding:18px;display:flex;gap:14px;align-items:center">' + avatar(FB.user.name, FB.user.avatar, 64) + '<div style="flex:1"><b style="font-size:1.2rem">' + esc(FB.user.name) + '</b><div class="pill gold">' + icon('trophy') + ' ' + lvl + '</div></div><label class="btn sm">' + icon('upload') + ' Photo<input type="file" accept="image/*" id="kk-av" hidden></label></div>' +
     '<div class="kp"><div><b>' + mv.length + '</b><small>Votes</small></div><div><b>' + q.left + '/' + q.max + '</b><small>Votes left today</small></div><div><b>' + mv.length * 10 + '</b><small>Points</small></div></div>' +
@@ -636,20 +640,18 @@ function readAvatar(file) {
   return new Promise((res) => { if (!file) return res(null); const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => { const s = 160, c = document.createElement('canvas'); c.width = c.height = s; const k = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, s, s); res(c.toDataURL('image/jpeg', .8)); }; im.onerror = () => res(null); im.src = u; });
 }
 function signIn(then) {
-  const w = modal('<p class="fb-kicker">' + icon('shield') + ' One person, one account</p><h2 id="fb-mt">Sign in</h2><p class="fb-sub">Mobile number-এ SMS code যাবে। আপনার নাম আর profile picture আপনার vote-এর সাথে দেখাবে।</p>' +
-    '<form class="fb-form" id="kk-s1" novalidate><label for="kk-ph">Mobile number</label><div class="fb-phone"><span>+880</span><input id="kk-ph" inputmode="tel" autocomplete="tel" placeholder="1712 345678"></div><p class="fb-err" id="kk-pe" role="alert"></p><button class="fb-btn" type="submit">Send code</button></form>' +
-    '<form class="fb-form" id="kk-s2" hidden novalidate><label for="kk-otp">6-digit code</label><input id="kk-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"><p class="fb-help">Demo code: <b>123456</b></p>' +
-    '<label for="kk-nm">Your name</label><input id="kk-nm" autocomplete="name" placeholder="e.g. Nabila Rahman">' +
-    '<label for="kk-pic">Profile picture</label><div class="pic"><span id="kk-pv" class="av" style="width:56px;height:56px">' + icon('user') + '</span><input id="kk-pic" type="file" accept="image/*"></div>' +
-    '<p class="fb-err" id="kk-oe" role="alert"></p><button class="fb-btn" type="submit">Verify & continue</button></form>');
-  let phone = '', pic = null;
-  w.querySelector('#kk-s1').addEventListener('submit', (e) => { e.preventDefault(); const v = w.querySelector('#kk-ph').value; const p = '0' + v.replace(/\D/g, '').replace(/^(88)?0?/, '');
-    if (!FB.bdPhone(p)) { w.querySelector('#kk-pe').textContent = 'Valid Bangladeshi mobile number দিন (e.g. 1712 345678).'; return; } phone = p; e.target.hidden = true; w.querySelector('#kk-s2').hidden = false; w.querySelector('#kk-otp').focus(); });
+  const w = modal('<p class="fb-kicker">' + icon('shield') + ' One person, one account</p><h2 id="fb-mt">Sign in</h2><p class="fb-sub">আপনার নাম আর profile picture আপনার vote-এর সাথে দেখাবে।</p>' +
+    '<form class="fb-form" id="kk-s1" novalidate><label for="kk-ph">Mobile number</label><div class="fb-phone"><span>+880</span><input id="kk-ph" inputmode="tel" autocomplete="tel" placeholder="1712 345678"></div>' +
+    '<label for="kk-nm">Your name</label><input id="kk-nm" autocomplete="name">' +
+    '<label for="kk-pic">Profile picture (optional)</label><div class="pic"><span id="kk-pv" class="av" style="width:56px;height:56px">' + icon('user') + '</span><input id="kk-pic" type="file" accept="image/*"></div>' +
+    '<p class="fb-err" id="kk-pe" role="alert"></p><button class="fb-btn" type="submit">Continue</button></form>');
+  let pic = null;
   w.querySelector('#kk-pic').addEventListener('change', async (e) => { pic = await readAvatar(e.target.files[0]); if (pic) w.querySelector('#kk-pv').outerHTML = '<img id="kk-pv" class="av" src="' + pic + '" alt="" style="width:56px;height:56px;object-fit:cover">'; });
-  w.querySelector('#kk-s2').addEventListener('submit', (e) => { e.preventDefault();
-    if (w.querySelector('#kk-otp').value.trim() !== '123456') { w.querySelector('#kk-oe').textContent = 'Code ভুল। Demo code: 123456'; return; }
-    const nm = w.querySelector('#kk-nm').value.trim(); if (nm.length < 2) { w.querySelector('#kk-oe').textContent = 'আপনার নাম লিখুন।'; return; }
-    FB.login(phone, nm, pic); close(); toast('Welcome, ' + nm); if (then) then(); });
+  w.querySelector('#kk-s1').addEventListener('submit', (e) => { e.preventDefault(); const err = w.querySelector('#kk-pe');
+    const p = '0' + w.querySelector('#kk-ph').value.replace(/\D/g, '').replace(/^(88)?0?/, '');
+    if (!FB.bdPhone(p)) { err.textContent = 'Valid Bangladeshi mobile number দিন (যেমন 1712 345678)।'; return; }
+    const nm = w.querySelector('#kk-nm').value.trim(); if (nm.length < 2) { err.textContent = 'আপনার নাম লিখুন।'; return; }
+    FB.login(p, nm, pic); close(); toast('Welcome, ' + nm); if (then) then(); });
 }
 // ---------- text vote + review ----------
 const TAGS = ['Juicy', 'Crispy', 'Spicy', 'Cheesy', 'Big portion', 'Value for money', 'Hot on arrival', 'Good packaging', 'Late delivery', 'Too oily'];

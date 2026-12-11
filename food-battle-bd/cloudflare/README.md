@@ -25,3 +25,8 @@ Ad spaces are in the page but stay empty (no box, no reserved space) until AdSen
 2. Create `khaikhai-dhaka/ads.txt` with the line AdSense gives you
    (`google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`).
 3. Run the three update steps above; the site then serves `/ads.txt` and the ads.
+
+## Restaurant owner requests
+
+The "List your restaurant" form posts to `/api/owner-request`; the Worker saves each request privately in KV
+(`_req/<time>`, never served to visitors). Read them with `python3 scripts/owner_requests.py`; visitor reports on reviews (`/api/report`, KV `_report/`) with `--reports`.

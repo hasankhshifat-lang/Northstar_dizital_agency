@@ -226,11 +226,17 @@
   }
 
   function report(what) {
-    const w = modal('<h2 id="fb-mt">Report this ' + esc(what) + '</h2><p class="fb-sub">Our moderators check every report within 24 hours.</p>' +
+    const w = modal('<h2 id="fb-mt">Report this ' + esc(what) + '</h2><p class="fb-sub">We review every report and remove anything that breaks the rules.</p>' +
       '<fieldset class="fb-chips" role="radiogroup"><legend>Reason</legend>' + ['Not a real photo', 'Wrong item or restaurant', 'Paid or fake review', 'Offensive', 'Other'].map((t, i) => '<button type="button" class="fb-chip" aria-pressed="' + (i === 0) + '">' + t + '</button>').join('') + '</fieldset>' +
       '<div class="fb-row"><button class="fb-btn" id="fb-rp" type="button">Send report</button></div>');
     w.querySelectorAll('.fb-chip').forEach((b) => b.addEventListener('click', () => w.querySelectorAll('.fb-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))));
-    w.querySelector('#fb-rp').addEventListener('click', () => { close(); toast('Report sent. Thank you.'); });
+    w.querySelector('#fb-rp').addEventListener('click', async (e) => {
+      const btn = e.currentTarget, sel = w.querySelector('.fb-chip[aria-pressed="true"]'); btn.disabled = true;
+      try {
+        const r = await fetch('/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what: what, reason: sel ? sel.textContent : '', page: location.hash.slice(0, 200) }) });
+        if (!r.ok) throw new Error(r.status); close(); toast('Report sent. Thank you.');
+      } catch (err) { btn.disabled = false; toast('Could not send the report. Please try again.', 'bad'); }
+    });
   }
 
   function addRestaurant() {
