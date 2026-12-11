@@ -225,7 +225,7 @@
     try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied'); } catch (e) { toast('Copy failed', 'bad'); }
   }
 
-  function report(what) {
+  function report(what, id) {
     const w = modal('<h2 id="fb-mt">Report this ' + esc(what) + '</h2><p class="fb-sub">We review every report and remove anything that breaks the rules.</p>' +
       '<fieldset class="fb-chips" role="radiogroup"><legend>Reason</legend>' + ['Not a real photo', 'Wrong item or restaurant', 'Paid or fake review', 'Offensive', 'Other'].map((t, i) => '<button type="button" class="fb-chip" aria-pressed="' + (i === 0) + '">' + t + '</button>').join('') + '</fieldset>' +
       '<div class="fb-row"><button class="fb-btn" id="fb-rp" type="button">Send report</button></div>');
@@ -233,7 +233,7 @@
     w.querySelector('#fb-rp').addEventListener('click', async (e) => {
       const btn = e.currentTarget, sel = w.querySelector('.fb-chip[aria-pressed="true"]'); btn.disabled = true;
       try {
-        const r = await fetch('/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what: what, reason: sel ? sel.textContent : '', page: location.hash.slice(0, 200) }) });
+        const r = await fetch('/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what: what, id: id || '', reason: sel ? sel.textContent : '', page: location.hash.slice(0, 200) }) });
         if (!r.ok) throw new Error(r.status); close(); toast('Report sent. Thank you.');
       } catch (err) { btn.disabled = false; toast('Could not send the report. Please try again.', 'bad'); }
     });
@@ -266,7 +266,7 @@
     else if (act === 'signin') { e.preventDefault(); signIn(); }
     else if (act === 'signout') { e.preventDefault(); FB.logout(); toast('Signed out'); }
     else if (act === 'helpful') { e.preventDefault(); if (!FB.user) return signIn(); FB.toggleHelpful(a.dataset.id); }
-    else if (act === 'report') { e.preventDefault(); report(a.dataset.what || 'photo'); }
+    else if (act === 'report') { e.preventDefault(); report(a.dataset.what || 'photo', a.dataset.id); }
     else if (act === 'share') { e.preventDefault(); share(a.dataset.text || 'Food Battle BD', location.href); }
     else if (act === 'add') { e.preventDefault(); addRestaurant(); }
     else if (act === 'lang') { e.preventDefault(); FB.setLang(FB.lang === 'en' ? 'bn' : 'en'); }

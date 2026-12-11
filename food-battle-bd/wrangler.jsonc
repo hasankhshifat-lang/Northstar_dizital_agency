@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-10",
   // Site files live in KV (uploaded by scripts/deploy_cloudflare.py), not Workers static assets.
   "kv_namespaces": [{ "binding": "SITE", "id": "2ce0fd4b01c8484f9cc8c957900debb0" }],
+  // Public votes (name + stars + review). Schema: cloudflare/schema.sql.
+  "d1_databases": [{ "binding": "DB", "database_name": "khaikhai-votes", "database_id": "8af26460-34e1-4d0a-9cc2-9f19cf7f4600" }],
   "workers_dev": true,
   "preview_urls": false
 }

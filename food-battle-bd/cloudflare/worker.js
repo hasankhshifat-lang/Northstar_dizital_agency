@@ -1,3 +1,4 @@
+import { votesApi } from './votes.js';
 // KhaiKhai Dhaka: serves the built site (dist/) from Workers KV. Files are uploaded by scripts/deploy_cloudflare.py.
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', txt: 'text/plain; charset=utf-8', ico: 'image/x-icon' };
 // Restaurant owners' listing requests: saved privately in KV under _req/ (never served; read with scripts/owner_requests.py).
@@ -25,7 +26,7 @@ async function userReport(request, env) {
   let b; try { b = JSON.parse(raw); } catch (e) { return json({ error: 'bad json' }, 400); }
   const f = (k, n) => String(b[k] == null ? '' : b[k]).slice(0, n).trim();
   const at = new Date().toISOString();
-  await env.SITE.put('_report/' + at + '-' + crypto.randomUUID().slice(0, 8), JSON.stringify({ at, what: f('what', 30), reason: f('reason', 60), page: f('page', 200) }));
+  await env.SITE.put('_report/' + at + '-' + crypto.randomUUID().slice(0, 8), JSON.stringify({ at, what: f('what', 30), id: f('id', 60), reason: f('reason', 60), page: f('page', 200) }));
   return json({ ok: true });
 }
 
@@ -34,6 +35,7 @@ export default {
     const url0 = new URL(request.url);
     if (url0.pathname === '/api/owner-request') return ownerRequest(request, env);
     if (url0.pathname === '/api/report') return userReport(request, env);
+    if (url0.pathname === '/api/votes' || url0.pathname.startsWith('/api/votes/')) return votesApi(request, env, ctx, url0.pathname);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     const url = new URL(request.url);
     let path = decodeURIComponent(url.pathname).replace(/^\/+/, '');

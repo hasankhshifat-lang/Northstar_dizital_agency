@@ -30,3 +30,19 @@ Ad spaces are in the page but stay empty (no box, no reserved space) until AdSen
 
 The "List your restaurant" form posts to `/api/owner-request`; the Worker saves each request privately in KV
 (`_req/<time>`, never served to visitors). Read them with `python3 scripts/owner_requests.py`; visitor reports on reviews (`/api/report`, KV `_report/`) with `--reports`.
+
+## Public votes (name + stars + review)
+
+Votes are stored in the D1 database `khaikhai-votes` (binding `DB`, schema `cloudflare/schema.sql`) and served by
+`cloudflare/votes.js`: `GET /api/votes` (all visible votes, cached 20 s), `POST /api/votes` (new vote),
+`PATCH /api/votes/<id>` (edit within 30 min with the key the browser got), `POST /api/votes/<id>/helpful`.
+No sign-in and no phone numbers. Limits: 5 votes per device per Dhaka day, one per item per device per 24 h,
+30 votes per network per day; links are refused. No raw IP is stored (only a daily hash for the network cap).
+
+Moderation (run from `food-battle-bd/`, wrangler as in the update steps):
+
+    npx wrangler@4 d1 execute khaikhai-votes --remote --command "SELECT id, item, name, rating, text, datetime(at/1000,'unixepoch') FROM votes ORDER BY at DESC LIMIT 50"
+    npx wrangler@4 d1 execute khaikhai-votes --remote --command "UPDATE votes SET hidden = 1 WHERE id = 'v...'"   # hide a review
+    python3 scripts/owner_requests.py --reports                                                                    # reports name the review id
+
+Hidden reviews disappear from the site within about a minute and stop counting in the rankings.
