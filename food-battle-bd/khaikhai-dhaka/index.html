@@ -333,8 +333,10 @@ const tile = (it, label) => '<a class="tile" href="#/item/' + it.id + '"><span c
 const SVG_EXPAND = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
 const SVG_BAG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>';
 // Where the "Order" button goes: the price source when it is an ordering page (foodpanda, Pathao Food or the restaurant's own site).
-const orderOf = (it) => { const p = it.price; if (!p || !p.url) return null; const h = new URL(p.url).hostname.replace(/^www\./, '');
-  if (/pricelisto|reserveit|tripadvisor|tbsnews/.test(h)) return null;
+const orderOf = (it) => { const r = it.restaurant;
+  if (r.fp) return { url: r.fp, fp: true, label: 'Order on foodpanda', by: 'the foodpanda page of ' + r.name + ', ' + r.area };
+  const p = it.price; if (!p || !p.url) return null; const h = new URL(p.url).hostname.replace(/^www\./, '');
+  if (/pricelisto|reserveit|tripadvisor|tbsnews/.test(h) || h.includes('foodpanda')) return null; /* a foodpanda page of another branch is not offered */
   return { url: p.url, fp: h.includes('foodpanda'), label: h.includes('foodpanda') ? 'Order on foodpanda' : h.includes('pathao') ? 'Order on Pathao Food' : 'Order on ' + h, by: p.by }; };
 function fullView(id) {
   const it = FB.item(id); if (!it) return; const o = orderOf(it);
