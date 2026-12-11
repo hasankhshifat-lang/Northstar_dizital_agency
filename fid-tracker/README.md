@@ -156,6 +156,9 @@ part is replaced.
   move through the stages (… → Approved / PO received → Replaced / Rejected / Cancelled), each change kept in a history.
 - Warnings show when ISMM already shows the fault as Work Completed or Cancelled.
 - Tabs: Pending approval, Approved (to replace), Done, All. The latest FID (highest number) is at the top, also in the export.
+- The **Overview** page shows a *Pending approval* tile (tap it to open the list) and a section with the count per stage,
+  the oldest quotation still waiting and how many are already completed or cancelled in ISMM. The export Report's summary
+  has the counts too.
 - API: `GET /api/approvals`, `POST /api/approvals`, `GET/POST /api/approvals/:id`. Tables in
   `migrations/0009_replacement_approvals.sql`.
 

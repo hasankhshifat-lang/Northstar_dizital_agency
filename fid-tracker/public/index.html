@@ -397,7 +397,7 @@
   .ptsGoal { margin-top:12px; background:rgba(255,255,255,.14); border-radius:12px; padding:10px 14px; font-size:14px; }
   .ptsHow { margin-top:10px; font-size:13px; } .ptsHow summary { cursor:pointer; opacity:.85; } .ptsHow p { opacity:.9; margin:6px 0 0; }
   .ovtiles { margin-top:16px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important; }
-  .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
+  .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt.ovlink { cursor:pointer; } .ovt.ovlink:hover { transform:translateY(-2px); } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
   .ovgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; } .ovgrid > * { min-width:0; }
   @media (max-width:980px) { .ovgrid { grid-template-columns:minmax(0,1fr); } }
   .lg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:8px; } .lg i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
@@ -1167,7 +1167,9 @@ async function loadOverview() {
     ${tile("✅", "#12b76a", c.today.n, "Completed today")}${tile("📆", "#22b8cf", c.week.n, "Completed 7 days")}
     ${tile("🗓️", "#2e90fa", c.month.n, "Completed 30 days", P.prev30 ? `${P.prev30} the 30 days before` : "")}
     ${tile("🎯", "#16a06a", ontime == null ? "-" : ontime + "%", "On time (30 days)", c.month.n ? `${c.month.met} of ${c.month.n} in SLA` : "no completions yet")}
-    ${tile("✗", "#98a2b3", c.cancelled30, "Cancelled 30 days")}</div>`;
+    ${tile("✗", "#98a2b3", c.cancelled30, "Cancelled 30 days")}
+    ${d.approvals ? `<div class="card ovt ovlink" style="--c:#f79009" role="button" tabindex="0" onclick="goPage('#approvals')" onkeydown="if(event.key==='Enter')goPage('#approvals')">
+      <i class="chip">⏳</i><b>${d.approvals.pending}</b><span>Pending approval</span><em>${d.approvals.quoted_over_30 ? `${d.approvals.quoted_over_30} quoted over 30 days ago` : `${d.approvals.approved} approved, to replace`} ›</em></div>` : ""}</div>`;
   // last 14 days: raised vs completed (on time + late)
   const mx = Math.max(1, ...d.daily.map(x => Math.max(x.raised, x.done_met + x.done_late)));
   const daily = `<section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">📊</i>Last 14 days: raised vs completed</h2>
@@ -1201,7 +1203,15 @@ async function loadOverview() {
     return `<section><h2 class="sh2"><i class="ichip" style="--c:${col}">${icon}</i>${title}</h2><div class="bars">${rows.map(r => `<div class="brow" style="cursor:default;grid-template-columns:120px minmax(0,1fr) 78px" title="${esc(r.name)}: ${r.open} open, ${r.overdue} overdue">
       <span class="bn">${esc(r.name)}</span><span class="bt"><span class="bf" style="display:block;width:${(r.open / m2 * 100).toFixed(1)}%"></span></span><span class="bv">${r.open}<small class="muted"> · ${r.overdue}⏰</small></span></div>`).join("")}</div></section>`; };
   const mf = Object.entries(d.manual), sr = d.shift_report;
-  const extra = `<section><h2 class="sh2"><i class="ichip" style="--c:#9e77ed">🗂️</i>Added FIDs &amp; last tech report</h2>
+  const A = d.approvals, am = A ? Math.max(1, ...A.stages.map(st => A.by_stage[st] || 0)) : 1;
+  const appr = A ? `<section><h2 class="sh2"><i class="ichip" style="--c:#f79009">⏳</i>Pending approval for replacement
+      <button class="ghost small" style="margin:0 0 0 auto;white-space:nowrap" onclick="goPage('#approvals')">Open ›</button></h2>
+    <div class="bars">${A.stages.filter(st => A.by_stage[st]).map(st => `<div class="brow" style="cursor:pointer;grid-template-columns:160px minmax(0,1fr) 40px" onclick="goPage('#approvals')" title="${esc(st)}: ${A.by_stage[st]}">
+      <span class="bn">${esc(st)}</span><span class="bt"><span class="bf" style="display:block;width:${(A.by_stage[st] / am * 100).toFixed(1)}%;background:${(AP_STYLE[st] || ["", "#667085"])[1]}"></span></span><span class="bv">${A.by_stage[st]}</span></div>`).join("")
+      || '<p class="muted">Nothing pending approval.</p>'}</div>
+    ${A.oldest_quote_days !== null ? `<p class="muted" style="margin:8px 0 0">Oldest quotation still waiting: <b>${A.oldest_quote_days} days</b>${A.quoted_over_30 ? ` · ${A.quoted_over_30} waiting over 30 days` : ""}</p>` : ""}
+    ${A.warnings ? `<p class="apwarn" style="margin:6px 0 0">⚠ ${A.warnings} already completed or cancelled in ISMM: check them</p>` : ""}</section>` : "";
+  const extra = `${appr}<section><h2 class="sh2"><i class="ichip" style="--c:#9e77ed">🗂️</i>Added FIDs &amp; last tech report</h2>
     <div>${mf.length ? mf.map(([k, n]) => `${mfPill(k)} <b>${n}</b>`).join(" &nbsp; ") : '<span class="muted">No FIDs added.</span>'}
       <button class="ghost small" onclick="goPage('#manual')">Open</button></div>
     ${sr ? `<div class="sr-item" style="margin-top:10px" role="button" tabindex="0" onclick="openShiftReport(${sr.id})"><i class="ichip" style="--c:${sr.problems ? "#e5484d" : "#12b76a"}">${sr.problems ? "✗" : "✓"}</i>
@@ -1299,6 +1309,7 @@ function exSpec(d, report) {
       ["Completed on time, 30 days", s.completed.month.met], ["Completed late, 30 days", s.completed.month.late, "amber"], ["Completed today", s.completed.today.n],
       ["Completed, 7 days", s.completed.week.n], ["With EOT", s.open.eot], ["Done in ISMM, not closed", s.open.ready]];
     if (s.completed.cancelled30 !== undefined) kpis.push(["Cancelled in ISMM, 30 days", s.completed.cancelled30]);
+    if (s.approvals) kpis.push(["Pending approval (replacement)", s.approvals.pending, "amber"], ["Approved, to replace", s.approvals.approved]);
     blocks.push({heading: "Summary", kpis});
     blocks.push({heading: "Growth points: completed jobs (30 days) against overdue jobs (now)", bar: {value: P.value, left: `Completed ${P.completed30}`, right: `Overdue ${P.overdue}`,
       note: `Points = completed / (completed + overdue) x 100 = ${P.value}.${P.yesterday !== null && P.yesterday !== undefined ? ` Yesterday: ${P.yesterday}.` : ""}`}});

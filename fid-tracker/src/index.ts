@@ -276,6 +276,14 @@ async function overviewData(env: Env) {
     completed: { today: done(todayStart), week: done(ago(7)), month: c30, cancelled30 },
     contractors, daily, ages, priority: by("priority"), trades: by("trade").slice(0, 8), oldest,
     manual: manual.reduce((o: any, r: any) => (o[r.status] = r.n, o), {}),
+    approvals: await (async () => { // pending approval for replacement (owner 2026-12-12)
+      const rows = await replList(db), by: Record<string, number> = {};
+      for (const x of rows) by[x.stage] = (by[x.stage] ?? 0) + 1;
+      const pend = rows.filter((x) => REPL_OPEN.includes(x.stage)), q = pend.map((x) => x.waiting_days).filter((v) => v !== null && v !== undefined) as number[];
+      return { pending: pend.length, approved: by[REPL_APPROVED] ?? 0, by_stage: by, stages: REPL_ALL,
+        quoted_over_30: q.filter((v) => v > 30).length, oldest_quote_days: q.length ? Math.max(...q) : null,
+        warnings: pend.filter((x) => /Cancelled|Work Completed|Closed/i.test(x.ismm?.status ?? "")).length };
+    })(),
     shift_report: sr ? { id: sr.id, date: sr.shift_date, shift: sr.shift, by: sr.submitted_by, at: sr.submitted_at, fids: src.fids ?? 0, problems: (src.errors ?? 0) + (src.warnings ?? 0) } : null,
   };
 }
