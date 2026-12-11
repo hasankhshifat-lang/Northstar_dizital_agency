@@ -1529,7 +1529,7 @@ async function openShiftReport(id) {
       : `<div class="sbanner good"><b>✓ All information is correct</b><span>${k.fids ?? 0} FIDs checked with ISMM</span></div>`}
     ${r.deep_pending ? `<p class="muted">⏳ Still re-checking the older FIDs with ISMM; this updates by itself in a few minutes.</p>` : ""}
     ${probs.map(card).join("")}
-    ${infos.length ? `<details class="sfold"><summary>Other notes (${infos.length})</summary>${infos.map(card).join("")}</details>` : ""}
+    ${infos.length ? `<details class="sfold" open><summary>Other notes (${infos.length})</summary>${infos.map(card).join("")}</details>` : ""}
     <details class="sfold"><summary>Report details</summary>
       <p><span class="sr-chip">Completed ${k.completed ?? 0}</span><span class="sr-chip">Follow-up ${k.followup ?? 0}</span><span class="sr-chip">Contractor lists ${k.contractor ?? 0}</span></p>
       ${(c.notes_updated || []).length ? `<p class="muted">Notes saved on: ${esc(c.notes_updated.join(", "))}</p>` : ""}
