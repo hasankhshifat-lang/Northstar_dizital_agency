@@ -12,6 +12,12 @@ Writes a log line per change to khaikhai-dhaka/google-counts-log.md.
 """
 import json, re, sys, time, datetime, pathlib, urllib.request
 
+# STOPPED 2026-12-11: Wanderlog's Terms of Use (section 9) forbid robots or automatic means to access or copy the
+# site, so this script must not be run. Ratings now stay at their last checked values until an allowed source is
+# set up (e.g. the official Google Places API with the owner's API key).
+if '--i-have-written-permission' not in sys.argv:
+    sys.exit('update_google_counts.py is disabled: Wanderlog\'s terms forbid automated access. See the note at the top of this file.')
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / 'khaikhai-dhaka' / 'data-dhaka.js'
 IDS = ROOT / 'khaikhai-dhaka' / 'wanderlog-ids.json'

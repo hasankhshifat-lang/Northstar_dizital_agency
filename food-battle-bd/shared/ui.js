@@ -3,7 +3,16 @@
 (function () {
   const { esc } = FB;
 
-  // Lucide icon paths (ISC licence), 24×24, stroke-based.
+  // Icon paths from Lucide (https://lucide.dev), 24×24, stroke-based. Licence notice:
+  // ISC License. Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
+  // All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+  // Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby
+  // granted, provided that the above copyright notice and this permission notice appear in all copies.
+  // THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL
+  // IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+  // INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+  // AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+  // PERFORMANCE OF THIS SOFTWARE.
   const P = {
     camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
     star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
@@ -227,7 +236,7 @@
 
   function report(what, id) {
     const w = modal('<h2 id="fb-mt">Report this ' + esc(what) + '</h2><p class="fb-sub">We review every report and remove anything that breaks the rules.</p>' +
-      '<fieldset class="fb-chips" role="radiogroup"><legend>Reason</legend>' + ['Not a real photo', 'Wrong item or restaurant', 'Paid or fake review', 'Offensive', 'Other'].map((t, i) => '<button type="button" class="fb-chip" aria-pressed="' + (i === 0) + '">' + t + '</button>').join('') + '</fieldset>' +
+      '<fieldset class="fb-chips" role="radiogroup"><legend>Reason</legend>' + ['Copied from another site', 'Wrong item or restaurant', 'Paid or fake review', 'Offensive', 'Other'].map((t, i) => '<button type="button" class="fb-chip" aria-pressed="' + (i === 0) + '">' + t + '</button>').join('') + '</fieldset>' +
       '<div class="fb-row"><button class="fb-btn" id="fb-rp" type="button">Send report</button></div>');
     w.querySelectorAll('.fb-chip').forEach((b) => b.addEventListener('click', () => w.querySelectorAll('.fb-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))));
     w.querySelector('#fb-rp').addEventListener('click', async (e) => {

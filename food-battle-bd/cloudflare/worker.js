@@ -17,16 +17,16 @@ async function ownerRequest(request, env) {
   return json({ ok: true });
 }
 
-// Visitor reports on reviews: saved privately in KV under _report/.
+// Visitor reports on reviews and copyright/trademark requests (what = 'copyright'): saved privately in KV under _report/.
 async function userReport(request, env) {
   const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json' } });
   if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
   const raw = await request.text();
-  if (raw.length > 1000) return json({ error: 'too large' }, 413);
+  if (raw.length > 3000) return json({ error: 'too large' }, 413);
   let b; try { b = JSON.parse(raw); } catch (e) { return json({ error: 'bad json' }, 400); }
   const f = (k, n) => String(b[k] == null ? '' : b[k]).slice(0, n).trim();
   const at = new Date().toISOString();
-  await env.SITE.put('_report/' + at + '-' + crypto.randomUUID().slice(0, 8), JSON.stringify({ at, what: f('what', 30), id: f('id', 60), reason: f('reason', 60), page: f('page', 200) }));
+  await env.SITE.put('_report/' + at + '-' + crypto.randomUUID().slice(0, 8), JSON.stringify({ at, what: f('what', 30), id: f('id', 300), reason: f('reason', 80), contact: f('contact', 120), detail: f('detail', 1500), page: f('page', 200) }));
   return json({ ok: true });
 }
 
