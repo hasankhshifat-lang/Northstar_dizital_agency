@@ -648,6 +648,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
           <button class="ghost small" onclick="exPreset('open')">All open</button>
           <button class="ghost small" onclick="exPreset('overdue')">Overdue only</button>
           <button class="ghost small" onclick="exPreset('done')">Completed</button>
+          <button class="ghost small" onclick="exPreset('approval')">Pending approval</button>
           <button class="ghost small" onclick="exPreset('all')">Everything</button>
           <button class="ghost small" onclick="exPreset('none')">Clear</button>
         </div>
@@ -655,6 +656,8 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <div class="exchips" id="exSt"></div>
         <div class="exlabel">Added FIDs status (Add FID page)</div>
         <div class="exchips" id="exMst"></div>
+        <div class="exlabel">Pending approval for replacement</div>
+        <div class="exchips" id="exAst"></div>
         <div class="exrow">
           <label class="fl">Contractor<select id="exCon" onchange="exChanged()"></select></label>
           <label class="fl">Raised from<input type="date" id="exFrom" onchange="exChanged()"></label>
@@ -1214,8 +1217,9 @@ setInterval(() => { if (location.hash === "#overview" && !document.hidden) loadO
 // ---- Export page (owner 2026-12-08): report / FID list by job status, as Excel or PDF (made in the browser by /export.js) ----
 const EX_GROUPS = [["OPEN", "Open (all)"], ["OVERDUE", "Overdue"], ["DUE_SOON", "Due soon"], ["ON_TRACK", "On track"], ["URGENT", "Urgent"],
   ["EOT", "With EOT"], ["READY", "Done in ISMM, not closed"], ["COMPLETED", "Completed"], ["CANCELLED", "Cancelled"], ["UNTRACKED", "Not tracked"]];
-const EX_PRESET = {open: [["OPEN"], [...MF_START, "Work started"]], overdue: [["OVERDUE"], []], done: [["COMPLETED"], ["Work completed", "Closed"]],
-  all: [EX_GROUPS.map(g => g[0]), MF_ALL], none: [[], []]};
+const EX_AP_OPEN = ["Need replacement", "Pending quotation", "Pending PO / approval"], EX_AP_ALL = [...EX_AP_OPEN, "Approved / PO received", "Replaced", "Rejected", "Cancelled"];
+const EX_PRESET = {open: [["OPEN"], [...MF_START, "Work started"], []], overdue: [["OVERDUE"], [], []], done: [["COMPLETED"], ["Work completed", "Closed"], []],
+  approval: [[], [], EX_AP_OPEN], all: [EX_GROUPS.map(g => g[0]), MF_ALL, EX_AP_ALL], none: [[], [], []]};
 const EX_TONE = {"Overdue": "red", "Due soon": "amber", "On track": "green", "Completed on time": "green", "Completed late": "amber", "Done in ISMM, not closed": "amber"};
 let EX_READY = false, EX_T = null, EX_LAST = null;
 const exChip = (name, v, label, on) => `<label class="exchk"><input type="checkbox" name="${name}" value="${esc(v)}" ${on ? "checked" : ""} onchange="exChanged()"><span>${esc(label)}</span></label>`;
@@ -1223,18 +1227,20 @@ function exInit() {
   if (!EX_READY) {
     $("#exSt").innerHTML = EX_GROUPS.map(([v, l]) => exChip("exSt", v, l, v === "OPEN")).join("");
     $("#exMst").innerHTML = MF_ALL.map(v => exChip("exMst", v, v, false)).join("");
+    $("#exAst").innerHTML = EX_AP_ALL.map(v => exChip("exAst", v, v, false)).join("");
     $("#exCon").innerHTML = `<option value="">All contractors</option>` + CONTRACTORS.map(c => `<option>${esc(c)}</option>`).join("") + `<option value="-">No contractor</option>`;
     EX_READY = true;
   }
   exChanged(true);
 }
-function exPreset(k) { const [g, m] = EX_PRESET[k];
+function exPreset(k) { const [g, m, ap] = EX_PRESET[k];
+  document.querySelectorAll("input[name=exAst]").forEach(i => i.checked = ap.includes(i.value));
   document.querySelectorAll("input[name=exSt]").forEach(i => i.checked = g.includes(i.value));
   document.querySelectorAll("input[name=exMst]").forEach(i => i.checked = m.includes(i.value)); exChanged(true); }
 const exVals = n => [...document.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value);
 const exKind = () => document.querySelector("input[name=exKind]:checked").value;
 function exParams(report) {
-  const q = new URLSearchParams({st: exVals("exSt").join(","), mst: exVals("exMst").join(",")});
+  const q = new URLSearchParams({st: exVals("exSt").join(","), mst: exVals("exMst").join(","), ast: exVals("exAst").join(",")});
   if ($("#exCon").value) q.set("contractor", $("#exCon").value);
   if ($("#exFrom").value) q.set("from", $("#exFrom").value);
   if ($("#exTo").value) q.set("to", $("#exTo").value);
@@ -1245,20 +1251,21 @@ function exChanged(now) { clearTimeout(EX_T); EX_T = setTimeout(exPreview, now ?
 const exLeft = m => { if (m === null || m === undefined) return ""; const a = Math.abs(m), d = Math.floor(a / 1440), h = Math.floor(a % 1440 / 60), mm = a % 60;
   const t = d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; return m < 0 ? `${t} overdue` : `${t} left`; };
 async function exPreview() {
-  const st = exVals("exSt"), mst = exVals("exMst");
-  $("#exXlsx").disabled = $("#exPdf").disabled = !st.length && !mst.length;
-  if (!st.length && !mst.length) { EX_LAST = null; $("#exCount").innerHTML = "Pick at least one job status."; $("#exPreview").innerHTML = ""; $("#exStats").innerHTML = ""; return; }
+  const st = exVals("exSt"), mst = exVals("exMst"), ast = exVals("exAst");
+  $("#exXlsx").disabled = $("#exPdf").disabled = !st.length && !mst.length && !ast.length;
+  if (!st.length && !mst.length && !ast.length) { EX_LAST = null; $("#exCount").innerHTML = "Pick at least one job status."; $("#exPreview").innerHTML = ""; $("#exStats").innerHTML = ""; return; }
   $("#exCount").textContent = "Counting…";
   try {
     const d = EX_LAST = await api(`/api/export?${exParams(false)}`);
     const byState = {}; d.faults.forEach(f => byState[f.state] = (byState[f.state] || 0) + 1);
-    $("#exStats").innerHTML = `<span><b>${d.faults.length}</b>Tracker FIDs</span><span><b>${d.manual.length}</b>Added FIDs</span>`;
-    $("#exCount").innerHTML = `<b>${d.faults.length + d.manual.length}</b> FIDs match` +
+    $("#exStats").innerHTML = `<span><b>${d.faults.length}</b>Tracker FIDs</span><span><b>${d.manual.length}</b>Added FIDs</span><span><b>${d.approvals.length}</b>Pending approval</span>`;
+    $("#exCount").innerHTML = `<b>${d.faults.length + d.manual.length + d.approvals.length}</b> FIDs match` +
       (Object.keys(byState).length ? `<div class="exstate">${Object.entries(byState).map(([k, n]) => `<span class="xpill ${EX_TONE[k] || ""}">${esc(k)} · ${n}</span>`).join("")}</div>` : "");
     const rows = [...d.faults.slice(0, 10).map(f => `<div class="exprow"><b>${esc(f.fid.replace(/^MHA-ICA\d*-/, ""))}</b><span class="xpill ${EX_TONE[f.state] || ""}">${esc(f.state)}</span>
         <span class="muted">${esc(f.contractor || "-")} · ${esc(f.location || "")}</span><span class="muted">${esc(exLeft(f.left_min) || fmtTime(f.closed_at))}</span></div>`),
+      ...d.approvals.slice(0, 5).map(a => `<div class="exprow"><b>${esc(a.fid)}</b><span class="xpill amber">${esc(a.stage)}</span><span class="muted">${esc(a.contractor || "-")} · ${esc(a.item || a.report_note || "")}</span><span class="muted">${a.waiting_days !== null ? `quoted ${a.waiting_days} d ago` : "Pending approval"}</span></div>`),
       ...d.manual.slice(0, 5).map(m => `<div class="exprow"><b>${esc(m.fid)}</b><span class="xpill">${esc(m.status)}</span><span class="muted">${esc(m.contractor || "-")} · Add FID</span><span class="muted">ISMM: ${esc(m.ismm_status)}</span></div>`)];
-    const more = d.faults.length + d.manual.length - rows.length;
+    const more = d.faults.length + d.manual.length + d.approvals.length - rows.length;
     $("#exPreview").innerHTML = rows.length ? rows.join("") + (more > 0 ? `<p class="muted">…and ${more} more in the file.</p>` : "") : `<p class="muted">Nothing matches these filters.</p>`;
   } catch (e) { $("#exCount").textContent = e.message; }
 }
@@ -1270,7 +1277,7 @@ function exSpec(d, report) {
   const today = new Date().toLocaleDateString("en-CA", {timeZone: "Asia/Singapore"});
   const stLabels = d.filters.groups.map(g => (EX_GROUPS.find(x => x[0] === g) || [g, g])[1]);
   const lines = [`Generated ${fmtTime(d.generated)} by ${localStorage.getItem("fid-name") || "this device"}`,
-    `Job status: ${[...stLabels, ...d.filters.manual_statuses.map(s => `Added: ${s}`)].join(", ") || "-"}`,
+    `Job status: ${[...stLabels, ...d.filters.manual_statuses.map(s => `Added: ${s}`), ...(d.filters.approval_stages || []).map(s => `Approval: ${s}`)].join(", ") || "-"}`,
     `Contractor: ${d.filters.contractor === "-" ? "No contractor" : d.filters.contractor || "All"}`,
     ...(d.filters.from || d.filters.to ? [`Raised ${d.filters.from || "…"} to ${d.filters.to || "…"}`] : [])];
   const fcols = [{h: "FID", w: 22, pw: 82}, {h: "Status", w: 22, pw: 72}, {h: "Priority", w: 10, pw: 44}, {h: "Trade", w: 14, pw: 52}, {h: "Location", w: 30, pw: 110},
@@ -1308,6 +1315,18 @@ function exSpec(d, report) {
     sheets.push({name: "FIDs", title: report ? `FID list (${d.faults.length})` : title, lines: report ? [] : lines, columns: xcols, rows: xrows}); }
   if (d.filters.manual_statuses.length) { blocks.push({heading: `Added FIDs (${d.manual.length})`, columns: mcols, rows: mrows});
     sheets.push({name: "Added FIDs", title: `Added FIDs (${d.manual.length})`, lines: [], columns: mcols, rows: mrows}); }
+  if ((d.filters.approval_stages || []).length) {
+    const acols = [{h: "FID", w: 14, pw: 62}, {h: "Stage", w: 22, pw: 92}, {h: "To replace", w: 24, pw: 90}, {h: "Contractor", w: 12, pw: 52},
+      {h: "Report line / note", w: 50}, {h: "Quoted", w: 14, pw: 64}, {h: "ISMM status", w: 18, pw: 78}, {h: "Source", w: 24, pw: 92}, {h: "Updated", w: 16, pw: 58}];
+    const tone = st => ["Need replacement"].includes(st) ? "red" : st === "Approved / PO received" || st === "Replaced" ? "green" : ["Rejected", "Cancelled"].includes(st) ? undefined : "amber";
+    const arows = d.approvals.map(a => [a.fid, {v: a.stage, tone: tone(a.stage)}, a.item || "", a.contractor || "",
+      [a.note, a.report_note].filter(Boolean).join(" | ") + (a.also_completed ? " (also listed as Completed in the report)" : ""),
+      a.waiting_days === null ? "" : {v: `${a.waiting_days} days ago`, tone: a.waiting_days > 30 ? "red" : "amber"},
+      {v: a.ismm_status, tone: /Cancelled|Completed|Closed|Not in ISMM/.test(a.ismm_status) ? "red" : undefined}, a.source, a.updated ? fmtTime(a.updated) : ""]);
+    blocks.push({heading: `Pending approval for replacement (${d.approvals.length})`, columns: acols, rows: arows});
+    sheets.push({name: "Pending approval", title: `Pending approval for replacement (${d.approvals.length})`,
+      lines: ["From the shift tech reports and FIDs added by hand. Quoted = days since the quotation date in the report."], columns: acols, rows: arows});
+  }
   return {file: `TCP-FID-${report ? "report" : "list"}-${today}`, sheets, pdf: {title, lines, blocks}};
 }
 async function exMake(type) {
@@ -1317,7 +1336,7 @@ async function exMake(type) {
     const [lib, d] = await Promise.all([exLib(), api(`/api/export?${exParams(report)}`)]);
     const sp = exSpec(d, report);
     if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
-    $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.faults.length + d.manual.length} FIDs).`;
+    $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.faults.length + d.manual.length + d.approvals.length} FIDs).`;
   } catch (e) { $("#exMsg").textContent = e.message; }
   btn.disabled = false;
 }

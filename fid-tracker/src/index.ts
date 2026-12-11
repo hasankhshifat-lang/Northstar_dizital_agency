@@ -306,6 +306,7 @@ async function exportData(env: Env, url: URL) {
   const db = env.DB, now = nowIso(), q = url.searchParams;
   const groups = (q.get("st") ?? "").split(",").filter((g) => EXPORT_GROUPS.includes(g));
   const mst = (q.get("mst") ?? "").split(",").filter((x) => MANUAL_ALL.includes(x));
+  const ast = (q.get("ast") ?? "").split(",").filter((x) => REPL_ALL.includes(x));
   const con = (q.get("contractor") ?? "").trim(), from = q.get("from") ?? "", to = q.get("to") ?? "";
   const conOk = (c: string | null) => !con || (con === "-" ? !(c ?? "").trim() : (c ?? "").trim().toUpperCase() === con.toUpperCase());
   const dayOk = (iso: string | null) => { if (!iso) return !from && !to; const d = sgDate(iso); return (!from || d >= from) && (!to || d <= to); };
@@ -324,7 +325,15 @@ async function exportData(env: Env, url: URL) {
     manual.push({ fid: x.fid, status: x.status, contractor: x.contractor, note: x.note, ismm_status: i.ismm?.status ?? "Not in ISMM", location: i.ismm?.location ?? null,
       added: x.created_at, added_by: x.created_by, updated: x.updated_at, updated_by: x.updated_by });
   }
-  return { generated: now, filters: { groups, manual_statuses: mst, contractor: con || null, from: from || null, to: to || null }, faults, manual,
+  // pending approval for replacement (owner 2026-12-11): contractor filter applies, the raised dates don't
+  const approvals = ast.length ? (await replList(db)).filter((x) => ast.includes(x.stage) && conOk(x.contractor))
+    .sort((a, b) => (b.waiting_days ?? -1) - (a.waiting_days ?? -1))
+    .map((x) => ({ fid: x.fid, stage: x.stage, item: x.item ?? null, contractor: x.contractor ?? null, note: x.note ?? null,
+      report_note: x.report_note ?? x.latest_report?.report_note ?? null, quote_date: x.quote_date ?? null, waiting_days: x.waiting_days,
+      ismm_status: x.ismm?.status ?? "Not in ISMM", location: x.ismm?.location ?? null,
+      source: x.source === "manual" ? `Added by ${x.created_by ?? "-"}` : x.report?.form ? "Technician report" : `Shift tech report ${x.report?.date ?? ""} ${(x.report?.shift ?? "").toLowerCase()}`.trim(),
+      updated: x.updated_at ?? x.report?.at ?? null, also_completed: !!x.also_completed })) : [];
+  return { generated: now, filters: { groups, manual_statuses: mst, approval_stages: ast, contractor: con || null, from: from || null, to: to || null }, faults, manual, approvals,
     summary: q.get("report") === "1" ? await overviewData(env) : null };
 }
 
