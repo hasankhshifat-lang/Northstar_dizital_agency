@@ -236,6 +236,8 @@ h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weig
 .bnav button:hover { background: var(--teal-l); } .bnav button:focus-visible, .bslide:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 .bslide { display: grid; grid-auto-flow: column; grid-auto-columns: 90%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 2px 2px 8px; scrollbar-width: thin; }
 .bslide.one { grid-auto-columns: 100%; } .bs-it { scroll-snap-align: start; min-width: 0; } .bs-it .card { height: 100%; margin: 0; }
+.bprog { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 2px 2px 0; } .bprog span { display: block; height: 100%; background: var(--teal); transition: width .3s; }
+.bpos { font-family: var(--ui, inherit); font-weight: 700; font-variant-numeric: tabular-nums; }
 .bhint { display: flex; align-items: center; gap: 4px; justify-content: center; margin: 2px 0 14px; font-size: .8rem; color: var(--mu); font-family: var(--bn); } .bhint .ico { width: 14px; height: 14px; }
 .tot .opt .lbl .bp { display: inline-block; background: var(--mango); color: #3b2a00; font-weight: 900; font-size: 1.3rem; line-height: 1; padding: 6px 10px; border-radius: 10px; margin-bottom: 6px; }
 .tot .foot .fp { font-size: 1.25rem; color: var(--tx); font-weight: 900; } .tot .foot small { margin-left: 4px; }
@@ -349,7 +351,38 @@ function pairs(cat, area) {
 }
 const findBattle = (id) => { const [x, y] = String(id).split('-'); for (const c of FB.categories) { const p = pairs(c).find(([a, b]) => a.id === x && b.id === y); if (p) return [c, p]; } const c = FB.categories.find((k) => k.id === id); const p = c && pairs(c)[0]; return p ? [c, p] : null; };
 const bsSlider = (c, ps, opt) => { opt = opt || {}; return '<section class="bsec" aria-label="' + esc(c.name) + ' battles"><h2 class="t">' + (opt.title || esc(c.name)) + ' <small class="mu" style="font-weight:600;font-size:.8rem">' + ps.length + ' battle' + (ps.length > 1 ? 's' : '') + '</small>' + (ps.length > 1 ? '<span class="bnav"><button type="button" data-kk="bs" data-d="-1" aria-label="Previous ' + esc(c.name) + ' battle">' + icon('left') + '</button><button type="button" data-kk="bs" data-d="1" aria-label="Next ' + esc(c.name) + ' battle">' + icon('right') + '</button></span>' : '') + '</h2>' +
-  '<div class="bslide' + (ps.length > 1 ? '' : ' one') + '" tabindex="0" aria-label="' + esc(c.name) + ' battles, scroll sideways">' + ps.map(([a, b], i) => '<div class="bs-it">' + battleCard(c, a, b, (opt.head || 'Battle') + (ps.length > 1 ? ' ' + (i + 1) + '/' + ps.length : '')) + '</div>').join('') + '</div>' + (ps.length > 1 ? '<p class="bhint">' + icon('left') + ' Slide করে আরও ' + esc(c.name) + ' battle দেখুন</p>' : '') + '</section>'; };
+  '<div class="bslide' + (ps.length > 1 ? '' : ' one') + '" tabindex="0" aria-label="' + esc(c.name) + ' battles, scroll sideways">' + ps.map(([a, b, pc], i) => '<div class="bs-it">' + battleCard(pc || c, a, b, (opt.head || 'Battle') + (ps.length > 1 ? ' ' + (i + 1) + '/' + ps.length : '')) + '</div>').join('') + '</div>' + (ps.length > 1 ? '<p class="bhint">' + icon('left') + ' Slide করে আরও ' + esc(c.name) + ' battle দেখুন</p>' : '') + '</section>'; };
+
+// Home slide show: battles from every category, taken in turn (today's category first), auto-advancing.
+const SVG_PAUSE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>';
+const SVG_PLAY = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>';
+const mixBattles = (cats, first, area) => {
+  const lists = [first, ...cats.filter((c) => c !== first)].map((c) => pairs(c, area).map(([a, b]) => [a, b, c])), out = [];
+  for (let i = 0; lists.some((l) => l[i]); i++) lists.forEach((l) => l[i] && out.push(l[i]));
+  return out;
+};
+const homeShow = (ps) => {
+  if (!ps.length) return '';
+  const many = ps.length > 1, n = new Set(ps.map((p) => p[2].id)).size;
+  return '<section class="bsec show' + (many ? ' auto' : '') + '" aria-roledescription="carousel" aria-label="Battle slide show">' +
+    '<h2 class="t">Battles <small class="mu" style="font-weight:600;font-size:.8rem">' + ps.length + ' · ' + n + ' categories</small>' +
+    (many ? '<span class="bnav"><button type="button" data-kk="bplay" aria-pressed="false" aria-label="Pause slide show">' + SVG_PAUSE + '</button><button type="button" data-kk="bs" data-d="-1" aria-label="Previous battle">' + icon('left') + '</button><button type="button" data-kk="bs" data-d="1" aria-label="Next battle">' + icon('right') + '</button></span>' : '') + '</h2>' +
+    '<div class="bslide' + (many ? '' : ' one') + '" tabindex="0" aria-label="Battles, scroll sideways">' + ps.map(([a, b, c], i) => '<div class="bs-it" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + ps.length + ': ' + esc(c.name) + '">' + battleCard(c, a, b, 'Battle ' + (i + 1) + '/' + ps.length) + '</div>').join('') + '</div>' +
+    (many ? '<div class="bprog" aria-hidden="true"><span style="width:' + (100 / ps.length).toFixed(2) + '%"></span></div><p class="bhint"><span class="bpos">1 / ' + ps.length + '</span> · ' + icon('left') + ' Slide করে আরও battle দেখুন</p>' : '') + '</section>';
+};
+const showState = { paused: false, hold: false };
+const showSync = (sec) => { const sl = sec.querySelector('.bslide'), w = sl.children[0] ? sl.children[0].offsetWidth + 12 : 1, i = Math.round(sl.scrollLeft / w), n = sl.children.length;
+  const pos = sec.querySelector('.bpos'); if (pos) pos.textContent = Math.min(i + 1, n) + ' / ' + n;
+  const bar = sec.querySelector('.bprog span'); if (bar) bar.style.width = (100 * Math.min(i + 1, n) / n).toFixed(2) + '%'; };
+document.addEventListener('scroll', (e) => { const sec = e.target.closest && e.target.closest('.bsec.show'); if (sec) showSync(sec); }, true);
+setInterval(() => {
+  const sec = document.querySelector('.bsec.show.auto'); if (!sec || showState.paused || showState.hold || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const sl = sec.querySelector('.bslide');
+  if (sl.matches(':hover') || sl.contains(document.activeElement)) return; /* pause while the reader is on a card */
+  const end = sl.scrollLeft + sl.clientWidth >= sl.scrollWidth - 4;
+  sl.scrollTo({ left: end ? 0 : sl.scrollLeft + sl.children[0].offsetWidth + 12, behavior: 'smooth' });
+}, 5000);
+['touchstart', 'pointerdown'].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest('.bsec.show .bslide')) { showState.hold = true; clearTimeout(showState.t); showState.t = setTimeout(() => { showState.hold = false; }, 8000); } }, { passive: true }));
 
 function vpost(v) {
   const it = FB.item(v.itemId); const left = FB.editLeft(v);
@@ -433,7 +466,7 @@ function home() {
     '<div class="btns"><button class="btn m" type="button" data-kk="vote">' + icon('star') + '<span>Vote দিন</span></button><a class="btn" href="#/near" style="background:rgba(255,255,255,.14);color:#fff;box-shadow:none">' + icon('locate') + '<span>Near Me</span></a></div>' +
     '<div class="stats"><div><b>' + st.restaurants + '</b><small>Restaurant branches</small></div><div><b>' + st.items + '</b><small>Food items</small></div><div><b>' + st.areas + '</b><small>Areas</small></div><div><b>' + lk(st.googleReviews) + '</b><small>Google reviews</small></div></div></section>' +
     (FB.user ? '<p class="quota">' + icon('check') + (q.left ? ' আজ আপনি আরও <b>' + q.left + '</b>টি vote দিতে পারবেন (দিনে ' + q.max + 'টি)।' : ' আজকের ' + q.max + 'টি vote দেওয়া হয়েছে, ধন্যবাদ! কাল আবার Vote দিন।') + '</p>' : '') +
-    ((ps) => ps.length ? bsSlider(today, ps, { title: 'Today’s Battle · ' + esc(today.name), head: 'Today' }) + '<p style="margin:-6px 0 12px;text-align:right"><a class="mu" href="#/battles">All battles ' + icon('right') + '</a></p>' : '')(pairs(today, A)) +
+    ((ps) => ps.length ? homeShow(ps) + '<p style="margin:-6px 0 12px;text-align:right"><a class="mu" href="#/battles">All battles ' + icon('right') + '</a></p>' : '')(mixBattles(cats, today, A)) +
     '<h2 class="t">Category Leaders<a href="#/rank">See all ' + icon('right') + '</a></h2><div class="rail-h">' + winners.map((it) => tile(it, it.category.name)).join('') + '</div>' +
     inAd() +
     railSec('Kacchi Kings', FB.list({ cat: 'kacchi', area: A }).slice(0, 8), '#/rank/kacchi') +
@@ -628,6 +661,7 @@ document.addEventListener('click', (e) => {
     else if (a === 'edit') { const v = FB.allVotes().find((x) => x.id === k.dataset.id); if (v) voteForm(v.itemId, v); }
     else if (a === 'plan') planForm(k.dataset.plan);
     else if (a === 'locate') locate();
+    else if (a === 'bplay') { showState.paused = !showState.paused; k.setAttribute('aria-pressed', showState.paused); k.setAttribute('aria-label', showState.paused ? 'Play slide show' : 'Pause slide show'); k.innerHTML = showState.paused ? SVG_PLAY : SVG_PAUSE; }
     else if (a === 'bs') { const sl = k.closest('.bsec').querySelector('.bslide'); sl.scrollBy({ left: +k.dataset.d * sl.clientWidth * 0.9, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     else if (a === 'near-area') nearArea(k.dataset.a);
     else if (a === 'near-reset') { NEAR.pos = null; NEAR.err = ''; chrome(); go.keep = true; go(); }
