@@ -750,7 +750,7 @@ function areaPage([as, cat], qs) {
 }
 // Title, description, canonical address, share picture and schema.org data of any route. Used by the app on every page
 // change and by scripts/prerender.mjs, which writes them into each page's HTML for Google and link previews.
-const ORIGIN = document.documentElement.dataset.origin || location.origin;
+const ORIGIN = document.documentElement.dataset.origin || 'https://khaikhai-dhaka.khshifat5.workers.dev'; // preview copies point their canonical links at the live site
 const HOME_DESC = (document.querySelector('meta[name=description]') || {}).content || '';
 function metaFor(route) {
   const [path] = String(route || '').split('?'), p = path.split('/').filter(Boolean);
