@@ -156,11 +156,9 @@ dialog.full .fvn { font-size: .8rem; }
 .mini { font-size: .68rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--bg); color: var(--mu); }
 .mini.t { background: var(--teal-l); color: var(--teal-d); }
 /* ads: fixed-size reserved boxes so the layout never jumps when a real ad loads */
-.ad { display: grid; place-items: center; align-content: center; gap: 2px; margin: 0 auto; background: repeating-linear-gradient(135deg, #eef2ef 0 10px, #e6ece8 10px 20px); border: 1px dashed #b6c4bd; border-radius: 6px; color: #64748b; text-align: center; font-size: .72rem; font-weight: 600; max-width: 100%; }
-.ad b { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; } .ad small { font-weight: 500; }
-.ad-wrap { margin: 18px 0; } .ad-wrap > .lbl { display: block; text-align: center; font-size: .64rem; color: var(--mu); margin-bottom: 4px; letter-spacing: .06em; }
-.ad-728 { width: 728px; height: 90px; } .ad-300x250 { width: 300px; height: 250px; } .ad-300x600 { width: 300px; height: 600px; } .ad-320 { width: 320px; height: 50px; border-radius: 0; }
-.topad { display: flex; justify-content: center; padding: 12px 16px 0; }
+.ad { display: block; margin: 0 auto; max-width: 100%; text-align: center; } .ad ins { display: inline-block; max-width: 100%; }
+.ad-wrap { margin: 18px 0; } .ad-wrap:empty { display: none; }
+.topad { display: none; justify-content: center; padding: 12px 16px 0; } .ads-on .topad { display: flex; }
 .mad { display: none; }
 /* hero + stats */
 .welcome { padding: 18px; background: linear-gradient(135deg, #0f766e, #115e59); color: #ecfdf5; border-radius: 22px; position: relative; overflow: hidden; }
@@ -197,14 +195,12 @@ dialog.full .fvn { font-size: .8rem; }
 .src a { color: var(--teal); word-break: break-all; }
 .srclist { margin: 0; padding-left: 18px; font-size: .85rem; } .srclist li { margin: 4px 0; }
 @media (max-width: 860px) {
-  .topad { display: none; }
-  .mad { display: flex; justify-content: center; position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 59; background: #fff; border-top: 1px solid var(--line); }
-  .mad .ad { border: 0; border-radius: 0; }
-  body { padding-bottom: 140px; }
+  .ads-on .topad { display: none; }
+  .ads-on .mad { display: flex; justify-content: center; position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 59; background: #fff; border-top: 1px solid var(--line); }
+  body.ads-on { padding-bottom: 140px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .welcome h1 { font-size: 1.25rem; }
 }
-@media (max-width: 340px) { .ad-300x250 { transform: scale(.93); transform-origin: top center; } }
 .li { grid-template-columns: 30px 56px minmax(0, 1fr) auto; } .li img { width: 56px; height: 56px; }
 .li .v .gr { flex-wrap: wrap; justify-content: flex-end; white-space: normal; text-align: right; } .li .v { max-width: 118px; } .li .v .gr small { display: block; width: 100%; white-space: normal; line-height: 1.2; }
 .side .li .v .gr small { font-size: .64rem; }
@@ -263,7 +259,7 @@ dialog.full .fvn { font-size: .8rem; }
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="demo">KhaiKhai Dhaka · UI design · Google rating & review counts + KhaiKhai votes · <button type="button" data-act="reset">Reset demo</button> · <a href="../index.html">All concepts</a></div>
-<div class="topad"><div><span class="mu" style="display:block;text-align:center;font-size:.64rem;letter-spacing:.06em;margin-bottom:4px">ADVERTISEMENT</span><div id="ad-top"></div></div></div>
+<div class="topad"><div id="ad-top"></div></div>
 <div class="app">
   <aside class="rail" aria-label="Sidebar"><a class="logo" href="#/"><i>খা</i><span><b>খাইখাই</b><small>KhaiKhai · Dhaka Food Battles</small></span></a><nav aria-label="Main" id="rnav"></nav><div class="foot" id="rfoot"></div></aside>
   <div class="feedcol">
@@ -293,11 +289,25 @@ const lk = (n) => n >= 100000 ? (n / 100000).toFixed(2).replace(/\.?0+$/, '') + 
 const mapsUrl = (r) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.name + ' ' + r.loc + ' ' + r.area + ' Dhaka');
 const avatar = (name, src, size) => src ? '<img class="av" src="' + src + '" alt="" style="width:' + (size || 40) + 'px;height:' + (size || 40) + 'px;object-fit:cover">' : '<span class="av" aria-hidden="true" style="width:' + (size || 40) + 'px;height:' + (size || 40) + 'px">' + esc(initials(name)) + '</span>';
 
-function ad(w, h, note) {
-  const c = w === 728 ? 'ad-728' : w === 320 ? 'ad-320' : 'ad-' + w + 'x' + h;
-  return '<div class="ad ' + c + '" role="complementary" aria-label="Advertisement ' + w + ' by ' + h + '"><b>Advertisement</b><small>Google AdSense · ' + w + '×' + h + (note ? ' · ' + note : '') + '</small></div>';
+/* Google AdSense. Ad spaces stay empty and take no room until `client` is filled in.
+   To go live: put your publisher id (ca-pub-…) in client and each ad unit's slot id below, and add ads.txt (see README). */
+const ADSENSE = {
+  client: '',
+  slots: { top: '', mobile: '', infeed: '', list: '', side: '' } // 728×90 leaderboard, 320×50 mobile anchor, 300×250 in-feed, 300×250 in-list, 300×600 sidebar
+};
+const adsOn = () => /^ca-pub-\d+$/.test(ADSENSE.client);
+function ad(w, h, key) {
+  if (!adsOn() || !ADSENSE.slots[key]) return '';
+  return '<div class="ad" role="complementary" aria-label="Advertisement"><span class="adlbl">ADVERTISEMENT</span><ins class="adsbygoogle" style="width:' + w + 'px;height:' + h + 'px" data-ad-client="' + ADSENSE.client + '" data-ad-slot="' + ADSENSE.slots[key] + '"></ins></div>';
 }
-const inAd = () => '<div class="ad-wrap">' + ad(300, 250, 'in-feed') + '</div>';
+const inAd = () => '<div class="ad-wrap">' + ad(300, 250, 'infeed') + '</div>';
+if (adsOn()) {
+  document.body.classList.add('ads-on');
+  const sc = document.createElement('script'); sc.async = true; sc.crossOrigin = 'anonymous';
+  sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE.client; document.head.appendChild(sc);
+  const fill = () => document.querySelectorAll('ins.adsbygoogle:not([data-kk-pushed])').forEach((el) => { if (!el.offsetWidth) return; el.setAttribute('data-kk-pushed', ''); try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { console.warn('adsense', e); } });
+  new MutationObserver(() => requestAnimationFrame(fill)).observe(document.body, { childList: true, subtree: true });
+}
 
 const nav = [['', 'home', 'Home'], ['near', 'locate', 'Near Me'], ['battles', 'swords', 'Battles'], ['rank', 'trophy', 'Top List'], ['map', 'pin', 'Areas'], ['me', 'user', 'My Votes']];
 function areaSelect() {
@@ -323,7 +333,7 @@ function chrome() {
 function side() {
   const l = FB.list({ area: S.area }).filter((i, k, a) => a.findIndex((x) => x.rid === i.rid) === k).slice(0, 5);
   document.getElementById('side').innerHTML = '<div class="card list"><h2 class="t" style="margin:8px 10px">Top 5 · ' + an(S.area) + '</h2>' + (l.length ? l.map(li).join('') : '<p class="mu" style="padding:0 12px">এই Area-র Restaurant শীঘ্রই আসছে।</p>') + '</div>' +
-    '<div><span class="adlbl">ADVERTISEMENT</span>' + ad(300, 600, 'sticky') + '</div>' +
+    ad(300, 600, 'side') +
     '<div class="card" style="padding:16px"><b style="font-size:1.05rem">Restaurant owner?</b><p class="mu" style="margin:4px 0 12px;font-size:.9rem">Monthly subscription-এ আপনার Restaurant আর Food Item list করুন, Review-এর reply দিন।</p><a class="btn m sm" href="#/owners">' + icon('store') + ' See plans</a></div>' +
     '<div class="card" style="padding:16px;font-size:.9rem"><b>Voting Rules</b><ul style="padding-left:18px;margin:6px 0 0" class="mu"><li>দিনে সর্বোচ্চ 5টি vote, 5টি আলাদা item-এ</li><li>একই item-এ 24 ঘণ্টায় 1 বার</li><li>Review 30 মিনিট পর্যন্ত edit করা যায়</li><li>Advertisement ranking বদলায় না</li></ul></div>';
 }
@@ -528,7 +538,7 @@ function rankPage([cat], qs) {
   S.cat = cat || 'all'; if (qs && qs.sort) S.sort = qs.sort;
   const l = FB.list({ cat: S.cat, area: S.area, sort: S.sort, q: S.q });
   const c = FB.categories.find((x) => x.id === S.cat);
-  const rows = l.map(li); if (rows.length > 6) rows.splice(6, 0, '<div style="padding:8px 0">' + ad(300, 250, 'in-list') + '</div>');
+  const rows = l.map(li); const la = ad(300, 250, 'list'); if (rows.length > 6 && la) rows.splice(6, 0, '<div style="padding:8px 0">' + la + '</div>');
   return catsRow('rank') + '<h2 class="t" style="margin-top:4px">' + (c ? c.name : 'All Items') + ' · ' + an(S.area) + ' <small class="mu" style="font-weight:500">' + l.length + ' items</small></h2>' +
     '<div class="seg" role="group" aria-label="Sort">' + [['rank', 'Ranking'], ['rating', 'Google Rating'], ['reviews', 'Most Reviews'], ['votes', 'KhaiKhai Votes'], ['price', 'Budget']].map(([v, x]) => '<button type="button" data-sort="' + v + '" aria-pressed="' + (S.sort === v) + '">' + x + '</button>').join('') + '</div>' +
     (S.q ? '<p class="mu">“' + esc(S.q) + '” — ' + l.length + ' results' + (S.sort === 'rank' ? ', best ranked first' : '') + ' <button class="btn sm" type="button" id="clr">Clear</button></p>' : '') +
@@ -708,8 +718,8 @@ document.addEventListener('click', (e) => {
 });
 main.addEventListener('keydown', (e) => { const a = e.target.closest('[data-area]'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setArea(a.dataset.area); } });
 setInterval(() => { if (document.querySelector('[data-kk=edit]')) { go.keep = true; go.focus = false; go(); } }, 60e3);
-document.getElementById('ad-top').innerHTML = ad(728, 90, 'leaderboard');
-document.getElementById('ad-m').innerHTML = ad(320, 50, 'mobile anchor');
+document.getElementById('ad-top').innerHTML = ad(728, 90, 'top');
+document.getElementById('ad-m').innerHTML = ad(320, 50, 'mobile');
 </script>
 </body>
 </html>
