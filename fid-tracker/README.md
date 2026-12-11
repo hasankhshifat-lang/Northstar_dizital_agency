@@ -155,7 +155,7 @@ part is replaced.
 - A FID from a report can be **saved to the list** to keep following it after it drops out of the reports. Saved entries
   move through the stages (… → Approved / PO received → Replaced / Rejected / Cancelled), each change kept in a history.
 - Warnings show when ISMM already shows the fault as Work Completed or Cancelled.
-- Tabs: Pending approval, Approved (to replace), Done, All. The oldest quotations are at the top.
+- Tabs: Pending approval, Approved (to replace), Done, All. The latest FID (highest number) is at the top, also in the export.
 - API: `GET /api/approvals`, `POST /api/approvals`, `GET/POST /api/approvals/:id`. Tables in
   `migrations/0009_replacement_approvals.sql`.
 
