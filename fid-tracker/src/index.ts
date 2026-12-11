@@ -327,6 +327,66 @@ async function exportData(env: Env, url: URL) {
   return { generated: now, filters: { groups, manual_statuses: mst, contractor: con || null, from: from || null, to: to || null }, faults, manual,
     summary: q.get("report") === "1" ? await overviewData(env) : null };
 }
+
+// ---- Pending approval for replacement (owner 2026-12-11): from the shift tech reports + added by hand ----
+const REPL_OPEN = ["Need replacement", "Pending quotation", "Pending PO / approval"];
+const REPL_APPROVED = "Approved / PO received";
+const REPL_DONE = ["Replaced", "Rejected", "Cancelled"];
+const REPL_ALL = [...REPL_OPEN, REPL_APPROVED, ...REPL_DONE];
+/** Which approval stage a technician's note describes, or null when it isn't about a replacement / approval. */
+function replStage(note: string): string | null {
+  const t = note.toLowerCase();
+  if (/\bpo\s+(?:received|issued|approved)|\bapproved\b/.test(t) && !/(?:pending|waiting|await\w*)\s+(?:for\s+)?(?:po|approval)/.test(t)) return REPL_APPROVED;
+  if (/pending\s+(?:for\s+)?quot|quot\w*\s+(?:pending|not\s+(?:yet\s+)?submitted)|need\s+(?:a\s+)?quot|to\s+submit\s+quot/.test(t)) return "Pending quotation";
+  if (/quot\w*\s+submitted|\bpending\s+po\b|(?:waiting|await\w*)\s+(?:for\s+)?(?:the\s+)?po\b|po\s+approval|(?:pending|waiting|await\w*)\s+(?:for\s+)?approval/.test(t)) return "Pending PO / approval";
+  if (/need(?:s)?\s+(?:to\s+)?(?:be\s+)?replac|replacement|to\s+be\s+replaced|require(?:s|d)?\s+(?:to\s+)?replac/.test(t)) return "Need replacement";
+  return null;
+}
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** "Quotation submitted on 19th October 2026" -> 2026-10-19 */
+function quoteDate(note: string): string | null {
+  const m = note.match(/quot\w*\s+submitted\s+(?:on\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,})\w*\s+(\d{4})/i);
+  if (!m) return null; const mo = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()); if (mo < 0) return null;
+  return `${m[3]}-${String(mo + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
+/** Latest mention of every FID in the last shift tech reports; the ones about a replacement or approval. */
+async function replFromReports(db: D1Database) {
+  const reps = await all<any>(db, "SELECT id, shift_date, shift, submitted_at, submitted_by, parsed FROM shift_reports ORDER BY id DESC LIMIT 8");
+  const seen = new Set<string>(), out: any[] = [];
+  for (const r of reps) {
+    const p = JSON.parse(r.parsed ?? "{}"), byN = new Map<string, any[]>();
+    for (const it of p.items ?? []) { if (!byN.has(it.n)) byN.set(it.n, []); byN.get(it.n)!.push(it); }
+    for (const [n, items] of byN) {
+      const fid = `FID${n}`; if (seen.has(fid)) continue; seen.add(fid);
+      // a FID can be listed twice in one report (e.g. Completed and "pending approval"): the approval line wins, flagged
+      const it = items.find((x) => x.list !== "completed" && replStage(`${x.note} ${x.line}`));
+      if (!it) continue;
+      out.push({ fid, stage: replStage(`${it.note} ${it.line}`), contractor: it.contractor, trade: it.trade, report_note: it.note || it.line, quote_date: quoteDate(it.line),
+        eot: it.eot?.text ?? null, also_completed: items.some((x) => x.list === "completed"),
+        report: { id: r.id, date: r.shift_date, shift: r.shift, at: r.submitted_at, by: r.submitted_by } });
+    }
+  }
+  // technician report forms on tracked faults (Remark / Action taken)
+  const tr = await all<any>(db, `SELECT site_fault_number, fault_number, contractor, last_report, updated_at FROM faults WHERE last_report IS NOT NULL AND ${S.LIVE_SQL}`);
+  for (const f of tr) {
+    const lr = JSON.parse(f.last_report), txt = [lr.remark, lr.action_taken].filter(Boolean).join(" · ");
+    const fid = manualFid(f.site_fault_number || f.fault_number); if (!fid || seen.has(fid)) continue;
+    const stage = txt ? replStage(txt) : null; if (!stage) continue; seen.add(fid);
+    out.push({ fid, stage, contractor: f.contractor, trade: lr.trade ?? null, report_note: txt, quote_date: quoteDate(txt), eot: null, report: { form: true, at: f.updated_at } });
+  }
+  return out;
+}
+async function replList(db: D1Database) {
+  const rows = await all<any>(db, "SELECT * FROM replacement_approvals ORDER BY updated_at DESC LIMIT 500");
+  const auto = await replFromReports(db), autoBy = new Map(auto.map((a) => [a.fid, a]));
+  const out: any[] = [];
+  for (const x of rows) { const a = autoBy.get(x.fid); out.push({ ...(await manualInfo(db, x)), source: "manual", latest_report: a ?? null, quote_date: a?.quote_date ?? null }); }
+  const have = new Set(rows.map((x) => x.fid));
+  for (const a of auto) if (!have.has(a.fid)) out.push({ ...(await manualInfo(db, { fid: a.fid })), ...a, source: "report", id: null });
+  const today = Date.parse(nowIso());
+  for (const o of out) o.waiting_days = o.quote_date ? Math.max(0, Math.floor((today - Date.parse(o.quote_date + "T00:00:00+08:00")) / 86400e3)) : null;
+  return out;
+}
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;
   let r: RegExpMatchArray | null;
@@ -588,6 +648,48 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const old = JSON.parse(x.checked ?? "{}"), c = await SR.checkShiftReport(env, JSON.parse(x.parsed));
     await run(db, "UPDATE shift_reports SET checked=?, checked_at=? WHERE id=?", JSON.stringify({ ...c, notes_updated: old.notes_updated ?? [], deep_done: old.deep_done }), c.at, x.id);
     return json({ ok: true });
+  }
+  // ---- Pending approval for replacement (owner 2026-12-11) ----
+  if (p === "/api/approvals" && m === "GET") return json({ stages: { open: REPL_OPEN, approved: REPL_APPROVED, done: REPL_DONE }, rows: await replList(db) });
+  if (p === "/api/approvals" && m === "POST") {
+    const b = await req.json<any>().catch(() => ({}));
+    const fid = manualFid(b.fid), stage = clean(b.stage, 40);
+    if (!fid) return err("Type a fault number, e.g. 14527 or FID14527.");
+    if (!stage || !REPL_ALL.includes(stage)) return err("Pick a stage.");
+    const dup = await one<any>(db, `SELECT id FROM replacement_approvals WHERE fid=? AND stage NOT IN (${REPL_DONE.map(() => "?").join(",")})`, fid, ...REPL_DONE);
+    if (dup) return json({ kind: "duplicate", detail: `${fid} is already in the pending approval list.`, id: dup.id }, 409);
+    const n = fid.replace(/\D/g, ""), v = await ismmVerify(env, n);
+    if (v.error) return json({ kind: "unchecked", fid, detail: `${fid} was not added: ${v.error}` }, 503);
+    if (!v.row) { const near = await SR.nearMatch(env, n);
+      return json({ kind: "not_found", fid, detail: `${fid} does not exist in ISMM, so it was not added.`, suggestion: near, suggestion_fid: near ? near.split(" ")[0] : null }, 422); }
+    const at = nowIso(), rn = clean(b.report_note, 1000);
+    const res = await db.prepare("INSERT INTO replacement_approvals (fid, stage, item, contractor, note, report_note, created_at, created_by, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .bind(fid, stage, clean(b.item, 200), clean(b.contractor, 40), clean(b.note, 1000), rn, at, user, at, user).run();
+    const id = Number(res.meta.last_row_id);
+    await run(db, "INSERT INTO replacement_approval_events (approval_id, at, by, stage, note) VALUES (?,?,?,?,?)", id, at, user, stage,
+      `${rn ? "Taken from the shift tech report" : "Added by hand"} · Checked in ISMM: ${v.row.site_fault_number}, ${statusLabel(v.row.status_code, v.row.cancel_flag)}.${clean(b.note, 1000) ? " " + clean(b.note, 1000) : ""}`);
+    return json({ id, ismm: ismmBrief(v.row) });
+  }
+  if ((r = p.match(/^\/api\/approvals\/(\d+)$/))) {
+    const x = await one<any>(db, "SELECT * FROM replacement_approvals WHERE id=?", +r[1]);
+    if (!x) return err("Not found", 404);
+    if (m === "GET") {
+      const ev = await all<any>(db, "SELECT at, by, stage, note FROM replacement_approval_events WHERE approval_id=? ORDER BY id DESC", x.id);
+      const a = (await replFromReports(db)).find((y) => y.fid === x.fid) ?? null;
+      return json({ ...(await manualInfo(db, x)), latest_report: a, events: ev });
+    }
+    if (m === "POST") {
+      const b = await req.json<any>().catch(() => ({}));
+      const stage = clean(b.stage, 40) ?? x.stage, note = clean(b.note, 1000);
+      if (!REPL_ALL.includes(stage)) return err("Unknown stage.");
+      const item = b.item === undefined ? x.item : clean(b.item, 200), con = b.contractor === undefined ? x.contractor : clean(b.contractor, 40);
+      if (stage === x.stage && !note && item === x.item && con === x.contractor) return err("Nothing changed.");
+      const at = nowIso();
+      await run(db, "UPDATE replacement_approvals SET stage=?, item=?, contractor=?, note=COALESCE(?, note), updated_at=?, updated_by=? WHERE id=?", stage, item, con, note, at, user, x.id);
+      const what = [stage !== x.stage ? `${x.stage} → ${stage}` : null, item !== x.item ? `Item: ${item ?? "none"}` : null, con !== x.contractor ? `Contractor: ${con ?? "none"}` : null, note].filter(Boolean).join(" · ");
+      await run(db, "INSERT INTO replacement_approval_events (approval_id, at, by, stage, note) VALUES (?,?,?,?,?)", x.id, at, user, stage, what);
+      return json({ ok: true });
+    }
   }
   // ---- Manual fault tracker (owner 2026-12-08) ----
   if (p === "/api/manual" && m === "GET") {

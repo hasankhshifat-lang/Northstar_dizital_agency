@@ -457,6 +457,17 @@
     border-radius:14px; padding:12px 14px; box-shadow:0 12px 30px rgba(20,16,70,.35); display:flex; flex-direction:column; gap:6px; font-size:14px; }
   #ismmToast[hidden] { display:none; }
   #ismmToast a { color:#ffd2bd; font-weight:700; }
+  #page-approvals .pagebody { max-width:1240px; }
+  .apsrc { margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--soft); font-size:13px; line-height:1.45; }
+  .apsrcpill { background:var(--soft); color:var(--brand); }
+  html.dark .apsrcpill { color:#d8d4ff; }
+  .apitem { font-size:13px; }
+  .apwait { color:var(--due); } .apwait.old { color:var(--late); }
+  #apList .sr-main .apmeta, #apList .sr-main .apwarn { white-space:normal; overflow:visible; text-overflow:clip; }
+  @media (max-width:640px) { #apList .sr-item { position:relative; } #apList .sr-item > .mfpill { position:absolute; top:10px; right:10px; font-size:11px; }
+    #apList .sr-main > b:first-child { padding-right:118px; } }
+  .apwarn { color:#b54708; font-size:12px; font-weight:600; }
+  html.dark .apwarn { color:#fdb022; }
 </style>
 </head>
 <body>
@@ -466,6 +477,7 @@
   <button id="sideOverview" onclick="goPage('#overview')"><span>📊</span>Overview</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
   <button id="sideManual" onclick="goPage('#manual')"><span>➕</span>Add FID</button>
+  <button id="sideApprovals" onclick="goPage('#approvals')"><span>⏳</span>Approval</button>
   <button id="sideExport" onclick="goPage('#export')"><span>⬇️</span>Export</button>
   <button onclick="openRoster()"><span>👥</span>Roster</button>
   <button onclick="enablePush()"><span>🔔</span>Alerts</button>
@@ -496,6 +508,7 @@
       <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
       <button class="hbtn" onclick="goPage('#manual')">➕ Add FID</button>
       <button class="hbtn" onclick="goPage('#overview')">📊 Overview</button>
+      <button class="hbtn" onclick="goPage('#approvals')">⏳ Pending approval</button>
     </div>
   </div>
   <div class="search" role="search">
@@ -656,6 +669,33 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         </div>
         <p id="exMsg" class="muted"></p>
         <div id="exPreview"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="page" id="page-approvals" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Pending approval <span>(replacement)</span></h1></div>
+  <div class="pagebody">
+    <div class="hello sr-hero">
+      <div class="htext"><h2>Pending approval for replacement</h2>
+        <p>FIDs waiting for a quotation, PO or approval before a part is replaced. Read from the shift tech reports automatically; add any other FID by hand.</p></div>
+      <div class="sr-steps" id="apStats"></div>
+    </div>
+    <div class="srgrid">
+      <section><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">➕</i>Add a FID</h2>
+        <label class="fl">Fault number<input id="apFid" inputmode="numeric" autocomplete="off" placeholder="e.g. 14527 or MHA-ICA1-FID14527" onkeydown="if(event.key==='Enter')addApproval()"></label>
+        <div class="fgrid"><label>Stage<select id="apStage"></select></label><label>Contractor<select id="apCon"></select></label></div>
+        <label class="fl">What is to be replaced<input id="apItem" autocomplete="off" placeholder="e.g. pipe jacketing, FCU motor, door closer"></label>
+        <label class="fl">Note (optional)<textarea id="apNote" style="min-height:70px;font:inherit" placeholder="e.g. quotation submitted on 05 Dec, waiting for PO"></textarea></label>
+        <p class="muted" style="margin:2px 0 8px">The FID is checked in ISMM first: a number that isn't in ISMM is not added.</p>
+        <div class="row-actions"><button class="srgo" id="apBtn" onclick="addApproval()">➕ Add to the list</button><span id="apMsg" class="muted"></span></div>
+        <p class="muted apsrc">📝 Lines in the latest shift tech reports that mention a replacement, quotation, PO or approval appear in the list by themselves
+          (e.g. "need to replace…", "Pending for quotation", "Quotation submitted… Pending PO", "pending approval", "PO received").</p>
+      </section>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">⏳</i>The list</h2>
+        <input id="apQ" type="search" placeholder="🔍 Filter by FID, contractor, item or note" oninput="renderApprovals()" style="width:100%;margin-bottom:8px">
+        <div class="tabs" id="apTabs"></div>
+        <div id="apList"><p class="muted">Loading…</p></div>
       </section>
     </div>
   </div>
@@ -1317,14 +1357,130 @@ function ismmToast(html, url) {
   t.innerHTML = `<span>${html}</span><a href="${esc(url)}" target="_blank" rel="noopener">Open the website instead</a>`;
   t.hidden = false; clearTimeout(ISMM_T); ISMM_T = setTimeout(() => t.hidden = true, 9000);
 }
-const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export"};
+
+// ---- Pending approval for replacement (owner 2026-12-11) ----
+const AP_STYLE = {"Need replacement": ["🔧", "#ff5f6d"], "Pending quotation": ["📄", "#e8a317"], "Pending PO / approval": ["⏳", "#f79009"],
+  "Approved / PO received": ["👍", "#2e90fa"], "Replaced": ["✔️", "#12b76a"], "Rejected": ["✗", "#e5484d"], "Cancelled": ["🚫", "#667085"]};
+let AP = {rows: [], stages: {open: [], approved: "", done: []}}, AP_TAB = "PENDING";
+const apPill = st => `<span class="pill mfpill" style="--c:${(AP_STYLE[st] || ["", "#667085"])[1]}">${esc(st)}</span>`;
+const apAll = () => [...AP.stages.open, AP.stages.approved, ...AP.stages.done];
+const apKey = x => x.id ? `m${x.id}` : `r${x.fid}`;
+const apFrom = x => x.source === "manual" ? `Added by ${esc(x.created_by || "-")} · ${fmtTime(x.created_at)}`
+  : x.report?.form ? `From a technician report · ${fmtTime(x.report.at)}`
+  : `From the shift tech report ${x.report?.date ? esc(x.report.date.split("-").reverse().join("/")) : ""} ${esc((x.report?.shift || "").toLowerCase())}`;
+function apWarn(x) {
+  const w = [], st = x.ismm?.status || "";
+  if (/Cancelled/i.test(st)) w.push(`Cancelled in ISMM (${st})`);
+  else if (/Work Completed|Closed/i.test(st) && !AP.stages.done.includes(x.stage)) w.push(`ISMM already shows ${st}`);
+  if (x.also_completed) w.push("Also listed under Completed in the same report");
+  if (!x.ismm) w.push("Not in the ISMM list the tracker has read (yet)");
+  return w;
+}
+async function loadApprovals() {
+  if (!$("#apStage").options.length) $("#apCon").innerHTML = conOptions("", "None");
+  try { AP = await api("/api/approvals"); } catch (e) { $("#apList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+  if (!$("#apStage").options.length) $("#apStage").innerHTML = [...AP.stages.open, AP.stages.approved].map(x => `<option>${esc(x)}</option>`).join("");
+  renderApprovals();
+}
+function renderApprovals() {
+  const rows = AP.rows, pend = rows.filter(x => AP.stages.open.includes(x.stage)), appr = rows.filter(x => x.stage === AP.stages.approved),
+    done = rows.filter(x => AP.stages.done.includes(x.stage));
+  const n = st => rows.filter(x => x.stage === st).length;
+  $("#apStats").innerHTML = `<span><b>${pend.length}</b>Pending</span>` + AP.stages.open.filter(n).map(st => `<span><b>${n(st)}</b>${esc(st)}</span>`).join("")
+    + (appr.length ? `<span><b>${appr.length}</b>Approved</span>` : "");
+  const tabs = [["PENDING", "Pending approval", pend.length], ["APPROVED", "Approved, to replace", appr.length], ["DONE", "Done", done.length], ["ALL", "All", rows.length]];
+  $("#apTabs").innerHTML = tabs.map(([k, l, c]) => `<button class="ghost ${k === AP_TAB ? "on" : ""}" onclick="AP_TAB='${k}';renderApprovals()">${esc(l)} (${c})</button>`).join("");
+  const q = $("#apQ").value.trim().toLowerCase();
+  const view = (AP_TAB === "PENDING" ? pend : AP_TAB === "APPROVED" ? appr : AP_TAB === "DONE" ? done : rows)
+    .filter(x => !q || [x.fid, x.contractor, x.item, x.note, x.report_note, x.ismm?.location].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => (b.waiting_days ?? -1) - (a.waiting_days ?? -1));
+  $("#apList").innerHTML = view.map(x => { const [ic, col] = AP_STYLE[x.stage] || ["•", "#667085"], w = apWarn(x);
+    return `<div class="sr-item mf-item" role="button" tabindex="0" onclick="openApproval('${apKey(x)}')" onkeydown="if(event.key==='Enter')openApproval('${apKey(x)}')">
+      <i class="ichip" style="--c:${col}">${ic}</i>
+      <div class="sr-main"><b>${esc(x.fid)} ${x.contractor ? `<span class="pill CON">${esc(x.contractor)}</span>` : ""} ${x.source === "report" ? `<span class="pill apsrcpill">📝 report</span>` : ""}</b>
+        ${x.item ? `<span><b class="apitem">${esc(x.item)}</b></span>` : ""}
+        <span class="muted">${esc(x.note || x.report_note || x.ismm?.location || "")}</span>
+        <span class="muted apmeta">${apFrom(x)}${x.waiting_days !== null && x.waiting_days !== undefined ? ` · <b class="apwait ${x.waiting_days > 30 ? "old" : ""}">quoted ${x.waiting_days} days ago</b>` : ""}</span>
+        ${w.length ? `<span class="apwarn">⚠ ${esc(w.join(" · "))}</span>` : ""}</div>${apPill(x.stage)}</div>`; }).join("")
+    || `<p class="muted">${rows.length ? "Nothing in this view." : "Nothing pending approval. Add a FID on the left."}</p>`;
+}
+const apIsmm = i => i ? `<dl><dt>ISMM</dt><dd>${esc(i.site)} · ${esc(i.status)}</dd><dt>Location</dt><dd>${esc(i.location || "-")}</dd>
+  <dt>Fault</dt><dd>${esc([i.trade, i.fault_type].filter(Boolean).join(" · ") || "-")}</dd><dt>Raised</dt><dd>${fmtTime(i.raised)}</dd></dl>` : `<p class="muted">Not in the ISMM list the tracker has read (yet).</p>`;
+async function openApproval(key) {
+  if (key[0] === "r") { // from a report, not on the list by hand yet
+    const x = AP.rows.find(y => apKey(y) === key); if (!x) return;
+    $("#dlgBody").innerHTML = `${closeBar(x.fid + " (pending approval)")}
+      <div class="mfhead">${apPill(x.stage)} ${x.contractor ? `<span class="pill CON">${esc(x.contractor)}</span>` : ""}
+        ${x.tracker_id ? `<a href="#" onclick="openFault(${x.tracker_id});return false">Open in the main tracker</a>` : ""}</div>
+      <div class="pcard"><div class="phead"><span>📝 ${apFrom(x)}</span></div><div class="pdetail">${esc(x.report_note)}</div>
+        ${x.eot ? `<div class="muted">${esc(x.eot)}</div>` : ""}</div>
+      ${apWarn(x).map(t => `<div class="pcard warn"><div class="pdetail">⚠ ${esc(t)}</div></div>`).join("")}
+      ${apIsmm(x.ismm)}
+      <section class="mfchange"><h3>Keep it on the list and follow it up</h3>
+        <p class="muted" style="margin:0 0 8px">Saves it as an entry you can update (approved, replaced…) even after it drops out of the reports.</p>
+        <div class="fgrid"><label>Stage<select id="apNew">${apAll().map(st => `<option ${st === x.stage ? "selected" : ""}>${esc(st)}</option>`).join("")}</select></label>
+          <label>Contractor<select id="apNewCon">${conOptions(x.contractor, "None")}</select></label></div>
+        <label class="fl">What is to be replaced<input id="apNewItem" autocomplete="off" placeholder="e.g. pipe jacketing"></label>
+        <label class="fl">Note (optional)<textarea id="apNewNote" style="min-height:60px;font:inherit"></textarea></label>
+        <div class="row-actions"><button onclick="apTakeOver('${esc(x.fid)}')">Save to the list</button><span id="apSaveMsg" class="muted"></span></div></section>`;
+    if (!dlg.open) dlg.showModal(); return;
+  }
+  const x = await api(`/api/approvals/${key.slice(1)}`);
+  $("#dlgBody").innerHTML = `${closeBar(x.fid + " (pending approval)")}
+    <div class="mfhead">${apPill(x.stage)} ${x.contractor ? `<span class="pill CON">${esc(x.contractor)}</span>` : ""}
+      ${x.tracker_id ? `<a href="#" onclick="openFault(${x.tracker_id});return false">Open in the main tracker</a>` : ""}</div>
+    ${x.item ? `<p><b>To replace:</b> ${esc(x.item)}</p>` : ""}${x.note ? `<p>${esc(x.note)}</p>` : ""}
+    ${x.latest_report ? `<div class="pcard"><div class="phead"><span>📝 Latest report: ${apFrom(x.latest_report)}</span></div><div class="pdetail">${esc(x.latest_report.report_note)}</div>
+      ${x.latest_report.stage !== x.stage ? `<div class="muted">The report reads as "${esc(x.latest_report.stage)}".</div>` : ""}</div>` : ""}
+    ${apIsmm(x.ismm)}
+    <section class="mfchange"><h3>Update</h3>
+      <div class="fgrid"><label>Stage<select id="apNew">${apAll().map(st => `<option ${st === x.stage ? "selected" : ""}>${esc(st)}</option>`).join("")}</select></label>
+        <label>Contractor<select id="apNewCon">${conOptions(x.contractor, "None")}</select></label></div>
+      <label class="fl">What is to be replaced<input id="apNewItem" autocomplete="off" value="${esc(x.item || "")}"></label>
+      <label class="fl">Note (optional)<textarea id="apNewNote" style="min-height:60px;font:inherit" placeholder="What changed? e.g. PO received 12 Dec"></textarea></label>
+      <div class="row-actions"><button onclick="saveApproval(${x.id})">Save</button><span id="apSaveMsg" class="muted"></span></div></section>
+    <h3 style="font-size:14px;margin:14px 0 6px">History</h3>
+    <div class="tl">${x.events.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.by || "-")}</span><br>${e.stage ? apPill(e.stage) + " " : ""}${esc(e.note || "")}</div>`).join("")}</div>`;
+  if (!dlg.open) dlg.showModal();
+}
+function apRefused(d) {
+  $("#dlgBody").innerHTML = `${closeBar("Pending approval")}<div class="sbanner bad"><b>✗ ${d.kind === "not_found" ? `${esc(d.fid)} not found in ISMM` : "Not added"}</b><span>${esc(d.detail || "Something went wrong.")}</span></div>
+    ${d.suggestion ? `<div class="pcard warn"><div class="pdetail">Did you mean ${esc(d.suggestion)}?</div>
+      <button class="ghost small" onclick="dlg.close();$('#apFid').value='${esc(d.suggestion_fid)}';$('#apMsg').textContent='Number corrected; press Add again.'">Use ${esc(d.suggestion_fid)}</button></div>` : ""}
+    ${d.kind === "duplicate" && d.id ? `<button class="ghost" onclick="openApproval('m${d.id}')">Open the existing entry</button>` : ""}`;
+  if (!dlg.open) dlg.showModal();
+}
+async function addApproval() {
+  const fid = $("#apFid").value.trim();
+  if (!fid) { $("#apMsg").textContent = "Type the fault number first."; $("#apFid").focus(); return; }
+  $("#apBtn").disabled = true; $("#apMsg").textContent = "Checking the FID in ISMM…";
+  try {
+    const r = await apiBody("/api/approvals", {fid, stage: $("#apStage").value, contractor: $("#apCon").value, item: $("#apItem").value, note: $("#apNote").value});
+    if (r.ok) { $("#apFid").value = $("#apItem").value = $("#apNote").value = ""; $("#apMsg").textContent = `✓ Found in ISMM (${r.data.ismm.site}, ${r.data.ismm.status}) and added.`;
+      AP_TAB = "ALL"; await loadApprovals(); }
+    else { $("#apMsg").textContent = ""; apRefused(r.data); }
+  } catch (e) { $("#apMsg").textContent = e.message; }
+  $("#apBtn").disabled = false;
+}
+async function apTakeOver(fid) {
+  const x = AP.rows.find(y => y.fid === fid && y.source === "report");
+  $("#apSaveMsg").textContent = "Checking the FID in ISMM…";
+  const r = await apiBody("/api/approvals", {fid, stage: $("#apNew").value, contractor: $("#apNewCon").value, item: $("#apNewItem").value, note: $("#apNewNote").value, report_note: x?.report_note || ""});
+  if (r.ok) { await loadApprovals(); openApproval(`m${r.data.id}`); } else apRefused(r.data);
+}
+async function saveApproval(id) {
+  $("#apSaveMsg").textContent = "Saving…";
+  const r = await apiBody(`/api/approvals/${id}`, {stage: $("#apNew").value, contractor: $("#apNewCon").value, item: $("#apNewItem").value, note: $("#apNewNote").value});
+  if (r.ok) { await loadApprovals(); openApproval(`m${id}`); } else $("#apSaveMsg").textContent = r.data.detail || "Could not save.";
+}
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals"};
 let HOME_Y = 0, FROM_HOME = false;
 function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
-  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideManual").classList.toggle("on", id === "page-manual"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); }
+  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideManual").classList.toggle("on", id === "page-manual"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals");
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }

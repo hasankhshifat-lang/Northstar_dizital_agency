@@ -136,3 +136,23 @@ Every **Open in ISMM** link (a fault's pop-up, its closing package, and a search
   when the app is installed. A note at the bottom also offers "Open the website instead".
 - The app details live in `ISMM_APP` in `public/index.html` (Android package `com.tribestudios.ismm`, the iOS app's
   bundle ID; the Android listing isn't public, so change it if your phone's Play Store link shows another `id=`).
+
+## Pending approval for replacement
+
+The **⏳ Pending approval** page (banner button and sidebar) lists FIDs waiting for a quotation, PO or approval before a
+part is replaced.
+
+- **From the technician reports, automatically:** the latest mention of every FID in the last 8 shift tech reports, plus
+  the Remark / Action taken of technician report forms on tracked faults, is read for replacement words:
+  "need to replace…" → *Need replacement*; "Pending for quotation" → *Pending quotation*; "Quotation submitted",
+  "Pending PO", "waiting for PO approval", "pending approval" → *Pending PO / approval*; "PO received", "approved" →
+  *Approved / PO received*. "Quotation submitted on 19th October 2026" also shows how many days ago it was quoted.
+  A FID listed under Completed and as "pending approval" in the same report keeps the approval line, with a warning.
+- **Added by hand:** fault number, stage, what is to be replaced, contractor and a note. The FID is checked in ISMM first;
+  a number that isn't in ISMM is not added (with a "did you mean" suggestion).
+- A FID from a report can be **saved to the list** to keep following it after it drops out of the reports. Saved entries
+  move through the stages (… → Approved / PO received → Replaced / Rejected / Cancelled), each change kept in a history.
+- Warnings show when ISMM already shows the fault as Work Completed or Cancelled.
+- Tabs: Pending approval, Approved (to replace), Done, All. The oldest quotations are at the top.
+- API: `GET /api/approvals`, `POST /api/approvals`, `GET/POST /api/approvals/:id`. Tables in
+  `migrations/0009_replacement_approvals.sql`.
