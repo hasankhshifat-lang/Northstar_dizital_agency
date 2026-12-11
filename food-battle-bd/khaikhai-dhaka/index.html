@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#0f766e">
 <title>খাইখাই KhaiKhai — Dhaka's best food, ranked by Google reviews and your votes</title>
 <meta name="description" content="ঢাকার কোন রেস্টুরেন্টের খাবার সেরা? একই খাবার, একই এলাকা, আলাদা Restaurant-এর Battle। Google রেটিং, আসল দাম, Near Me আর আপনার Vote।">
+<link rel="canonical" href="">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website"><meta property="og:site_name" content="KhaiKhai"><meta property="og:locale" content="bn_BD">
+<meta property="og:title" content="খাইখাই KhaiKhai — Dhaka fast food prices and ratings, compared"><meta property="og:description" content=""><meta property="og:url" content=""><meta property="og:image" content="">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/ui.css">
@@ -50,8 +56,8 @@ a { color: inherit; } img { display: block; max-width: 100%; }
 .cats img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--line); }
 .cats a[aria-current=true] img { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--teal); }
 .cats span { font-size: .78rem; font-weight: 700; text-align: center; line-height: 1.2; } .cats small { display: block; font-weight: 500; color: var(--mu); font-size: .68rem; }
-h2.t { font-size: 1.2rem; margin: 22px 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weight: 700; } h2.t .bn { font-weight: 700; }
+h2.t, h1.t { font-size: 1.2rem; margin: 22px 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+h1.t a, h2.t a { font-size: .85rem; color: var(--teal); text-decoration: none; font-weight: 700; } h2.t .bn { font-weight: 700; }
 /* this or that */
 .tot { padding: 14px; }
 .tot .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -350,9 +356,9 @@ const orderOf = (it) => { const r = it.restaurant;
    ordering page (Pathao Food or the restaurant's site) in teal, or no link. */
 function fpLink(it, short) {
   const r = it.restaurant;
-  if (r.fp) return '<a class="fpl" href="' + esc(r.fp) + '" target="_blank" rel="noopener noreferrer" aria-label="foodpanda page of ' + esc(r.name) + ', ' + esc(r.area) + ' branch (opens in a new tab)">' + icon('link') + '<span>foodpanda' + (short ? '' : ' ' + esc(r.area) + ' branch') + '</span></a>';
+  if (r.fp) return '<a class="fpl" data-x="' + it.id + '" href="' + esc(r.fp) + '" target="_blank" rel="noopener noreferrer" aria-label="foodpanda page of ' + esc(r.name) + ', ' + esc(r.area) + ' branch (opens in a new tab)">' + icon('link') + '<span>foodpanda' + (short ? '' : ' ' + esc(r.area) + ' branch') + '</span></a>';
   const o = orderOf(it); if (!o) return '';
-  return '<a class="fpl alt" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(o.label) + ' (opens in a new tab)">' + icon('link') + '<span>' + esc(o.label.replace(/^Order on /, '')) + '</span></a>';
+  return '<a class="fpl alt" data-x="' + it.id + '" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(o.label) + ' (opens in a new tab)">' + icon('link') + '<span>' + esc(o.label.replace(/^Order on /, '')) + '</span></a>';
 }
 /* Honest note when the price was read on another branch's listing */
 const priceSrc = (it) => { const p = it.price, r = it.restaurant; return p.url && /foodpanda/.test(p.url) && p.url !== r.fp ? '<small class="psrc">Price seen on ' + esc(p.by.replace(/^foodpanda,\s*/, '')) + ' foodpanda listing</small>' : ''; };
@@ -367,7 +373,7 @@ function fullView(id) {
        : '<p class="mu fvn">No online order link yet for ' + esc(it.restaurant.name) + '. Price source: ' + esc(it.price.by) + '.</p>') +
     '<a class="btn" href="#/item/' + it.id + '" data-close>' + icon('right') + '<span>Item details</span></a></div>';
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
-  d.addEventListener('close', () => { d.remove(); const back = document.querySelector('[data-kk=full][data-id="' + id + '"]'); if (back && location.hash.indexOf('#/item/') !== 0) back.focus(); });
+  d.addEventListener('close', () => { d.remove(); const back = document.querySelector('[data-kk=full][data-id="' + id + '"]'); if (back && !/^item\//.test(go.route())) back.focus(); });
   document.body.appendChild(d); d.showModal(); d.querySelector('.order, .btn').focus();
 }
 function battleCard(cat, a, b, head) {
@@ -451,8 +457,9 @@ function googleBox(it) {
     '<a class="btn sm" style="margin-top:10px" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' View on Google Maps</a></section>';
 }
 function catsRow(base) {
-  return '<div class="cats" role="list"><a role="listitem" href="#/rank" aria-current="' + (S.cat === 'all' && base === 'rank') + '"><img src="' + FB.list({ cat: 'kacchi' })[0].img + '" alt=""><span>All</span></a>' +
-    FB.categories.map((c) => '<a role="listitem" href="#/rank/' + c.id + '" aria-current="' + (S.cat === c.id && base === 'rank') + '"><img src="' + FB.list({ cat: c.id })[0].img + '" alt=""><span>' + c.name + '</span></a>').join('') + '</div>';
+  const ar = /^area\//.test(base), pre = ar ? '#/' + base + '/' : '#/rank/', on = base === 'rank' || ar;
+  return '<div class="cats" role="list"><a role="listitem" href="' + (ar ? '#/' + base : '#/rank') + '" aria-current="' + (S.cat === 'all' && on) + '"><img src="' + FB.list({ cat: 'kacchi' })[0].img + '" alt=""><span>All</span></a>' +
+    FB.categories.map((c) => '<a role="listitem" href="' + pre + c.id + '" aria-current="' + (S.cat === c.id && on) + '"><img src="' + FB.list({ cat: c.id })[0].img + '" alt=""><span>' + c.name + '</span></a>').join('') + '</div>';
 }
 const railSec = (title, arr, more, label) => arr.length ? '<h2 class="t">' + title + (more ? '<a href="' + more + '">See all ' + icon('right') + '</a>' : '') + '</h2><div class="rail-h">' + arr.map((it) => tile(it, label ? label(it) : '')).join('') + '</div>' : '';
 
@@ -542,15 +549,16 @@ function battlePage([id]) {
     (more.length ? bsSlider(c, more, { title: 'More ' + esc(c.name) + ' Battles' }) : '') + inAd() +
     (vs.length ? '<h2 class="t">Votes from both sides</h2>' + vs.map(vpost).join('') : '');
 }
-function rankPage([cat], qs) {
-  S.cat = cat || 'all'; if (qs && qs.sort) S.sort = qs.sort;
+function rankPage([cat], qs, base) {
+  S.cat = cat || 'all'; if (qs && qs.sort) S.sort = qs.sort; if (qs && qs.q != null) S.q = String(qs.q).slice(0, 60);
   const l = FB.list({ cat: S.cat, area: S.area, sort: S.sort, q: S.q });
   const c = FB.categories.find((x) => x.id === S.cat);
   const rows = l.map(li); const la = ad(300, 250, 'list'); if (rows.length > 6 && la) rows.splice(6, 0, '<div style="padding:8px 0">' + la + '</div>');
-  return catsRow('rank') + '<h2 class="t" style="margin-top:4px">' + (c ? c.name : 'All Items') + ' · ' + an(S.area) + ' <small class="mu" style="font-weight:500">' + l.length + ' items</small></h2>' +
+  return catsRow(base || 'rank') + '<h1 class="t" style="margin-top:4px">' + (c ? 'Best ' + c.name : 'All Items') + ' · ' + an(S.area) + ' <small class="mu" style="font-weight:500">' + l.length + ' items</small></h1>' +
     '<div class="seg" role="group" aria-label="Sort">' + [['rank', 'Ranking'], ['rating', 'Google Rating'], ['reviews', 'Most Reviews'], ['votes', 'KhaiKhai Votes'], ['price', 'Budget']].map(([v, x]) => '<button type="button" data-sort="' + v + '" aria-pressed="' + (S.sort === v) + '">' + x + '</button>').join('') + '</div>' +
     (S.q ? '<p class="mu">“' + esc(S.q) + '” — ' + l.length + ' results' + (S.sort === 'rank' ? ', best ranked first' : '') + ' <button class="btn sm" type="button" id="clr">Clear</button></p>' : '') +
     '<div class="card list" style="margin-top:8px">' + (l.length ? rows.join('') : '<div class="empty"><b>এই Area-র Restaurant শীঘ্রই আসছে</b><p class="mu">পাশের Area দেখুন অথবা Restaurant যোগ করুন।</p><button class="btn t sm" type="button" data-area="all">All Dhaka</button> <a class="btn sm" href="#/owners">' + icon('plus') + ' List a restaurant</a></div>') + '</div>' +
+    areaLinks(S.cat) +
     '<p class="note" style="margin-top:12px">' + icon('info') + '<span>Ranking = average rating (Google + KhaiKhai votes)। Review সংখ্যা শুধু সমান rating হলে কাজে লাগে। <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
 }
 function itemPage([id]) {
@@ -643,6 +651,7 @@ function aboutPage() {
     '<li><b>Not affiliated:</b> KhaiKhai is independent. Restaurant names, Google, Google Maps, foodpanda and Pathao Food are trademarks of their owners and are named only to say which place, listing or service is meant; no endorsement is implied.</li>' +
     '<li><b>Photos:</b> food photos are stock photos from Unsplash (Unsplash License), shown as illustrations; they are not taken at the restaurant.</li>' +
     '<li><b>Ratings and prices:</b> facts collected from public listings and shown with a link to check them. KhaiKhai doesn’t copy Google reviews, reviewer names or photos, or restaurant logos and menus.</li>' +
+    '<li><b>Privacy:</b> KhaiKhai counts visits to improve the site: which page was opened, where the visit came from, and a random number your browser keeps (no cookies, no name, no IP address, no location). Near Me works only in your browser; your location is never sent. Cloudflare Web Analytics may also count page loads without cookies.</li>' +
     '<li><b>Fonts and icons:</b> Plus Jakarta Sans and Hind Siliguri (SIL Open Font License), icons from Lucide (ISC License).</li></ul>' +
     '<p class="mu" style="margin:12px 0 8px">Do you own something shown here and want it changed or removed?</p><button class="btn sm" type="button" data-kk="takedown">' + icon('flag') + ' Copyright or trademark request</button></div>' + inAd();
 }
@@ -664,7 +673,7 @@ function takedownForm() {
     '<p class="fb-err" id="td-e" role="alert"></p><button class="fb-btn" type="submit">Send request</button></form>');
   const $ = (x) => w.querySelector(x);
   $('#kk-td').addEventListener('submit', async (e) => { e.preventDefault(); const btn = $('#kk-td button[type=submit]'); const err = $('#td-e');
-    const d = { what: 'copyright', id: $('#td1').value.trim(), reason: $('#td2').value.trim(), contact: $('#td3').value.trim(), detail: $('#td4').value.trim(), page: location.hash.slice(0, 200) };
+    const d = { what: 'copyright', id: $('#td1').value.trim(), reason: $('#td2').value.trim(), contact: $('#td3').value.trim(), detail: $('#td4').value.trim(), page: (location.pathname + location.hash).slice(0, 200) };
     if (d.reason.length < 2 || d.contact.length < 5 || d.detail.length < 10) { err.textContent = 'নাম, email বা phone আর বিস্তারিত লিখুন।'; return; }
     if (!$('#td5').checked) { err.textContent = 'Owner confirmation box-এ tick দিন।'; return; }
     btn.disabled = true; err.textContent = '';
@@ -701,7 +710,7 @@ function voteForm(itemId, edit) {
       if (edit) { await FB.editVote(edit.id, { rating: s.rating, text: $('#kk-txt').value, tags: s.tags }); close(); toast('Review updated'); return; }
       if ($('#kk-vn').value.trim().length < 2) throw new Error('আপনার নাম লিখুন।');
       if (!s.rating) throw new Error('Star rating দিন।');
-      await FB.castVote({ itemId, name: $('#kk-vn').value, rating: s.rating, text: $('#kk-txt').value, tags: s.tags }); const n = FB.item(itemId);
+      await FB.castVote({ itemId, name: $('#kk-vn').value, rating: s.rating, text: $('#kk-txt').value, tags: s.tags }); const n = FB.item(itemId); track('vote', itemId);
       close(); toast('Vote counted! ' + n.name + ' এখন ' + n.category.name + '-এ #' + FB.rankOf(itemId) + ' · আজ ' + FB.quota().left + 'টি vote বাকি');
     } catch (err) { $('#kk-ve').textContent = err.message; btn.disabled = false; }
   });
@@ -713,19 +722,138 @@ function pickItem() {
   w.querySelector('#kk-pl').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) voteForm(b.dataset.id); });
 }
 
+// ---------- page links, area pages, page titles and structured data ----------
+// On the live site (dist/index.html has data-paths="1") pages have real addresses: /item/d12/naga-drums-chillox-dhanmondi.
+// Everywhere else (the preview copy) the same links stay "#/item/d12". Item ids never change, the readable part is only for people and Google.
+const slug = (t) => String(t).toLowerCase().replace(/['’]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+const aslug = (a) => slug(a);
+const areaBySlug = (x) => FB.areas.find((a) => aslug(a.id) === x);
+const AREA_MIN = 3; // an area page exists only when it lists at least this many items (no thin pages)
+function linkFor(r) {
+  const [path, qs] = String(r).split('?'), p = path.split('/').filter(Boolean), q = qs ? '?' + qs : '';
+  if (p[0] === 'item' && p[1] && p.length === 2) { const it = FB.item(p[1]); if (it) return 'item/' + it.id + '/' + slug(it.name + ' ' + it.restaurant.name + ' ' + it.restaurant.area) + q; }
+  if (p[0] === 'battle' && p[1] && p.length === 2) { const f = findBattle(p[1]); if (f) { const [a, b] = f[1]; return 'battle/' + a.id + '-' + b.id + '/' + slug(a.restaurant.name + ' vs ' + b.restaurant.name + ' ' + f[0].name + ' ' + a.restaurant.area) + q; } }
+  return path + q;
+}
+function areaLinks(cat) {
+  if (S.area !== 'all') return '';
+  const rows = FB.areas.map((a) => [a, FB.list({ cat, area: a.id }).length]).filter(([, n]) => n >= AREA_MIN).sort((x, y) => y[1] - x[1]);
+  if (!rows.length) return '';
+  const c = FB.categories.find((x) => x.id === cat);
+  return '<h2 class="t">' + (c ? 'Best ' + esc(c.name) + ' by area' : 'Best food by area') + '</h2><div class="card" style="padding:14px"><div class="achips">' +
+    rows.map(([a, n]) => '<a href="#/area/' + aslug(a.id) + (c ? '/' + c.id : '') + '" style="text-decoration:none">' + esc(a.id) + '<span class="c">' + n + '</span></a>').join('') + '</div></div>';
+}
+function areaPage([as, cat], qs) {
+  const a = areaBySlug(as); if (!a) return nf();
+  if (cat && !FB.categories.some((c) => c.id === cat)) return nf();
+  S.area = a.id; return rankPage([cat], qs, 'area/' + as);
+}
+// Title, description, canonical address, share picture and schema.org data of any route. Used by the app on every page
+// change and by scripts/prerender.mjs, which writes them into each page's HTML for Google and link previews.
+const ORIGIN = document.documentElement.dataset.origin || location.origin;
+const HOME_DESC = (document.querySelector('meta[name=description]') || {}).content || '';
+function metaFor(route) {
+  const [path] = String(route || '').split('?'), p = path.split('/').filter(Boolean);
+  const abs = (x) => ORIGIN + '/' + x;
+  const site = { '@type': 'WebSite', '@id': ORIGIN + '/#site', name: 'KhaiKhai', alternateName: 'খাইখাই', url: ORIGIN + '/', inLanguage: ['bn', 'en'],
+    potentialAction: { '@type': 'SearchAction', target: ORIGIN + '/rank?q={search_term_string}', 'query-input': 'required name=search_term_string' } };
+  const crumbs = (l) => ({ '@type': 'BreadcrumbList', itemListElement: [['KhaiKhai', '']].concat(l).map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: abs(u) })) });
+  const offer = (it) => ({ '@type': 'Offer', price: it.price.tk, priceCurrency: 'BDT', url: it.price.url || undefined });
+  const listLd = (l, name) => ({ '@type': 'ItemList', name, numberOfItems: l.length, itemListElement: l.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(linkFor('item/' + it.id)), name: it.name + ' — ' + it.restaurant.name + ' ' + it.restaurant.area })) });
+  const m = { title: 'খাইখাই KhaiKhai — Dhaka fast food prices and ratings, compared', desc: HOME_DESC,
+    path: '', img: 'og/default.jpg', ld: [site], index: true };
+  const T = (t) => t + ' | KhaiKhai';
+  const pr = (it) => (it.price.unit === 'from' ? 'from ' : '') + '৳' + num(it.price.tk) + (it.price.unit && it.price.unit !== 'from' ? ' (' + it.price.unit + ')' : '');
+  if (p[0] === 'item') {
+    const it = FB.item(p[1]); if (!it) return Object.assign(m, { title: T('Not found'), index: false });
+    const r = it.restaurant, n = FB.list({ cat: it.cat }).length;
+    m.path = linkFor('item/' + it.id); m.img = 'og/item-' + it.id + '.jpg';
+    m.title = T(it.name + ' at ' + r.name + ' ' + r.area + ': ' + pr(it));
+    m.desc = it.name + ' at ' + r.name + ' (' + r.loc + ', ' + r.area + ') costs ' + pr(it) + '. #' + FB.rankOf(it.id) + ' of ' + n + ' ' + it.category.name.toLowerCase() + ' in Dhaka by rating. Branch Google rating ' + it.gR.toFixed(1) + ' from ' + num(it.gN) + ' reviews (checked ' + D.checked + '). Compare and vote on KhaiKhai.';
+    m.ld = [site, { '@type': 'MenuItem', name: it.name, url: abs(m.path), image: it.img, offers: offer(it), menuAddOn: undefined,
+      isPartOf: { '@type': 'Restaurant', name: r.name + ' ' + r.area, url: abs('r/' + r.id), address: { '@type': 'PostalAddress', streetAddress: r.loc, addressLocality: r.area, addressRegion: 'Dhaka', addressCountry: 'BD' } } },
+      crumbs([[it.category.name, 'rank/' + it.cat], [it.name + ' — ' + r.name, m.path]])];
+  } else if (p[0] === 'r') {
+    const r = FB.restaurant(p[1]); if (!r) return Object.assign(m, { title: T('Not found'), index: false });
+    const its = FB.itemsOf(r.id); m.path = 'r/' + r.id; if (its[0]) m.img = 'og/item-' + its[0].id + '.jpg';
+    m.title = T(r.name + ' ' + r.area + ' menu prices and ratings');
+    m.desc = r.name + ', ' + r.loc + ', ' + r.area + ', Dhaka: ' + its.slice(0, 3).map((it) => it.name + ' ' + pr(it)).join(', ') + (its.length > 3 ? ' and ' + (its.length - 3) + ' more' : '') + '. Google rating ' + r.g.toFixed(1) + ' from ' + num(r.n) + ' reviews (checked ' + D.checked + ').';
+    m.ld = [site, { '@type': 'Restaurant', name: r.name + ' ' + r.area, url: abs(m.path), priceRange: TIER[r.tier], servesCuisine: [...new Set(its.map((it) => it.category.name))],
+      address: { '@type': 'PostalAddress', streetAddress: r.loc, addressLocality: r.area, addressRegion: 'Dhaka', addressCountry: 'BD' },
+      geo: r.geo ? { '@type': 'GeoCoordinates', latitude: r.geo[0], longitude: r.geo[1] } : undefined,
+      hasMenu: { '@type': 'Menu', hasMenuSection: { '@type': 'MenuSection', name: 'On KhaiKhai', hasMenuItem: its.map((it) => ({ '@type': 'MenuItem', name: it.name, url: abs(linkFor('item/' + it.id)), offers: offer(it) })) } } },
+      crumbs([[r.area, 'area/' + aslug(r.area)], [r.name + ' ' + r.area, m.path]])];
+  } else if (p[0] === 'rank' || p[0] === 'area') {
+    const a = p[0] === 'area' ? areaBySlug(p[1]) : null; if (p[0] === 'area' && !a) return Object.assign(m, { title: T('Not found'), index: false });
+    const cid = p[0] === 'area' ? p[2] : p[1], c = FB.categories.find((x) => x.id === cid); if (cid && !c) return Object.assign(m, { title: T('Not found'), index: false });
+    const where = a ? a.id : 'Dhaka', l = FB.list({ cat: cid || 'all', area: a ? a.id : 'all' });
+    m.path = p[0] === 'area' ? 'area/' + p[1] + (c ? '/' + c.id : '') : 'rank' + (c ? '/' + c.id : '');
+    m.title = T((c ? 'Best ' + c.name.toLowerCase() : 'Best fast food') + ' in ' + where + (a ? ', Dhaka' : '') + ': ' + l.length + ' ranked with prices');
+    m.desc = (c ? c.bn : 'ফাস্ট ফুড') + ', ' + (a ? a.bn : 'ঢাকা') + ': ' + l.slice(0, 3).map((it, i) => '#' + (i + 1) + ' ' + it.name + ' (' + it.restaurant.name + ') ' + pr(it)).join(', ') + '. Ranked by rating, with real prices, on KhaiKhai.';
+    if (l[0]) m.img = 'og/item-' + l[0].id + '.jpg';
+    m.index = l.length >= (a ? AREA_MIN : 1);
+    m.ld = [site, listLd(l, m.title.replace(/ \| KhaiKhai$/, '')), crumbs(a ? [[a.id, 'area/' + p[1]]].concat(c ? [[c.name, m.path]] : []) : (c ? [[c.name, m.path]] : [['All items', 'rank']]))];
+  } else if (p[0] === 'battle') {
+    const f = findBattle(p[1]); if (!f) return Object.assign(m, { title: T('Not found'), index: false });
+    const [c, [a, b]] = f; m.path = linkFor('battle/' + a.id + '-' + b.id); m.img = 'og/battle-' + a.id + '-' + b.id + '.jpg';
+    m.title = T(a.restaurant.name + ' vs ' + b.restaurant.name + ' ' + c.name.toLowerCase() + ' in ' + a.restaurant.area + ': ' + a.name + ' or ' + b.name + '?');
+    m.desc = a.name + ' (' + a.restaurant.name + ', ' + pr(a) + ') vs ' + b.name + ' (' + b.restaurant.name + ', ' + pr(b) + ') in ' + a.restaurant.area + '. Prices, ratings and votes side by side. Which one wins? Vote on KhaiKhai.';
+    m.ld = [site, crumbs([['Battles', 'battles'], [a.restaurant.name + ' vs ' + b.restaurant.name, m.path]])];
+  } else if (p[0] === 'battles') { m.path = 'battles'; m.title = T('Dhaka food battles: same dish, same area, two restaurants'); m.desc = 'একই খাবার, একই এলাকা, আলাদা Restaurant, কাছাকাছি দাম। Compare prices and ratings, then vote for the winner.'; }
+  else if (p[0] === 'map') { m.path = 'map'; m.title = T('Dhaka restaurants by area: ' + FB.areas.length + ' areas'); m.desc = 'Find fast food restaurants in every area of Dhaka, with prices and Google ratings.'; }
+  else if (p[0] === 'near') { m.path = 'near'; m.title = T('Fast food near me in Dhaka, sorted by distance'); m.desc = 'আপনার কাছের Restaurant, দূরত্ব অনুযায়ী। Prices, ratings and rank for every item near you. Your location never leaves your phone.'; }
+  else if (p[0] === 'about') { m.path = 'about'; m.title = T('How KhaiKhai ranks food, sources and terms'); m.desc = 'How rankings work, where prices and Google numbers come from, photo credits, terms and copyright requests.'; }
+  else if (p[0] === 'owners') { m.path = 'owners'; m.title = T('For restaurant owners: list your restaurant on KhaiKhai'); m.desc = 'Claim your page, update prices and reply to reviews. Plans for single outlets and chains in Dhaka.'; }
+  else if (p[0] === 'me') { m.path = 'me'; m.title = T('My votes'); m.index = false; }
+  else if (p[0]) Object.assign(m, { title: T('Not found'), index: false });
+  m.url = ORIGIN + '/' + m.path; m.image = ORIGIN + '/' + m.img;
+  return m;
+}
+function applyMeta(route) {
+  const m = metaFor(route); document.title = m.title;
+  const set = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+  set('meta[name=description]', 'content', m.desc); set('link[rel=canonical]', 'href', m.url);
+  set('meta[property="og:title"]', 'content', m.title); set('meta[property="og:description"]', 'content', m.desc); set('meta[property="og:url"]', 'content', m.url); set('meta[property="og:image"]', 'content', m.image);
+  set('meta[name=robots]', 'content', m.index ? 'index,follow' : 'noindex,follow');
+  return m;
+}
+window.KK_META = metaFor;
+
+// ---------- visit counters (live site only) ----------
+// Sends: event, page address, where the visit came from (first page only) and a random visitor id kept in this browser.
+// No cookies, no name, no location. Counted per day in the site's database (cloudflare/events.js).
+const TRACK = document.documentElement.dataset.paths === '1';
+const VID = (() => { let v = ls.get('kk:vid'); if (!/^[a-zA-Z0-9-]{8,40}$/.test(v || '')) { v = crypto.randomUUID ? crypto.randomUUID() : 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls.set('kk:vid', v); } return v; })();
+let SRC = (() => { const q = new URLSearchParams(location.search); if (q.get('utm_source')) return q.get('utm_source'); try { const h = document.referrer && new URL(document.referrer).hostname; return h && h !== location.hostname ? h.replace(/^(www|m|l|lm)\./, '') : ''; } catch (e) { return ''; } })();
+function track(e, x) {
+  if (!TRACK) return;
+  const d = JSON.stringify({ e, x: x || '', p: location.pathname, s: e === 'view' ? SRC : '', v: VID }); if (e === 'view') SRC = '';
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon('/api/ev', d))) fetch('/api/ev', { method: 'POST', body: d, keepalive: true }).catch(() => {}); } catch (err) {}
+}
+const seenItems = new Set(); let lastView = null;
+function trackView(route) {
+  if (route === lastView) return; lastView = route; // re-draws of the same page (new votes, timers) are not new views
+  track('view'); const p = String(route).split('?')[0].split('/');
+  if (p[0] === 'battle') track('compare');
+  if (p[0] === 'item' && p[1]) { seenItems.add(p[1]); if (seenItems.size === 2) track('compare'); }
+}
+document.addEventListener('click', (e) => { const a = e.target.closest('a.fpl'); if (a) track('fp', a.dataset.x); }, true);
+
 const main = document.getElementById('main');
 const allDhaka = (f) => (...x) => { S.area = 'all'; return f(...x); };
-const go = FBUI.router({ '': allDhaka(home), battles: allDhaka(battlesPage), battle: allDhaka(battlePage), rank: allDhaka(rankPage), item: itemPage, near: nearPage, map: mapPage, r: restaurantPage, me: mePage, about: aboutPage, owners: ownersPage, 404: nf }, main);
+const go = FBUI.router({ '': allDhaka(home), battles: allDhaka(battlesPage), battle: allDhaka(battlePage), rank: allDhaka(rankPage), item: itemPage, near: nearPage, map: mapPage, r: restaurantPage, me: mePage, about: aboutPage, owners: ownersPage, area: areaPage, 404: nf }, main, { path: document.documentElement.dataset.paths === '1', link: linkFor });
+main.addEventListener('rendered', (e) => { applyMeta(e.detail.route); trackView(e.detail.route); });
+applyMeta(go.route()); trackView(go.route());
 chrome();
 /* re-render the page when the public votes change (new votes from other visitors, own vote, edits, Helpful) */
 const voteSig = () => FB.allVotes().map((v) => v.id + ':' + v.rating + ':' + (v.edited || 0) + ':' + v.helpful + ':' + (v.helpfulOn ? 1 : 0)).join(',') + '|' + FB.status;
 let lastSig = voteSig();
 FB.on(() => { chrome(); const s = voteSig(); if (s !== lastSig) { lastSig = s; go.keep = true; go.focus = false; go(); } });
-const setArea = (a) => { S.area = a; chrome(); go.keep = true; go.focus = false; go(); };
+const setArea = (a) => { if (/^area\//.test(go.route())) return go.nav(a === 'all' ? 'rank' : 'area/' + aslug(a)); S.area = a; chrome(); go.keep = true; go.focus = false; go(); };
 function nearArea(a) { const pl = D.places.find((x) => x[1] === a); const c = pl ? [a, [pl[2], pl[3]]] : FB.areaCentres().find(([x]) => x === a); if (!c) return; NEAR.pos = c[1]; NEAR.label = a; NEAR.err = '';
-  NEAR.km = [3, 5, 10, 20].find((k) => FB.near(c[1], k).length) || 20; /* widen the circle if nothing is within 3 km */ chrome(); if (location.hash !== '#/near') location.hash = '#/near'; else { go.keep = true; go(); } }
+  NEAR.km = [3, 5, 10, 20].find((k) => FB.near(c[1], k).length) || 20; /* widen the circle if nothing is within 3 km */ chrome(); if (go.route() !== 'near') go.nav('near'); else { go.keep = true; go(); } }
 document.addEventListener('change', async (e) => { if (e.target.id === 'near-area' && e.target.value) nearArea(e.target.value); if (e.target.id === 'area') setArea(e.target.value); });
-document.addEventListener('submit', (e) => { if (e.target.id === 'sform') { e.preventDefault(); S.q = e.target.q.value.trim(); S.sort = 'rank'; /* search results always open best-ranked first */ if (location.hash === '#/rank') go(); else location.hash = '#/rank'; } });
+document.addEventListener('submit', (e) => { if (e.target.id === 'sform') { e.preventDefault(); S.q = e.target.q.value.trim(); S.sort = 'rank'; /* search results always open best-ranked first */ if (go.route() === 'rank') go(); else go.nav('rank'); } });
 document.addEventListener('click', (e) => {
   const k = e.target.closest('[data-kk]');
   if (k) { e.preventDefault(); const a = k.dataset.kk;

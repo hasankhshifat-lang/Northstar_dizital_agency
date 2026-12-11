@@ -1,0 +1,6 @@
+{
+  "origin": "https://khaikhai-dhaka.khshifat5.workers.dev",
+  "note": "Public address of the site. When the own domain is connected, change origin here, rebuild and redeploy: canonical links, sitemap and share images follow.",
+  "cfBeaconToken": "",
+  "note_cfBeaconToken": "Cloudflare Web Analytics token (dashboard: Analytics & Logs > Web Analytics > Add a site, host = the site address, copy the token from the snippet). Empty = no beacon."
+}

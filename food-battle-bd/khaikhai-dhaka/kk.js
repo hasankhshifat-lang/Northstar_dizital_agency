@@ -16,7 +16,7 @@
   let st = Object.assign({ device: '', name: '', mine: {}, helpful: {} }, load());
   if (!/^[a-zA-Z0-9-]{16,64}$/.test(st.device)) st.device = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
   let remote = []; let status = 'loading'; // loading | ok | off (no votes server, e.g. a preview copy of the site)
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn('storage', e); } };
+  const save = () => { try { localStorage.setItem(LKEY, JSON.stringify(st)); } catch (e) { console.warn('storage', e); } };
   const subs = []; const on = (f) => subs.push(f); const emit = () => subs.forEach((f) => f());
 
   const { areas, categories, restaurants } = D;

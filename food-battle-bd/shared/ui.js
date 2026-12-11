@@ -51,15 +51,21 @@
   const stars = (r) => { let s = '<span class="stars" aria-label="' + r + ' out of 5">'; for (let i = 1; i <= 5; i++) s += '<span class="' + (i <= Math.round(r) ? 'on' : '') + '">' + icon('star') + '</span>'; return s + '</span>'; };
 
   // ---------- router ----------
-  function router(routes, mount) {
+  // Hash mode (#/item/d1) by default, so every copy of the site works from any folder.
+  // Path mode (/item/d1/name), opt.path: real page links Google can index. The site's Worker serves a pre-rendered page
+  // for each path; links written as "#/..." are rewritten to paths (opt.link may add a readable slug) and clicks stay in the app.
+  function router(routes, mount, opt) {
+    opt = opt || {};
+    const P = !!opt.path;
+    const cur = () => P ? location.pathname.replace(/^\/+/, '') + location.search : location.hash.replace(/^#\/?/, '');
     const go = () => {
-      const h = location.hash.replace(/^#\/?/, '') || '';
+      const h = cur() || '';
       const [path, qs] = h.split('?');
-      const parts = path.split('/').filter(Boolean);
+      const parts = path.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
       const q = Object.fromEntries(new URLSearchParams(qs || ''));
       const fn = routes[parts[0] || ''] || routes['404'];
       mount.innerHTML = fn(parts.slice(1), q);
-      mount.dispatchEvent(new CustomEvent('rendered', { bubbles: true }));
+      mount.dispatchEvent(new CustomEvent('rendered', { bubbles: true, detail: { route: h } }));
       if (!go.keep) window.scrollTo(0, 0);
       go.keep = false;
       const mark = () => document.querySelectorAll('[data-nav]').forEach((a) => a.setAttribute('aria-current', a.dataset.nav === (parts[0] || '') ? 'page' : 'false'));
@@ -67,7 +73,24 @@
       const main = document.getElementById('main'); if (main && go.focus) main.focus({ preventScroll: true });
       go.focus = true;
     };
-    window.addEventListener('hashchange', go);
+    go.route = cur; // current route without the leading "#/" or "/": "item/d1", "rank?sort=price"
+    go.nav = (r) => { r = String(r).replace(/^[#/]+/, ''); if (P) { history.pushState(null, '', '/' + (opt.link ? opt.link(r) : r)); go(); } else location.hash = '#/' + r; };
+    if (P) {
+      // an old shared link like /#/item/d1 becomes /item/d1/name
+      if (/^#\//.test(location.hash)) { const r = location.hash.slice(2); history.replaceState(null, '', '/' + (opt.link ? opt.link(r) : r)); }
+      const fix = (root) => (root.querySelectorAll ? root : document).querySelectorAll('a[href^="#/"]').forEach((a) => { const r = a.getAttribute('href').slice(2); a.setAttribute('href', '/' + (opt.link ? opt.link(r) : r)); });
+      new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.matches('a[href^="#/"]')) fix(n.parentNode); else fix(n); } }))).observe(document.body, { childList: true, subtree: true });
+      fix(document);
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest('a[href]'); if (!a || a.target || a.hasAttribute('download')) return;
+        const u = new URL(a.href, location.href); if (u.origin !== location.origin) return;
+        const first = u.pathname.split('/').filter(Boolean)[0] || '';
+        if (!(first in routes) || /\.[a-z0-9]+$/i.test(u.pathname)) return;
+        e.preventDefault(); if (u.pathname + u.search !== location.pathname + location.search) history.pushState(null, '', u.pathname + u.search); go();
+      });
+      window.addEventListener('popstate', () => { go.focus = false; go(); });
+    } else window.addEventListener('hashchange', go);
     FB.on(() => { go.keep = true; go.focus = false; go(); });
     go();
     return go;
@@ -243,7 +266,7 @@
     w.querySelector('#fb-rp').addEventListener('click', async (e) => {
       const btn = e.currentTarget, sel = w.querySelector('.fb-chip[aria-pressed="true"]'); btn.disabled = true;
       try {
-        const r = await fetch('/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what: what, id: id || '', reason: sel ? sel.textContent : '', page: location.hash.slice(0, 200) }) });
+        const r = await fetch('/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what: what, id: id || '', reason: sel ? sel.textContent : '', page: (location.pathname + location.hash).slice(0, 200) }) });
         if (!r.ok) throw new Error(r.status); close(); toast('Report sent. Thank you.');
       } catch (err) { btn.disabled = false; toast('Could not send the report. Please try again.', 'bad'); }
     });
