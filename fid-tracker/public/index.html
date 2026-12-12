@@ -1229,6 +1229,8 @@ setInterval(() => { if (location.hash === "#overview" && !document.hidden) loadO
 // ---- Export page (owner 2026-12-08): report / FID list by job status, as Excel or PDF (made in the browser by /export.js) ----
 const EX_GROUPS = [["OPEN", "Open (all)"], ["OVERDUE", "Overdue"], ["DUE_SOON", "Due soon"], ["ON_TRACK", "On track"], ["URGENT", "Urgent"],
   ["EOT", "With EOT"], ["READY", "Done in ISMM, not closed"], ["COMPLETED", "Completed"], ["CANCELLED", "Cancelled"], ["UNTRACKED", "Not tracked"]];
+const exWaitFrom = a => a.waiting_from === "quote" ? "quoted" : a.waiting_from === "report" ? "in reports since" : "added";
+const exDay = (iso, year) => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return year ? `${d}/${m}/${y}` : `${d}/${m}`; };
 const EX_AP_OPEN = ["Need replacement", "Pending quotation", "Pending PO / approval"], EX_AP_ALL = [...EX_AP_OPEN, "Approved / PO received", "Replaced", "Rejected", "Cancelled"];
 const EX_PRESET = {open: [["OPEN"], [...MF_START, "Work started"], []], overdue: [["OVERDUE"], [], []], done: [["COMPLETED"], ["Work completed", "Closed"], []],
   approval: [[], [], EX_AP_OPEN], all: [EX_GROUPS.map(g => g[0]), MF_ALL, EX_AP_ALL], none: [[], [], []]};
@@ -1334,11 +1336,19 @@ function exSpec(d, report) {
     const tone = st => ["Need replacement"].includes(st) ? "red" : st === "Approved / PO received" || st === "Replaced" ? "green" : ["Rejected", "Cancelled"].includes(st) ? undefined : "amber";
     const arows = d.approvals.map(a => [a.fid, {v: a.stage, tone: tone(a.stage)}, a.item || "", a.contractor || "",
       [a.note, a.report_note].filter(Boolean).join(" | ") + (a.also_completed ? " (also listed as Completed in the report)" : ""),
-      a.waiting_days === null ? "" : {v: `${a.waiting_days} days (${a.waiting_from === "quote" ? "quoted" : a.waiting_from === "report" ? "in reports" : "added"})`, tone: a.waiting_days > 30 ? "red" : "amber"},
+      a.waiting_days === null ? "" : {v: `${dayS(a.waiting_days)} (${exWaitFrom(a)} ${exDay(a.waiting_since)})`, tone: a.waiting_days > 30 ? "red" : "amber"},
       {v: a.ismm_status, tone: /Cancelled|Completed|Closed|Not in ISMM/.test(a.ismm_status) ? "red" : undefined}, a.source, a.updated ? fmtTime(a.updated) : ""]);
     blocks.push({heading: `Pending approval for replacement (${d.approvals.length})`, columns: acols, rows: arows});
+    // Excel: waiting days as a number (sorts and filters), with the date it is counted from and why
+    const xacols = [...acols.slice(0, 5), {h: "Waiting days", w: 12}, {h: "Waiting since", w: 13}, {h: "Counted from", w: 22}, ...acols.slice(6)];
+    const xarows = d.approvals.map((a, i) => [...arows[i].slice(0, 5),
+      a.waiting_days === null ? "" : {v: a.waiting_days, tone: a.waiting_days > 30 ? "red" : "amber"}, a.waiting_since ? exDay(a.waiting_since, true) : "",
+      a.waiting_from === "quote" ? "Quotation date" : a.waiting_from === "report" ? "First report waiting for approval" : a.waiting_from === "added" ? "Added by hand" : "", ...arows[i].slice(6)]);
+    const waits = d.approvals.filter(a => a.waiting_days !== null && EX_AP_OPEN.includes(a.stage)).map(a => a.waiting_days);
+    const wline = waits.length ? `Waiting for approval: longest ${dayS(Math.max(...waits))}, average ${dayS(Math.round(waits.reduce((x, y) => x + y, 0) / waits.length))}, ${waits.filter(v => v > 30).length} over 30 days.` : "";
+    if (wline) blocks[blocks.length - 1].note = wline;
     sheets.push({name: "Pending approval", title: `Pending approval for replacement (${d.approvals.length})`,
-      lines: ["From the shift tech reports and FIDs added by hand. Waiting = days since the quotation date, else since the first report that had it waiting for approval, else since it was added."], columns: acols, rows: arows});
+      lines: ["From the shift tech reports and FIDs added by hand. Waiting days = since the quotation date, else since the first report that had it waiting for approval, else since it was added.", ...(wline ? [wline] : [])], columns: xacols, rows: xarows});
   }
   return {file: `TCP-FID-${report ? "report" : "list"}-${today}`, sheets, pdf: {title, lines, blocks}};
 }

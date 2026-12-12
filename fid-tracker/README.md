@@ -154,7 +154,9 @@ part is replaced.
 - **Waiting days** for every FID: since the quotation date in the report ("Quotation submitted on 19th October 2026"),
   else since the first shift tech report that had it waiting for approval (reports start 07 Dec 2026, so older waits
   read short), else since it was added by hand. The Overview tile shows the longest and the average wait, and the
-  Overview section lists every FID with its days (red over 30).
+  Overview section lists every FID with its days (red over 30). In the export, the PDF shows e.g. "54 days (quoted
+  19/10)"; the Excel sheet has *Waiting days* as a number (sorts and filters), *Waiting since* and *Counted from*, plus
+  the longest / average wait at the top.
   A FID listed under Completed and as "pending approval" in the same report keeps the approval line, with a warning.
 - **Added by hand:** fault number, stage, what is to be replaced, contractor and a note. The FID is checked in ISMM first;
   a number that isn't in ISMM is not added (with a "did you mean" suggestion).
