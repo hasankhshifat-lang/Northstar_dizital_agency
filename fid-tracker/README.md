@@ -150,7 +150,11 @@ part is replaced.
   "need to replace…" → *Need replacement*; "Pending for quotation" → *Pending quotation*; "Quotation submitted",
   "Pending PO", "waiting for PO approval", "pending approval", "pending for smm approval", "need approval from SMM",
   "sent to SMM, waiting for…" → *Pending PO / approval*; "PO received", "Under PO …", "approved" →
-  *Approved / PO received*. "Quotation submitted on 19th October 2026" also shows how many days ago it was quoted.
+  *Approved / PO received*.
+- **Waiting days** for every FID: since the quotation date in the report ("Quotation submitted on 19th October 2026"),
+  else since the first shift tech report that had it waiting for approval (reports start 07 Dec 2026, so older waits
+  read short), else since it was added by hand. The Overview tile shows the longest and the average wait, and the
+  Overview section lists every FID with its days (red over 30).
   A FID listed under Completed and as "pending approval" in the same report keeps the approval line, with a warning.
 - **Added by hand:** fault number, stage, what is to be replaced, contractor and a note. The FID is checked in ISMM first;
   a number that isn't in ISMM is not added (with a "did you mean" suggestion).

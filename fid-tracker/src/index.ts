@@ -280,8 +280,11 @@ async function overviewData(env: Env) {
       const rows = await replList(db), by: Record<string, number> = {};
       for (const x of rows) by[x.stage] = (by[x.stage] ?? 0) + 1;
       const pend = rows.filter((x) => REPL_OPEN.includes(x.stage)), q = pend.map((x) => x.waiting_days).filter((v) => v !== null && v !== undefined) as number[];
+      const oldest = pend.filter((x) => x.waiting_days !== null).sort((a, b) => b.waiting_days - a.waiting_days)[0];
       return { pending: pend.length, approved: by[REPL_APPROVED] ?? 0, by_stage: by, stages: REPL_ALL,
         quoted_over_30: q.filter((v) => v > 30).length, oldest_quote_days: q.length ? Math.max(...q) : null,
+        avg_wait_days: q.length ? Math.round(q.reduce((a, b) => a + b, 0) / q.length) : null, oldest_fid: oldest?.fid ?? null,
+        waits: pend.map((x) => ({ fid: x.fid, days: x.waiting_days, from: x.waiting_from })).sort((a, b) => (b.days ?? -1) - (a.days ?? -1)),
         warnings: pend.filter((x) => /Cancelled|Work Completed|Closed/i.test(x.ismm?.status ?? "")).length };
     })(),
     shift_report: sr ? { id: sr.id, date: sr.shift_date, shift: sr.shift, by: sr.submitted_by, at: sr.submitted_at, fids: src.fids ?? 0, problems: (src.errors ?? 0) + (src.warnings ?? 0) } : null,
@@ -337,7 +340,7 @@ async function exportData(env: Env, url: URL) {
   const approvals = ast.length ? (await replList(db)).filter((x) => ast.includes(x.stage) && conOk(x.contractor))
     .sort((a, b) => Number(b.fid.replace(/\D/g, "")) - Number(a.fid.replace(/\D/g, ""))) // latest FID first
     .map((x) => ({ fid: x.fid, stage: x.stage, item: x.item ?? null, contractor: x.contractor ?? null, note: x.note ?? null,
-      report_note: x.report_note ?? x.latest_report?.report_note ?? null, quote_date: x.quote_date ?? null, waiting_days: x.waiting_days,
+      report_note: x.report_note ?? x.latest_report?.report_note ?? null, quote_date: x.quote_date ?? null, waiting_days: x.waiting_days, waiting_from: x.waiting_from, waiting_since: x.waiting_since,
       ismm_status: x.ismm?.status ?? "Not in ISMM", location: x.ismm?.location ?? null,
       source: x.source === "manual" ? `Added by ${x.created_by ?? "-"}` : x.report?.form ? "Technician report" : `Shift tech report ${x.report?.date ?? ""} ${(x.report?.shift ?? "").toLowerCase()}`.trim(),
       updated: x.updated_at ?? x.report?.at ?? null, also_completed: !!x.also_completed })) : [];
@@ -404,7 +407,21 @@ async function replList(db: D1Database) {
   const have = new Set(rows.map((x) => x.fid));
   for (const a of auto) if (!have.has(a.fid)) out.push({ ...(await manualInfo(db, { fid: a.fid })), ...a, source: "report", id: null });
   const today = Date.parse(nowIso());
-  for (const o of out) o.waiting_days = o.quote_date ? Math.max(0, Math.floor((today - Date.parse(o.quote_date + "T00:00:00+08:00")) / 86400e3)) : null;
+  // waiting since (owner 2026-12-12): the quotation date in the report, else the first shift tech report that had it waiting
+  // for approval (any report so far), else the day it was added by hand
+  const first = new Map<string, string>();
+  for (const r of await all<any>(db, "SELECT shift_date, submitted_at, parsed FROM shift_reports ORDER BY id")) {
+    const day = r.shift_date || sgDate(r.submitted_at);
+    for (const it of JSON.parse(r.parsed ?? "{}").items ?? []) {
+      const fid = `FID${it.n}`; if (first.has(fid) || it.list === "completed") continue;
+      if (replStage(`${it.note} ${it.line}`)) first.set(fid, day);
+    }
+  }
+  const days = (d: string) => Math.max(0, Math.floor((today - Date.parse(d + "T00:00:00+08:00")) / 86400e3));
+  for (const o of out) {
+    const since = o.quote_date ? ["quote", o.quote_date] : first.has(o.fid) ? ["report", first.get(o.fid)!] : o.created_at ? ["added", sgDate(o.created_at)] : null;
+    o.waiting_from = since?.[0] ?? null; o.waiting_since = since?.[1] ?? null; o.waiting_days = since ? days(since[1]) : null;
+  }
   return out;
 }
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {

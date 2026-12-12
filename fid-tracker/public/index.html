@@ -397,7 +397,7 @@
   .ptsGoal { margin-top:12px; background:rgba(255,255,255,.14); border-radius:12px; padding:10px 14px; font-size:14px; }
   .ptsHow { margin-top:10px; font-size:13px; } .ptsHow summary { cursor:pointer; opacity:.85; } .ptsHow p { opacity:.9; margin:6px 0 0; }
   .ovtiles { margin-top:16px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important; }
-  .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt.ovlink { cursor:pointer; } .ovt.ovlink:hover { transform:translateY(-2px); } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
+  .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt em b { font-size:inherit; display:inline; line-height:inherit; margin:0; } .ovt.ovlink { cursor:pointer; } .ovt.ovlink:hover { transform:translateY(-2px); } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
   .ovgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; } .ovgrid > * { min-width:0; }
   @media (max-width:980px) { .ovgrid { grid-template-columns:minmax(0,1fr); } }
   .lg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:8px; } .lg i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
@@ -466,6 +466,7 @@
   #apList .sr-main .apmeta, #apList .sr-main .apwarn { white-space:normal; overflow:visible; text-overflow:clip; }
   @media (max-width:640px) { #apList .sr-item { position:relative; } #apList .sr-item > .mfpill { position:absolute; top:10px; right:10px; font-size:11px; }
     #apList .sr-main > b:first-child { padding-right:118px; } }
+  .apwaits { display:flex; flex-wrap:wrap; gap:5px; }
   .apwarn { color:#b54708; font-size:12px; font-weight:600; }
   html.dark .apwarn { color:#fdb022; }
 </style>
@@ -1169,7 +1170,7 @@ async function loadOverview() {
     ${tile("🎯", "#16a06a", ontime == null ? "-" : ontime + "%", "On time (30 days)", c.month.n ? `${c.month.met} of ${c.month.n} in SLA` : "no completions yet")}
     ${tile("✗", "#98a2b3", c.cancelled30, "Cancelled 30 days")}
     ${d.approvals ? `<div class="card ovt ovlink" style="--c:#f79009" role="button" tabindex="0" onclick="goPage('#approvals')" onkeydown="if(event.key==='Enter')goPage('#approvals')">
-      <i class="chip">⏳</i><b>${d.approvals.pending}</b><span>Pending approval</span><em>${d.approvals.quoted_over_30 ? `${d.approvals.quoted_over_30} quoted over 30 days ago` : `${d.approvals.approved} approved, to replace`} ›</em></div>` : ""}</div>`;
+      <i class="chip">⏳</i><b>${d.approvals.pending}</b><span>Pending approval</span><em>${d.approvals.oldest_quote_days !== null ? `Waiting up to <b class="apwait ${d.approvals.oldest_quote_days > 30 ? "old" : ""}">${dayS(d.approvals.oldest_quote_days)}</b> · avg ${dayS(d.approvals.avg_wait_days)}` : "No waiting time yet"}${d.approvals.quoted_over_30 ? ` · ${d.approvals.quoted_over_30} over 30 d` : ""} ›</em></div>` : ""}</div>`;
   // last 14 days: raised vs completed (on time + late)
   const mx = Math.max(1, ...d.daily.map(x => Math.max(x.raised, x.done_met + x.done_late)));
   const daily = `<section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">📊</i>Last 14 days: raised vs completed</h2>
@@ -1209,7 +1210,8 @@ async function loadOverview() {
     <div class="bars">${A.stages.filter(st => A.by_stage[st]).map(st => `<div class="brow" style="cursor:pointer;grid-template-columns:160px minmax(0,1fr) 40px" onclick="goPage('#approvals')" title="${esc(st)}: ${A.by_stage[st]}">
       <span class="bn">${esc(st)}</span><span class="bt"><span class="bf" style="display:block;width:${(A.by_stage[st] / am * 100).toFixed(1)}%;background:${(AP_STYLE[st] || ["", "#667085"])[1]}"></span></span><span class="bv">${A.by_stage[st]}</span></div>`).join("")
       || '<p class="muted">Nothing pending approval.</p>'}</div>
-    ${A.oldest_quote_days !== null ? `<p class="muted" style="margin:8px 0 0">Oldest quotation still waiting: <b>${A.oldest_quote_days} days</b>${A.quoted_over_30 ? ` · ${A.quoted_over_30} waiting over 30 days` : ""}</p>` : ""}
+    ${A.oldest_quote_days !== null ? `<p class="muted" style="margin:8px 0 4px">Waiting for approval: longest <b>${dayS(A.oldest_quote_days)}</b> (${esc(A.oldest_fid || "")}), average <b>${dayS(A.avg_wait_days)}</b>${A.quoted_over_30 ? ` · ${A.quoted_over_30} over 30 days` : ""}</p>
+      <div class="apwaits">${A.waits.filter(w => w.days !== null).map(w => `<span class="xpill ${w.days > 30 ? "red" : "amber"}" title="${w.from === "quote" ? "since the quotation date" : w.from === "report" ? "since the first shift tech report that had it waiting" : "since it was added"}">${esc(w.fid)} · ${w.days} d</span>`).join("")}</div>` : ""}
     ${A.warnings ? `<p class="apwarn" style="margin:6px 0 0">⚠ ${A.warnings} already completed or cancelled in ISMM: check them</p>` : ""}</section>` : "";
   const extra = `${appr}<section><h2 class="sh2"><i class="ichip" style="--c:#9e77ed">🗂️</i>Added FIDs &amp; last tech report</h2>
     <div>${mf.length ? mf.map(([k, n]) => `${mfPill(k)} <b>${n}</b>`).join(" &nbsp; ") : '<span class="muted">No FIDs added.</span>'}
@@ -1273,7 +1275,7 @@ async function exPreview() {
       (Object.keys(byState).length ? `<div class="exstate">${Object.entries(byState).map(([k, n]) => `<span class="xpill ${EX_TONE[k] || ""}">${esc(k)} · ${n}</span>`).join("")}</div>` : "");
     const rows = [...d.faults.slice(0, 10).map(f => `<div class="exprow"><b>${esc(f.fid.replace(/^MHA-ICA\d*-/, ""))}</b><span class="xpill ${EX_TONE[f.state] || ""}">${esc(f.state)}</span>
         <span class="muted">${esc(f.contractor || "-")} · ${esc(f.location || "")}</span><span class="muted">${esc(exLeft(f.left_min) || fmtTime(f.closed_at))}</span></div>`),
-      ...d.approvals.slice(0, 5).map(a => `<div class="exprow"><b>${esc(a.fid)}</b><span class="xpill amber">${esc(a.stage)}</span><span class="muted">${esc(a.contractor || "-")} · ${esc(a.item || a.report_note || "")}</span><span class="muted">${a.waiting_days !== null ? `quoted ${a.waiting_days} d ago` : "Pending approval"}</span></div>`),
+      ...d.approvals.slice(0, 5).map(a => `<div class="exprow"><b>${esc(a.fid)}</b><span class="xpill amber">${esc(a.stage)}</span><span class="muted">${esc(a.contractor || "-")} · ${esc(a.item || a.report_note || "")}</span><span class="muted">${a.waiting_days !== null ? `waiting ${a.waiting_days} d` : "Pending approval"}</span></div>`),
       ...d.manual.slice(0, 5).map(m => `<div class="exprow"><b>${esc(m.fid)}</b><span class="xpill">${esc(m.status)}</span><span class="muted">${esc(m.contractor || "-")} · Add FID</span><span class="muted">ISMM: ${esc(m.ismm_status)}</span></div>`)];
     const more = d.faults.length + d.manual.length + d.approvals.length - rows.length;
     $("#exPreview").innerHTML = rows.length ? rows.join("") + (more > 0 ? `<p class="muted">…and ${more} more in the file.</p>` : "") : `<p class="muted">Nothing matches these filters.</p>`;
@@ -1328,15 +1330,15 @@ function exSpec(d, report) {
     sheets.push({name: "Added FIDs", title: `Added FIDs (${d.manual.length})`, lines: [], columns: mcols, rows: mrows}); }
   if ((d.filters.approval_stages || []).length) {
     const acols = [{h: "FID", w: 14, pw: 62}, {h: "Stage", w: 22, pw: 92}, {h: "To replace", w: 24, pw: 90}, {h: "Contractor", w: 12, pw: 52},
-      {h: "Report line / note", w: 50}, {h: "Quoted", w: 14, pw: 64}, {h: "ISMM status", w: 18, pw: 78}, {h: "Source", w: 24, pw: 92}, {h: "Updated", w: 16, pw: 58}];
+      {h: "Report line / note", w: 50}, {h: "Waiting", w: 18, pw: 70}, {h: "ISMM status", w: 18, pw: 78}, {h: "Source", w: 24, pw: 92}, {h: "Updated", w: 16, pw: 58}];
     const tone = st => ["Need replacement"].includes(st) ? "red" : st === "Approved / PO received" || st === "Replaced" ? "green" : ["Rejected", "Cancelled"].includes(st) ? undefined : "amber";
     const arows = d.approvals.map(a => [a.fid, {v: a.stage, tone: tone(a.stage)}, a.item || "", a.contractor || "",
       [a.note, a.report_note].filter(Boolean).join(" | ") + (a.also_completed ? " (also listed as Completed in the report)" : ""),
-      a.waiting_days === null ? "" : {v: `${a.waiting_days} days ago`, tone: a.waiting_days > 30 ? "red" : "amber"},
+      a.waiting_days === null ? "" : {v: `${a.waiting_days} days (${a.waiting_from === "quote" ? "quoted" : a.waiting_from === "report" ? "in reports" : "added"})`, tone: a.waiting_days > 30 ? "red" : "amber"},
       {v: a.ismm_status, tone: /Cancelled|Completed|Closed|Not in ISMM/.test(a.ismm_status) ? "red" : undefined}, a.source, a.updated ? fmtTime(a.updated) : ""]);
     blocks.push({heading: `Pending approval for replacement (${d.approvals.length})`, columns: acols, rows: arows});
     sheets.push({name: "Pending approval", title: `Pending approval for replacement (${d.approvals.length})`,
-      lines: ["From the shift tech reports and FIDs added by hand. Quoted = days since the quotation date in the report."], columns: acols, rows: arows});
+      lines: ["From the shift tech reports and FIDs added by hand. Waiting = days since the quotation date, else since the first report that had it waiting for approval, else since it was added."], columns: acols, rows: arows});
   }
   return {file: `TCP-FID-${report ? "report" : "list"}-${today}`, sheets, pdf: {title, lines, blocks}};
 }
@@ -1395,6 +1397,8 @@ let AP = {rows: [], stages: {open: [], approved: "", done: []}}, AP_TAB = "PENDI
 const apPill = st => `<span class="pill mfpill" style="--c:${(AP_STYLE[st] || ["", "#667085"])[1]}">${esc(st)}</span>`;
 const apAll = () => [...AP.stages.open, AP.stages.approved, ...AP.stages.done];
 const fidNum = f => Number(String(f || "").replace(/\D/g, "")) || 0;
+const dayS = n => `${n} day${n === 1 ? "" : "s"}`;
+const apWaitText = x => x.waiting_from === "quote" ? `quoted ${dayS(x.waiting_days)} ago` : x.waiting_from === "report" ? `waiting ${dayS(x.waiting_days)} (in reports since ${x.waiting_since.split("-").reverse().slice(0, 2).join("/")})` : `waiting ${dayS(x.waiting_days)} (added)`;
 const apKey = x => x.id ? `m${x.id}` : `r${x.fid}`;
 const apFrom = x => x.source === "manual" ? `Added by ${esc(x.created_by || "-")} · ${fmtTime(x.created_at)}`
   : x.report?.form ? `From a technician report · ${fmtTime(x.report.at)}`
@@ -1431,7 +1435,7 @@ function renderApprovals() {
       <div class="sr-main"><b>${esc(x.fid)} ${x.contractor ? `<span class="pill CON">${esc(x.contractor)}</span>` : ""} ${x.source === "report" ? `<span class="pill apsrcpill">📝 report</span>` : ""}</b>
         ${x.item ? `<span><b class="apitem">${esc(x.item)}</b></span>` : ""}
         <span class="muted">${esc(x.note || x.report_note || x.ismm?.location || "")}</span>
-        <span class="muted apmeta">${apFrom(x)}${x.waiting_days !== null && x.waiting_days !== undefined ? ` · <b class="apwait ${x.waiting_days > 30 ? "old" : ""}">quoted ${x.waiting_days} days ago</b>` : ""}</span>
+        <span class="muted apmeta">${apFrom(x)}${x.waiting_days !== null && x.waiting_days !== undefined ? ` · <b class="apwait ${x.waiting_days > 30 ? "old" : ""}">${apWaitText(x)}</b>` : ""}</span>
         ${w.length ? `<span class="apwarn">⚠ ${esc(w.join(" · "))}</span>` : ""}</div>${apPill(x.stage)}</div>`; }).join("")
     || `<p class="muted">${rows.length ? "Nothing in this view." : "Nothing pending approval. Add a FID on the left."}</p>`;
 }
