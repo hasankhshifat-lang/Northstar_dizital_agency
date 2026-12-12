@@ -159,6 +159,8 @@ part is replaced.
   the longest / average wait at the top.
   The Pending approval page tabs show the same for their list ("Pending approval (11) ⏱ up to 54 d · avg 12 d",
   red when the longest is over 30 days); Done and All show only the count.
+- The list (and the export's approval sheet) is sorted **newest to older**: the most recent waiting date first
+  (quotation date, first report, or date added), then the highest FID.
   A FID listed under Completed and as "pending approval" in the same report keeps the approval line, with a warning.
 - **Added by hand:** fault number, stage, what is to be replaced, contractor and a note. The FID is checked in ISMM first;
   a number that isn't in ISMM is not added (with a "did you mean" suggestion).

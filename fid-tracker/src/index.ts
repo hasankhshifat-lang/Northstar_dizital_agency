@@ -338,7 +338,8 @@ async function exportData(env: Env, url: URL) {
   }
   // pending approval for replacement (owner 2026-12-11): contractor filter applies, the raised dates don't
   const approvals = ast.length ? (await replList(db)).filter((x) => ast.includes(x.stage) && conOk(x.contractor))
-    .sort((a, b) => Number(b.fid.replace(/\D/g, "")) - Number(a.fid.replace(/\D/g, ""))) // latest FID first
+    .sort((a, b) => String(b.waiting_since || b.created_at || "").slice(0, 10).localeCompare(String(a.waiting_since || a.created_at || "").slice(0, 10))
+      || Number(b.fid.replace(/\D/g, "")) - Number(a.fid.replace(/\D/g, ""))) // newest to older, then latest FID
     .map((x) => ({ fid: x.fid, stage: x.stage, item: x.item ?? null, contractor: x.contractor ?? null, note: x.note ?? null,
       report_note: x.report_note ?? x.latest_report?.report_note ?? null, quote_date: x.quote_date ?? null, waiting_days: x.waiting_days, waiting_from: x.waiting_from, waiting_since: x.waiting_since,
       ismm_status: x.ismm?.status ?? "Not in ISMM", location: x.ismm?.location ?? null,

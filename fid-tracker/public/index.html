@@ -1411,6 +1411,7 @@ let AP = {rows: [], stages: {open: [], approved: "", done: []}}, AP_TAB = "PENDI
 const apPill = st => `<span class="pill mfpill" style="--c:${(AP_STYLE[st] || ["", "#667085"])[1]}">${esc(st)}</span>`;
 const apAll = () => [...AP.stages.open, AP.stages.approved, ...AP.stages.done];
 const fidNum = f => Number(String(f || "").replace(/\D/g, "")) || 0;
+const apNewest = (a, b) => String(b.waiting_since || b.created_at || "").slice(0, 10).localeCompare(String(a.waiting_since || a.created_at || "").slice(0, 10)) || fidNum(b.fid) - fidNum(a.fid);
 const dayS = n => `${n} day${n === 1 ? "" : "s"}`;
 const apWaitText = x => x.waiting_from === "quote" ? `quoted ${dayS(x.waiting_days)} ago` : x.waiting_from === "report" ? `waiting ${dayS(x.waiting_days)} (in reports since ${x.waiting_since.split("-").reverse().slice(0, 2).join("/")})` : `waiting ${dayS(x.waiting_days)} (added)`;
 const apKey = x => x.id ? `m${x.id}` : `r${x.fid}`;
@@ -1447,7 +1448,7 @@ function renderApprovals() {
   const q = $("#apQ").value.trim().toLowerCase();
   const view = (AP_TAB === "PENDING" ? pend : AP_TAB === "APPROVED" ? appr : AP_TAB === "DONE" ? done : rows)
     .filter(x => !q || [x.fid, x.contractor, x.item, x.note, x.report_note, x.ismm?.location].join(" ").toLowerCase().includes(q))
-    .sort((a, b) => fidNum(b.fid) - fidNum(a.fid)); // latest FID (highest number) first (owner 2026-12-12)
+    .sort(apNewest); // newest to older: latest waiting date first, then highest FID (owner 2026-12-12)
   $("#apList").innerHTML = view.map(x => { const [ic, col] = AP_STYLE[x.stage] || ["•", "#667085"], w = apWarn(x);
     return `<div class="sr-item mf-item" role="button" tabindex="0" onclick="openApproval('${apKey(x)}')" onkeydown="if(event.key==='Enter')openApproval('${apKey(x)}')">
       <i class="ichip" style="--c:${col}">${ic}</i>
