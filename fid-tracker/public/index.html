@@ -468,6 +468,11 @@
     #apList .sr-main > b:first-child { padding-right:118px; } }
   .aptabw { font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; margin-left:4px; background:color-mix(in srgb, var(--due) 18%, transparent); color:#a86f00; white-space:nowrap; }
   .aptabw.old { background:color-mix(in srgb, var(--late) 15%, transparent); color:var(--late); }
+  .aptools { display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+  .aptools #apQ { flex:1 1 220px; min-width:0; }
+  .apsortl { display:flex; align-items:center; gap:6px; font-size:.85rem; color:var(--muted,#667085); white-space:nowrap; }
+  .apsortl select { min-width:0; }
+  @media (max-width:600px) { .apsortl { flex:1 1 100%; } .apsortl select { flex:1; } }
   #apTabs button.on .aptabw { background:rgba(255,255,255,.2); color:#fff; }
   html.dark .aptabw { color:var(--due); }
   .apwaits { display:flex; flex-wrap:wrap; gap:5px; }
@@ -701,7 +706,17 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
           (e.g. "need to replace…", "Pending for quotation", "Quotation submitted… Pending PO", "pending approval", "PO received").</p>
       </section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">⏳</i>The list</h2>
-        <input id="apQ" type="search" placeholder="🔍 Filter by FID, contractor, item or note" oninput="renderApprovals()" style="width:100%;margin-bottom:8px">
+        <div class="aptools">
+          <input id="apQ" type="search" placeholder="🔍 Filter by FID, contractor, item or note" oninput="renderApprovals()">
+          <label class="apsortl">Sort <select id="apSort" onchange="localStorage.setItem('ap-sort',this.value);renderApprovals()" aria-label="Sort the pending list">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first (longest wait)</option>
+            <option value="fiddesc">FID: highest first</option>
+            <option value="fidasc">FID: lowest first</option>
+            <option value="stage">Stage</option>
+            <option value="con">Contractor</option>
+          </select></label>
+        </div>
         <div class="tabs" id="apTabs"></div>
         <div id="apList"><p class="muted">Loading…</p></div>
       </section>
@@ -1411,7 +1426,16 @@ let AP = {rows: [], stages: {open: [], approved: "", done: []}}, AP_TAB = "PENDI
 const apPill = st => `<span class="pill mfpill" style="--c:${(AP_STYLE[st] || ["", "#667085"])[1]}">${esc(st)}</span>`;
 const apAll = () => [...AP.stages.open, AP.stages.approved, ...AP.stages.done];
 const fidNum = f => Number(String(f || "").replace(/\D/g, "")) || 0;
-const apNewest = (a, b) => String(b.waiting_since || b.created_at || "").slice(0, 10).localeCompare(String(a.waiting_since || a.created_at || "").slice(0, 10)) || fidNum(b.fid) - fidNum(a.fid);
+const apDate = x => String(x.waiting_since || x.created_at || "").slice(0, 10);
+// sort options for the pending list (owner 2026-12-12); "new" is the default
+const AP_SORTS = {
+  new: (a, b) => apDate(b).localeCompare(apDate(a)) || fidNum(b.fid) - fidNum(a.fid),
+  old: (a, b) => apDate(a).localeCompare(apDate(b)) || fidNum(a.fid) - fidNum(b.fid),
+  fiddesc: (a, b) => fidNum(b.fid) - fidNum(a.fid),
+  fidasc: (a, b) => fidNum(a.fid) - fidNum(b.fid),
+  stage: (a, b) => apStageRank(a.stage) - apStageRank(b.stage) || AP_SORTS.new(a, b),
+  con: (a, b) => (a.contractor || "~").localeCompare(b.contractor || "~") || AP_SORTS.new(a, b)};
+const apStageRank = st => { const o = [...(AP.stages.open || []), AP.stages.approved, ...(AP.stages.done || [])], i = o.indexOf(st); return i < 0 ? 99 : i; };
 const dayS = n => `${n} day${n === 1 ? "" : "s"}`;
 const apWaitText = x => x.waiting_from === "quote" ? `quoted ${dayS(x.waiting_days)} ago` : x.waiting_from === "report" ? `waiting ${dayS(x.waiting_days)} (in reports since ${x.waiting_since.split("-").reverse().slice(0, 2).join("/")})` : `waiting ${dayS(x.waiting_days)} (added)`;
 const apKey = x => x.id ? `m${x.id}` : `r${x.fid}`;
@@ -1427,6 +1451,7 @@ function apWarn(x) {
   return w;
 }
 async function loadApprovals() {
+  { const v = localStorage.getItem("ap-sort"), sel = $("#apSort"); if (v && AP_SORTS[v] && sel.value !== v) sel.value = v; }
   if (!$("#apStage").options.length) $("#apCon").innerHTML = conOptions("", "None");
   try { AP = await api("/api/approvals"); } catch (e) { $("#apList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
   if (!$("#apStage").options.length) $("#apStage").innerHTML = [...AP.stages.open, AP.stages.approved].map(x => `<option>${esc(x)}</option>`).join("");
@@ -1448,7 +1473,7 @@ function renderApprovals() {
   const q = $("#apQ").value.trim().toLowerCase();
   const view = (AP_TAB === "PENDING" ? pend : AP_TAB === "APPROVED" ? appr : AP_TAB === "DONE" ? done : rows)
     .filter(x => !q || [x.fid, x.contractor, x.item, x.note, x.report_note, x.ismm?.location].join(" ").toLowerCase().includes(q))
-    .sort(apNewest); // newest to older: latest waiting date first, then highest FID (owner 2026-12-12)
+    .sort(AP_SORTS[$("#apSort").value] || AP_SORTS.new); // chosen sort; default newest first (owner 2026-12-12)
   $("#apList").innerHTML = view.map(x => { const [ic, col] = AP_STYLE[x.stage] || ["•", "#667085"], w = apWarn(x);
     return `<div class="sr-item mf-item" role="button" tabindex="0" onclick="openApproval('${apKey(x)}')" onkeydown="if(event.key==='Enter')openApproval('${apKey(x)}')">
       <i class="ichip" style="--c:${col}">${ic}</i>
