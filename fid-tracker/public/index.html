@@ -466,6 +466,10 @@
   #apList .sr-main .apmeta, #apList .sr-main .apwarn { white-space:normal; overflow:visible; text-overflow:clip; }
   @media (max-width:640px) { #apList .sr-item { position:relative; } #apList .sr-item > .mfpill { position:absolute; top:10px; right:10px; font-size:11px; }
     #apList .sr-main > b:first-child { padding-right:118px; } }
+  .aptabw { font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; margin-left:4px; background:color-mix(in srgb, var(--due) 18%, transparent); color:#a86f00; white-space:nowrap; }
+  .aptabw.old { background:color-mix(in srgb, var(--late) 15%, transparent); color:var(--late); }
+  #apTabs button.on .aptabw { background:rgba(255,255,255,.2); color:#fff; }
+  html.dark .aptabw { color:var(--due); }
   .apwaits { display:flex; flex-wrap:wrap; gap:5px; }
   .apwarn { color:#b54708; font-size:12px; font-weight:600; }
   html.dark .apwarn { color:#fdb022; }
@@ -1433,8 +1437,13 @@ function renderApprovals() {
   const n = st => rows.filter(x => x.stage === st).length;
   $("#apStats").innerHTML = `<span><b>${pend.length}</b>Pending</span>` + AP.stages.open.filter(n).map(st => `<span><b>${n(st)}</b>${esc(st)}</span>`).join("")
     + (appr.length ? `<span><b>${appr.length}</b>Approved</span>` : "");
-  const tabs = [["PENDING", "Pending approval", pend.length], ["APPROVED", "Approved, to replace", appr.length], ["DONE", "Done", done.length], ["ALL", "All", rows.length]];
-  $("#apTabs").innerHTML = tabs.map(([k, l, c]) => `<button class="ghost ${k === AP_TAB ? "on" : ""}" onclick="AP_TAB='${k}';renderApprovals()">${esc(l)} (${c})</button>`).join("");
+  // longest and average wait per tab (owner 2026-12-12); none for Done
+  const waitOf = list => { const w = list.map(x => x.waiting_days).filter(v => v !== null && v !== undefined);
+    return w.length ? {max: Math.max(...w), avg: Math.round(w.reduce((a, b) => a + b, 0) / w.length)} : null; };
+  const tabs = [["PENDING", "Pending approval", pend, true], ["APPROVED", "Approved, to replace", appr, true], ["DONE", "Done", done, false], ["ALL", "All", rows, false]];
+  $("#apTabs").innerHTML = tabs.map(([k, l, list, showWait]) => { const w = showWait ? waitOf(list) : null;
+    return `<button class="ghost ${k === AP_TAB ? "on" : ""}" onclick="AP_TAB='${k}';renderApprovals()" title="${w ? `Longest wait ${dayS(w.max)}, average ${dayS(w.avg)}` : ""}">${esc(l)} (${list.length})${w
+      ? ` <span class="aptabw ${w.max > 30 ? "old" : ""}">⏱ up to ${w.max} d · avg ${w.avg} d</span>` : ""}</button>`; }).join("");
   const q = $("#apQ").value.trim().toLowerCase();
   const view = (AP_TAB === "PENDING" ? pend : AP_TAB === "APPROVED" ? appr : AP_TAB === "DONE" ? done : rows)
     .filter(x => !q || [x.fid, x.contractor, x.item, x.note, x.report_note, x.ismm?.location].join(" ").toLowerCase().includes(q))
