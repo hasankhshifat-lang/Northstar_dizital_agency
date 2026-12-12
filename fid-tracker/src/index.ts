@@ -353,9 +353,11 @@ const REPL_ALL = [...REPL_OPEN, REPL_APPROVED, ...REPL_DONE];
 /** Which approval stage a technician's note describes, or null when it isn't about a replacement / approval. */
 function replStage(note: string): string | null {
   const t = note.toLowerCase();
-  if (/\bpo\s+(?:received|issued|approved)|\bapproved\b/.test(t) && !/(?:pending|waiting|await\w*)\s+(?:for\s+)?(?:po|approval)/.test(t)) return REPL_APPROVED;
+  const waitingApproval = /(?:pending|waiting|await\w*)\s+(?:for\s+)?(?:the\s+)?(?:smm\s+|client\s+|ica\s+|po\s+)?(?:po\b|approv)/.test(t);
+  if ((/\bpo\s+(?:received|issued|approved)|\bunder\s+po\b|\bapproved\b/.test(t)) && !waitingApproval) return REPL_APPROVED;
   if (/pending\s+(?:for\s+)?quot|quot\w*\s+(?:pending|not\s+(?:yet\s+)?submitted)|need\s+(?:a\s+)?quot|to\s+submit\s+quot/.test(t)) return "Pending quotation";
-  if (/quot\w*\s+submitted|\bpending\s+po\b|(?:waiting|await\w*)\s+(?:for\s+)?(?:the\s+)?po\b|po\s+approval|(?:pending|waiting|await\w*)\s+(?:for\s+)?approval/.test(t)) return "Pending PO / approval";
+  // "pending for smm approval", "need approval from SMM", "QP report sent to SMM, waiting for QP recommendation"… (owner 2026-12-12)
+  if (waitingApproval || /quot\w*\s+submitted|\bpending\s+po\b|po\s+approval|smm\s+approv|approv\w*\s+(?:from|by)\s+smm|need(?:s|ed)?\s+(?:smm\s+)?approv|(?:sent|submitted)\s+to\s+smm.{0,40}?(?:waiting|pending|await)/.test(t)) return "Pending PO / approval";
   if (/need(?:s)?\s+(?:to\s+)?(?:be\s+)?replac|replacement|to\s+be\s+replaced|require(?:s|d)?\s+(?:to\s+)?replac/.test(t)) return "Need replacement";
   return null;
 }
@@ -368,7 +370,8 @@ function quoteDate(note: string): string | null {
 }
 /** Latest mention of every FID in the last shift tech reports; the ones about a replacement or approval. */
 async function replFromReports(db: D1Database) {
-  const reps = await all<any>(db, "SELECT id, shift_date, shift, submitted_at, submitted_by, parsed FROM shift_reports ORDER BY id DESC LIMIT 8");
+  // the latest shift tech report is the current list (owner 2026-12-12): a FID that dropped out of it isn't listed from reports
+  const reps = await all<any>(db, "SELECT id, shift_date, shift, submitted_at, submitted_by, parsed FROM shift_reports ORDER BY id DESC LIMIT 1");
   const seen = new Set<string>(), out: any[] = [];
   for (const r of reps) {
     const p = JSON.parse(r.parsed ?? "{}"), byN = new Map<string, any[]>();

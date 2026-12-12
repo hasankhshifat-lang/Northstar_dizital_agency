@@ -144,10 +144,12 @@ Every **Open in ISMM** link (a fault's pop-up, its closing package, and a search
 The **⏳ Pending approval** page (banner button and sidebar) lists FIDs waiting for a quotation, PO or approval before a
 part is replaced.
 
-- **From the technician reports, automatically:** the latest mention of every FID in the last 8 shift tech reports, plus
+- **From the technician reports, automatically:** every FID in the latest shift tech report (a FID that dropped out of it
+  is no longer listed from reports), plus
   the Remark / Action taken of technician report forms on tracked faults, is read for replacement words:
   "need to replace…" → *Need replacement*; "Pending for quotation" → *Pending quotation*; "Quotation submitted",
-  "Pending PO", "waiting for PO approval", "pending approval" → *Pending PO / approval*; "PO received", "approved" →
+  "Pending PO", "waiting for PO approval", "pending approval", "pending for smm approval", "need approval from SMM",
+  "sent to SMM, waiting for…" → *Pending PO / approval*; "PO received", "Under PO …", "approved" →
   *Approved / PO received*. "Quotation submitted on 19th October 2026" also shows how many days ago it was quoted.
   A FID listed under Completed and as "pending approval" in the same report keeps the approval line, with a warning.
 - **Added by hand:** fault number, stage, what is to be replaced, contractor and a note. The FID is checked in ISMM first;
