@@ -3,6 +3,8 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
+# Owner 2026-12-13: own address. The workers.dev link keeps working too.
+routes = [{ pattern = "track.mysamplewebsites.com", custom_domain = true }]
 preview_urls = false
 
 # The dashboard page is bundled into the worker (behind the login check).
