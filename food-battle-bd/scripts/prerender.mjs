@@ -100,7 +100,7 @@ fs.writeFileSync(path.join(DIST, '_redirects.json'), JSON.stringify(redirects));
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sitemap.map((u) => '  <url><loc>' + esc(u) + '</loc><lastmod>' + today + '</lastmod></url>').join('\n') + '\n</urlset>\n');
-fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /me\n\nSitemap: ' + ORIGIN + '/sitemap.xml\n');
+fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /me\nDisallow: /link\n\nSitemap: ' + ORIGIN + '/sitemap.xml\n');
 
 // ---------- share pictures (1200x630) ----------
 const cards = await page.evaluate(() => {

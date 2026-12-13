@@ -96,6 +96,31 @@ dialog.full .fvn { font-size: .8rem; }
 .post .tagit .rk { background: var(--mango); color: #3b2a00; border-radius: 12px; font-weight: 800; padding: 6px 10px; }
 .post .bd { padding: 12px 14px 14px; } .post .bd p { margin: 6px 0; }
 .post .acts { display: flex; gap: 6px; padding: 0 8px 10px; }
+/* platform comments */
+.lc { display: grid; gap: 1px; margin-top: 4px; font-size: .8rem; line-height: 1.35; color: var(--tx); min-width: 0; font-weight: 400; }
+.lc .lcm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lc .lcm b { color: #8a5a00; display: inline; font-size: inherit; } .lc small { color: var(--mu); font-size: .74rem; }
+.lc.none { color: var(--mu); display: flex; gap: 4px; align-items: center; } .lc.none .ico { width: 14px; height: 14px; }
+.lcrow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 2px 0; } .lcrow .lc:last-child { text-align: right; } .lcrow .lc.none:last-child { justify-content: flex-end; }
+.cl { margin: 8px 0 0; border-top: 1px solid var(--line); }
+.cl > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--teal); font-size: .9rem; }
+.cl > summary::-webkit-details-marker { display: none; }
+.cl > summary .ico { width: 16px; height: 16px; transition: transform .2s; } .cl[open] > summary .ico { transform: rotate(90deg); }
+.cl > summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 8px; }
+.cl ul { list-style: none; margin: 0; padding: 0 0 6px; display: grid; gap: 10px; max-height: 420px; overflow: auto; }
+.cl li { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: .88rem; }
+.cl li p { margin: 4px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.cl .ch { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .cl .ch small, .cl .cfor { color: var(--mu); font-size: .76rem; }
+.cl .hb { border: 0; background: none; color: var(--mu); font: inherit; font-size: .78rem; display: inline-flex; gap: 4px; align-items: center; min-height: 32px; padding: 0; cursor: pointer; }
+.cl .hb[aria-pressed=true] { color: var(--teal); font-weight: 700; } .cl .hb .ico { width: 14px; height: 14px; }
+.cl.big { border: 0; margin: -6px 0 16px; } .cl.big > summary { justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
+.lkf { padding: 12px; } .lkf input { flex: 1; min-width: 0; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; font: inherit; font-size: 16px; }
+.lks { font-size: .82rem; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; } .lks .ico { width: 14px; height: 14px; }
+.lkok { font-weight: 700; display: flex; gap: 6px; align-items: center; color: var(--teal); }
+.lk { padding: 12px; margin-bottom: 14px; } .lkh { display: flex; gap: 12px; text-decoration: none; color: inherit; } .lkh img { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; flex: none; }
+.lkh span { display: grid; gap: 2px; align-content: start; min-width: 0; } .lkh b { font-size: 1.05rem; } .lkh small { color: var(--mu); font-size: .82rem; }
+.lkg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 4px; } .lkg > div { background: var(--bg); border-radius: 12px; padding: 10px; display: grid; gap: 2px; } .lkg b { font-size: 1.15rem; } .lkg small { color: var(--mu); font-size: .76rem; line-height: 1.3; }
+@media (prefers-reduced-motion: reduce) { .cl > summary .ico { transition: none; } }
 .post .acts button { font: inherit; font-weight: 600; font-size: .88rem; min-height: 44px; padding: 0 12px; border: 0; background: transparent; border-radius: 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--mu); }
 .post .acts button:hover { background: var(--bg); } .post .acts button[aria-pressed=true] { color: var(--teal); }
 .ok { color: var(--teal); font-weight: 700; font-size: .78rem; display: inline-flex; gap: 4px; align-items: center; } .pend { color: #a16207; font-weight: 700; font-size: .78rem; }
@@ -331,7 +356,7 @@ function chrome() {
   t.splice(2, 0, '<button class="cam" type="button" data-kk="vote" aria-label="Vote"><span>' + icon('star') + '</span>Vote</button>');
   document.getElementById('tabs').innerHTML = t.join('');
   document.getElementById('abar').innerHTML = '<a class="loc" href="#/near" data-nav="near">' + icon('locate') + '<span>' + (NEAR.pos ? 'Near ' + esc(NEAR.label === 'Your location' ? 'You' : NEAR.label) : 'Near Me') + '</span></a>' +
-    '<form class="srch" role="search" id="sform">' + icon('search') + '<label class="fb-sr" for="sq">Search</label><input id="sq" name="q" type="search" placeholder="Kacchi, Burger, Chillox…" value="' + esc(S.q) + '"></form>';
+    '<form class="srch" role="search" id="sform">' + icon('search') + '<label class="fb-sr" for="sq">Search</label><input id="sq" name="q" type="search" placeholder="খাবার, restaurant বা link" value="' + esc(S.q) + '"></form>';
   side();
 }
 function side() {
@@ -341,8 +366,8 @@ function side() {
     '<div class="card" style="padding:16px"><b style="font-size:1.05rem">Restaurant owner?</b><p class="mu" style="margin:4px 0 12px;font-size:.9rem">Monthly subscription-এ আপনার Restaurant আর Food Item list করুন, Review-এর reply দিন।</p><a class="btn m sm" href="#/owners">' + icon('store') + ' See plans</a></div>' +
     '<div class="card" style="padding:16px;font-size:.9rem"><b>Voting Rules</b><ul style="padding-left:18px;margin:6px 0 0" class="mu"><li>দিনে সর্বোচ্চ 5টি vote, 5টি আলাদা item-এ</li><li>একই item-এ 24 ঘণ্টায় 1 বার</li><li>Review 30 মিনিট পর্যন্ত edit করা যায়</li><li>Advertisement ranking বদলায় না</li></ul></div>';
 }
-const li = (it, i) => '<a class="li" href="#/item/' + it.id + '"><span class="n">' + (i + 1) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small></span><span class="v">' + gb(it) + kv(it) + '</span></a>';
-const tile = (it, label) => '<a class="tile" href="#/item/' + it.id + '"><span class="im"><img src="' + it.img + '" alt="" loading="lazy"><span class="rk">#' + FB.rankOf(it.id) + '</span>' + (label ? '<span class="ct">' + esc(label) + '</span>' : '') + '</span><span class="tx"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><span class="tp">' + tk(it.price) + '</span><small>' + gb(it) + '</small></span></a>';
+const li = (it, i) => '<a class="li" href="#/item/' + it.id + '"><span class="n">' + (i + 1) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small>' + latestC(it.id, 70) + '</span><span class="v">' + gb(it) + kv(it) + '</span></a>';
+const tile = (it, label) => '<a class="tile" href="#/item/' + it.id + '"><span class="im"><img src="' + it.img + '" alt="" loading="lazy"><span class="rk">#' + FB.rankOf(it.id) + '</span>' + (label ? '<span class="ct">' + esc(label) + '</span>' : '') + '</span><span class="tx"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><span class="tp">' + tk(it.price) + '</span><small>' + gb(it) + '</small>' + latestC(it.id, 50) + '</span></a>';
 
 const SVG_EXPAND = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
 const SVG_BAG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>';
@@ -380,6 +405,8 @@ function battleCard(cat, a, b, head) {
   const opt = (it) => '<button class="opt" type="button" data-kk="full" data-id="' + it.id + '" aria-label="Open ' + esc(it.name) + ' from ' + esc(it.restaurant.name) + ' in full view to order" aria-haspopup="dialog"><img src="' + it.img + '" alt=""><span class="zoom" aria-hidden="true">' + SVG_EXPAND + '</span><span class="pct">★ ' + it.gR.toFixed(1) + '</span><span class="lbl"><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + '</small><small class="rv">' + num(it.gN) + ' Google reviews' + (it.pN ? ' · ' + num(it.pN) + ' votes' : '') + '</small></span></button>';
   return '<div class="card tot"><div class="hd"><span class="pill hot">' + icon('flame') + ' ' + (head || 'Battle') + ' · ' + esc(cat.name) + '</span><span class="pill" style="margin-left:6px">' + icon('pin') + ' ' + esc(a.restaurant.area) + '</span><a class="mu" href="#/battle/' + a.id + '-' + b.id + '" style="font-size:.85rem">Details ' + icon('right') + '</a></div>' +
     '<div class="pair">' + opt(a) + '<span class="or" aria-hidden="true">VS</span>' + opt(b) + '</div>' +
+    (cOn() ? '<div class="lcrow">' + [a, b].map((x) => latestC(x.id, 70)).join('') + '</div>' : '') +
+    cList('b:' + a.id + '-' + b.id, FB.votesFor(a.id).concat(FB.votesFor(b.id)), 'এই battle-এর সব comment', true) +
     '<div class="vrow">' + [a, b].map((x) => '<button class="btn m" type="button" data-kk="vote" data-id="' + x.id + '" aria-label="Vote for ' + esc(x.name) + ' from ' + esc(x.restaurant.name) + '">' + icon('star') + '<span>Vote দিন</span></button>').join('') + '</div>' +
     '<div class="foot">' + [a, b].map((x, i) => '<span' + (i ? ' style="text-align:right"' : '') + '><b class="fp">' + tk(x.price) + '</b>' + (x.price.unit === 'from' ? '' : '<small>' + esc(x.price.unit) + '</small>') + '<br><b>★ ' + x.avg.toFixed(1) + '</b> · ' + num(x.total) + ' reviews' + (fpLink(x, true) ? '<br>' + fpLink(x, true) : '') + '</span>').join('') + '</div>' +
     '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">' + (kindOf(a) !== 'any' ? 'দুটোতেই ' + KIND_NAME[kindOf(a)] + ' · ' : '') + 'একই খাবার, একই এলাকা, কাছাকাছি দাম · Rating আর review count: Google + KhaiKhai votes</p></div>';
@@ -447,6 +474,31 @@ function vpost(v) {
   return '<article class="card post"><div class="hd">' + avatar(v.user, null) + '<div style="flex:1"><b>' + esc(v.user) + '</b><small>' + FB.ago(v.at) + (v.edited ? ' · Edited' : '') + ' · KhaiKhai vote</small></div></div>' +
     '<div class="bd"><a class="vitem" href="#/item/' + it.id + '"><img src="' + it.img + '" alt=""><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + ' · #' + FB.rankOf(it.id) + ' in ' + esc(it.category.name) + '</small></span></a>' + stars(v.rating) + '<p>' + esc(v.text) + '</p>' + (v.tags && v.tags.length ? '<div class="chips">' + v.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>' +
     '<div class="acts"><button type="button" data-kk="helpful" data-id="' + v.id + '" aria-pressed="' + !!v.helpfulOn + '">' + icon('thumb') + 'Helpful ' + (v.helpful || 0) + '</button>' + (v.mine && left ? '<button type="button" data-kk="edit" data-id="' + v.id + '">' + icon('clock') + 'Edit · ' + Math.ceil(left / 60e3) + ' min left</button>' : '') + '<button type="button" data-act="share" data-text="' + esc(it.name) + ' on KhaiKhai">' + icon('share') + '</button>' + (v.mine ? '' : '<button type="button" data-act="report" data-what="review" data-id="' + v.id + '" aria-label="Report">' + icon('flag') + '</button>') + '</div></article>';
+}
+// Platform comments (KhaiKhai votes) under every item: the newest one always shows, the rest open in a collapsible list.
+// Shown only once the votes have loaded from the live server (never in pre-rendered pages, where "no reviews" could be stale).
+const cOn = () => FB.status === 'ok';
+const vByNew = (vs) => vs.slice().sort((a, b) => b.at - a.at);
+const clip = (t, n) => { t = String(t).replace(/\s+/g, ' '); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
+const OPEN = new Set(); // which comment lists are open, kept across re-renders when new votes arrive
+function latestC(id, n) {
+  if (!cOn()) return '';
+  const vs = vByNew(FB.votesFor(id)), v = vs[0];
+  if (!v) return '<span class="lc none">' + icon('star') + ' এখনো review নেই</span>';
+  return '<span class="lc"><span class="lcm"><b>★' + v.rating + '</b> “' + esc(clip(v.text, n || 90)) + '”</span><small>' + esc(v.user) + ' · ' + FB.ago(v.at) + (vs.length > 1 ? ' · +' + (vs.length - 1) + ' more' : '') + '</small></span>';
+}
+function cRow(v, withItem) {
+  const it = FB.item(v.itemId);
+  return '<li><div class="ch"><b>' + esc(v.user) + '</b>' + stars(v.rating) + '<small>' + FB.ago(v.at) + (v.edited ? ' · Edited' : '') + '</small></div>' +
+    (withItem && it ? '<small class="cfor">' + esc(it.name) + ' · ' + esc(it.restaurant.name) + '</small>' : '') +
+    '<p>' + esc(v.text) + '</p>' + (v.tags && v.tags.length ? '<div class="chips">' + v.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' : '') +
+    '<button type="button" class="hb" data-kk="helpful" data-id="' + v.id + '" aria-pressed="' + !!v.helpfulOn + '">' + icon('thumb') + 'Helpful ' + (v.helpful || 0) + '</button></li>';
+}
+// key = what the list is about (item id or battle id); vs = the comments; title = summary text
+function cList(key, vs, title, withItem) {
+  if (!cOn() || !vs.length) return '';
+  vs = vByNew(vs);
+  return '<details class="cl" data-ck="' + esc(key) + '"' + (OPEN.has(key) ? ' open' : '') + '><summary>' + icon('right') + '<span>' + title + ' <b>' + vs.length + '</b></span></summary><ul>' + vs.map((v) => cRow(v, withItem)).join('') + '</ul></details>';
 }
 const syncLine = () => icon('clock') + ' Google numbers checked ' + D.checked;
 function googleBox(it) {
@@ -539,6 +591,11 @@ function home() {
     '<div class="card list"><p class="mu" style="margin:8px 12px 4px;font-size:.85rem">আপনার পছন্দের খাবারে Vote দিন:</p>' + inA.slice(0, 6).map(li).join('') + '</div>' +
     '<p class="note" style="margin-top:16px">' + icon('info') + '<span>Google rating and review count are for each restaurant branch. KhaiKhai updates every branch once a day; last update ' + D.checked + '. <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
 }
+// Full review posts: the newest is always visible, older ones are in a collapsible block.
+function postsC(key, vs) {
+  vs = vByNew(vs); const rest = vs.slice(1);
+  return vpost(vs[0]) + (rest.length ? '<details class="cl big" data-ck="' + esc(key) + '"' + (OPEN.has(key) ? ' open' : '') + '><summary>' + icon('right') + '<span>আরও ' + rest.length + 'টি review দেখুন</span></summary>' + rest.map(vpost).join('') + '</details>' : '');
+}
 function battlesPage() {
   return '<h2 class="t" style="margin-top:6px">All Battles · ' + an(S.area) + '</h2><p class="mu" style="margin-top:0">একই খাবার, একই এলাকা, আলাদা Restaurant, কাছাকাছি দাম। প্রতিটি Category-তে slide করে আরও battle দেখুন।</p>' +
     FB.categories.map((c) => { const ps = pairs(c, S.area); return ps.length ? bsSlider(c, ps) : ''; }).filter(Boolean).map((h, i) => h + (i === 2 ? inAd() : '')).join('');
@@ -547,7 +604,7 @@ function battlePage([id]) {
   const f = findBattle(id); if (!f) return nf(); const [c, l] = f; const more = pairs(c).filter((p) => p[0].id !== l[0].id); const vs = FB.votesFor(l[0].id).concat(FB.votesFor(l[1].id));
   return '<p><a href="#/battles" class="mu">' + icon('left') + ' All battles</a></p>' + battleCard(c, l[0], l[1]) +
     (more.length ? bsSlider(c, more, { title: 'More ' + esc(c.name) + ' Battles' }) : '') + inAd() +
-    (vs.length ? '<h2 class="t">Votes from both sides</h2>' + vs.map(vpost).join('') : '');
+    (vs.length ? '<h2 class="t">Votes from both sides <small class="mu" style="font-weight:500">' + vs.length + '</small></h2>' + postsC('bp:' + id, vs) : '');
 }
 function rankPage([cat], qs, base) {
   S.cat = cat || 'all'; if (qs && qs.sort) S.sort = qs.sort; if (qs && qs.q != null) S.q = String(qs.q).slice(0, 60);
@@ -570,7 +627,7 @@ function itemPage([id]) {
     '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div><div><b>' + num(it.pN) + (it.pN ? ' · ★' + it.pR : '') + '</b><small>KhaiKhai votes</small></div></div>' +
     '<div class="prow"><span class="pv"><b>' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : '<small>' + esc(it.price.unit) + '</small>') + '</span>' + fpLink(it) + '</div>' + priceSrc(it) + '<div class="chips">' + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
     '<div style="display:flex;gap:8px;margin:14px 0">' + (cv.ok || cv.why === 'off' ? '<button class="btn t" type="button" data-kk="vote" data-id="' + id + '" style="flex:1">' + icon('star') + ' Vote দিন ও Review লিখুন</button>' : '<span class="pill" style="flex:1;justify-content:center;min-height:48px">' + icon('check') + (cv.why === 'item' ? ' Vote দিয়েছেন · আবার দিতে পারবেন ' + FB.ago(Date.now() * 2 - cv.next).replace(' ago', '') + ' পরে' : ' আজকের 5টি vote দেওয়া শেষ') + '</span>') + '<button class="btn" type="button" data-act="share" data-text="' + esc(it.name) + '" aria-label="Share">' + icon('share') + '</button></div></div>' +
-    '<h2 class="t">KhaiKhai Reviews <small class="mu" style="font-weight:500">' + vs.length + '</small></h2>' + (vs.length ? vs.map(vpost).join('') : '<div class="card empty"><b>এই খাবার খেয়েছেন?</b><p class="mu">Star rating দিন আর ২–৩ লাইনে লিখুন কেমন লাগল।</p><button class="btn t" type="button" data-kk="vote" data-id="' + id + '">' + icon('star') + ' Vote দিন</button></div>') +
+    '<h2 class="t">KhaiKhai Reviews <small class="mu" style="font-weight:500">' + vs.length + '</small></h2>' + (vs.length ? postsC('ip:' + id, vs) : '<div class="card empty"><b>এই খাবার খেয়েছেন?</b><p class="mu">Star rating দিন আর ২–৩ লাইনে লিখুন কেমন লাগল।</p><button class="btn t" type="button" data-kk="vote" data-id="' + id + '">' + icon('star') + ' Vote দিন</button></div>') +
     googleBox(it) + inAd() +
     '<h2 class="t">Same Dish, Other Restaurants<a href="#/battle/' + ((pairs(it.category).find((p) => p[0].id === it.id || p[1].id === it.id) || pairs(it.category)[0] || []).map((x) => x.id).join('-') || it.cat) + '">Battle ' + icon('right') + '</a></h2><div class="rail-h">' + rivals.map((x) => tile(x)).join('') + '</div>' +
     '<p class="note src" style="margin-top:14px">' + icon('info') + '<span>Google rating ' + r.g.toFixed(1) + ' (' + num(r.n) + ' reviews) is for the ' + esc(r.name) + ' ' + esc(r.area) + ' branch. <a href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(r.name + ' ' + r.loc + ' ' + r.area + ' Dhaka') + '" target="_blank" rel="noopener noreferrer">See it on Google Maps</a> · checked ' + D.checked + '.</span></p>';
@@ -684,6 +741,81 @@ function takedownForm() {
 function renameForm() {
   const w = modal('<h2 id="fb-mt">আপনার নাম</h2><p class="fb-sub">আপনার নাম পরের vote-গুলোর সাথে দেখাবে।</p><form class="fb-form" id="kk-rn" novalidate><label for="kk-rnm">Your name</label><input id="kk-rnm" autocomplete="name" maxlength="40" value="' + esc(FB.user ? FB.user.name : '') + '"><p class="fb-err" id="kk-rne" role="alert"></p><button class="fb-btn" type="submit">Save</button></form>');
   w.querySelector('#kk-rn').addEventListener('submit', (e) => { e.preventDefault(); const n = w.querySelector('#kk-rnm').value.trim(); if (n.length < 2) { w.querySelector('#kk-rne').textContent = 'আপনার নাম লিখুন।'; return; } FB.setName(n); close(); toast('Name saved'); });
+}
+// Paste-a-link lookup: a foodpanda / Pathao / restaurant-website link -> the EXACT dish on KhaiKhai, never a guess.
+// 1) the link's listing code (foodpanda /restaurant/<code>/, Pathao /restaurants/<code>/) or website host picks the restaurant;
+// 2) the dish is chosen only when its full name appears in the link or in the page title (read by /api/link);
+// 3) otherwise the visitor picks the dish. Google rates branches, not dishes, so Google numbers are shown as the branch's.
+const LINK = { u: null, busy: false, words: [], why: '', google: false };
+const isLink = (q) => /^(https?:\/\/|www\.)\S+$/i.test(q) || /^[a-z0-9-]+(\.[a-z0-9-]+)+\/\S*$/i.test(q);
+const nrm = (t) => ' ' + String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9ঀ-৿]+/g, ' ').trim() + ' ';
+const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^(www|m)\./, ''); } catch (e) { return ''; } };
+function linkInfo(raw) {
+  let x; try { x = new URL(/^https?:/i.test(raw) ? raw : 'https://' + raw); } catch (e) { return null; }
+  const host = x.hostname.toLowerCase().replace(/^(www|m)\./, ''), path = x.pathname;
+  if (host === hostOf(ORIGIN) || host === location.hostname.replace(/^www\./, '')) { const m = path.match(/\/item\/(d\d+)/); return { url: x.toString(), host, own: m ? m[1] : null }; }
+  if (/(^|\.)google\.[a-z.]+$|^goo\.gl$|^g\.page$|^maps\.app\.goo\.gl$/.test(host)) return { url: x.toString(), host, google: true };
+  let key = null, m;
+  if (/foodpanda\./.test(host) && (m = path.match(/\/(restaurant|chain)\/([a-z0-9]+)(\/|$)/i))) key = '/' + m[1].toLowerCase() + '/' + m[2].toLowerCase() + '/';
+  else if (/pathao\.com$/.test(host) && (m = path.match(/\/restaurants\/([a-z0-9]+)(\/|$)/i))) key = '/restaurants/' + m[1].toLowerCase() + '/';
+  // a listing address names the restaurant (…/restaurant/u9yk/best-fried-chicken-bfc-dhanmondi), so only its ?query and #part can name a dish
+  const part = key ? x.search + ' ' + x.hash : path + ' ' + x.search + ' ' + x.hash;
+  let text = ''; try { text = decodeURIComponent(part).replace(/[-_+/=?&.#]+/g, ' '); } catch (e) { text = part.replace(/[-_/?&=#]+/g, ' '); }
+  return { url: x.toString(), host, key, text };
+}
+const ALL = () => FB.list({ sort: 'rank' });
+// A foodpanda/Pathao listing is one branch: only the branch whose own listing it is counts (prices read from another branch's
+// listing don't make it that branch). A brand website covers every branch, so its dishes are shown per branch.
+function linkCands(L) {
+  const hit = (u) => !!u && (L.key ? (u.toLowerCase() + '/').includes(L.key) : hostOf(u) === L.host);
+  const own = ALL().filter((it) => hit(it.restaurant.fp));
+  if (L.key) return { items: own, other: own.length ? [] : ALL().filter((it) => hit(it.price && it.price.url)) };
+  return { items: own.concat(ALL().filter((it) => !own.includes(it) && hit(it.price && it.price.url))), other: [] };
+}
+// texts: the link's own words and the page titles. The restaurant's own name is removed first, so "Best Fried Chicken (BFC)"
+// never counts as the dish "Fried Chicken".
+function linkMatch(cands, texts, titles) {
+  const strip = [...new Set(cands.map((it) => nrm(it.restaurant.name)).concat((titles || []).map((t) => nrm(String(t).split(/\s[-|–—]\s|\sdelivery\s/i)[0]))))].filter((x) => x.trim().length > 2).sort((a, b) => b.length - a.length);
+  let T = texts.map(nrm).join(' | '); strip.forEach((x) => { T = T.split(x).join(' | '); });
+  let m = cands.filter((it) => T.includes(nrm(it.name)));
+  const names = [...new Set(m.map((it) => nrm(it.name)))];
+  m = m.filter((it) => !names.some((n) => n !== nrm(it.name) && n.includes(nrm(it.name)))); // "Chicken Burger" loses to "Crispy Chicken Burger" when both appear
+  return m;
+}
+function linkCard(it) {
+  const r = it.restaurant, vs = FB.votesFor(it.id), avg = vs.length ? vs.reduce((a, v) => a + v.rating, 0) / vs.length : 0;
+  return '<article class="card lk"><a class="lkh" href="#/item/' + it.id + '"><img src="' + it.img + '" alt=""><span><b>' + esc(it.name) + '</b><small>' + esc(r.name) + ' · ' + esc(r.loc) + ', ' + esc(r.area) + '</small><small>#' + FB.rankOf(it.id) + ' ' + esc(it.category.name) + ' in Dhaka · ' + tk(it.price) + (it.price.unit === 'from' ? '' : ' ' + esc(it.price.unit)) + '</small></span></a>' +
+    '<div class="lkg"><div><b>' + (vs.length ? '★ ' + avg.toFixed(1) : '—') + '</b><small>' + num(vs.length) + ' KhaiKhai review' + (vs.length === 1 ? '' : 's') + '<br>of this exact dish</small></div><div><b>★ ' + r.g.toFixed(1) + '</b><small>' + num(r.n) + ' Google reviews<br>of the whole ' + esc(r.area) + ' branch</small></div></div>' +
+    (cOn() ? (vs.length ? latestC(it.id, 140) + cList('lk:' + it.id, vs, 'এই খাবারের সব KhaiKhai review') : latestC(it.id)) : '<p class="mu" style="font-size:.85rem">KhaiKhai reviews show on the live site.</p>') +
+    '<p class="note" style="margin:10px 0 0;font-size:.8rem">' + icon('info') + '<span>Google gives one rating to the whole branch, not to each dish, so no Google review is shown here as being about this dish. Read them yourself on <a href="' + mapsUrl(r) + '" target="_blank" rel="noopener noreferrer">Google Maps</a> (checked ' + D.checked + ').</span></p>' +
+    '<div class="vrow" style="margin-top:10px"><a class="btn sm" href="#/item/' + it.id + '">' + icon('right') + '<span>Item page</span></a><button class="btn t sm" type="button" data-kk="vote" data-id="' + it.id + '">' + icon('star') + '<span>Review দিন</span></button></div></article>';
+}
+function linkPage(_, qs) {
+  const raw = String((qs && qs.u) || '').trim().slice(0, 1000);
+  const head = '<h1 class="t" style="margin-top:6px">Link থেকে খাবার খুঁজুন</h1>' +
+    '<form class="card lkf" id="lform"><label for="lu" class="mu" style="font-size:.85rem">foodpanda, Pathao Food বা restaurant website-এর link paste করুন</label><div style="display:flex;gap:8px;margin-top:6px"><input id="lu" name="u" type="url" inputmode="url" required placeholder="https://www.foodpanda.com.bd/restaurant/…" value="' + esc(raw) + '"><button class="btn t" type="submit">' + icon('search') + '<span class="fb-sr">Find</span></button></div></form>';
+  if (!raw) return head + '<p class="mu">Search bar-এও link paste করতে পারেন।</p>';
+  const L = linkInfo(raw);
+  if (!L) return head + '<div class="card empty"><b>এটা ঠিক link মনে হচ্ছে না</b><p class="mu">পুরো link-টা copy করে আবার paste করুন।</p></div>';
+  if (L.own) { setTimeout(() => go.nav('item/' + L.own), 0); return head; }
+  if (L.google) return head + '<div class="card empty"><b>Google Maps link</b><p class="mu">Google-এর review আমরা copy করি না, আর Google কোনো একটা খাবারের আলাদা rating দেয় না। Restaurant-এর foodpanda/Pathao link বা খাবারের নাম দিয়ে খুঁজুন।</p></div>';
+  if (LINK.u !== L.url) { // read the page title once (live site only); URL-only matching works everywhere
+    LINK.u = L.url; LINK.words = []; LINK.why = ''; LINK.busy = TRACK;
+    if (TRACK) fetch('/api/link?u=' + encodeURIComponent(L.url)).then((r) => r.json()).then((j) => { if (LINK.u !== L.url) return; LINK.words = j.words || []; LINK.why = j.fetched === false ? j.why || '' : (j.error || ''); })
+      .catch(() => {}).finally(() => { if (LINK.u !== L.url) return; LINK.busy = false; if (go.route().startsWith('link')) { go.keep = true; go.focus = false; go(); } });
+  }
+  const C = linkCands(L), cands = C.items, pick = qs && qs.pick && cands.find((it) => it.id === qs.pick);
+  const found = pick ? [pick] : linkMatch(cands, [L.text].concat(LINK.words), LINK.words);
+  const src = '<p class="mu lks">' + icon('globe') + ' ' + esc(L.host) + (LINK.words[0] ? ' · “' + esc(clip(LINK.words[0], 80)) + '”' : '') + (LINK.busy ? ' · page পড়া হচ্ছে…' : '') + '</p>';
+  if (!cands.length && C.other.length) { const bs = [...new Set(C.other.map((it) => it.restaurant.name))];
+    return head + src + '<div class="card" style="padding:14px"><b>এই branch এখনো KhaiKhai-তে নেই</b><p class="mu" style="margin:4px 0 0">Link-টা ' + esc(bs.join(', ')) + '-এর অন্য একটা branch-এর। একই brand-এর যে branch-গুলো আমাদের list-এ আছে (আলাদা branch, আলাদা Google rating):</p></div><div class="card list" style="margin-top:8px">' + C.other.filter((it, i, a) => a.indexOf(it) === i).map(li).join('') + '</div>'; }
+  if (!cands.length) return head + src + '<div class="card empty"><b>এই restaurant এখনো KhaiKhai-তে নেই</b><p class="mu">Link-টা আমাদের list-এর কোনো restaurant-এর সাথে মেলেনি, তাই আমরা কোনো খাবার আন্দাজ করে দেখাচ্ছি না।' + (LINK.why ? ' (' + esc(LINK.why) + ')' : '') + '</p>' +
+    (LINK.words[0] ? '<a class="btn sm" href="#/rank?q=' + encodeURIComponent(clip(LINK.words[0].split(/[|\-–—:]/)[0], 50)) + '">' + icon('search') + ' নাম দিয়ে খুঁজুন</a> ' : '') + '<a class="btn sm" href="#/owners">' + icon('plus') + ' Restaurant যোগ করুন</a></div>';
+  const rs = [...new Set(cands.map((it) => it.restaurant.name + ' · ' + it.restaurant.area))];
+  if (found.length) return head + src + '<p class="lkok">' + icon('check') + ' Link-এ ' + (pick ? 'আপনার বেছে নেওয়া' : 'নাম মিলেছে এমন') + ' খাবার: <b>' + found.length + '</b>' + (found.length > 1 ? ' (একই খাবার, আলাদা branch)' : '') + '</p>' + found.map(linkCard).join('') +
+    (cands.length > found.length ? '<details class="cl big"><summary>' + icon('right') + '<span>এই restaurant-এর অন্য খাবার (' + (cands.length - found.length) + ')</span></summary><div class="card list">' + cands.filter((it) => !found.includes(it)).map(li).join('') + '</div></details>' : '');
+  return head + src + '<div class="card" style="padding:14px"><b>Link-টা ' + esc(rs.slice(0, 2).join(', ')) + (rs.length > 2 ? ' +' + (rs.length - 2) : '') + '-এর।</b><p class="mu" style="margin:4px 0 0">' + (LINK.busy ? 'Page থেকে খাবারের নাম খোঁজা হচ্ছে…' : 'Link-এ কোনো খাবারের নাম নেই, তাই আমরা আন্দাজ করছি না। কোন খাবারটা?') + '</p></div>' +
+    '<div class="card list" style="margin-top:8px">' + cands.map((it, i) => li(it, i).replace('href="#/item/' + it.id + '"', 'href="#/link?u=' + encodeURIComponent(L.url) + '&amp;pick=' + it.id + '"')).join('') + '</div>';
 }
 const nf = () => '<div class="card empty"><b>Not found</b><p><a href="#/">Home</a></p></div>';
 
@@ -805,6 +937,7 @@ function metaFor(route) {
   else if (p[0] === 'about') { m.path = 'about'; m.title = T('How KhaiKhai ranks food, sources and terms'); m.desc = 'How rankings work, where prices and Google numbers come from, photo credits, terms and copyright requests.'; }
   else if (p[0] === 'owners') { m.path = 'owners'; m.title = T('For restaurant owners: list your restaurant on KhaiKhai'); m.desc = 'Claim your page, update prices and reply to reviews. Plans for single outlets and chains in Dhaka.'; }
   else if (p[0] === 'me') { m.path = 'me'; m.title = T('My votes'); m.index = false; }
+  else if (p[0] === 'link') { m.path = 'link'; m.title = T('Find a dish from a link'); m.index = false; }
   else if (p[0]) Object.assign(m, { title: T('Not found'), index: false });
   m.url = ORIGIN + '/' + m.path; m.image = ORIGIN + '/' + m.img;
   return m;
@@ -841,7 +974,8 @@ document.addEventListener('click', (e) => { const a = e.target.closest('a.fpl');
 
 const main = document.getElementById('main');
 const allDhaka = (f) => (...x) => { S.area = 'all'; return f(...x); };
-const go = FBUI.router({ '': allDhaka(home), battles: allDhaka(battlesPage), battle: allDhaka(battlePage), rank: allDhaka(rankPage), item: itemPage, near: nearPage, map: mapPage, r: restaurantPage, me: mePage, about: aboutPage, owners: ownersPage, area: areaPage, 404: nf }, main, { path: document.documentElement.dataset.paths === '1', link: linkFor });
+const go = FBUI.router({ '': allDhaka(home), battles: allDhaka(battlesPage), battle: allDhaka(battlePage), rank: allDhaka(rankPage), item: itemPage, near: nearPage, map: mapPage, r: restaurantPage, me: mePage, about: aboutPage, owners: ownersPage, area: areaPage, link: linkPage, 404: nf }, main, { path: document.documentElement.dataset.paths === '1', link: linkFor });
+main.addEventListener('toggle', (e) => { const d = e.target; if (d.matches && d.matches('details[data-ck]')) { if (d.open) OPEN.add(d.dataset.ck); else OPEN.delete(d.dataset.ck); } }, true);
 main.addEventListener('rendered', (e) => { applyMeta(e.detail.route); trackView(e.detail.route); });
 applyMeta(go.route()); trackView(go.route());
 chrome();
@@ -853,7 +987,8 @@ const setArea = (a) => { if (/^area\//.test(go.route())) return go.nav(a === 'al
 function nearArea(a) { const pl = D.places.find((x) => x[1] === a); const c = pl ? [a, [pl[2], pl[3]]] : FB.areaCentres().find(([x]) => x === a); if (!c) return; NEAR.pos = c[1]; NEAR.label = a; NEAR.err = '';
   NEAR.km = [3, 5, 10, 20].find((k) => FB.near(c[1], k).length) || 20; /* widen the circle if nothing is within 3 km */ chrome(); if (go.route() !== 'near') go.nav('near'); else { go.keep = true; go(); } }
 document.addEventListener('change', async (e) => { if (e.target.id === 'near-area' && e.target.value) nearArea(e.target.value); if (e.target.id === 'area') setArea(e.target.value); });
-document.addEventListener('submit', (e) => { if (e.target.id === 'sform') { e.preventDefault(); S.q = e.target.q.value.trim(); S.sort = 'rank'; /* search results always open best-ranked first */ if (go.route() === 'rank') go(); else go.nav('rank'); } });
+document.addEventListener('submit', (e) => { if (e.target.id === 'lform' || (e.target.id === 'sform' && isLink(e.target.q.value.trim()))) { e.preventDefault(); const u = (e.target.u || e.target.q).value.trim(); if (e.target.q) e.target.q.value = ''; go.nav('link?u=' + encodeURIComponent(u)); return; }
+  if (e.target.id === 'sform') { e.preventDefault(); S.q = e.target.q.value.trim(); S.sort = 'rank'; /* search results always open best-ranked first */ if (go.route() === 'rank') go(); else go.nav('rank'); } });
 document.addEventListener('click', (e) => {
   const k = e.target.closest('[data-kk]');
   if (k) { e.preventDefault(); const a = k.dataset.kk;
