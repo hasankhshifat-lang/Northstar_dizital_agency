@@ -43,6 +43,46 @@ function wanted(env: S.Env, x: { fault_number?: string | null; created_at?: stri
   return true;
 } // fault texts fetched per run at most (gentle on ISMM)
 
+/** "New today" scan (owner 2026-12-13): read today's FIDs from ISMM (read only) and add the ones not tracked yet. Add-only:
+ * FIDs already in the tracker are never changed here (status, contractor, notes all stay); skipped types and FIDs
+ * already finished in ISMM are left out as in the normal sync. Gentle on ISMM: one list page, at most 15 fault texts,
+ * and at most one scan every 2 minutes for everyone (a second click within 2 min gets the last result). */
+export async function scanToday(env: S.Env, since: string) {
+  const db = env.DB, now = Date.now();
+  const last = await db.prepare("SELECT value FROM settings WHERE key='ismm_today_scan'").first<{ value: string }>();
+  const prev = last ? JSON.parse(last.value) : null;
+  if (prev && prev.since === since && now - Date.parse(prev.at) < 120e3) return { ...prev, cached: true };
+  const out = { at: new Date(now).toISOString(), since, ok: false, today: 0, added: [] as string[], already: 0,
+    skipped_done: [] as string[], skipped_excluded: [] as string[], skipped_old: 0, more: 0, error: null as string | null };
+  try {
+    await withSession(env, async (jar, base) => {
+      const page = await ismmFaultRows(env, jar, base, 0, 100, 1);
+      await indexRows(env, page.rows);
+      const rows = page.rows.filter((r) => (parseIsmmDate(r.created_at ?? undefined) ?? "") >= since).reverse(); // oldest first
+      out.today = rows.length;
+      let fetched = 0;
+      for (const r of rows) {
+        const fn = String(r.fault_number ?? "").trim();
+        if (!/^FID\d+$/i.test(fn)) continue;
+        if (await S.findFault(db, fn)) { out.already++; continue; } // tracked already: leave it exactly as it is
+        const st = ismmStage(String(r.latest_status ?? "").trim().toLowerCase(), r.cancel_fault_flag != null ? String(r.cancel_fault_flag) : null);
+        if (st && DONE.has(st)) { out.skipped_done.push(fn); continue; }
+        if (!wanted(env, { fault_number: fn, created_at: parseIsmmDate(r.created_at ?? undefined), trade: nm(r.trade), category: nm(r.type), fault_type: nm(r.category), description: r.description }, out)) continue;
+        if (fetched >= NEW_PER_RUN) { out.more++; continue; }
+        fetched++;
+        if (fetched > 1) await new Promise((res) => setTimeout(res, 400));
+        const res = await S.ingestIsmmText(env, await ismmFaultText(jar, base, Number(r.id)), "ISMM_TODAY");
+        out.added.push(...res.created);
+        const f = await S.findFault(db, fn);
+        if (f && st && (f.ismm_status ?? "") !== st) await S.setIsmmStatus(env, f, st, "ISMM sync"); // the new FID only
+      }
+    });
+    out.ok = true;
+  } catch (e) { out.error = (e as Error).message.slice(0, 200); }
+  await putSetting(env, "ismm_today_scan", JSON.stringify(out));
+  return out;
+}
+
 export async function syncIsmm(env: S.Env) {
   const started = new Date().toISOString();
   const out = { at: started, ok: false, seen: 0, created: [] as string[], status_changes: [] as string[], skipped_new: 0, skipped_done: 0, skipped_old: 0, skipped_excluded: [] as string[], tracked_refresh: null as string | null, backfill: null as string | null, eots: [] as string[], warnings: [] as string[], error: null as string | null };

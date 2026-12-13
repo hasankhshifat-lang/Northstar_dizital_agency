@@ -811,7 +811,7 @@ async function load() {
   $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls} ${f === FILTER ? "on" : ""}" style="--c:${CARD_ICON[f][1]}" role="button" tabindex="0" onclick="cardClick('${f}')" onkeydown="if(event.key==='Enter')cardClick('${f}')"><i class="chip" aria-hidden="true">${CARD_ICON[f][0]}</i><b>${v}</b><span>${l}</span></div>`).join("");
   renderOverview();
   $("#listTitle").textContent = FILTER_TITLE[FILTER] || "Open faults";
-  $("#listSort").textContent = FILTER === "NEW_TODAY" ? "(raised today, newest first, closed ones included)" : "(sorted by time left)";
+  $("#listSort").innerHTML = FILTER === "NEW_TODAY" ? "(raised today, newest first, closed ones included)" + todayScanText() : "(sorted by time left)";
   $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
   renderConFilter();
   renderFaults();
@@ -896,7 +896,25 @@ async function trackIsmm(ismmId, btn) {
   try { const r = await api(`/api/ismm/fault/${ismmId}/track`, {method: "POST"}); await load(); openFault(r.id); }
   catch (e) { btn.disabled = false; btn.textContent = "Start tracking this fault"; alert(e.message); }
 }
-function setFilter(f) { FILTER = f; load(); }
+function setFilter(f) { FILTER = f; f === "NEW_TODAY" ? scanToday() : load(); }
+// "New today" (owner 2026-12-13): every click checks ISMM for FIDs raised today and adds the ones not tracked yet.
+// Add-only: FIDs already in the tracker are not changed. The server runs at most one ISMM check per 2 minutes.
+let TODAY_SCAN = null;
+async function scanToday() {
+  try {
+    TODAY_SCAN = await loading(api("/api/ismm/today?since=" + encodeURIComponent(todayFrom()), {method: "POST"}), "Checking ISMM for today's FIDs…");
+  } catch (e) { TODAY_SCAN = {ok: false, error: e.message}; }
+  await QUIET.load();
+}
+function todayScanText() {
+  const r = TODAY_SCAN; if (!r) return "";
+  if (!r.ok) return ` · ⚠ ISMM not checked: ${esc(r.error || "unknown error")}`;
+  const bits = [`${r.today} raised today in ISMM`, r.added.length ? `<b>${r.added.length} new added</b>` : "nothing new to add"];
+  const skip = r.skipped_done.length + r.skipped_excluded.length;
+  if (skip) bits.push(`${skip} not tracked (${[r.skipped_done.length ? r.skipped_done.length + " already done" : "", r.skipped_excluded.length ? r.skipped_excluded.length + " not our type" : ""].filter(Boolean).join(", ")})`);
+  if (r.more) bits.push(`${r.more} more on the next check`);
+  return ` · ✓ Checked ISMM ${fmtTime(r.at)}: ${bits.join(", ")}`;
+}
 // Card icons + chip colours (theme 2026-12-08)
 const CARD_ICON = {ALL: ["📋", "#6d5dfc"], URGENT: ["⚡", "#ff5f6d"], NORMAL: ["🔧", "#22b8cf"], OVERDUE: ["⏰", "#e5484d"], DUE_SOON: ["⏳", "#ff9a3d"],
   READY: ["✅", "#12b76a"], EOT: ["📅", "#9e77ed"], NEW_TODAY: ["✨", "#2e90fa"], REVIEW: ["🔍", "#f5a524"]};
@@ -927,7 +945,7 @@ function sideHome() { if (PAGES[location.hash]) goHome(); else window.scrollTo({
 // Count cards: open the matching list and bring it into view (owner 2026-12-08)
 async function cardClick(f) {
   if (f === "REVIEW") { $("#review").closest("section").scrollIntoView({behavior: "smooth"}); return; }
-  FILTER = f; await load();
+  FILTER = f; f === "NEW_TODAY" ? await scanToday() : await load();
   $("#faults").closest("section").scrollIntoView({behavior: "smooth", block: "start"});
 }
 // Alerts list contractor filter (server side, so each contractor gets its own latest 50). Remembered per device.

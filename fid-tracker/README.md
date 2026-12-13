@@ -84,6 +84,16 @@ npx wrangler secret put APP_PASSWORD               # change the shared password
 Live at **https://tcp-fid-tracker.khshifat5.workers.dev** (worker `tcp-fid-tracker`). The old `fid-tracker` worker
 and its link were deleted on 2026-12-08 (owner request). The `MODE=redirect` code path is unused now.
 
+## "New today": live ISMM check
+Clicking **New today** (the tile or the tab) first checks ISMM (read only) for the FIDs raised today and adds the ones not
+in the tracker yet, then shows the list; the pop-up says "Checking ISMM for today's FIDs…" (about 5–20 s). **Add-only:**
+FIDs already in the tracker are never changed by this check (status, contractor, team, notes stay as they are; the
+normal sync still updates statuses on its own schedule). The same rules as the normal sync apply: not-tracked types and
+FIDs already finished in ISMM are left out. The line above the list says what was found, e.g. "Checked ISMM 14 Dec,
+05:00: 8 raised today in ISMM, 8 new added". Gentle on ISMM: one list page and at most 15 new fault texts per check,
+and at most one check every 2 minutes for everyone (a click within 2 minutes shows the last result).
+`POST /api/ismm/today?since=ISO` → `scanToday` in src/ismmSync.ts.
+
 ## Loading pop-up
 A square box in the middle shows only while a list loads **for the first time after the app is opened** (that load
 takes a few seconds): "Fetching FIDs…" on the home page, Pending approval, Add FID, Shift tech report and Export, and

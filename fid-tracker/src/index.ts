@@ -3,7 +3,7 @@ import { ISMM_STATUSES } from "./parsers";
 import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
 import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
-import { ismmStage, queueRefreshFor, reconcileFromIndex, refreshStep, syncIsmm, trackIsmmFault } from "./ismmSync";
+import { ismmStage, queueRefreshFor, reconcileFromIndex, refreshStep, scanToday, syncIsmm, trackIsmmFault } from "./ismmSync";
 import * as SR from "./shiftReport";
 import { indexRows, statusLabel } from "./ismmIndex";
 import { alertsState, pushAll, pushIfNew } from "./push";
@@ -792,6 +792,12 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     }
   }
   if (p === "/api/ismm/sync" && m === "POST") return json(await syncIsmm(env));
+  if (p === "/api/ismm/today" && m === "POST") { // "New today" clicked: add today's untracked FIDs from ISMM (add-only)
+    if (env.ISMM_SYNC === "off" || !env.ISMM_EMAIL) return json({ ok: false, error: "The ISMM connection is off." });
+    const since = String(url.searchParams.get("since") ?? "");
+    if (!/^\d{4}-\d{2}-\d{2}T/.test(since)) return err("since must be an ISO time");
+    return json(await scanToday(env, since));
+  }
   if (p === "/api/ismm/status" && m === "GET") {
     const v = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_last_sync'");
     const rq = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_refresh_queue'");
