@@ -229,3 +229,10 @@ status Work Completed and an ISMM_CLOSE event.
 
 **Switched off until the owner sets the PIN:** Cloudflare dashboard → Workers & Pages → tcp-fid-tracker → Settings →
 Variables and Secrets → add secret `CLOSE_PIN`. Five wrong PINs lock closing for 15 minutes.
+
+## Speed: clicks react at once (owner 2026-12-14)
+
+Cards, tabs and the contractor filter redraw the list straight away from the data already loaded; the server refresh runs
+behind it. A fault opens its pop-up at once (details fill in a moment later; pressing the row starts the fetch early).
+Overview and Pending approval show their last result at once and refresh behind it; the overview is fetched in the
+background after the app opens, so its first visit is instant too.

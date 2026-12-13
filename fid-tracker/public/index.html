@@ -854,9 +854,7 @@ async function load() {
   apCountRefresh();
   $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls} ${f === FILTER ? "on" : ""}" style="--c:${CARD_ICON[f][1]}" role="button" tabindex="0" onclick="cardClick('${f}')" onkeydown="if(event.key==='Enter')cardClick('${f}')"><i class="chip" aria-hidden="true">${CARD_ICON[f][0]}</i><b>${v}</b><span>${l}</span></div>`).join("");
   renderOverview();
-  $("#listTitle").textContent = FILTER_TITLE[FILTER] || "Open faults";
-  $("#listSort").innerHTML = FILTER === "NEW_TODAY" ? "(raised today, newest first, closed ones included)" + todayScanText() : "(sorted by time left)";
-  $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
+  renderListHead();
   renderConFilter();
   renderFaults();
   renderAlerts(ALERT_CON ? await api(alertsUrl()) : notes); // the beep above always uses all alerts
@@ -944,12 +942,24 @@ async function trackIsmm(ismmId, btn) {
 let AP_COUNT = null, AP_COUNT_AT = 0;
 async function apCountRefresh(force) {
   if (!force && Date.now() - AP_COUNT_AT < 120e3) return; AP_COUNT_AT = Date.now();
-  try { const a = await api("/api/approvals"); apCountSet(a); } catch (e) { AP_COUNT_AT = 0; }
+  try { const a = await api("/api/approvals"); if (!AP_OK) { AP = a; AP_OK = true; } apCountSet(a); } catch (e) { AP_COUNT_AT = 0; }
 }
 function apCountSet(a) { const n = a.rows.filter(x => a.stages.open.includes(x.stage)).length; AP_COUNT_AT = Date.now();
   if (n === AP_COUNT) return; AP_COUNT = n;
   const el = document.querySelector('#cards .card[onclick*="APPROVAL"]'); if (el) { el.querySelector("b").textContent = n; el.classList.toggle("amber", n > 0); } }
-function setFilter(f) { FILTER = f; f === "NEW_TODAY" ? scanToday() : load(); }
+function renderListHead() {
+  $("#listTitle").textContent = FILTER_TITLE[FILTER] || "Open faults";
+  $("#listSort").innerHTML = FILTER === "NEW_TODAY" ? "(raised today, newest first, closed ones included)" + todayScanText() : "(sorted by time left)";
+  $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
+}
+// Speed (owner 2026-12-14): a click redraws the list at once from the data already loaded; the server refresh runs behind it.
+function quickFilter(f) {
+  FILTER = f;
+  for (const el of document.querySelectorAll("#cards .card")) el.classList.toggle("on", el.getAttribute("onclick") === `cardClick('${f}')`);
+  if (f === "NEW_TODAY" && !TODAY.length) TODAY = FAULTS.filter(FILTERS.NEW_TODAY); // closed ones arrive with the refresh
+  renderListHead(); renderFaults();
+}
+function setFilter(f) { quickFilter(f); f === "NEW_TODAY" ? scanToday() : QUIET.load(); }
 // "New today" (owner 2026-12-13, 2026-12-14): ISMM is checked only when "New today" is clicked, and at most once an hour.
 // In between, the click just shows the list from the last check. Add-only: FIDs already in the tracker are not changed.
 let TODAY_SCAN = null;
@@ -1003,8 +1013,9 @@ function sideHome() { if (PAGES[location.hash]) goHome(); else window.scrollTo({
 async function cardClick(f) {
   if (f === "APPROVAL") { goPage("#approvals"); return; }
   if (f === "REVIEW") { $("#review").closest("section").scrollIntoView({behavior: "smooth"}); return; }
-  FILTER = f; f === "NEW_TODAY" ? await scanToday() : await load();
+  quickFilter(f);
   $("#faults").closest("section").scrollIntoView({behavior: "smooth", block: "start"});
+  f === "NEW_TODAY" ? scanToday() : QUIET.load();
 }
 // Alerts list contractor filter (server side, so each contractor gets its own latest 50). Remembered per device.
 let ALERT_CON = localStorage.getItem("fid-alert-con") || "";
@@ -1024,7 +1035,7 @@ function renderAlerts(notes) {
 const conOf = f => (f.contractor || "").trim();
 const listSrc = () => FILTER === "NEW_TODAY" ? TODAY : FAULTS; // today's list includes faults already closed
 const conMatch = f => !CON || (CON === "-" ? !conOf(f) : conOf(f).toUpperCase() === CON.toUpperCase());
-function setCon(v) { CON = v; localStorage.setItem("fid-con", v); renderConFilter(); renderFaults(); load(); } // load() refreshes the counts
+function setCon(v) { CON = v; localStorage.setItem("fid-con", v); renderConFilter(); renderFaults(); QUIET.load(); } // load() refreshes the counts
 function renderConFilter() {
   const inTab = listSrc().filter(FILTERS[FILTER]), counts = {};
   for (const f of inTab) { const c = conOf(f) || "-"; counts[c] = (counts[c] || 0) + 1; }
@@ -1044,7 +1055,7 @@ function renderFaults() {
   $("#faults").innerHTML = listSrc().filter(f => FILTERS[FILTER](f) && conMatch(f)).map(f => {
     const left = f.seconds_left - drift;
     const st = left <= 0 ? "OVERDUE" : f.sla_status;
-    return `<tr class="row" onclick="openFault(${f.id})">
+    return `<tr class="row" onpointerdown="preFault(${f.id})" onclick="openFault(${f.id})">
       <td class="c-fault"><b class="nw" title="${esc(f.site_fault_number || "")}">${esc(splitRef(f)[0])}</b><br><span class="muted nw">${esc([splitRef(f)[1], f.fault_number].filter(Boolean).join(" · "))}</span></td>
       <td class="c-pri"><span class="pill ${f.priority}">${f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
       <td class="c-loc">${esc(f.location_remarks || f.location)}<br><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
@@ -1245,8 +1256,13 @@ function ovSpark(hist) {
     ${hist.map((h, i) => `<circle cx="${x(i)}" cy="${y(h.points)}" r="4" fill="#fff"><title>${sgDay(h.date)}: ${h.points} points</title></circle>`).join("")}</svg>
     <div class="sparkx"><span>${sgDay(hist[0].date)}</span><span>${sgDay(hist[n - 1].date)}</span></div>`;
 }
+let OV_D = null;
 async function loadOverview() {
-  let d; try { d = await api("/api/overview"); } catch (e) { $("#ovBody").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+  if (OV_D) ovRender(OV_D);
+  let d; try { d = await api("/api/overview"); } catch (e) { if (!OV_D) $("#ovBody").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+  OV_D = d; if (!$("#page-overview").hidden) ovRender(d);
+}
+function ovRender(d) {
   const P = d.points, o = d.open, c = d.completed, [lvl, ic] = ptsLevel(P.value);
   const delta = P.yesterday == null ? null : P.value - P.yesterday;
   const need = goal => Math.max(0, Math.ceil(goal / 100 * (P.completed30 + P.overdue) - P.completed30)); // completing an overdue job: +1 completed, -1 overdue
@@ -1512,7 +1528,7 @@ function ismmToast(html, url) {
 // ---- Pending approval for replacement (owner 2026-12-11) ----
 const AP_STYLE = {"Need replacement": ["🔧", "#ff5f6d"], "Pending quotation": ["📄", "#e8a317"], "Pending PO / approval": ["⏳", "#f79009"],
   "Approved / PO received": ["👍", "#2e90fa"], "Replaced": ["✔️", "#12b76a"], "Rejected": ["✗", "#e5484d"], "Cancelled": ["🚫", "#667085"]};
-let AP = {rows: [], stages: {open: [], approved: "", done: []}}, AP_TAB = "PENDING";
+let AP = {rows: [], stages: {open: [], approved: "", done: []}}, AP_TAB = "PENDING", AP_OK = false; // AP_OK: real data loaded
 const apPill = st => `<span class="pill mfpill" style="--c:${(AP_STYLE[st] || ["", "#667085"])[1]}">${esc(st)}</span>`;
 const apAll = () => [...AP.stages.open, AP.stages.approved, ...AP.stages.done];
 const fidNum = f => Number(String(f || "").replace(/\D/g, "")) || 0;
@@ -1543,10 +1559,11 @@ function apWarn(x) {
 async function loadApprovals() {
   { const v = localStorage.getItem("ap-sort"), sel = $("#apSort"); if (v && AP_SORTS[v] && sel.value !== v) sel.value = v; }
   if (!$("#apStage").options.length) $("#apCon").innerHTML = conOptions("", "None");
-  try { AP = await api("/api/approvals"); } catch (e) { $("#apList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
-  apCountSet(AP); // keeps the home tile in step
-  if (!$("#apStage").options.length) $("#apStage").innerHTML = [...AP.stages.open, AP.stages.approved].map(x => `<option>${esc(x)}</option>`).join("");
-  renderApprovals();
+  const show = () => { if (!$("#apStage").options.length) $("#apStage").innerHTML = [...AP.stages.open, AP.stages.approved].map(x => `<option>${esc(x)}</option>`).join(""); renderApprovals(); };
+  if (AP_OK) show();
+  try { AP = await api("/api/approvals"); } catch (e) { if (!AP_OK) $("#apList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+  AP_OK = true; apCountSet(AP); // keeps the home tile in step
+  show();
 }
 function renderApprovals() {
   const rows = AP.rows, pend = rows.filter(x => AP.stages.open.includes(x.stage)), appr = rows.filter(x => x.stage === AP.stages.approved),
@@ -1729,8 +1746,18 @@ async function uploadToFault(id) {
 function copyClosing() { navigator.clipboard.writeText($("#closing").value); $("#copied").textContent = "Copied"; }
 async function resolve(id) { await api(`/api/review/${id}/resolve`, {method: "POST"}); load(); }
 
+let FPRE = {}; // id -> {at, p}: fetch started on press, reused by the click
+function preFault(id) { const x = FPRE[id]; if (x && Date.now() - x.at < 5000) return x.p;
+  const p = api(`/api/faults/${id}`); p.catch(() => delete FPRE[id]); FPRE[id] = {at: Date.now(), p}; return p; }
+let OF_TOK = 0;
 async function openFault(id) {
-  const f = await api(`/api/faults/${id}`);
+  const tok = ++OF_TOK;
+  if (!dlg.open) { const s = FAULTS.concat(TODAY).find(x => x.id === id);
+    $("#dlgBody").innerHTML = `${closeBar(s ? (s.site_fault_number || s.fault_number) : "Fault")}${s ? `<p>${esc(s.description || "")}</p>` : ""}<p class="muted">Loading details…</p>`;
+    dlg.showModal(); }
+  let f; try { f = await preFault(id); } catch (e) { $("#dlgBody").innerHTML = `${closeBar("Fault")}<p class="muted">${esc(e.message)}</p>`; return; }
+  delete FPRE[id];
+  if (tok !== OF_TOK || !dlg.open) return; // closed, or another fault opened, while loading
   const lastApproved = f.eots.filter(e => e.status === "APPROVED").pop();
   $("#dlgBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(f.site_fault_number || f.fault_number)}</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
@@ -1794,7 +1821,7 @@ async function openFault(id) {
     <div class="row-actions"><button onclick="newEot(${f.id})">Save EOT</button></div>
     <h3 style="font-size:14px">Timeline</h3>
     <div class="tl">${f.timeline.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.source)}${e.actor ? " · " + esc(e.actor) : ""}</span><br>${esc(e.text)}</div>`).join("")}</div>`;
-  dlg.showModal();
+  if (!dlg.open) dlg.showModal();
 }
 const WORK_STATUSES = ["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED", "COMPLETED"];
 const CONTRACTORS = ["DS", "CBM", "TC", "Horticulture", "Multron", "X-Terminate", "Nationwell", "Agappe", "ESS"];
@@ -2115,12 +2142,12 @@ function loading(p, msg = "Fetching FIDs…") {
   return Promise.resolve(p).finally(() => { if (--LD_N <= 0) { LD_N = 0; clearTimeout(LD_T); LD_T = null; ldShow(false); } });
 }
 const QUIET = {load, loadShiftReports, loadOverview};
-const loud = (fn, msg) => { let done = false; // pop-up until this list has loaded once
-  return (...a) => { const p = fn(...a); if (done) return p;
+const loud = (fn, msg, ready = () => false) => { let done = false; // pop-up until this list has loaded once
+  return (...a) => { const p = fn(...a); if (done || ready()) { done = true; return p; }
     return loading(Promise.resolve(p).then((v) => { done = true; return v; }), msg); }; };
-load = loud(load); loadShiftReports = loud(loadShiftReports); loadManual = loud(loadManual); loadOverview = loud(loadOverview, "Generating Overview…");
-loadApprovals = loud(loadApprovals); exInit = loud(exInit);
-applyTheme(); load(); showPage(); QUIET.loadShiftReports(); $("#srBy").value = myName();
+load = loud(load); loadShiftReports = loud(loadShiftReports); loadManual = loud(loadManual); loadOverview = loud(loadOverview, "Generating Overview…", () => !!OV_D);
+loadApprovals = loud(loadApprovals, undefined, () => AP_OK); exInit = loud(exInit);
+applyTheme(); load().then(() => setTimeout(() => { if (!OV_D) QUIET.loadOverview(); }, 1500)); showPage(); // overview fetched early so its page opens at once QUIET.loadShiftReports(); $("#srBy").value = myName();
 setInterval(() => QUIET.load(), 30000); setInterval(() => QUIET.loadShiftReports(), 60000); setInterval(renderFaults, 1000);
 </script>
 </body>
