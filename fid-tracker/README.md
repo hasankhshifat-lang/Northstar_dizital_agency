@@ -85,9 +85,11 @@ Live at **https://tcp-fid-tracker.khshifat5.workers.dev** (worker `tcp-fid-track
 and its link were deleted on 2026-12-08 (owner request). The `MODE=redirect` code path is unused now.
 
 ## Loading pop-up
-While an FID list loads (home on opening and on ⟳, Pending approval, Add FID, Shift tech report, Export) a square box
-in the middle says "Fetching FIDs…"; on the Overview page it says "Generating Overview…". It goes as soon as the
-list has loaded. Loads under 0.15 s show nothing (no flash), and the quiet background refreshes every 30–60 s never show it.
+A square box in the middle shows only while a list loads **for the first time after the app is opened** (that load
+takes a few seconds): "Fetching FIDs…" on the home page, Pending approval, Add FID, Shift tech report and Export, and
+"Generating Overview…" on the Overview page. Once that list has loaded, later clicks, page visits, the ⟳ button (its
+icon spins instead) and the background refreshes every 30–60 s don't show it. If a first load fails, the next try
+shows it again. Loads under 0.15 s show nothing.
 
 ## Add FID (manual fault tracker)
 

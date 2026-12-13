@@ -1026,7 +1026,7 @@ async function loadShiftReports() {
 async function refreshAll() {
   const b = $("#refreshBtn"); if (b.classList.contains("spin")) return;
   b.classList.add("spin");
-  try { await Promise.all([load(), loadShiftReports(), location.hash === "#overview" ? loadOverview() : 0, new Promise((r) => setTimeout(r, 600))]); }
+  try { await Promise.all([QUIET.load(), QUIET.loadShiftReports(), location.hash === "#overview" ? QUIET.loadOverview() : 0, new Promise((r) => setTimeout(r, 600))]); } // quiet: the ⟳ icon spins instead of the pop-up
   catch (e) { alert(e.message); }
   b.classList.remove("spin");
 }
@@ -1906,8 +1906,9 @@ async function testIsmm() {
   const fid = new URLSearchParams(location.search).get("fault"); if (fid) openFault(Number(fid));
 })();
 const dlg = $("#dlg");
-// Loading pop-up (owner 2026-12-13): shown while an FID list loads, gone when it has loaded. Background refreshes
-// (every 30-60 s) stay quiet; loads under 150 ms show nothing, so the box doesn't flash.
+// Loading pop-up (owner 2026-12-13): only for the first load of each list after the app opens (that one takes a few
+// seconds); once its data is loaded, later clicks, page visits and refreshes don't show it. Background refreshes stay
+// quiet; loads under 150 ms show nothing, so the box doesn't flash.
 let LD_N = 0, LD_T = null;
 const ldShow = on => { const el = $("#loader");
   if (el.showPopover) { try { on ? (el.matches(":popover-open") && el.hidePopover(), el.showPopover()) : el.matches(":popover-open") && el.hidePopover(); } catch (e) {} }
@@ -1918,7 +1919,9 @@ function loading(p, msg = "Fetching FIDs…") {
   return Promise.resolve(p).finally(() => { if (--LD_N <= 0) { LD_N = 0; clearTimeout(LD_T); LD_T = null; ldShow(false); } });
 }
 const QUIET = {load, loadShiftReports, loadOverview};
-const loud = (fn, msg) => (...a) => loading(fn(...a), msg);
+const loud = (fn, msg) => { let done = false; // pop-up until this list has loaded once
+  return (...a) => { const p = fn(...a); if (done) return p;
+    return loading(Promise.resolve(p).then((v) => { done = true; return v; }), msg); }; };
 load = loud(load); loadShiftReports = loud(loadShiftReports); loadManual = loud(loadManual); loadOverview = loud(loadOverview, "Generating Overview…");
 loadApprovals = loud(loadApprovals); exInit = loud(exInit);
 applyTheme(); load(); showPage(); QUIET.loadShiftReports(); $("#srBy").value = myName();
