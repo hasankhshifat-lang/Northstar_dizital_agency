@@ -748,7 +748,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
 </div>
 
 <dialog id="dlg"><div class="body" id="dlgBody"></div></dialog>
-<div id="loader" popover="manual" role="status" aria-live="polite"><div class="ldbox"><i class="ldspin" aria-hidden="true"></i><b id="ldMsg">Loading recent FIDs…</b><span>Please wait</span></div></div>
+<div id="loader" popover="manual" role="status" aria-live="polite"><div class="ldbox"><i class="ldspin" aria-hidden="true"></i><b id="ldMsg">Fetching FIDs…</b><span>Please wait</span></div></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -1912,14 +1912,14 @@ let LD_N = 0, LD_T = null;
 const ldShow = on => { const el = $("#loader");
   if (el.showPopover) { try { on ? (el.matches(":popover-open") && el.hidePopover(), el.showPopover()) : el.matches(":popover-open") && el.hidePopover(); } catch (e) {} }
   else el.classList.toggle("on", on); };
-function loading(p, msg = "Loading recent FIDs…") {
-  if (!LD_N || msg !== "Loading recent FIDs…") $("#ldMsg").textContent = msg; // the overview has its own wording
+function loading(p, msg = "Fetching FIDs…") {
+  if (!LD_N || msg !== "Fetching FIDs…") $("#ldMsg").textContent = msg; // the overview has its own wording
   LD_N++; if (!LD_T) LD_T = setTimeout(() => { if (LD_N) ldShow(true); }, 150);
   return Promise.resolve(p).finally(() => { if (--LD_N <= 0) { LD_N = 0; clearTimeout(LD_T); LD_T = null; ldShow(false); } });
 }
 const QUIET = {load, loadShiftReports, loadOverview};
 const loud = (fn, msg) => (...a) => loading(fn(...a), msg);
-load = loud(load); loadShiftReports = loud(loadShiftReports); loadManual = loud(loadManual); loadOverview = loud(loadOverview, "Loading the overview…");
+load = loud(load); loadShiftReports = loud(loadShiftReports); loadManual = loud(loadManual); loadOverview = loud(loadOverview, "Generating Overview…");
 loadApprovals = loud(loadApprovals); exInit = loud(exInit);
 applyTheme(); load(); showPage(); QUIET.loadShiftReports(); $("#srBy").value = myName();
 setInterval(() => QUIET.load(), 30000); setInterval(() => QUIET.loadShiftReports(), 60000); setInterval(renderFaults, 1000);

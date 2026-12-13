@@ -86,7 +86,7 @@ and its link were deleted on 2026-12-08 (owner request). The `MODE=redirect` cod
 
 ## Loading pop-up
 While an FID list loads (home on opening and on ⟳, Pending approval, Add FID, Shift tech report, Export) a square box
-in the middle says "Loading recent FIDs…"; on the Overview page it says "Loading the overview…". It goes as soon as the
+in the middle says "Fetching FIDs…"; on the Overview page it says "Generating Overview…". It goes as soon as the
 list has loaded. Loads under 0.15 s show nothing (no flash), and the quiet background refreshes every 30–60 s never show it.
 
 ## Add FID (manual fault tracker)
