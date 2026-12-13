@@ -84,6 +84,12 @@ npx wrangler secret put APP_PASSWORD               # change the shared password
 Live at **https://tcp-fid-tracker.khshifat5.workers.dev** (worker `tcp-fid-tracker`). The old `fid-tracker` worker
 and its link were deleted on 2026-12-08 (owner request). The `MODE=redirect` code path is unused now.
 
+## Home tiles
+The last count tile is **Pending approval** (🧾, owner 2026-12-14; it replaced "Needs review"): the FIDs still waiting
+for a quotation, PO or approval, the same number as on the Overview. Tapping it opens the Pending approval page. The
+banner no longer has a Pending approval button; the page is still in the side menu (Approval). The "Needs review"
+messages list further down the home page is unchanged.
+
 ## "New today": live ISMM check
 Clicking **New today** (the tile or the tab) first checks ISMM (read only) for the FIDs raised today and adds the ones not
 in the tracker yet, then shows the list; the pop-up says "Checking ISMM for today's FIDs…" (about 5–20 s). **Add-only:**

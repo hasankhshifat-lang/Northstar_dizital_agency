@@ -531,7 +531,6 @@
       <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
       <button class="hbtn" onclick="goPage('#manual')">➕ Add FID</button>
       <button class="hbtn" onclick="goPage('#overview')">📊 Overview</button>
-      <button class="hbtn" onclick="goPage('#approvals')">⏳ Pending approval</button>
     </div>
   </div>
   <div class="search" role="search">
@@ -807,7 +806,8 @@ async function load() {
   const c = [["Open", d.open, "", "ALL"], ["Urgent", d.urgent, "red", "URGENT"], ["Normal", d.normal, "", "NORMAL"],
     ["Overdue", d.overdue, "red", "OVERDUE"], ["Due soon", d.due_soon, "amber", "DUE_SOON"],
     ["Done, not closed", d.ready_to_close, "amber", "READY"], ["EOT", d.eot, "purple", "EOT"],
-    ["New today", d.new_today, "", "NEW_TODAY"], ["Needs review", d.needs_review, d.needs_review ? "amber" : "", "REVIEW"]];
+    ["New today", d.new_today, "", "NEW_TODAY"], ["Pending approval", AP_COUNT ?? "…", AP_COUNT ? "amber" : "", "APPROVAL"]]; // replaced "Needs review" (owner 2026-12-14)
+  apCountRefresh();
   $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls} ${f === FILTER ? "on" : ""}" style="--c:${CARD_ICON[f][1]}" role="button" tabindex="0" onclick="cardClick('${f}')" onkeydown="if(event.key==='Enter')cardClick('${f}')"><i class="chip" aria-hidden="true">${CARD_ICON[f][0]}</i><b>${v}</b><span>${l}</span></div>`).join("");
   renderOverview();
   $("#listTitle").textContent = FILTER_TITLE[FILTER] || "Open faults";
@@ -896,6 +896,15 @@ async function trackIsmm(ismmId, btn) {
   try { const r = await api(`/api/ismm/fault/${ismmId}/track`, {method: "POST"}); await load(); openFault(r.id); }
   catch (e) { btn.disabled = false; btn.textContent = "Start tracking this fault"; alert(e.message); }
 }
+// Pending approval tile (owner 2026-12-14): FIDs still waiting (not yet approved), read at most every 2 minutes
+let AP_COUNT = null, AP_COUNT_AT = 0;
+async function apCountRefresh(force) {
+  if (!force && Date.now() - AP_COUNT_AT < 120e3) return; AP_COUNT_AT = Date.now();
+  try { const a = await api("/api/approvals"); apCountSet(a); } catch (e) { AP_COUNT_AT = 0; }
+}
+function apCountSet(a) { const n = a.rows.filter(x => a.stages.open.includes(x.stage)).length; AP_COUNT_AT = Date.now();
+  if (n === AP_COUNT) return; AP_COUNT = n;
+  const el = document.querySelector('#cards .card[onclick*="APPROVAL"]'); if (el) { el.querySelector("b").textContent = n; el.classList.toggle("amber", n > 0); } }
 function setFilter(f) { FILTER = f; f === "NEW_TODAY" ? scanToday() : load(); }
 // "New today" (owner 2026-12-13): every click checks ISMM for FIDs raised today and adds the ones not tracked yet.
 // Add-only: FIDs already in the tracker are not changed. The server runs at most one ISMM check per 2 minutes.
@@ -917,7 +926,7 @@ function todayScanText() {
 }
 // Card icons + chip colours (theme 2026-12-08)
 const CARD_ICON = {ALL: ["📋", "#6d5dfc"], URGENT: ["⚡", "#ff5f6d"], NORMAL: ["🔧", "#22b8cf"], OVERDUE: ["⏰", "#e5484d"], DUE_SOON: ["⏳", "#ff9a3d"],
-  READY: ["✅", "#12b76a"], EOT: ["📅", "#9e77ed"], NEW_TODAY: ["✨", "#2e90fa"], REVIEW: ["🔍", "#f5a524"]};
+  READY: ["✅", "#12b76a"], EOT: ["📅", "#9e77ed"], NEW_TODAY: ["✨", "#2e90fa"], REVIEW: ["🔍", "#f5a524"], APPROVAL: ["🧾", "#f79009"]};
 // Overview: open faults per contractor (one hue; the filtered contractor in orange) and a time-left ring (status colours + labels)
 function renderOverview() {
   const open = FAULTS.filter(f => f.closure_status !== "CLOSED"), drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
@@ -944,6 +953,7 @@ function renderOverview() {
 function sideHome() { if (PAGES[location.hash]) goHome(); else window.scrollTo({top: 0, behavior: "smooth"}); }
 // Count cards: open the matching list and bring it into view (owner 2026-12-08)
 async function cardClick(f) {
+  if (f === "APPROVAL") { goPage("#approvals"); return; }
   if (f === "REVIEW") { $("#review").closest("section").scrollIntoView({behavior: "smooth"}); return; }
   FILTER = f; f === "NEW_TODAY" ? await scanToday() : await load();
   $("#faults").closest("section").scrollIntoView({behavior: "smooth", block: "start"});
@@ -1486,6 +1496,7 @@ async function loadApprovals() {
   { const v = localStorage.getItem("ap-sort"), sel = $("#apSort"); if (v && AP_SORTS[v] && sel.value !== v) sel.value = v; }
   if (!$("#apStage").options.length) $("#apCon").innerHTML = conOptions("", "None");
   try { AP = await api("/api/approvals"); } catch (e) { $("#apList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+  apCountSet(AP); // keeps the home tile in step
   if (!$("#apStage").options.length) $("#apStage").innerHTML = [...AP.stages.open, AP.stages.approved].map(x => `<option>${esc(x)}</option>`).join("");
   renderApprovals();
 }
