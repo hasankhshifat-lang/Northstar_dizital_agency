@@ -84,6 +84,11 @@ npx wrangler secret put APP_PASSWORD               # change the shared password
 Live at **https://tcp-fid-tracker.khshifat5.workers.dev** (worker `tcp-fid-tracker`). The old `fid-tracker` worker
 and its link were deleted on 2026-12-08 (owner request). The `MODE=redirect` code path is unused now.
 
+## Loading pop-up
+While an FID list loads (home on opening and on ⟳, Pending approval, Add FID, Shift tech report, Export) a square box
+in the middle says "Loading recent FIDs…"; on the Overview page it says "Loading the overview…". It goes as soon as the
+list has loaded. Loads under 0.15 s show nothing (no flash), and the quiet background refreshes every 30–60 s never show it.
+
 ## Add FID (manual fault tracker)
 
 Button "➕ Add FID" (home banner, sidebar; renamed from "Manual tracker" 2026-12-08) opens its own page (`#manual`). Technicians type a fault
