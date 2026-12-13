@@ -19,7 +19,7 @@ files = {p.relative_to(dist).as_posix(): p.read_bytes() for p in sorted(dist.rgl
 manifest = {k: hashlib.sha256(v).hexdigest() for k, v in files.items()}
 # Only changed files are written (KV free plan: 1,000 writes a day). The few root files the app loads always go,
 # because a KV read of the manifest can be ~60 s stale right after a deploy.
-ALWAYS = {'index.html', 'kk.js', 'data-dhaka.js', 'shared/ui.js', 'shared/ui.css', 'pages/index.html', '_redirects.json', 'sitemap.xml', 'robots.txt'}
+ALWAYS = {'index.html', 'kk.js', 'data-dhaka.js', 'shared/ui.js', 'shared/ui.css', 'pages/index.html', '_redirects.json', '_places.json', 'sitemap.xml', 'robots.txt'}
 items = [{'key': k, 'value': base64.b64encode(v).decode(), 'base64': True} for k, v in files.items()
          if k in ALWAYS or old.get(k) != manifest[k]]
 if len(items) > 900: sys.exit(f'{len(items)} files changed: over the KV free daily write limit, deploy in parts or rerun tomorrow with the rest')

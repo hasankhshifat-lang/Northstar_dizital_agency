@@ -86,3 +86,14 @@ Moderation (run from `food-battle-bd/`, wrangler as in the update steps):
     python3 scripts/owner_requests.py --reports                                                                    # reports name the review id
 
 Hidden reviews disappear from the site within about a minute and stop counting in the rankings.
+
+## Google reviews (5 per branch) — `/api/greviews`
+
+Shows up to 5 Google reviews of a branch, live from Google's official Places API (New), only when a visitor opens
+"Google-এর 5টি review দেখুন". Reviews are never stored; only the Google place id is kept in KV (`_place/<branch id>`).
+Daily cap: 300 Google calls (`GP_DAY_MAX` in `google.js`). Until the key is set, the site shows the review count and a Google Maps link.
+
+1. Google Cloud console → APIs & Services → enable **Places API (New)**; billing must be on.
+2. Credentials → Create API key → restrict it to **Places API (New)**.
+3. Cloudflare dashboard → Workers & Pages → khaikhai-dhaka → Settings → Variables and Secrets → Add →
+   type **Secret**, name `GOOGLE_PLACES_KEY`, paste the key → Deploy. (Or `npx wrangler secret put GOOGLE_PLACES_KEY`.)

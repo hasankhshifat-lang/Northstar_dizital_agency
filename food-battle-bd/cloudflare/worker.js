@@ -1,6 +1,7 @@
 import { votesApi } from './votes.js';
 import { eventsApi } from './events.js';
 import { linkApi } from './link.js';
+import { googleReviewsApi } from './google.js';
 // KhaiKhai Dhaka: serves the built site (dist/) from Workers KV. Files are uploaded by scripts/deploy_cloudflare.py.
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', txt: 'text/plain; charset=utf-8', ico: 'image/x-icon', xml: 'application/xml; charset=utf-8' };
 let redirects = null, redirectsAt = 0; // /item/d12 -> /item/d12/readable-name, from dist/_redirects.json (written by scripts/prerender.mjs)
@@ -41,6 +42,7 @@ export default {
     if (url0.pathname === '/api/report') return userReport(request, env);
     if (url0.pathname === '/api/ev') return eventsApi(request, env);
     if (url0.pathname === '/api/link') return linkApi(request);
+    if (url0.pathname === '/api/greviews') return googleReviewsApi(request, env);
     if (url0.pathname === '/api/votes' || url0.pathname.startsWith('/api/votes/')) return votesApi(request, env, ctx, url0.pathname);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     const url = new URL(request.url);

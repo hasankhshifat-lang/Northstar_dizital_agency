@@ -2,6 +2,7 @@
 // It opens the built app in headless Chromium, visits every page through the app's own router and saves:
 //   dist/pages/<address>.html  the app shell with that page's content, title, description, canonical link, share tags, schema.org data
 //   dist/og/*.jpg              1200x630 share pictures for items, battles and the home page (cached in .og-cache/ by content)
+//   dist/_places.json          branch list for the Google reviews endpoint (/api/greviews)
 //   dist/_redirects.json       short addresses (/item/d12) -> readable ones (/item/d12/naga-drums-chillox-dhanmondi)
 //   dist/sitemap.xml, dist/robots.txt
 // The app then takes over in the browser, so visitors get the same live page (votes included) as before.
@@ -96,6 +97,9 @@ for (const route of routes) {
   if (r.meta.index) sitemap.push(r.meta.url);
 }
 fs.writeFileSync(path.join(DIST, '_redirects.json'), JSON.stringify(redirects));
+// Branches the Google reviews endpoint may look up (worker reads it from KV; the browser can only name a branch id, never a free query).
+const places = await page.evaluate(() => Object.fromEntries(FB.restaurants.map((r) => [r.id, { brand: r.name, q: r.name + ', ' + r.loc + ', ' + r.area + ', Dhaka', geo: r.geo }])));
+fs.writeFileSync(path.join(DIST, '_places.json'), JSON.stringify(places));
 
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
