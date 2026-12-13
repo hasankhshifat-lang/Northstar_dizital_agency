@@ -5,7 +5,7 @@ import { addMinutes, fmtLeft, fmtLocal, localDate, minutesBetween, nowIso, parse
 
 export type Env = {
   DB: D1Database; MEDIA: R2Bucket;
-  APP_PASSWORD?: string; ALLOW_NO_AUTH?: string; VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_JWK?: string; PUBLIC_URL?: string;
+  APP_PASSWORD?: string; ALLOW_NO_AUTH?: string; CLOSE_PIN?: string; VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_JWK?: string; PUBLIC_URL?: string;
   ISMM_EMAIL?: string; ISMM_PASSWORD?: string; ISMM_APP_URL?: string;
   ISMM_SITE_IDS?: string; LOGIN_REQUIRED?: string; MODE?: string; REDIRECT_TO?: string; ISMM_SYNC_DAYS?: string; ISMM_SYNC?: string; TRACK_FROM_CREATED?: string; ISMM_SYNC_EVERY_MIN?: string; REMINDER_EVERY_MIN?: string; TZ_OFFSET_MINUTES?: string; ISMM_BASE_URL?: string; MAX_UPLOAD_MB?: string;
 };

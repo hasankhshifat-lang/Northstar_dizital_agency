@@ -209,3 +209,23 @@ a mistake: a CBM FID written under another contractor, CBM next to another contr
 tracker has under CBM while the report gives another contractor (or the reverse) shows as **Passed from CBM** under
 "Other notes", not as "Contractor differs". When the tracker still says CBM, the note offers "Set tracker to …". Two
 different non-CBM contractors for one FID are still flagged.
+
+## Close FID in ISMM (owner 2026-12-14)
+
+"Close FID" (sidebar and banner) replaces "Add FID". Type the FID and press **Check**: the tracker reads the fault in ISMM
+(read only) and shows its description, location, stage and the pictures already there. Then write the **Action taken**, add
+**every completion picture** (images only; videos are refused; phone HEIC/large photos are turned into JPEG) and the
+**PIN**, and press **✅ Close the FID**. After a confirmation the tracker does it in ISMM step by step, checking ISMM after each one
+and stopping at the first problem:
+
+1. RA Conducted ("no valid RA submitted"; skipped if already done; refused if ISMM lists RAs to choose, do that one in ISMM)
+2. Work Started (skipped if already done)
+3. every picture, one at a time, each confirmed in ISMM's picture count
+4. double check: the ISMM page is still the same site FID before every step, all pictures confirmed
+5. Work Completed with the action taken, then checks ISMM shows it
+
+Each run is logged in `ismm_closures` (steps JSON) and the pictures are copied to R2 `closures/<id>/`. The tracked FID gets
+status Work Completed and an ISMM_CLOSE event.
+
+**Switched off until the owner sets the PIN:** Cloudflare dashboard → Workers & Pages → tcp-fid-tracker → Settings →
+Variables and Secrets → add secret `CLOSE_PIN`. Five wrong PINs lock closing for 15 minutes.

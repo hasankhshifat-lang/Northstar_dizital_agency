@@ -3,6 +3,7 @@ import { ISMM_STATUSES } from "./parsers";
 import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
 import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
+import { closeInfo, closeStep } from "./ismmClose";
 import { ismmStage, queueRefreshFor, reconcileFromIndex, refreshStep, scanToday, syncIsmm, trackIsmmFault } from "./ismmSync";
 import * as SR from "./shiftReport";
 import { indexRows, statusLabel } from "./ismmIndex";
@@ -165,6 +166,19 @@ function manualFid(v: unknown): string | null {
   return d && d.length <= 9 ? `FID${Number(d)}` : null;
 }
 /** Adds what ISMM and the main tracker know about the FID (read only). */
+/** Close-FID PIN (owner 2026-12-14): a Cloudflare secret the owner sets. 5 wrong tries lock it for 15 minutes. Returns an error or null. */
+async function closePin(env: Env, pin: string): Promise<string | null> {
+  if (!env.CLOSE_PIN) return "Closing FIDs in ISMM is switched off until the owner sets a PIN (CLOSE_PIN secret in Cloudflare).";
+  const st = JSON.parse((await one<{ value: string }>(env.DB, "SELECT value FROM settings WHERE key='close_pin_fail'"))?.value ?? '{"n":0,"until":0}');
+  if (Date.now() < st.until) return `Too many wrong PINs. Try again after ${new Date(st.until).toLocaleTimeString("en-SG", { timeZone: "Asia/Singapore", hour: "2-digit", minute: "2-digit" })}.`;
+  const a = new TextEncoder().encode(pin), b = new TextEncoder().encode(env.CLOSE_PIN);
+  let diff = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  const n = diff ? st.n + 1 : 0;
+  await run(env.DB, "INSERT INTO settings (key, value) VALUES ('close_pin_fail', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+    JSON.stringify({ n: n >= 5 ? 0 : n, until: n >= 5 ? Date.now() + 15 * 60e3 : 0 }));
+  return diff ? (n >= 5 ? "Wrong PIN 5 times: locked for 15 minutes." : "Wrong PIN.") : null;
+}
+
 async function manualInfo(db: D1Database, x: any) {
   const n = x.fid.replace(/\D/g, "");
   const ix = await one<any>(db, "SELECT site_fault_number, status_code, cancel_flag, location, trade, category, fault_type, description, created_at FROM ismm_faults WHERE site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 1", `%-FID${n}`);
@@ -792,6 +806,75 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     }
   }
   if (p === "/api/ismm/sync" && m === "POST") return json(await syncIsmm(env));
+  // ---- Close FID in ISMM (owner 2026-12-14) ----
+  if (p === "/api/close/check" && m === "POST") { // read only: where the FID is in ISMM
+    const b = await req.json<any>().catch(() => ({}));
+    const n = String(b.fid ?? "").replace(/\D/g, "");
+    if (n.length < 4) return err("Type the FID number, e.g. 14628.");
+    if (env.ISMM_SYNC === "off" || !env.ISMM_EMAIL) return err("The ISMM connection is off.", 503);
+    const v = await ismmVerify(env, n);
+    if (v.error) return err(v.error, 503);
+    if (!v.row) return err(`FID${n} was not found in ISMM.`, 404);
+    try { return json({ ...(await closeInfo(env, Number(v.row.ismm_id))), pin_set: !!env.CLOSE_PIN }); }
+    catch (e) { return err((e as Error).message, 502); }
+  }
+  if (p === "/api/close/start" && m === "POST") {
+    const b = await req.json<any>().catch(() => ({}));
+    const pinErr = await closePin(env, String(b.pin ?? "")); if (pinErr) return err(pinErr, 403);
+    const action = clean(b.action, 2000), total = Math.max(0, Math.min(40, Number(b.photos_total) || 0)), site = String(b.site_fid ?? "").trim().toUpperCase();
+    if (!action) return err("Write the action taken first.");
+    if (!total) return err("Add the completion pictures first.");
+    if (!/^[A-Z0-9]+-[A-Z0-9]+-FID\d+$/.test(site)) return err("Check the FID first.");
+    let info; try { info = await closeInfo(env, Number(b.ismm_id)); } catch (e) { return err((e as Error).message, 502); }
+    if ((info.site_fid ?? "").toUpperCase() !== site) return err(`Safety stop: ISMM fault ${b.ismm_id} is ${info.site_fid}, not ${site}.`, 409);
+    if (info.stage === "done") return err(`${site} is already past Work Completed in ISMM.`, 409);
+    if (info.stage === "not_on_site") return err(`${site} is not marked "Responded on Site" in ISMM yet. Do that in ISMM first.`, 409);
+    if (info.ra_rows && info.stage === "ra") return err(`${site} has Risk Assessments listed in ISMM to choose from. Do RA Conducted in ISMM yourself first.`, 409);
+    const at = nowIso();
+    const res = await db.prepare("INSERT INTO ismm_closures (site_fid, ismm_id, action_taken, photos_total, status, steps, started_at, started_by) VALUES (?,?,?,?, 'running', ?, ?, ?)")
+      .bind(site, info.ismm_id, action, total, JSON.stringify([{ at, step: "check", result: { stage: info.stage, images: info.images } }]), at, user).run();
+    return json({ id: Number(res.meta.last_row_id), stage: info.stage, images: info.images });
+  }
+  if ((r = p.match(/^\/api\/close\/(\d+)\/step$/)) && m === "POST") {
+    const form = await req.formData();
+    const pinErr = await closePin(env, String(form.get("pin") ?? "")); if (pinErr) return err(pinErr, 403);
+    const c = await one<any>(db, "SELECT * FROM ismm_closures WHERE id=?", +r[1]);
+    if (!c) return err("Not found", 404);
+    if (c.status !== "running") return err(`This close was already ${c.status}. Start again.`, 409);
+    const step = String(form.get("step")) as "ra" | "start" | "photo" | "complete";
+    if (!["ra", "start", "photo", "complete"].includes(step)) return err("Unknown step.");
+    const steps = JSON.parse(c.steps), start = steps[0]?.result ?? {};
+    const photo = form.get("photo"); const file = photo && typeof photo !== "string" ? photo as File : undefined;
+    if (step === "photo" && (!file || !/^image\/(jpeg|png|gif)$/.test(file.type))) return err("Pictures must be JPG, PNG or GIF (no videos).");
+    if (step === "complete" && c.photos_done < c.photos_total) return err(`Only ${c.photos_done} of ${c.photos_total} pictures are in ISMM. Not pressing Work Completed.`, 409);
+    const log = async (result: any, status = "running", error: string | null = null, extra = "") => {
+      steps.push({ at: nowIso(), step, result: result ?? { error } });
+      await run(db, `UPDATE ismm_closures SET steps=?, status=?, error=?${extra}${status !== "running" ? ", finished_at=?" : ""} WHERE id=?`,
+        ...[JSON.stringify(steps), status, error, ...(status !== "running" ? [nowIso()] : []), c.id]);
+    };
+    try {
+      const out: any = await closeStep(env, c.ismm_id, c.site_fid, step, { comment: step === "complete" ? c.action_taken : "", photo: file,
+        images_before: step === "complete" ? (start.images ?? 0) + c.photos_total : undefined });
+      if (step === "photo") {
+        if (file) await env.MEDIA.put(`closures/${c.id}/${c.photos_done + 1}-${(file.name || "photo.jpg").replace(/[^\w.-]/g, "_")}`, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+        await log(out, "running", null, ", photos_done=photos_done+1");
+      } else await log(out, step === "complete" ? "done" : "running");
+      if (step === "complete") { // keep the tracker in step with ISMM
+        const n = c.site_fid.replace(/^.*FID/, "");
+        await refreshOneFromIsmm(env, n).catch(() => {});
+        const f = await S.findFault(db, c.site_fid);
+        if (f) { if ((f.ismm_status ?? "") !== "Work Completed") await S.setIsmmStatus(env, f, "Work Completed", user);
+          await S.event(db, f.id, "USER", "ISMM_CLOSE", `Closed in ISMM from the tracker: Work Completed with ${c.photos_total} picture(s). Action taken: ${c.action_taken}`, user); }
+      }
+      return json({ ...out, photos_done: c.photos_done + (step === "photo" ? 1 : 0), photos_total: c.photos_total });
+    } catch (e) {
+      const msg = (e as Error).message;
+      await log(null, "failed", msg);
+      return err(msg, 502);
+    }
+  }
+  if (p === "/api/close/recent" && m === "GET")
+    return json(await all<any>(db, "SELECT id, site_fid, status, photos_total, photos_done, error, started_at, started_by, finished_at FROM ismm_closures ORDER BY id DESC LIMIT 20"));
   if (p === "/api/ismm/today" && m === "POST") { // "New today" clicked: add today's untracked FIDs from ISMM (add-only)
     if (env.ISMM_SYNC === "off" || !env.ISMM_EMAIL) return json({ ok: false, error: "The ISMM connection is off." });
     const since = String(url.searchParams.get("since") ?? "");
@@ -807,6 +890,10 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   }
   if (p === "/api/ismm/test" && m === "POST") {
     const b = await req.json<any>().catch(() => ({}));
+    // owner 2026-12-14: this page probe needs the Close-FID PIN (the tracker has no login), and never opens logout
+    const pinErr = await closePin(env, String(req.headers.get("x-close-pin") ?? b.pin ?? ""));
+    if (pinErr) return err(pinErr, 403);
+    if (/logout/i.test(String(b.path ?? ""))) return err("Not allowed.", 403);
     try { return json(await ismmTest(env, b.path || "/")); } catch (e) { return err((e as Error).message, 502); }
   }
   return err("not found", 404);

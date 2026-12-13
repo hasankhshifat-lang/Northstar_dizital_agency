@@ -486,6 +486,21 @@
   html.dark .ldspin { border-color:rgba(255,255,255,.15); border-top-color:#a5a0ff; }
   @keyframes ldspin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .ldspin { animation-duration:2.4s; } }
+  /* Close FID page (owner 2026-12-14) */
+  .clrow { display:flex; gap:8px; } .clrow input { flex:1; min-width:0; }
+  .clthumbs { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; margin:4px 0 10px; }
+  .clthumbs figure { margin:0; position:relative; border-radius:10px; overflow:hidden; background:var(--soft,#eef0f4); aspect-ratio:1; }
+  .clthumbs img { width:100%; height:100%; object-fit:cover; display:block; }
+  .clthumbs figcaption { position:absolute; left:0; right:0; bottom:0; font-size:11px; padding:2px 5px; background:rgba(16,24,40,.6); color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .clthumbs button { position:absolute; top:4px; right:4px; width:24px; height:24px; border-radius:50%; border:0; background:rgba(16,24,40,.7); color:#fff; cursor:pointer; padding:0; line-height:24px; }
+  .clthumbs .st { position:absolute; top:4px; left:4px; font-size:14px; }
+  #clBtn:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
+  .clsteps { margin:0; padding-left:0; list-style:none; display:grid; gap:6px; }
+  .clsteps li { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:10px; background:var(--soft,#eef0f4); font-size:14px; }
+  .clsteps li i { font-style:normal; width:20px; text-align:center; flex:none; }
+  .clsteps li.ok { background:rgba(18,183,106,.12); } .clsteps li.bad { background:rgba(229,72,77,.12); } .clsteps li.run { background:rgba(46,144,250,.12); }
+  .clinfo { border:1px solid var(--line,#e4e7ec); border-radius:12px; padding:10px 12px; margin:6px 0 10px; font-size:14px; }
+  .clinfo.bad { border-color:#e5484d; } .clinfo b { font-size:15px; }
   #apTabs button.on .aptabw { background:rgba(255,255,255,.2); color:#fff; }
   html.dark .aptabw { color:var(--due); }
   .apwaits { display:flex; flex-wrap:wrap; gap:5px; }
@@ -499,7 +514,7 @@
   <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
   <button id="sideOverview" onclick="goPage('#overview')"><span>📊</span>Overview</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
-  <button id="sideManual" onclick="goPage('#manual')"><span>➕</span>Add FID</button>
+  <button id="sideClose" onclick="goPage('#close')"><span>✅</span>Close FID</button>
   <button id="sideApprovals" onclick="goPage('#approvals')"><span>⏳</span>Approval</button>
   <button id="sideExport" onclick="goPage('#export')"><span>⬇️</span>Export</button>
   <button onclick="openRoster()"><span>👥</span>Roster</button>
@@ -529,7 +544,7 @@
     <div class="hctl">
       <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
       <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
-      <button class="hbtn" onclick="goPage('#manual')">➕ Add FID</button>
+      <button class="hbtn" onclick="goPage('#close')">✅ Close FID</button>
       <button class="hbtn" onclick="goPage('#overview')">📊 Overview</button>
     </div>
   </div>
@@ -618,6 +633,34 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         </section>
       </div>
       </div>
+  </div>
+</div>
+<div class="page" id="page-close" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Close FID</h1></div>
+  <div class="pagebody">
+    <div class="hello sr-hero">
+      <div class="htext"><h2>Close FID in ISMM</h2>
+        <p>Give the FID, the action taken and every completion picture. The tracker then does it in ISMM step by step:
+        RA Conducted → Work Started → uploads each picture → Work Completed with your action taken, checking ISMM after every step.</p></div>
+    </div>
+    <div class="srgrid">
+      <section><h2 class="sh2"><i class="ichip" style="--c:#12b76a">✅</i>Completion details</h2>
+        <label class="fl">FID<span class="clrow"><input id="clFid" inputmode="numeric" autocomplete="off" placeholder="e.g. 14628 or MHA-ICA1-FID14628" oninput="clReset()" onkeydown="if(event.key==='Enter')clCheck()">
+          <button class="ghost" id="clChkBtn" onclick="clCheck()">🔍 Check</button></span></label>
+        <div id="clInfo"></div>
+        <label class="fl">Action taken<textarea id="clAction" style="min-height:90px;font:inherit" maxlength="2000" placeholder="e.g. Replaced 2 cracked floor tiles at Dbus Hall exit point. Area cleaned and tested." oninput="clRender()"></textarea></label>
+        <label class="fl">Completion pictures (all of them; no videos)
+          <input id="clPics" type="file" accept="image/*" multiple onchange="clAddPics(this)"></label>
+        <div id="clThumbs" class="clthumbs"></div>
+        <label class="fl">PIN<input id="clPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Close-FID PIN" oninput="clRender()"></label>
+        <div class="row-actions"><button class="srgo" id="clBtn" onclick="clGo()" disabled>✅ Close the FID</button><span id="clMsg" class="muted"></span></div>
+      </section>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🧭</i>Steps in ISMM</h2>
+        <ol id="clSteps" class="clsteps"></ol>
+        <h2 class="sh2" style="margin-top:18px"><i class="ichip" style="--c:#667085">🗂️</i>Recent closes</h2>
+        <div id="clRecent"><p class="muted">Loading…</p></div>
+      </section>
+    </div>
   </div>
 </div>
 <div class="page" id="page-manual" hidden>
@@ -1596,14 +1639,14 @@ async function saveApproval(id) {
   const r = await apiBody(`/api/approvals/${id}`, {stage: $("#apNew").value, contractor: $("#apNewCon").value, item: $("#apNewItem").value, note: $("#apNewNote").value});
   if (r.ok) { await loadApprovals(); openApproval(`m${id}`); } else $("#apSaveMsg").textContent = r.data.detail || "Could not save.";
 }
-const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals"};
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close"};
 let HOME_Y = 0, FROM_HOME = false;
 function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
-  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideManual").classList.toggle("on", id === "page-manual"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); }
+  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals");
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }
@@ -1935,6 +1978,120 @@ async function testIsmm() {
   const fid = new URLSearchParams(location.search).get("fault"); if (fid) openFault(Number(fid));
 })();
 const dlg = $("#dlg");
+// ---- Close FID in ISMM (owner 2026-12-14) ----
+// RA Conducted -> Work Started -> every picture -> Work Completed with the action taken. The server checks ISMM before and
+// after every step and stops at the first problem; Work Completed is pressed only when every picture is confirmed in ISMM.
+let CL = {info: null, pics: [], running: false, steps: []};
+const CL_STAGE = {not_on_site: "Not marked Responded on Site yet", ra: "Responded on Site · next: RA Conducted", start: "RA Conducted · next: Work Started",
+  complete: "Work Started · next: pictures + Work Completed", done: "Already Work Completed (or closed)"};
+const clDigits = () => $("#clFid").value.replace(/.*FID/i, "").replace(/\D/g, "");
+function clReset() { if (CL.running) return; CL.info = null; $("#clInfo").innerHTML = ""; clRender(); }
+async function clCheck() {
+  const fid = clDigits(); if (fid.length < 4) { $("#clMsg").textContent = "Type the FID number first."; return; }
+  $("#clChkBtn").disabled = true; $("#clMsg").textContent = "";
+  try { CL.info = await loading(api("/api/close/check", {method: "POST", body: JSON.stringify({fid})}), "Checking the FID in ISMM…"); }
+  catch (e) { CL.info = null; $("#clInfo").innerHTML = `<div class="clinfo bad">✗ ${esc(e.message)}</div>`; $("#clChkBtn").disabled = false; clRender(); return; }
+  $("#clChkBtn").disabled = false;
+  const i = CL.info, blocked = clBlocked();
+  $("#clInfo").innerHTML = `<div class="clinfo ${blocked ? "bad" : ""}"><b>${esc(i.site_fid || "?")}</b> <span class="muted">(${esc(i.fault_number || "")})</span><br>
+    ${esc(i.description || "")}<br><span class="muted">${esc(i.location || "")}</span><br>
+    ISMM now: <b>${esc(CL_STAGE[i.stage] || i.stage)}</b> · ${i.images} picture${i.images === 1 ? "" : "s"} already in ISMM
+    ${blocked ? `<br><b style="color:#e5484d">✗ ${esc(blocked)}</b>` : ""}${i.pin_set ? "" : `<br><b style="color:#e5484d">✗ Closing is switched off until the owner sets the Close-FID PIN in Cloudflare.</b>`}</div>`;
+  clRender();
+}
+function clBlocked() { const i = CL.info; if (!i) return "Check the FID first.";
+  if (i.stage === "done") return "This FID is already Work Completed in ISMM.";
+  if (i.stage === "not_on_site") return "Mark it Responded on Site in ISMM first.";
+  if (i.stage === "ra" && i.ra_rows) return "ISMM lists Risk Assessments to choose from: do RA Conducted in ISMM yourself first.";
+  return ""; }
+async function clToJpeg(file) { // every picture becomes a JPEG (ISMM takes jpg/png/gif; phones send HEIC), longest side 2000 px
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+    if (!blob) throw new Error("could not convert");
+    return blob;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function clAddPics(input) {
+  const files = [...input.files]; input.value = ""; const refused = [];
+  for (const f of files) {
+    if (!/^image\//.test(f.type) && !/\.(jpe?g|png|gif|heic|heif|webp)$/i.test(f.name)) { refused.push(f.name); continue; } // no videos
+    const p = {name: f.name.replace(/\.[^.]+$/, "") + ".jpg", blob: null, url: "", state: "converting"}; CL.pics.push(p); clRender();
+    try { p.blob = await clToJpeg(f); p.url = URL.createObjectURL(p.blob); p.state = "ready"; }
+    catch (e) { p.state = "error"; p.err = "This picture could not be read. Remove it and add it again (or as JPG)."; }
+    clRender();
+  }
+  $("#clMsg").textContent = refused.length ? `Not added (videos and other files are not allowed): ${refused.join(", ")}` : "";
+}
+function clRemove(i) { if (CL.running) return; const p = CL.pics.splice(i, 1)[0]; if (p?.url) URL.revokeObjectURL(p.url); clRender(); }
+function clRender() {
+  const ready = CL.pics.length && CL.pics.every(p => p.state === "ready" || p.state === "sent");
+  $("#clBtn").disabled = CL.running || !CL.info || !!clBlocked() || !CL.info.pin_set || !$("#clAction").value.trim() || !ready || !$("#clPin").value;
+  const ic = {converting: "⏳", ready: "", error: "⚠️", sending: "⬆️", sent: "✅", failed: "✗"};
+  $("#clThumbs").innerHTML = CL.pics.map((p, i) => `<figure title="${esc(p.err || p.name)}">${p.url ? `<img src="${p.url}" alt="">` : ""}<span class="st">${ic[p.state] || ""}</span>
+    ${CL.running ? "" : `<button onclick="clRemove(${i})" aria-label="Remove ${esc(p.name)}">✕</button>`}<figcaption>${i + 1}. ${esc(p.name)}</figcaption></figure>`).join("")
+    + (CL.pics.length ? "" : `<p class="muted" style="grid-column:1/-1;margin:0">No pictures added yet.</p>`);
+  const plan = CL.steps.length ? CL.steps : clPlan();
+  $("#clSteps").innerHTML = plan.map(st => `<li class="${st.state || ""}"><i>${{ok: "✅", bad: "✗", run: "⏳", skip: "⏭️"}[st.state] || "○"}</i><span>${esc(st.label)}${st.note ? `<br><span class="muted">${esc(st.note)}</span>` : ""}</span></li>`).join("");
+}
+function clPlan() { const i = CL.info, n = CL.pics.length, at = i?.stage;
+  return [{key: "ra", label: "RA Conducted" + (at && at !== "ra" ? " (already done)" : "")}, {key: "start", label: "Work Started" + (at === "complete" ? " (already done)" : "")},
+    {key: "photo", label: `Upload ${n || "all"} picture${n === 1 ? "" : "s"}, one by one, each checked in ISMM`},
+    {key: "check", label: "Double check: right FID, every picture in ISMM"}, {key: "complete", label: "Work Completed with the action taken, then check it in ISMM"}]; }
+function clGo() {
+  const i = CL.info, a = $("#clAction").value.trim();
+  $("#dlgBody").innerHTML = `${closeBar("Close the FID in ISMM?")}
+    <div class="clinfo"><b>${esc(i.site_fid)}</b><br>${esc(i.description || "")}<br><span class="muted">${esc(i.location || "")}</span></div>
+    <p><b>Action taken</b> (written in ISMM exactly like this):</p><div class="clinfo" style="white-space:pre-wrap">${esc(a)}</div>
+    <p><b>${CL.pics.length} picture${CL.pics.length === 1 ? "" : "s"}</b> will be uploaded:</p>
+    <div class="clthumbs">${CL.pics.map((p, k) => `<figure><img src="${p.url}" alt=""><figcaption>${k + 1}. ${esc(p.name)}</figcaption></figure>`).join("")}</div>
+    <p class="muted">Steps: ${esc(clPlan().map(s => s.label).join(" → "))}. This changes the FID in ISMM.</p>
+    <div class="row-actions"><button class="srgo" onclick="dlg.close();clRun()">✅ Yes, close ${esc(i.site_fid)} in ISMM</button><button class="ghost" onclick="dlg.close()">Cancel</button></div>`;
+  dlg.showModal();
+}
+async function clStep(id, step, photo) {
+  const fd = new FormData(); fd.set("pin", $("#clPin").value); fd.set("step", step);
+  if (photo) fd.set("photo", new File([photo.blob], photo.name, {type: "image/jpeg"}));
+  const r = await fetch(`/api/close/${id}/step`, {method: "POST", body: fd, headers: nameHeader()});
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.detail || r.statusText); return d;
+}
+async function clRun() {
+  const i = CL.info; CL.running = true; CL.steps = clPlan().map(s => ({...s}));
+  const S = k => CL.steps.find(s => s.key === k), set = (k, state, note) => { const s = S(k); s.state = state; if (note !== undefined) s.note = note; clRender(); };
+  $("#clMsg").textContent = "Working in ISMM… keep this page open."; clRender();
+  let cur = "";
+  try {
+    const st = await api("/api/close/start", {method: "POST", body: JSON.stringify({site_fid: i.site_fid, ismm_id: i.ismm_id, action: $("#clAction").value.trim(), photos_total: CL.pics.length, pin: $("#clPin").value})});
+    for (const k of ["ra", "start"]) { cur = k; set(k, "run");
+      const r = await clStep(st.id, k); set(k, r.skipped ? "skip" : "ok", r.skipped ? "already done in ISMM" : "done, checked in ISMM"); }
+    cur = "photo"; set("photo", "run");
+    for (const [k, p] of CL.pics.entries()) { p.state = "sending"; set("photo", "run", `picture ${k + 1} of ${CL.pics.length}…`);
+      try { const r = await clStep(st.id, "photo", p); p.state = "sent"; set("photo", "run", `${r.photos_done} of ${r.photos_total} in ISMM (ISMM shows ${r.images} picture${r.images === 1 ? "" : "s"})`); }
+      catch (e) { p.state = "failed"; throw e; } }
+    set("photo", "ok", `all ${CL.pics.length} in ISMM, each checked`);
+    cur = "check"; set("check", "ok", `${i.site_fid} matched before every step · ${CL.pics.length}/${CL.pics.length} pictures confirmed`);
+    cur = "complete"; set("complete", "run");
+    const r = await clStep(st.id, "complete");
+    set("complete", "ok", r.action_found ? "Work Completed · action taken found on the ISMM page" : "Work Completed · check the action taken text in ISMM");
+    $("#clMsg").innerHTML = `<b style="color:#12b76a">✓ ${esc(i.site_fid)} is Work Completed in ISMM with ${CL.pics.length} picture${CL.pics.length === 1 ? "" : "s"}.</b>`;
+    CL.pics.forEach(p => p.url && URL.revokeObjectURL(p.url)); CL.pics = []; CL.info = null; $("#clAction").value = ""; $("#clFid").value = ""; $("#clInfo").innerHTML = "";
+  } catch (e) {
+    if (cur) set(cur, "bad", e.message);
+    $("#clMsg").innerHTML = `<b style="color:#e5484d">✗ Stopped: ${esc(e.message)}</b><br>Nothing after this step was sent to ISMM. Check the FID in ISMM.`;
+  }
+  CL.running = false; clRender(); clRecent(); QUIET.load();
+}
+async function clRecent() {
+  try { const rows = await api("/api/close/recent");
+    $("#clRecent").innerHTML = rows.map(r => `<div class="note"><b>${esc(r.site_fid)}</b> · ${r.status === "done" ? "✅ Work Completed" : r.status === "failed" ? "✗ stopped" : "⏳ running"} · ${r.photos_done}/${r.photos_total} pictures
+      <br><span class="muted">${fmtTime(r.started_at)} · ${esc(r.started_by || "-")}${r.error ? " · " + esc(r.error) : ""}</span></div>`).join("") || '<p class="muted">None yet.</p>';
+  } catch (e) { $("#clRecent").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+function loadClose() { if (!CL.running) { CL.steps = []; } clRender(); return clRecent(); }
 // Loading pop-up (owner 2026-12-13): only for the first load of each list after the app opens (that one takes a few
 // seconds); once its data is loaded, later clicks, page visits and refreshes don't show it. Background refreshes stay
 // quiet; loads under 150 ms show nothing, so the box doesn't flash.

@@ -154,3 +154,19 @@ export async function ismmFaultText(jar: Jar, base: string, id: number) {
   if (res.status !== 200) throw new Error(`ISMM fault ${id} text: HTTP ${res.status}`);
   return body.split("\n").map((l) => l.trimStart()).join("\n").trim();
 }
+
+/** Send one of ISMM's own fault forms, exactly as its Fault Detail page does (multipart, AJAX). Used only by the
+ * "Close FID" feature (owner 2026-12-14), one step at a time, each checked before and after. */
+export async function ismmPostForm(jar: Jar, base: string, path: string, form: FormData, referer: string) {
+  const url = `${base}${path}`;
+  if (new URL(url).origin !== new URL(base).origin) throw new Error("Only ISMM pages can be sent to.");
+  const token = String(form.get("_token") ?? "");
+  const res = await fetch(url, { method: "POST", body: form, redirect: "manual", headers: { "user-agent": UA, cookie: cookieHeader(jar),
+    accept: "application/json, text/javascript, */*; q=0.01", "x-requested-with": "XMLHttpRequest", "x-csrf-token": token,
+    referer, origin: new URL(base).origin } });
+  store(jar, res);
+  const loc = res.headers.get("location") ?? "";
+  if (res.status >= 300 && res.status < 400 && /\/login(\?|$)/.test(new URL(loc, url).pathname)) throw new SessionExpired();
+  const body = await res.text();
+  return { status: res.status, body };
+}
