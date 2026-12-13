@@ -33,6 +33,14 @@ export const UNTRACKED = "UNTRACKED";
 export const isLive = (f: Fault) => f.closure_status !== "CLOSED" && f.closure_status !== UNTRACKED;
 export const LIVE_SQL = "closure_status NOT IN ('CLOSED','UNTRACKED')";
 
+/** Owner 2026-12-13: the mobile crash barrier (MCB) system is not under us. "Mobile crash barrier" in any text, or "MCB" in
+ * a fault of ISMM's "Crash Barrier System" category. That category also holds the cat claws, which are ours (TC), and
+ * "MCB" elsewhere is a circuit breaker ("MCB32A faulty"), so neither the category nor "MCB" alone is enough. */
+export function isMobileCrashBarrier(x: { category?: string | null; fault_type?: string | null; description?: string | null; text?: string | null }) {
+  const txt = [x.fault_type, x.description, x.text].filter(Boolean).join(" ");
+  if (/mobile\s*crash\s*barr/i.test(txt)) return true;
+  return /crash barrier/i.test(x.category ?? "") && /\bMCBs?\b/i.test(txt) && !/cat ?claw|spike/i.test(txt);
+}
 /** Faults the owner does not want auto-tracked (2026-12-08): lifts (ISMM category "Lift / Crane Hoist ..."), CCTV, door access, panic alarm, mobile crash barrier. */
 export function isExcludedFault(x: { trade?: string | null; category?: string | null; fault_type?: string | null; description?: string | null }) {
   if (/\blift\b/i.test(x.category ?? "")) return "lift";
@@ -41,9 +49,7 @@ export function isExcludedFault(x: { trade?: string | null; category?: string | 
   if (/door access/i.test(cat)) return "door access";
   if (/panic alarm/i.test(cat)) return "panic alarm";
   if (/cctv|camera/i.test([x.trade, x.category, x.fault_type, x.description].filter(Boolean).join(" "))) return "CCTV";
-  // Owner 2026-12-13: the mobile crash barrier system is not under us (ISMM category "Crash Barrier System", or
-  // "mobile crash barrier" / "MCB" in the text). Vehicle barriers (DAB, ATS, cat claw) stay tracked.
-  if (/crash barrier/i.test(cat) || /mobile crash barrier|\bMCBs?\b/i.test(x.description ?? "")) return "mobile crash barrier";
+  if (isMobileCrashBarrier(x)) return "mobile crash barrier";
   return null;
 }
 

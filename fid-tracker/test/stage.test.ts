@@ -40,7 +40,12 @@ describe("lift / CCTV exclusion", () => {
     expect(isExcludedFault({ trade: "Security", category: "Panic Alarm" })).toBe("panic alarm");
     expect(isExcludedFault({ trade: "Building", category: "Door / Gate", description: "door access corridor hinge loose" })).toBeNull();
     expect(isExcludedFault({ trade: "Security", category: "Crash Barrier System", description: "Mobile crash barrier right side broken" })).toBe("mobile crash barrier");
-    expect(isExcludedFault({ trade: "Security", category: "Others", description: "PLC battery to replace for MCB A15 at OP 8" })).toBe("mobile crash barrier");
+    expect(isExcludedFault({ trade: "Security", category: "Crash Barrier System", description: "PLC battery to replace for MCB A15 at OP 8" })).toBe("mobile crash barrier");
+    expect(isExcludedFault({ trade: "Security", category: "Vehicle Barrier System", description: "Mobile crash barrier not raised during lock down" })).toBe("mobile crash barrier");
+    expect(isExcludedFault({ trade: "Security", category: "Crash Barrier System", description: "OP8 Bikes Mobile Crash Barrirer cannot be raised." })).toBe("mobile crash barrier");
+    // cat claws share the ISMM category but are ours; "MCB" outside the category is a circuit breaker
+    expect(isExcludedFault({ trade: "Security", category: "Crash Barrier System", description: "Cat claw at OP 5 unable to go up" })).toBeNull();
+    expect(isExcludedFault({ trade: "Electrical", category: "Distribution Board", description: "MCB32A faulty" })).toBeNull();
     expect(isExcludedFault({ trade: "Security", category: "Vehicle Barrier System", description: "Exit DAB unable to lower down" })).toBeNull();
   });
 });

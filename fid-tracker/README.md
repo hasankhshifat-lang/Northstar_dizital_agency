@@ -36,9 +36,11 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   FIDs listed twice, open tracked FIDs missing from the report. Notes are saved on each FID. Older FIDs are re-read
   from ISMM in the background and the report is checked again (`src/shiftReport.ts`).
 - **Not tracked** (new FIDs, owner 2026-12-08): lift, CCTV, door access and panic alarm faults are skipped, and since
-  2026-12-13 the mobile crash barrier system too (ISMM category "Crash Barrier System", or "mobile crash barrier" / "MCB"
-  in the description; vehicle barriers such as DAB, ATS and cat claw stay tracked). FID108238 was taken off the tracker
-  for this reason. Rule: `isExcludedFault` in src/services.ts. Any fault can still be tracked by hand from search.
+  2026-12-13 the mobile crash barrier system too: "mobile crash barrier" in the text, or "MCB" in a fault of ISMM's
+  "Crash Barrier System" category. That category also holds the cat claws, which stay tracked (TC), and "MCB" elsewhere
+  is a circuit breaker. Vehicle barriers (DAB, ATS) stay tracked. FID108238 was taken off the tracker for this reason.
+  Mobile crash barrier FIDs are also kept out of the Pending approval list (from reports or by hand; adding one is
+  refused). Rules: `isExcludedFault` / `isMobileCrashBarrier` in src/services.ts. Any fault can still be tracked by hand from search.
 - **Contractor by fault type** (new FIDs, owner 2026-12-08; can always be changed by hand): ACMV, electrical, plumbing
   -> DS; cleaning -> Nationwell; building -> CBM; hydrant, extinguisher, hose reel, sprinkler pipe -> DS; other fire systems -> Multron; barriers and catclaw -> TC; pest control ->
   X-Terminate; horticulture -> Horticulture; ATS sensors and traffic lights -> ESS; communication and intercom -> Agappe.
