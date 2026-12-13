@@ -39,6 +39,9 @@ describe("lift / CCTV exclusion", () => {
     expect(isExcludedFault({ trade: "Security", category: "Door Access", fault_type: "Card reader faulty" })).toBe("door access");
     expect(isExcludedFault({ trade: "Security", category: "Panic Alarm" })).toBe("panic alarm");
     expect(isExcludedFault({ trade: "Building", category: "Door / Gate", description: "door access corridor hinge loose" })).toBeNull();
+    expect(isExcludedFault({ trade: "Security", category: "Crash Barrier System", description: "Mobile crash barrier right side broken" })).toBe("mobile crash barrier");
+    expect(isExcludedFault({ trade: "Security", category: "Others", description: "PLC battery to replace for MCB A15 at OP 8" })).toBe("mobile crash barrier");
+    expect(isExcludedFault({ trade: "Security", category: "Vehicle Barrier System", description: "Exit DAB unable to lower down" })).toBeNull();
   });
 });
 
