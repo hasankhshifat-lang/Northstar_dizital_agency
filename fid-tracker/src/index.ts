@@ -170,7 +170,7 @@ async function manualInfo(db: D1Database, x: any) {
   const ix = await one<any>(db, "SELECT site_fault_number, status_code, cancel_flag, location, trade, category, fault_type, description, created_at FROM ismm_faults WHERE site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 1", `%-FID${n}`);
   const f = await one<any>(db, "SELECT id, closure_status FROM faults WHERE site_fault_number LIKE ? ORDER BY id DESC LIMIT 1", `%-FID${n}`);
   return { ...x, ismm: ix ? { site: ix.site_fault_number, status: statusLabel(ix.status_code, ix.cancel_flag), location: ix.location, trade: ix.trade, category: ix.category, fault_type: ix.fault_type, raised: ix.created_at } : null,
-    not_ours: S.isMobileCrashBarrier({ category: ix?.category, fault_type: ix?.fault_type, description: ix?.description, text: [x.item, x.note, x.report_note].filter(Boolean).join(" ") }) ? "mobile crash barrier" : null,
+    not_ours: S.approvalExcluded({ trade: ix?.trade, category: ix?.category, fault_type: ix?.fault_type, description: ix?.description, text: [x.item, x.note, x.report_note].filter(Boolean).join(" ") }),
     tracker_id: f?.id ?? null, tracker_status: f?.closure_status ?? null };
 }
 
@@ -424,8 +424,8 @@ async function replList(db: D1Database) {
     const since = o.quote_date ? ["quote", o.quote_date] : first.has(o.fid) ? ["report", first.get(o.fid)!] : o.created_at ? ["added", sgDate(o.created_at)] : null;
     o.waiting_from = since?.[0] ?? null; o.waiting_since = since?.[1] ?? null; o.waiting_days = since ? days(since[1]) : null;
   }
-  // owner 2026-12-13: the mobile crash barrier system is not under us, so its FIDs never show here (manual or from reports)
-  return out.filter((o) => !o.not_ours && !S.isMobileCrashBarrier({ text: [o.report_note, o.latest_report?.report_note].filter(Boolean).join(" ") }));
+  // owner 2026-12-13: mobile crash barrier, lift and CCTV FIDs never show here (manual or from reports)
+  return out.filter((o) => !o.not_ours && !S.approvalExcluded({ text: [o.report_note, o.latest_report?.report_note].filter(Boolean).join(" ") }));
 }
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;
@@ -702,8 +702,10 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     if (v.error) return json({ kind: "unchecked", fid, detail: `${fid} was not added: ${v.error}` }, 503);
     if (!v.row) { const near = await SR.nearMatch(env, n);
       return json({ kind: "not_found", fid, detail: `${fid} does not exist in ISMM, so it was not added.`, suggestion: near, suggestion_fid: near ? near.split(" ")[0] : null }, 422); }
-    if (S.isMobileCrashBarrier({ category: v.row.category, fault_type: v.row.fault_type, description: v.row.description, text: [b.item, b.note].filter(Boolean).join(" ") }))
-      return json({ kind: "not_ours", fid, detail: `${fid} is a mobile crash barrier fault (${v.row.category ?? "ISMM"}). The mobile crash barrier system is not under us, so it is not added to the pending approval list.` }, 422);
+    const notOurs = S.approvalExcluded({ trade: v.row.trade, category: v.row.category, fault_type: v.row.fault_type, description: v.row.description, text: [b.item, b.note].filter(Boolean).join(" ") });
+    if (notOurs) return json({ kind: "not_ours", fid, detail: notOurs === "mobile crash barrier"
+      ? `${fid} is a mobile crash barrier fault (${v.row.category ?? "ISMM"}). The mobile crash barrier system is not under us, so it is not added to the pending approval list.`
+      : `${fid} is a ${notOurs === "lift" ? "lift" : "CCTV"} fault (${v.row.category ?? "ISMM"}). ${notOurs === "lift" ? "Lift" : "CCTV"} FIDs are kept out of the pending approval list, so it was not added.` }, 422);
     const at = nowIso(), rn = clean(b.report_note, 1000);
     const res = await db.prepare("INSERT INTO replacement_approvals (fid, stage, item, contractor, note, report_note, created_at, created_by, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?)")
       .bind(fid, stage, clean(b.item, 200), clean(b.contractor, 40), clean(b.note, 1000), rn, at, user, at, user).run();

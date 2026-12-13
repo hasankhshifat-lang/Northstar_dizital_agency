@@ -39,8 +39,8 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   2026-12-13 the mobile crash barrier system too: "mobile crash barrier" in the text, or "MCB" in a fault of ISMM's
   "Crash Barrier System" category. That category also holds the cat claws, which stay tracked (TC), and "MCB" elsewhere
   is a circuit breaker. Vehicle barriers (DAB, ATS) stay tracked. FID108238 was taken off the tracker for this reason.
-  Mobile crash barrier FIDs are also kept out of the Pending approval list (from reports or by hand; adding one is
-  refused). Rules: `isExcludedFault` / `isMobileCrashBarrier` in src/services.ts. Any fault can still be tracked by hand from search.
+  Mobile crash barrier, lift and CCTV FIDs are also kept out of the Pending approval list (from reports or by hand;
+  adding one is refused; owner 2026-12-13). Door access and panic alarm FIDs can still be listed there. Rules: `isExcludedFault`, `isMobileCrashBarrier` and `approvalExcluded` in src/services.ts. Any fault can still be tracked by hand from search.
 - **Contractor by fault type** (new FIDs, owner 2026-12-08; can always be changed by hand): ACMV, electrical, plumbing
   -> DS; cleaning -> Nationwell; building -> CBM; hydrant, extinguisher, hose reel, sprinkler pipe -> DS; other fire systems -> Multron; barriers and catclaw -> TC; pest control ->
   X-Terminate; horticulture -> Horticulture; ATS sensors and traffic lights -> ESS; communication and intercom -> Agappe.

@@ -28,7 +28,7 @@ describe("alert label", () => {
   });
 });
 
-import { isExcludedFault } from "../src/services";
+import { isExcludedFault, approvalExcluded } from "../src/services";
 describe("lift / CCTV exclusion", () => {
   it("skips lift and CCTV faults only", () => {
     expect(isExcludedFault({ trade: "Mechanical", category: "Lift / Crane Hoist - Passenger / Goods Lift" })).toBe("lift");
@@ -79,5 +79,19 @@ describe("contractorFor (owner 2026-12-08)", () => {
     expect(c("Security", "Door Access")).toBeNull();
     expect(c("Security", "Panic Alarm")).toBeNull();
     expect(c("Building", "Road / Interlocking Tiles", "near the street")).toBe("CBM");
+  });
+});
+
+describe("pending approval exclusions", () => {
+  it("keeps mobile crash barrier, lift and CCTV FIDs out", () => {
+    expect(approvalExcluded({ category: "Lift / Crane Hoist - Passenger / Goods Lift", description: "Lift door sensor faulty" })).toBe("lift");
+    expect(approvalExcluded({ category: "CCTV", fault_type: "No display" })).toBe("CCTV");
+    expect(approvalExcluded({ category: "Crash Barrier System", description: "MCB unable to raise up" })).toBe("mobile crash barrier");
+    expect(approvalExcluded({ text: "CCTV camera need replacement, pending for approval" })).toBe("CCTV");
+    // door access / panic alarm are not tracked automatically but may still wait for approval
+    expect(approvalExcluded({ category: "Door Access", fault_type: "Card reader faulty" })).toBeNull();
+    expect(approvalExcluded({ category: "Crash Barrier System", description: "Cat claw unable to lift up" })).toBeNull();
+    expect(approvalExcluded({ text: "cat claw unable to lift up, pending approval" })).toBeNull();
+    expect(approvalExcluded({ category: "Ceiling", description: "Ceiling leaking" })).toBeNull();
   });
 });
