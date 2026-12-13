@@ -47,11 +47,19 @@ function wanted(env: S.Env, x: { fault_number?: string | null; created_at?: stri
  * FIDs already in the tracker are never changed here (status, contractor, notes all stay); skipped types and FIDs
  * already finished in ISMM are left out as in the normal sync. Gentle on ISMM: one list page, at most 15 fault texts,
  * and at most one scan every 2 minutes for everyone (a second click within 2 min gets the last result). */
+export const TODAY_EVERY = 60 * 60e3;
+export const nextTodayScan = (r: { at: string; ok: boolean }) => new Date(Date.parse(r.at) + (r.ok ? TODAY_EVERY : 5 * 60e3)).toISOString();
+export async function lastTodayScan(env: S.Env) {
+  const last = await env.DB.prepare("SELECT value FROM settings WHERE key='ismm_today_scan'").first<{ value: string }>();
+  if (!last) return null;
+  const r = JSON.parse(last.value); return { ...r, cached: true, next_at: nextTodayScan(r) };
+}
 export async function scanToday(env: S.Env, since: string) {
   const db = env.DB, now = Date.now();
   const last = await db.prepare("SELECT value FROM settings WHERE key='ismm_today_scan'").first<{ value: string }>();
   const prev = last ? JSON.parse(last.value) : null;
-  if (prev && prev.since === since && now - Date.parse(prev.at) < 120e3) return { ...prev, cached: true };
+  // Owner 2026-12-14: ISMM is checked at most once an hour (5 minutes after a failed check); in between the last result is shown.
+  if (prev && prev.since === since && now - Date.parse(prev.at) < (prev.ok ? TODAY_EVERY : 5 * 60e3)) return { ...prev, cached: true, next_at: nextTodayScan(prev) };
   const out = { at: new Date(now).toISOString(), since, ok: false, today: 0, added: [] as string[], already: 0,
     skipped_done: [] as string[], skipped_excluded: [] as string[], skipped_old: 0, more: 0, error: null as string | null };
   try {
@@ -80,7 +88,7 @@ export async function scanToday(env: S.Env, since: string) {
     out.ok = true;
   } catch (e) { out.error = (e as Error).message.slice(0, 200); }
   await putSetting(env, "ismm_today_scan", JSON.stringify(out));
-  return out;
+  return { ...out, next_at: nextTodayScan(out) };
 }
 
 export async function syncIsmm(env: S.Env) {

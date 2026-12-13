@@ -97,7 +97,7 @@ FIDs already in the tracker are never changed by this check (status, contractor,
 normal sync still updates statuses on its own schedule). The same rules as the normal sync apply: not-tracked types and
 FIDs already finished in ISMM are left out. The line above the list says what was found, e.g. "Checked ISMM 14 Dec,
 05:00: 8 raised today in ISMM, 8 new added". Gentle on ISMM: one list page and at most 15 new fault texts per check,
-and at most one check every 2 minutes for everyone (a click within 2 minutes shows the last result).
+and ISMM is checked only when "New today" is clicked, at most once an hour for everyone (5 minutes after a failed check). A click in between shows the list from the last check, with its time and when the next check is allowed (owner 2026-12-14).
 `POST /api/ismm/today?since=ISO` → `scanToday` in src/ismmSync.ts.
 
 ## Loading pop-up

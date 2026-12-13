@@ -950,14 +950,18 @@ function apCountSet(a) { const n = a.rows.filter(x => a.stages.open.includes(x.s
   if (n === AP_COUNT) return; AP_COUNT = n;
   const el = document.querySelector('#cards .card[onclick*="APPROVAL"]'); if (el) { el.querySelector("b").textContent = n; el.classList.toggle("amber", n > 0); } }
 function setFilter(f) { FILTER = f; f === "NEW_TODAY" ? scanToday() : load(); }
-// "New today" (owner 2026-12-13): every click checks ISMM for FIDs raised today and adds the ones not tracked yet.
-// Add-only: FIDs already in the tracker are not changed. The server runs at most one ISMM check per 2 minutes.
+// "New today" (owner 2026-12-13, 2026-12-14): ISMM is checked only when "New today" is clicked, and at most once an hour.
+// In between, the click just shows the list from the last check. Add-only: FIDs already in the tracker are not changed.
 let TODAY_SCAN = null;
 async function scanToday() {
-  try {
-    TODAY_SCAN = await loading(api("/api/ismm/today?since=" + encodeURIComponent(todayFrom()), {method: "POST"}), "Checking ISMM for today's FIDs…");
-  } catch (e) { TODAY_SCAN = {ok: false, error: e.message}; }
-  await QUIET.load();
+  const since = todayFrom();
+  if (!TODAY_SCAN) TODAY_SCAN = await api("/api/ismm/today").catch(() => null); // last check, no ISMM call
+  const due = !TODAY_SCAN || TODAY_SCAN.since !== since || !TODAY_SCAN.next_at || Date.now() >= Date.parse(TODAY_SCAN.next_at);
+  if (due) {
+    try { TODAY_SCAN = await loading(api("/api/ismm/today?since=" + encodeURIComponent(since), {method: "POST"}), "Checking ISMM for today's FIDs…"); }
+    catch (e) { TODAY_SCAN = {ok: false, error: e.message}; }
+  }
+  await (due ? QUIET.load() : load());
 }
 function todayScanText() {
   const r = TODAY_SCAN; if (!r) return "";
@@ -966,7 +970,7 @@ function todayScanText() {
   const skip = r.skipped_done.length + r.skipped_excluded.length;
   if (skip) bits.push(`${skip} not tracked (${[r.skipped_done.length ? r.skipped_done.length + " already done" : "", r.skipped_excluded.length ? r.skipped_excluded.length + " not our type" : ""].filter(Boolean).join(", ")})`);
   if (r.more) bits.push(`${r.more} more on the next check`);
-  return ` · ✓ Checked ISMM ${fmtTime(r.at)}: ${bits.join(", ")}`;
+  return ` · ✓ Last ISMM check ${fmtTime(r.at)}: ${bits.join(", ")}${r.next_at ? ` · next check from ${fmtTime(r.next_at)} (on click)` : ""}`;
 }
 // Card icons + chip colours (theme 2026-12-08)
 const CARD_ICON = {ALL: ["📋", "#6d5dfc"], URGENT: ["⚡", "#ff5f6d"], NORMAL: ["🔧", "#22b8cf"], OVERDUE: ["⏰", "#e5484d"], DUE_SOON: ["⏳", "#ff9a3d"],

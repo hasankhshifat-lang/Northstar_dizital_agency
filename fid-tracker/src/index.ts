@@ -4,7 +4,7 @@ import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
 import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
 import { closeInfo, closeStep } from "./ismmClose";
-import { ismmStage, queueRefreshFor, reconcileFromIndex, refreshStep, scanToday, syncIsmm, trackIsmmFault } from "./ismmSync";
+import { ismmStage, queueRefreshFor, reconcileFromIndex, refreshStep, scanToday, lastTodayScan, syncIsmm, trackIsmmFault } from "./ismmSync";
 import * as SR from "./shiftReport";
 import { indexRows, statusLabel } from "./ismmIndex";
 import { alertsState, pushAll, pushIfNew } from "./push";
@@ -875,6 +875,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   }
   if (p === "/api/close/recent" && m === "GET")
     return json(await all<any>(db, "SELECT id, site_fid, status, photos_total, photos_done, error, started_at, started_by, finished_at FROM ismm_closures ORDER BY id DESC LIMIT 20"));
+  if (p === "/api/ismm/today" && m === "GET") return json(await lastTodayScan(env)); // last result only, no ISMM call
   if (p === "/api/ismm/today" && m === "POST") { // "New today" clicked: add today's untracked FIDs from ISMM (add-only)
     if (env.ISMM_SYNC === "off" || !env.ISMM_EMAIL) return json({ ok: false, error: "The ISMM connection is off." });
     const since = String(url.searchParams.get("since") ?? "");
