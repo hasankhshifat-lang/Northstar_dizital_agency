@@ -474,6 +474,10 @@
   .apsortl select { min-width:0; }
   @media (max-width:600px) { .apsortl { flex:1 1 100%; } .apsortl select { flex:1; } }
   /* loading pop-up (owner 2026-12-13): a square box in the middle while an FID list loads */
+  #toast { position:fixed; inset:auto 0 calc(24px + env(safe-area-inset-bottom)) 0; margin:0 auto; width:max-content; max-width:calc(100% - 32px);
+    border:0; border-radius:999px; padding:12px 20px; font-weight:600; font-size:15px; color:#fff; background:#12b76a; box-shadow:0 8px 24px rgba(16,24,40,.25); display:none; }
+  #toast.bad { background:#e5484d; } #toast.on, #toast:popover-open { display:block; animation:toastIn .18s ease-out; }
+  @keyframes toastIn { from { opacity:0; transform:translateY(10px); } }
   #loader { position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none; border:0; padding:0;
     background:rgba(16,24,40,.35); display:none; align-items:center; justify-content:center; z-index:9999; }
   #loader.on, #loader:popover-open { display:flex; }
@@ -791,10 +795,28 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
 </div>
 
 <dialog id="dlg"><div class="body" id="dlgBody"></div></dialog>
+<div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <div id="loader" popover="manual" role="status" aria-live="polite"><div class="ldbox"><i class="ldspin" aria-hidden="true"></i><b id="ldMsg">Fetching FIDs…</b><span>Please wait</span></div></div>
 
 <script>
 const $ = s => document.querySelector(s);
+// Lost taps (owner 2026-12-14): lists refreshed in the background are only redrawn when their content really changed, so a
+// tap that lands during a refresh is not lost with the old element. H(sel).innerHTML = html skips identical redraws.
+const H = sel => { const el = typeof sel === "string" ? document.querySelector(sel) : sel;
+  return { set innerHTML(h) { if (el.__h === h && el.__raw === el.innerHTML) return; el.innerHTML = h; el.__h = h; el.__raw = el.innerHTML; } }; };
+// Save feedback (owner 2026-12-14): every save shows "✓ Saved" (or the error) in a toast; the pressed button shows
+// "Saving…" and is locked meanwhile, so a double press can't save twice.
+let TOAST_T = null;
+function toast(msg, ok = true) { const el = $("#toast"); el.textContent = msg; el.classList.toggle("bad", !ok);
+  try { if (el.showPopover) { el.matches(":popover-open") && el.hidePopover(); el.showPopover(); } else el.classList.add("on"); } catch (e) { el.classList.add("on"); }
+  clearTimeout(TOAST_T); TOAST_T = setTimeout(() => { try { el.matches(":popover-open") && el.hidePopover(); } catch (e) {} el.classList.remove("on"); }, ok ? 2200 : 4500); }
+async function saving(fn, okMsg = "✓ Saved") {
+  const b = window.event?.target?.closest?.("button"), txt = b?.textContent;
+  if (b) { if (b.disabled) return; b.disabled = true; b.textContent = "Saving…"; }
+  try { const r = await fn(); if (r !== false) toast(okMsg); return r; }
+  catch (e) { toast("✗ Not saved: " + e.message, false); }
+  finally { if (b && b.isConnected) { b.disabled = false; b.textContent = txt; } }
+}
 const esc = s => (s ?? "").toString().replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let CON = localStorage.getItem("fid-con") || "";
 if (CON === "ATS") CON = "ESS"; // renamed 2026-12-08
@@ -852,13 +874,13 @@ async function load() {
     ["Done, not closed", d.ready_to_close, "amber", "READY"], ["EOT", d.eot, "purple", "EOT"],
     ["New today", d.new_today, "", "NEW_TODAY"], ["Pending approval", AP_COUNT ?? "…", AP_COUNT ? "amber" : "", "APPROVAL"]]; // replaced "Needs review" (owner 2026-12-14)
   apCountRefresh();
-  $("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls} ${f === FILTER ? "on" : ""}" style="--c:${CARD_ICON[f][1]}" role="button" tabindex="0" onclick="cardClick('${f}')" onkeydown="if(event.key==='Enter')cardClick('${f}')"><i class="chip" aria-hidden="true">${CARD_ICON[f][0]}</i><b>${v}</b><span>${l}</span></div>`).join("");
+  H("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls} ${f === FILTER ? "on" : ""}" style="--c:${CARD_ICON[f][1]}" role="button" tabindex="0" onclick="cardClick('${f}')" onkeydown="if(event.key==='Enter')cardClick('${f}')"><i class="chip" aria-hidden="true">${CARD_ICON[f][0]}</i><b>${v}</b><span>${l}</span></div>`).join("");
   renderOverview();
   renderListHead();
   renderConFilter();
   renderFaults();
   renderAlerts(ALERT_CON ? await api(alertsUrl()) : notes); // the beep above always uses all alerts
-  $("#review").innerHTML = review.map(m => `<div class="note"><span class="muted">${fmtTime(m.received_at)} · ${esc(m.sender)} · ${esc(m.review_reason)}</span><br><span style="white-space:pre-line">${esc(m.text).slice(0, 400)}</span>
+  H("#review").innerHTML = review.map(m => `<div class="note"><span class="muted">${fmtTime(m.received_at)} · ${esc(m.sender)} · ${esc(m.review_reason)}</span><br><span style="white-space:pre-line">${esc(m.text).slice(0, 400)}</span>
       ${m.unassigned_media.map(x => `<div class="row-actions"><a href="/api/media/${x.id}" target="_blank">${esc(x.filename)}</a>
         <select onchange="assignMedia(${x.id}, this)"><option value="">Assign to fault…</option>${FAULTS.map(f => `<option value="${f.id}">${esc(f.site_fault_number || f.fault_number)}</option>`).join("")}</select></div>`).join("")}
       <br><button class="ghost" onclick="resolve(${m.id})">Mark checked</button></div>`).join("") || '<p class="muted">Nothing to review.</p>';
@@ -950,7 +972,7 @@ function apCountSet(a) { const n = a.rows.filter(x => a.stages.open.includes(x.s
 function renderListHead() {
   $("#listTitle").textContent = FILTER_TITLE[FILTER] || "Open faults";
   $("#listSort").innerHTML = FILTER === "NEW_TODAY" ? "(raised today, newest first, closed ones included)" + todayScanText() : "(sorted by time left)";
-  $("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
+  H("#tabs").innerHTML = Object.keys(FILTERS).map(k => `<button class="ghost ${k === FILTER ? "on" : ""}" style="${k === FILTER ? "color:#fff;background:var(--blue)" : ""}" onclick="setFilter('${k}')">${k.replace("_", " ")}</button>`).join("");
 }
 // Speed (owner 2026-12-14): a click redraws the list at once from the data already loaded; the server refresh runs behind it.
 function quickFilter(f) {
@@ -990,7 +1012,7 @@ function renderOverview() {
   const open = FAULTS.filter(f => f.closure_status !== "CLOSED"), drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
   const by = {}; for (const f of open) { const c = conOf(f) || "No contractor"; by[c] = (by[c] || 0) + 1; }
   const rows = Object.entries(by).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map(r => r[1]));
-  $("#conBars").innerHTML = rows.map(([c, n]) => { const v = c === "No contractor" ? "-" : c, sel = CON && CON.toUpperCase() === v.toUpperCase();
+  H("#conBars").innerHTML = rows.map(([c, n]) => { const v = c === "No contractor" ? "-" : c, sel = CON && CON.toUpperCase() === v.toUpperCase();
     const od = open.filter(f => (conOf(f) || "No contractor") === c && f.seconds_left - drift <= 0).length;
     return `<div class="brow ${sel ? "sel" : ""}" role="button" tabindex="0" title="${esc(c)}: ${n} open${od ? `, ${od} overdue` : ""}" onclick="setCon('${sel ? "" : esc(v)}')">
       <span class="bn">${esc(c)}</span><span class="bt"><span class="bf" style="display:block;width:${(n / max * 100).toFixed(1)}%"></span></span><span class="bv">${n}</span></div>`; }).join("")
@@ -1028,7 +1050,7 @@ function renderAlerts(notes) {
   const opt = (v, label) => `<option value="${esc(v)}" ${v.toUpperCase() === ALERT_CON.toUpperCase() ? "selected" : ""}>${esc(label)}</option>`;
   $("#alertCon").innerHTML = opt("", "All alerts") + names.map(c => opt(c, c)).join("") + opt("-", "No contractor / general");
   $("#alertCon").style.outline = ALERT_CON ? "2px solid var(--blue)" : "";
-  $("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${n.contractor && !n.message.includes(`[${n.contractor}]`) ? `<span class="pill CON">${esc(n.contractor)}</span> ` : ""}${esc(n.message)}</div>`).join("")
+  H("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${n.contractor && !n.message.includes(`[${n.contractor}]`) ? `<span class="pill CON">${esc(n.contractor)}</span> ` : ""}${esc(n.message)}</div>`).join("")
     || `<p class="muted">${ALERT_CON ? "No alerts for " + esc(ALERT_CON === "-" ? "no contractor" : ALERT_CON) + "." : "No alerts yet."}</p>`;
 }
 // Contractor filter: works together with the tab (e.g. OVERDUE + DS). "-" = faults with no contractor set.
@@ -1051,20 +1073,33 @@ function renderConFilter() {
   $("#conNote").textContent = CON ? `Counts and list show ${CON === "-" ? "faults with no contractor" : CON} only · Needs review = all` : "";
 }
 function renderFaults() {
-  const drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
-  $("#faults").innerHTML = listSrc().filter(f => FILTERS[FILTER](f) && conMatch(f)).map(f => {
-    const left = f.seconds_left - drift;
-    const st = left <= 0 ? "OVERDUE" : f.sla_status;
+  const el = $("#faults"), html = listSrc().filter(f => FILTERS[FILTER](f) && conMatch(f)).map(f => {
     return `<tr class="row" onpointerdown="preFault(${f.id})" onclick="openFault(${f.id})">
       <td class="c-fault"><b class="nw" title="${esc(f.site_fault_number || "")}">${esc(splitRef(f)[0])}</b><br><span class="muted nw">${esc([splitRef(f)[1], f.fault_number].filter(Boolean).join(" · "))}</span></td>
       <td class="c-pri"><span class="pill ${f.priority}">${f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
       <td class="c-loc">${esc(f.location_remarks || f.location)}<br><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
       <td class="c-left">${f.closure_status === "CLOSED" ? `<span class="pill CLOSED nw">Closed</span><br><span class="muted nw">raised ${fmtTime(f.created_at)}</span>`
-        : `<span class="pill ${st} left nw">${fmtLeft(left)}</span><br><span class="muted nw">${FILTER === "NEW_TODAY" ? "raised " + fmtTime(f.created_at) + " · " : ""}due ${fmtTime(f.active_deadline)}</span>`}</td>
+        : `<span class="pill ${f.sla_status} left nw" data-sec="${f.seconds_left}" data-st="${f.sla_status}"></span><br><span class="muted nw">${FILTER === "NEW_TODAY" ? "raised " + fmtTime(f.created_at) + " · " : ""}due ${fmtTime(f.active_deadline)}</span>`}</td>
       <td class="c-work">${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span> ` : ""}${esc(pretty(f.work_status))}${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}${f.handover_note ? `<br><span class="muted hnote" title="${esc(f.handover_note)}">${esc(f.handover_note)}</span>` : ""}</td>
       <td class="c-ismm">${esc(f.ismm_status || "-")}</td>
       <td class="c-eot ${f.eot_status !== "NONE" ? "" : "none"}">${f.eot_status !== "NONE" ? `<span class="pill EOT">EOT ${esc(pretty(f.eot_status))}</span>` : "-"}</td></tr>`;
   }).join("") || '<tr><td colspan="7" class="muted">No faults in this view' + (CON ? ` for ${esc(CON === "-" ? "no contractor" : CON)}` : "") + '.</td></tr>';
+  // the seconds change on every refresh: when nothing else changed, only the numbers are updated (rows stay, taps aren't lost)
+  const key = html.replace(/ data-sec="-?\d+"/g, "");
+  if (el.__k === key && el.__raw === el.innerHTML) {
+    const secs = [...html.matchAll(/ data-sec="(-?\d+)"/g)].map(m => m[1]);
+    el.querySelectorAll("[data-sec]").forEach((x, i) => { x.dataset.sec = secs[i]; });
+  } else { el.innerHTML = html; el.__k = key; }
+  tickFaults(); el.__raw = el.innerHTML;
+}
+function tickFaults() { // the time-left pills count down in place, every second
+  const drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
+  for (const el of document.querySelectorAll("#faults [data-sec]")) {
+    const left = +el.dataset.sec - drift, st = left <= 0 ? "OVERDUE" : el.dataset.st, t = fmtLeft(left);
+    if (el.textContent !== t) el.textContent = t;
+    if (!el.classList.contains(st)) { el.classList.remove(el.dataset.st, "OVERDUE"); el.classList.add(st); }
+  }
+  const f = $("#faults"); if (f.__k) f.__raw = f.innerHTML; // our own tick is not a "someone else changed it"
 }
 async function ingestIsmm() {
   try { const r = await api("/api/ingest/ismm", {method: "POST", body: JSON.stringify({text: $("#ismmText").value})});
@@ -1100,7 +1135,7 @@ async function submitShift() {
 }
 async function loadShiftReports() {
   const list = await api("/api/shift-reports");
-  $("#srList").innerHTML = list.map(r => { const c = r.counts || {};
+  H("#srList").innerHTML = list.map(r => { const c = r.counts || {};
     const n = (c.errors || 0) + (c.warnings || 0);
     const chips = n ? `<span class="sr-chip err">✗ ${n} to fix</span>` : `<span class="sr-chip ok">✓ All correct</span>`;
     return `<div class="sr-item ${n ? "bad" : "good"}" role="button" tabindex="0" onclick="openShiftReport(${r.id})" onkeydown="if(event.key==='Enter')openShiftReport(${r.id})">
@@ -1238,7 +1273,7 @@ async function saveManual(id, force = false) {
   if ($("#mfSaveMsg")) $("#mfSaveMsg").textContent = "Checking with ISMM…";
   try {
     const r = await apiBody(`/api/manual/${id}`, {...MF_EDIT, force});
-    if (r.ok) { await loadManual(); openManual(id); }
+    if (r.ok) { toast("✓ Saved"); await loadManual(); openManual(id); }
     else if (r.data.kind === "conflict") mfReport(r.data, {kind: "edit", id});
     else $("#mfSaveMsg").textContent = r.data.detail || "Could not save.";
   } catch (e) { if ($("#mfSaveMsg")) $("#mfSaveMsg").textContent = e.message; }
@@ -1654,12 +1689,12 @@ async function apTakeOver(fid) {
   const x = AP.rows.find(y => y.fid === fid && y.source === "report");
   $("#apSaveMsg").textContent = "Checking the FID in ISMM…";
   const r = await apiBody("/api/approvals", {fid, stage: $("#apNew").value, contractor: $("#apNewCon").value, item: $("#apNewItem").value, note: $("#apNewNote").value, report_note: x?.report_note || ""});
-  if (r.ok) { await loadApprovals(); openApproval(`m${r.data.id}`); } else apRefused(r.data);
+  if (r.ok) { toast("✓ Saved to the list"); await loadApprovals(); openApproval(`m${r.data.id}`); } else apRefused(r.data);
 }
 async function saveApproval(id) {
   $("#apSaveMsg").textContent = "Saving…";
   const r = await apiBody(`/api/approvals/${id}`, {stage: $("#apNew").value, contractor: $("#apNewCon").value, item: $("#apNewItem").value, note: $("#apNewNote").value});
-  if (r.ok) { await loadApprovals(); openApproval(`m${id}`); } else $("#apSaveMsg").textContent = r.data.detail || "Could not save.";
+  if (r.ok) { toast("✓ Saved"); await loadApprovals(); openApproval(`m${id}`); } else { $("#apSaveMsg").textContent = r.data.detail || "Could not save."; toast("✗ Not saved", false); }
 }
 const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close"};
 let HOME_Y = 0, FROM_HOME = false;
@@ -1741,10 +1776,11 @@ async function assignMedia(mediaId, sel) {
 }
 async function uploadToFault(id) {
   const fd = new FormData(); for (const f of $("#faultFiles").files) fd.append("files", f);
-  if (![...fd.keys()].length) return; await form(`/api/faults/${id}/media`, fd); openFault(id); load();
+  if (![...fd.keys()].length) return toast("Choose the photos first", false);
+  return saving(async () => { await form(`/api/faults/${id}/media`, fd); openFault(id); QUIET.load(); }, "✓ Uploaded");
 }
 function copyClosing() { navigator.clipboard.writeText($("#closing").value); $("#copied").textContent = "Copied"; }
-async function resolve(id) { await api(`/api/review/${id}/resolve`, {method: "POST"}); load(); }
+async function resolve(id) { return saving(async () => { await api(`/api/review/${id}/resolve`, {method: "POST"}); QUIET.load(); }, "✓ Marked checked"); }
 
 let FPRE = {}; // id -> {at, p}: fetch started on press, reused by the click
 function preFault(id) { const x = FPRE[id]; if (x && Date.now() - x.at < 5000) return x.p;
@@ -1828,27 +1864,28 @@ const CONTRACTORS = ["DS", "CBM", "TC", "Horticulture", "Multron", "X-Terminate"
 async function saveFault(id) {
   const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null,
     contractor: $("#con").value, handover_note: $("#hnote").value};
-  await api(`/api/faults/${id}`, {method: "PATCH", body: JSON.stringify(body)}); openFault(id); load();
+  return saving(async () => { await api(`/api/faults/${id}`, {method: "PATCH", body: JSON.stringify(body)}); openFault(id); QUIET.load(); });
 }
 async function setTracked(id, on) {
   if (!on && !confirm("Stop tracking this fault? No more reminders or alerts for it. You can track it again from search.")) return;
-  await api(`/api/faults/${id}`, {method: "PATCH", body: JSON.stringify({track: on})}); openFault(id); load();
+  return saving(async () => { await api(`/api/faults/${id}`, {method: "PATCH", body: JSON.stringify({track: on})}); openFault(id); QUIET.load(); }, on ? "✓ Tracking again" : "✓ Stopped tracking");
 }
 async function newEot(id) {
   const body = {requested_until: $("#eotUntil").value || null, approved_until: $("#eotAppr").value || null, reason: $("#eotReason").value || null, details: $("#eotDet").value || null};
   if (!body.requested_until && !body.approved_until) return alert("Enter the date asked for, or the date SMM approved.");
-  try { await api(`/api/faults/${id}/eot`, {method: "POST", body: JSON.stringify(body)}); openFault(id); load(); } catch (e) { alert(e.message); }
+  return saving(async () => { await api(`/api/faults/${id}/eot`, {method: "POST", body: JSON.stringify(body)}); openFault(id); QUIET.load(); }, "✓ EOT saved");
 }
 async function eotAct(eotId, act) {
   const date = $(`#eotD${eotId}`)?.value || null, details = $(`#eotT${eotId}`)?.value || null;
   if (act === "cancel" && !confirm("Cancel this EOT? The deadline goes back to the previous EOT or the original deadline.")) return;
   const [url, body] = act === "approve" ? ["decision", {approved: true, approved_until: date, details}] : act === "reject" ? ["decision", {approved: false, details}]
     : act === "change" ? ["change", {approved_until: date, details}] : ["cancel", {details}];
-  try { const f = await api(`/api/eot/${eotId}/${url}`, {method: "POST", body: JSON.stringify(body)}); openFault(f.id); load(); } catch (e) { alert(e.message); }
+  return saving(async () => { const f = await api(`/api/eot/${eotId}/${url}`, {method: "POST", body: JSON.stringify(body)}); openFault(f.id); QUIET.load(); },
+    {approve: "✓ EOT approved", reject: "✓ EOT rejected", change: "✓ EOT date changed", cancel: "✓ EOT cancelled"}[act]);
 }
 async function setDuty(team) {
   if (!team || !CUR_SHIFT) return;
-  await api("/api/roster", {method: "PUT", body: JSON.stringify({shift_date: CUR_SHIFT.date, shift: CUR_SHIFT.shift, team})}); load();
+  return saving(async () => { await api("/api/roster", {method: "PUT", body: JSON.stringify({shift_date: CUR_SHIFT.date, shift: CUR_SHIFT.shift, team})}); QUIET.load(); }, `✓ Team ${team} on duty`);
 }
 function nextShifts(n) {
   const out = []; let d = new Date(CUR_SHIFT.date + "T00:00:00Z"), s = CUR_SHIFT.shift;
@@ -1871,7 +1908,7 @@ async function openRoster() {
   dlg.showModal();
 }
 async function saveRoster(date, shift, team) {
-  if (!team) return; await api("/api/roster", {method: "PUT", body: JSON.stringify({shift_date: date, shift, team})}); load();
+  if (!team) return; return saving(async () => { await api("/api/roster", {method: "PUT", body: JSON.stringify({shift_date: date, shift, team})}); QUIET.load(); }, `✓ Team ${team} saved`);
 }
 // ---- alerts: sound for new alerts while the page is open; push notifications when it is closed ----
 let LAST_SEEN = Number(localStorage.getItem("fid-last-seen") || 0), ME = null, ALERTS = {on: true};
@@ -1884,8 +1921,8 @@ function renderAlertsBar() {
 }
 async function setAlerts(mode) {
   if (mode !== "on" && !confirm("Turn OFF alerts for ALL devices? Phones will get no alerts for deadlines and overdue faults until they are turned on again.")) return;
-  ALERTS = await api("/api/alerts/state", {method: "PUT", body: JSON.stringify({mode})});
-  renderAlertsBar(); if ($("#alertSys")) $("#alertSys").innerHTML = alertSysHtml(); load();
+  return saving(async () => { ALERTS = await api("/api/alerts/state", {method: "PUT", body: JSON.stringify({mode})});
+    renderAlertsBar(); if ($("#alertSys")) $("#alertSys").innerHTML = alertSysHtml(); QUIET.load(); }, mode === "on" ? "✓ Alerts ON" : "✓ Alerts OFF");
 }
 const alertSysHtml = () => `<p>Now: ${ALERTS.on ? '<span class="pill MET">ON</span>' : `<span class="pill OVERDUE">OFF</span> ${esc(offText(ALERTS))}`}</p>
   <div class="row-actions">${ALERTS.on ? "" : `<button onclick="setAlerts('on')">Turn ON</button>`}
@@ -2148,7 +2185,7 @@ const loud = (fn, msg, ready = () => false) => { let done = false; // pop-up unt
 load = loud(load); loadShiftReports = loud(loadShiftReports); loadManual = loud(loadManual); loadOverview = loud(loadOverview, "Generating Overview…", () => !!OV_D);
 loadApprovals = loud(loadApprovals, undefined, () => AP_OK); exInit = loud(exInit);
 applyTheme(); load().then(() => setTimeout(() => { if (!OV_D) QUIET.loadOverview(); }, 1500)); showPage(); // overview fetched early so its page opens at once QUIET.loadShiftReports(); $("#srBy").value = myName();
-setInterval(() => QUIET.load(), 30000); setInterval(() => QUIET.loadShiftReports(), 60000); setInterval(renderFaults, 1000);
+setInterval(() => QUIET.load(), 30000); setInterval(() => QUIET.loadShiftReports(), 60000); setInterval(tickFaults, 1000);
 </script>
 </body>
 </html>

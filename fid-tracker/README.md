@@ -236,3 +236,13 @@ Cards, tabs and the contractor filter redraw the list straight away from the dat
 behind it. A fault opens its pop-up at once (details fill in a moment later; pressing the row starts the fetch early).
 Overview and Pending approval show their last result at once and refresh behind it; the overview is fetched in the
 background after the app opens, so its first visit is instant too.
+
+## Save feedback and no lost taps (owner 2026-12-14)
+
+Every save (fault Save, Stop/track again, EOT save/approve/reject/change/cancel, duty team, roster, photo upload, Mark
+checked, alerts on/off, Pending approval saves) shows a green "✓ Saved" toast, or a red "✗ Not saved: reason". The pressed
+button shows "Saving…" and is locked until the server answers, so a double press can't save twice.
+
+Taps needing a second press: the fault list was redrawn every second (countdown) and the tiles every 30 s, so a tap that
+landed during a redraw lost its element. Now lists are only redrawn when their content changes, and the countdown updates
+the numbers in place.
