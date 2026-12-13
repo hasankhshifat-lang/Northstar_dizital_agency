@@ -652,6 +652,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <label class="fl">Completion pictures (all of them; no videos)
           <input id="clPics" type="file" accept="image/*" multiple onchange="clAddPics(this)"></label>
         <div id="clThumbs" class="clthumbs"></div>
+        <div id="clPicBar" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 10px"><span id="clPicCount" class="muted"></span><button type="button" class="ghost" onclick="clClearPics()">🗑️ Clear all pictures</button></div>
         <label class="fl">PIN<input id="clPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Close-FID PIN" oninput="clRender()"></label>
         <div class="row-actions"><button class="srgo" id="clBtn" onclick="clGo()" disabled>✅ Close the FID</button><span id="clMsg" class="muted"></span></div>
       </section>
@@ -2027,6 +2028,9 @@ async function clAddPics(input) {
   }
   $("#clMsg").textContent = refused.length ? `Not added (videos and other files are not allowed): ${refused.join(", ")}` : "";
 }
+function clClearPics() { if (CL.running || !CL.pics.length) return;
+  if (!confirm(`Remove all ${CL.pics.length} picture${CL.pics.length === 1 ? "" : "s"}?`)) return;
+  CL.pics.forEach(p => p.url && URL.revokeObjectURL(p.url)); CL.pics = []; $("#clMsg").textContent = ""; clRender(); }
 function clRemove(i) { if (CL.running) return; const p = CL.pics.splice(i, 1)[0]; if (p?.url) URL.revokeObjectURL(p.url); clRender(); }
 function clRender() {
   const ready = CL.pics.length && CL.pics.every(p => p.state === "ready" || p.state === "sent");
@@ -2035,6 +2039,8 @@ function clRender() {
   $("#clThumbs").innerHTML = CL.pics.map((p, i) => `<figure title="${esc(p.err || p.name)}">${p.url ? `<img src="${p.url}" alt="">` : ""}<span class="st">${ic[p.state] || ""}</span>
     ${CL.running ? "" : `<button onclick="clRemove(${i})" aria-label="Remove ${esc(p.name)}">✕</button>`}<figcaption>${i + 1}. ${esc(p.name)}</figcaption></figure>`).join("")
     + (CL.pics.length ? "" : `<p class="muted" style="grid-column:1/-1;margin:0">No pictures added yet.</p>`);
+  $("#clPicBar").style.display = CL.pics.length && !CL.running ? "flex" : "none";
+  $("#clPicCount").textContent = `${CL.pics.length} picture${CL.pics.length === 1 ? "" : "s"} added`;
   const plan = CL.steps.length ? CL.steps : clPlan();
   $("#clSteps").innerHTML = plan.map(st => `<li class="${st.state || ""}"><i>${{ok: "✅", bad: "✗", run: "⏳", skip: "⏭️"}[st.state] || "○"}</i><span>${esc(st.label)}${st.note ? `<br><span class="muted">${esc(st.note)}</span>` : ""}</span></li>`).join("");
 }
