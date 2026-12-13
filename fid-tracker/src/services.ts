@@ -41,14 +41,17 @@ export function isMobileCrashBarrier(x: { category?: string | null; fault_type?:
   if (/mobile\s*crash\s*barr/i.test(txt)) return true;
   return /crash barrier/i.test(x.category ?? "") && /\bMCBs?\b/i.test(txt) && !/cat ?claw|spike/i.test(txt);
 }
-/** FIDs kept out of the Pending approval list (owner 2026-12-13): mobile crash barrier, lift and CCTV. Uses the ISMM
- * fields when known; from report text alone only "mobile crash barrier" and "CCTV" are clear enough ("lift" often means
- * "lift up"). Returns the reason, or null. */
+/** FIDs kept out of the Pending approval list (owner 2026-12-13): mobile crash barrier, lift, CCTV, door access and panic
+ * alarm (all the not-tracked types). Uses the ISMM fields when known; from report text alone only "mobile crash barrier",
+ * "CCTV", "door access" and "panic alarm" are clear enough ("lift" often means "lift up"). Returns the reason, or null. */
 export function approvalExcluded(x: { trade?: string | null; category?: string | null; fault_type?: string | null; description?: string | null; text?: string | null }) {
   if (isMobileCrashBarrier(x)) return "mobile crash barrier";
   const why = x.category || x.fault_type || x.description ? isExcludedFault(x) : null;
-  if (why === "lift" || why === "CCTV") return why;
-  if (/\bcctv\b/i.test(x.text ?? "")) return "CCTV";
+  if (why) return why;
+  const t = x.text ?? "";
+  if (/\bcctv\b/i.test(t)) return "CCTV";
+  if (/door access/i.test(t)) return "door access";
+  if (/panic alarm/i.test(t)) return "panic alarm";
   return null;
 }
 /** Faults the owner does not want auto-tracked (2026-12-08): lifts (ISMM category "Lift / Crane Hoist ..."), CCTV, door access, panic alarm, mobile crash barrier. */

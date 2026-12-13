@@ -705,7 +705,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const notOurs = S.approvalExcluded({ trade: v.row.trade, category: v.row.category, fault_type: v.row.fault_type, description: v.row.description, text: [b.item, b.note].filter(Boolean).join(" ") });
     if (notOurs) return json({ kind: "not_ours", fid, detail: notOurs === "mobile crash barrier"
       ? `${fid} is a mobile crash barrier fault (${v.row.category ?? "ISMM"}). The mobile crash barrier system is not under us, so it is not added to the pending approval list.`
-      : `${fid} is a ${notOurs === "lift" ? "lift" : "CCTV"} fault (${v.row.category ?? "ISMM"}). ${notOurs === "lift" ? "Lift" : "CCTV"} FIDs are kept out of the pending approval list, so it was not added.` }, 422);
+      : `${fid} is a ${notOurs} fault (${v.row.category ?? "ISMM"}). ${notOurs === "CCTV" ? "CCTV" : notOurs[0].toUpperCase() + notOurs.slice(1)} FIDs are kept out of the pending approval list, so it was not added.` }, 422);
     const at = nowIso(), rn = clean(b.report_note, 1000);
     const res = await db.prepare("INSERT INTO replacement_approvals (fid, stage, item, contractor, note, report_note, created_at, created_by, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?)")
       .bind(fid, stage, clean(b.item, 200), clean(b.contractor, 40), clean(b.note, 1000), rn, at, user, at, user).run();
