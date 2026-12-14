@@ -91,7 +91,7 @@ Hidden reviews disappear from the site within about a minute and stop counting i
 
 Shows up to 5 Google reviews of a branch, live from Google's official Places API (New), only when a visitor opens
 "Google-এর 5টি review দেখুন". Reviews are never stored; only the Google place id is kept in KV (`_place/<branch id>`).
-Daily cap: 300 Google calls (`GP_DAY_MAX` in `google.js`). Until the key is set, the site shows the review count and a Google Maps link.
+Daily cap: 33 Google calls (about 1,000 a month, the free allowance) (`GP_DAY_MAX` in `google.js`). Until the key is set, the site shows the review count and a Google Maps link.
 
 1. Google Cloud console → APIs & Services → enable **Places API (New)**; billing must be on.
 2. Credentials → Create API key → restrict it to **Places API (New)**.

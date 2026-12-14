@@ -4,7 +4,7 @@
 //   in KV (_place/<rid>), which the terms allow. Each review keeps its author name and link, as Google requires.
 // - The browser can only name a branch id from dist/_places.json, so the key can't be used for other searches.
 // - GP_DAY_MAX calls a day at most (cost guard), counted in the D1 ev table.
-const GP_DAY_MAX = 300;
+const GP_DAY_MAX = 33; // ~1,000 a month = Google's free monthly allowance for review lookups; raise only if you accept the cost
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const dhakaDay = (t) => new Date(t + 6 * 3600e3).toISOString().slice(0, 10);
 const norm = (t) => String(t || '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();

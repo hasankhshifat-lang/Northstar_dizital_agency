@@ -120,7 +120,13 @@ dialog.full .fvn { font-size: .8rem; }
 .lk { padding: 12px; margin-bottom: 14px; } .lkh { display: flex; gap: 12px; text-decoration: none; color: inherit; } .lkh img { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; flex: none; }
 .lkh span { display: grid; gap: 2px; align-content: start; min-width: 0; } .lkh b { font-size: 1.05rem; } .lkh small { color: var(--mu); font-size: .82rem; }
 .lkg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 4px; } .lkg > div { background: var(--bg); border-radius: 12px; padding: 10px; display: grid; gap: 2px; } .lkg b { font-size: 1.15rem; } .lkg small { color: var(--mu); font-size: .76rem; line-height: 1.3; }
-.gr5 .ch a { color: inherit; } .gattr { font-size: .74rem; color: var(--mu); margin: 6px 0 0; }
+.gr5 .ch a, .gr5m .ch a { color: inherit; }
+.gbtn { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; min-height: 32px; }
+.kp .gbtn, .lkg .gbtn { display: grid; gap: 2px; align-content: center; background: var(--card); border-radius: 16px; padding: 12px; text-decoration: none; text-align: center; } .lkg .gbtn { background: var(--bg); border-radius: 12px; padding: 10px; text-align: left; }
+.kp .gbtn small, .lkg .gbtn small { color: var(--teal); }
+.gbtn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 8px; }
+.gr5m ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; max-height: 60vh; overflow: auto; } .gr5m li { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: .9rem; }
+.gr5m .ch { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .gr5m .ch small { color: var(--mu); font-size: .76rem; } .gr5m li p { margin: 4px 0 0; overflow-wrap: anywhere; } .gattr { font-size: .74rem; color: var(--mu); margin: 6px 0 0; }
 @media (prefers-reduced-motion: reduce) { .cl > summary .ico { transition: none; } }
 .post .acts button { font: inherit; font-weight: 600; font-size: .88rem; min-height: 44px; padding: 0 12px; border: 0; background: transparent; border-radius: 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--mu); }
 .post .acts button:hover { background: var(--bg); } .post .acts button[aria-pressed=true] { color: var(--teal); }
@@ -409,7 +415,7 @@ function battleCard(cat, a, b, head) {
     (cOn() && (latestC(a.id) || latestC(b.id)) ? '<div class="lcrow">' + [a, b].map((x) => latestC(x.id, 70) || '<span></span>').join('') + '</div>' : '') +
     cList('b:' + a.id + '-' + b.id, FB.votesFor(a.id).concat(FB.votesFor(b.id)), 'এই battle-এর সব comment', true) +
     '<div class="vrow">' + [a, b].map((x) => '<button class="btn m" type="button" data-kk="vote" data-id="' + x.id + '" aria-label="Vote for ' + esc(x.name) + ' from ' + esc(x.restaurant.name) + '">' + icon('star') + '<span>Vote দিন</span></button>').join('') + '</div>' +
-    '<div class="foot">' + [a, b].map((x, i) => '<span' + (i ? ' style="text-align:right"' : '') + '><b class="fp">' + tk(x.price) + '</b>' + (x.price.unit === 'from' ? '' : '<small>' + esc(x.price.unit) + '</small>') + '<br><b>★ ' + x.avg.toFixed(1) + '</b> · ' + num(x.total) + ' reviews' + (fpLink(x, true) ? '<br>' + fpLink(x, true) : '') + '</span>').join('') + '</div>' +
+    '<div class="foot">' + [a, b].map((x, i) => '<span' + (i ? ' style="text-align:right"' : '') + '><b class="fp">' + tk(x.price) + '</b>' + (x.price.unit === 'from' ? '' : '<small>' + esc(x.price.unit) + '</small>') + '<br>' + gBtn(x.restaurant, '<b>★ ' + x.restaurant.g.toFixed(1) + '</b> · ' + num(x.restaurant.n) + ' Google reviews') + (x.pN ? '<br><small>' + num(x.pN) + ' KhaiKhai votes · ★' + x.pR + '</small>' : '') + (fpLink(x, true) ? '<br>' + fpLink(x, true) : '') + '</span>').join('') + '</div>' +
     '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">' + (kindOf(a) !== 'any' ? 'দুটোতেই ' + KIND_NAME[kindOf(a)] + ' · ' : '') + 'একই খাবার, একই এলাকা, কাছাকাছি দাম · Rating আর review count: Google + KhaiKhai votes</p></div>';
 }
 // Battles: same kind of dish (category + main ingredient), same area, two different restaurant brands, prices within 70%.
@@ -508,7 +514,7 @@ const GREV = {};
 function gRev(r) {
   if (!TRACK) return '';
   const key = 'g:' + r.id;
-  return '<details class="cl gr5" data-ck="' + key + '" data-gr="' + r.id + '"' + (OPEN.has(key) ? ' open' : '') + '><summary>' + icon('right') + '<span>Google-এর 5টি review দেখুন</span></summary><div class="grx">' + gRevBody(r.id) + '</div></details>';
+  return '<details class="cl gr5" data-ck="' + key + '" data-gr="' + r.id + '"' + (OPEN.has(key) ? ' open' : '') + '><summary>' + icon('right') + '<span>Google-এর 5টি review দেখুন</span></summary><div class="grx" data-grx="' + r.id + '">' + gRevBody(r.id) + '</div></details>';
 }
 function gRevBody(rid) {
   const g = GREV[rid], r = FB.restaurant(rid);
@@ -518,15 +524,24 @@ function gRevBody(rid) {
     '<p class="gattr">Reviews of the whole ' + esc(r.name) + ' ' + esc(r.area) + ' branch, not of one dish · from <b>Google</b>' + (g.count ? ' · ' + num(g.count) + ' reviews in all' : '') + ' · <a href="' + esc(g.mapsUri || mapsUrl(r)) + '" target="_blank" rel="noopener noreferrer">See all on Google Maps</a></p>';
 }
 function loadGRev(rid) {
-  if (GREV[rid]) return;
+  if (rid in GREV) return;
   GREV[rid] = null;
   fetch('/api/greviews?rid=' + encodeURIComponent(rid)).then((x) => x.json()).catch(() => ({ off: true, why: 'Google did not answer.' }))
-    .then((j) => { GREV[rid] = j; document.querySelectorAll('[data-gr="' + rid + '"] .grx').forEach((el) => { el.innerHTML = gRevBody(rid); }); });
+    .then((j) => { GREV[rid] = j; document.querySelectorAll('.grx[data-grx="' + rid + '"]').forEach((el) => { el.innerHTML = gRevBody(rid); }); });
 }
+// Click any Google review count -> a sheet with the branch's Google reviews (reviewer names link to their Google profiles).
+function gRevModal(rid) {
+  const r = FB.restaurant(rid); if (!r) return;
+  modal('<h2 id="fb-mt">Google reviews</h2><p class="fb-sub">' + esc(r.name) + ' · ' + esc(r.loc) + ', ' + esc(r.area) + ' · ★ ' + r.g.toFixed(1) + ' · ' + num(r.n) + ' reviews</p><div class="grx gr5m" data-grx="' + rid + '">' + gRevBody(rid) + '</div>');
+  loadGRev(rid);
+}
+// a Google review count that opens the reviews (live site) or Google Maps (preview copies, which have no server)
+const gBtn = (r, inner) => TRACK ? '<button type="button" class="gbtn" data-kk="grev" data-id="' + r.id + '" aria-haspopup="dialog" aria-label="Read Google reviews of ' + esc(r.name) + ' ' + esc(r.area) + '">' + inner + '</button>'
+  : '<a class="gbtn" href="' + mapsUrl(r) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>';
 function googleBox(it) {
   const r = it.restaurant;
   return '<section class="card gbox" aria-labelledby="gh"><div class="ghd"><h2 id="gh" class="t" style="margin:0">Google Rating</h2></div>' +
-    '<div class="gsum"><b>' + r.g.toFixed(1) + '</b>' + stars(r.g) + '<span class="mu"><b style="color:var(--tx)">' + num(r.n) + '</b> Google reviews · ' + esc(r.name) + ', ' + esc(r.area) + '</span></div>' +
+    '<div class="gsum"><b>' + r.g.toFixed(1) + '</b>' + stars(r.g) + '<span class="mu">' + gBtn(r, '<b style="color:var(--tx)">' + num(r.n) + '</b> Google reviews') + ' · ' + esc(r.name) + ', ' + esc(r.area) + '</span></div>' +
     '<p class="sync">' + syncLine() + '</p>' +
     gRev(r) + '<a class="btn sm" style="margin-top:10px" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' View on Google Maps</a></section>';
 }
@@ -646,7 +661,7 @@ function itemPage([id]) {
   return '<div class="hero"><img src="' + it.img + '" alt="' + esc(it.name) + '"><a class="back" href="#/rank/' + it.cat + '" aria-label="Back">' + icon('left') + '</a></div>' +
     '<div style="padding:14px 4px 0"><span class="pill gold">' + icon('trophy') + ' #' + FB.rankOf(id) + ' ' + esc(it.category.name) + ' · Dhaka</span><h1 style="margin:8px 0 2px;font-size:1.7rem;line-height:1.15">' + esc(it.name) + '</h1>' +
     '<a href="#/r/' + it.rid + '" style="text-decoration:none;font-weight:700;color:var(--teal)">' + esc(r.name) + '</a> <span class="mu">· ' + esc(r.loc) + ', ' + esc(r.area) + '</span>' +
-    '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div>' + (it.pN ? '<div><b>' + num(it.pN) + ' · ★' + it.pR + '</b><small>KhaiKhai votes</small></div>' : '') + '</div>' +
+    '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div>' + gBtn(r, '<b>' + num(r.n) + '</b><small>Google reviews ›</small>') + (it.pN ? '<div><b>' + num(it.pN) + ' · ★' + it.pR + '</b><small>KhaiKhai votes</small></div>' : '') + '</div>' +
     '<div class="prow"><span class="pv"><b>' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : '<small>' + esc(it.price.unit) + '</small>') + '</span>' + fpLink(it) + '</div>' + priceSrc(it) + '<div class="chips">' + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
     '<div style="display:flex;gap:8px;margin:14px 0">' + (cv.ok || cv.why === 'off' ? '<button class="btn t" type="button" data-kk="vote" data-id="' + id + '" style="flex:1">' + icon('star') + ' Vote দিন ও Review লিখুন</button>' : '<span class="pill" style="flex:1;justify-content:center;min-height:48px">' + icon('check') + (cv.why === 'item' ? ' Vote দিয়েছেন · আবার দিতে পারবেন ' + FB.ago(Date.now() * 2 - cv.next).replace(' ago', '') + ' পরে' : ' আজকের 5টি vote দেওয়া শেষ') + '</span>') + '<button class="btn" type="button" data-act="share" data-text="' + esc(it.name) + '" aria-label="Share">' + icon('share') + '</button></div></div>' +
     (vs.length ? '<h2 class="t">KhaiKhai Reviews <small class="mu" style="font-weight:500">' + vs.length + '</small></h2>' + postsC('ip:' + id, vs) : '') +
@@ -673,7 +688,7 @@ function mapPage() {
 function restaurantPage([id]) {
   const r = FB.restaurant(id); if (!r) return nf(); const its = FB.itemsOf(id); const sib = FB.restaurants.filter((x) => x.name === r.name && x.id !== id);
   return '<p><a href="#/map" class="mu">' + icon('left') + ' Areas</a></p><div class="card" style="padding:18px"><span class="pill">' + icon('pin') + ' ' + esc(r.area) + '</span>' + '<h1 style="margin:8px 0 4px">' + esc(r.name) + '</h1><p class="mu" style="margin:0">' + esc(r.loc) + ', Dhaka</p>' +
-    '<p class="sync" style="margin:10px 0 0">' + syncLine() + '</p><div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div><div><b>' + num(r.n) + '</b><small>Google reviews</small></div><div><b>' + num(its.reduce((a, i) => a + i.pN, 0)) + '</b><small>KhaiKhai votes</small></div></div>' +
+    '<p class="sync" style="margin:10px 0 0">' + syncLine() + '</p><div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div>' + gBtn(r, '<b>' + num(r.n) + '</b><small>Google reviews ›</small>') + (its.some((i) => i.pN) ? '<div><b>' + num(its.reduce((a, i) => a + i.pN, 0)) + '</b><small>KhaiKhai votes</small></div>' : '') + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' Google Maps</a>' + '<a class="btn m sm" href="#/owners?r=' + r.id + '">' + icon('store') + ' Owner? Claim & list items</a>' + '</div></div>' +
     '<h2 class="t">Items in Battle</h2><div class="card list">' + its.map((it) => '<a class="li" href="#/item/' + it.id + '"><span class="n">#' + FB.rankOf(it.id) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.category.name) + ' · ' + '<b class="lp">' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : ' (' + esc(it.price.unit) + ')') + '</small></span><span class="v">' + kv(it) + '</span></a>').join('') + '</div>' +
     (sib.length ? '<h2 class="t">Other Branches</h2><div class="card list">' + sib.map((x) => '<a class="li" href="#/r/' + x.id + '" style="grid-template-columns:1fr auto"><span><b>' + esc(x.name) + ' · ' + esc(x.area) + '</b><small>' + esc(x.loc) + '</small></span><span class="v">' + gb({ gR: x.g, gN: x.n }) + '</span></a>').join('') + '</div>' : '') + inAd() +
@@ -807,7 +822,7 @@ function linkMatch(cands, texts, titles) {
 function linkCard(it) {
   const r = it.restaurant, vs = FB.votesFor(it.id), avg = vs.length ? vs.reduce((a, v) => a + v.rating, 0) / vs.length : 0;
   return '<article class="card lk"><a class="lkh" href="#/item/' + it.id + '"><img src="' + it.img + '" alt=""><span><b>' + esc(it.name) + '</b><small>' + esc(r.name) + ' · ' + esc(r.loc) + ', ' + esc(r.area) + '</small><small>#' + FB.rankOf(it.id) + ' ' + esc(it.category.name) + ' in Dhaka · ' + tk(it.price) + (it.price.unit === 'from' ? '' : ' ' + esc(it.price.unit)) + '</small></span></a>' +
-    '<div class="lkg"' + (vs.length ? '' : ' style="grid-template-columns:1fr"') + '>' + (vs.length ? '<div><b>★ ' + avg.toFixed(1) + '</b><small>' + num(vs.length) + ' KhaiKhai review' + (vs.length === 1 ? '' : 's') + '<br>of this exact dish</small></div>' : '') + '<div><b>★ ' + r.g.toFixed(1) + '</b><small>' + num(r.n) + ' Google reviews<br>of the whole ' + esc(r.area) + ' branch</small></div></div>' +
+    '<div class="lkg"' + (vs.length ? '' : ' style="grid-template-columns:1fr"') + '>' + (vs.length ? '<div><b>★ ' + avg.toFixed(1) + '</b><small>' + num(vs.length) + ' KhaiKhai review' + (vs.length === 1 ? '' : 's') + '<br>of this exact dish</small></div>' : '') + gBtn(r, '<b>★ ' + r.g.toFixed(1) + '</b><small>' + num(r.n) + ' Google reviews ›<br>of the whole ' + esc(r.area) + ' branch</small>') + '</div>' +
     (cOn() && vs.length ? latestC(it.id, 140) + cList('lk:' + it.id, vs, 'এই খাবারের সব KhaiKhai review') : '') +
     gRev(r) + '<p class="note" style="margin:10px 0 0;font-size:.8rem">' + icon('info') + '<span>Google gives one rating to the whole branch, not to each dish: ★ ' + r.g.toFixed(1) + ' from ' + num(r.n) + ' Google reviews (checked ' + D.checked + '). <a href="' + mapsUrl(r) + '" target="_blank" rel="noopener noreferrer">Google Maps</a></span></p>' +
     '<div class="vrow" style="margin-top:10px"><a class="btn sm" href="#/item/' + it.id + '">' + icon('right') + '<span>Item page</span></a><button class="btn t sm" type="button" data-kk="vote" data-id="' + it.id + '">' + icon('star') + '<span>Review দিন</span></button></div></article>';
@@ -1031,7 +1046,7 @@ document.addEventListener('submit', (e) => { if (e.target.id === 'lform' || (e.t
 document.addEventListener('click', (e) => {
   const k = e.target.closest('[data-kk]');
   if (k) { e.preventDefault(); const a = k.dataset.kk;
-    if (a === 'full') fullView(k.dataset.id); else if (a === 'vote') voteForm(k.dataset.id); else if (a === 'rename') renameForm(); else if (a === 'takedown') takedownForm();
+    if (a === 'full') fullView(k.dataset.id); else if (a === 'grev') gRevModal(k.dataset.id); else if (a === 'vote') voteForm(k.dataset.id); else if (a === 'rename') renameForm(); else if (a === 'takedown') takedownForm();
     else if (a === 'helpful') { if (k.disabled) return; k.disabled = true; FB.toggleHelpful(k.dataset.id).catch((err) => toast(err.message, 'bad')).finally(() => { k.disabled = false; }); }
     else if (a === 'edit') { const v = FB.allVotes().find((x) => x.id === k.dataset.id); if (v) voteForm(v.itemId, v); }
     else if (a === 'plan') planForm(k.dataset.plan);
