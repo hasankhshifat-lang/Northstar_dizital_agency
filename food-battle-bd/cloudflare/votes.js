@@ -1,4 +1,4 @@
-// KhaiKhai Dhaka public votes API (D1 binding DB). A vote = name + 1–5 stars + written review; no sign-in, no phone number.
+// KhaiDai Dhaka public votes API (D1 binding DB). A vote = name + 1–5 stars + written review; no sign-in, no phone number.
 // Limits (same as the site rules): 5 votes per device per Dhaka day, one vote per item per device per 24 h,
 // edits only within 30 min with the edit key returned at posting, and at most IP_DAY_MAX votes per network per day.
 const DAY_MAX = 5, IP_DAY_MAX = 30, ITEM_GAP = 24 * 3600e3, EDIT_WIN = 30 * 60e3, MIN_TXT = 15, MAX_TXT = 600;

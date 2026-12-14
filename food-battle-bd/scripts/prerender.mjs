@@ -1,4 +1,4 @@
-// Pre-render KhaiKhai for search engines and link previews. Run by scripts/build_site.sh after dist/ is copied.
+// Pre-render KhaiDai for search engines and link previews. Run by scripts/build_site.sh after dist/ is copied.
 // It opens the built app in headless Chromium, visits every page through the app's own router and saves:
 //   dist/pages/<address>.html  the app shell with that page's content, title, description, canonical link, share tags, schema.org data
 //   dist/og/*.jpg              1200x630 share pictures for items, battles and the home page (cached in .og-cache/ by content)
@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DIST = path.join(ROOT, 'dist');
 const CACHE = path.join(ROOT, '.og-cache');
-const ORIGIN = (process.argv[2] || 'https://khaikhai-dhaka.khshifat5.workers.dev').replace(/\/$/, '');
+const ORIGIN = (process.argv[2] || 'https://khaidai.khshifat5.workers.dev').replace(/\/$/, '');
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', svg: 'image/svg+xml', png: 'image/png' };
 
 // Local server: files from dist/, the app shell for page addresses, no votes API (pages are rendered without live votes).
@@ -125,7 +125,7 @@ const CSS = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;ove
 .pr{color:#fbbf24;font-weight:800}.mu{opacity:.88;font-weight:600}.url{position:absolute;font-size:20px;font-weight:700;opacity:.9}`;
 const itemCard = (c) => `<img class="ph" src="${c.a.img}" style="left:0;top:0;width:560px;height:630px"><span class="cap" style="left:16px;bottom:16px">Representative photo</span>
 <div style="position:absolute;left:600px;top:44px;right:48px;bottom:40px;display:flex;flex-direction:column;gap:18px">
-<div class="logo"><i>খা</i><span><b>খাইখাই</b><small>KhaiKhai · Dhaka</small></span></div>
+<div class="logo"><i>খা</i><span><b>খাইদাই</b><small>KhaiDai · Dhaka</small></span></div>
 <span><span class="pill">#${c.a.rank} ${esc(c.a.cat)} in Dhaka</span></span>
 <div class="nm" style="font-size:58px">${esc(c.a.name)}</div>
 <div class="mu" style="font-size:28px">${esc(c.a.rest)} · ${esc(c.a.area)}</div>
@@ -138,8 +138,8 @@ const battleCard = (c) => half(c.a, 0) + half(c.b, 600) + `<div style="position:
 <div style="position:absolute;left:0;right:0;top:0;padding:18px 24px;display:flex;justify-content:space-between;background:linear-gradient(rgba(0,0,0,.6),transparent)"><span class="pill" style="font-size:22px">${esc(c.cat)} battle · ${esc(c.a.area)}</span><span class="cap" style="position:static">Representative photos</span></div>
 <div style="position:absolute;left:599px;top:376px;width:2px;height:230px;background:rgba(255,255,255,.35)"></div>`;
 const homeCard = (c) => `<img class="ph" src="${c.img}" style="right:0;top:0;width:420px;height:315px"><img class="ph" src="${c.img2}" style="right:0;top:315px;width:420px;height:315px">
-<div style="position:absolute;left:64px;top:60px;width:680px;display:flex;flex-direction:column;gap:26px"><div class="logo"><i>খা</i><span><b>খাইখাই</b><small>KhaiKhai · Dhaka</small></span></div>
-<div style="font:700 60px/1.15 'Hind Siliguri'">অর্ডারের আগে<br>KhaiKhai দেখে নিন</div>
+<div style="position:absolute;left:64px;top:60px;width:680px;display:flex;flex-direction:column;gap:26px"><div class="logo"><i>খা</i><span><b>খাইদাই</b><small>KhaiDai · Dhaka</small></span></div>
+<div style="font:700 60px/1.15 'Hind Siliguri'">অর্ডারের আগে<br>KhaiDai দেখে নিন</div>
 <div class="mu" style="font-size:30px;line-height:1.3">Same dish, many restaurants: real prices, ratings and foodie votes, side by side.</div>
 <div style="font-size:26px;font-weight:800;color:#fbbf24">${c.s.items} dishes · ${c.s.restaurants} branches · ${c.s.areas} areas</div></div>`;
 fs.mkdirSync(path.join(DIST, 'og'), { recursive: true }); fs.mkdirSync(CACHE, { recursive: true });

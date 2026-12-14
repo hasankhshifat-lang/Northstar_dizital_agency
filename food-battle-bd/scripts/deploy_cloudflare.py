@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload dist/ to the Workers KV namespace the khaikhai-dhaka Worker serves from.
+"""Upload dist/ to the Workers KV namespace the khaidai Worker serves from.
 Only files whose content changed are uploaded (hashes kept in the KV key _manifest.json); --all uploads everything.
 Run scripts/build_site.sh first, then this, then `npx wrangler@4 deploy` (only needed when worker.js changes).
 Needs CLOUDFLARE_ACCOUNT_ID and an API token (CLOUDFLARE_API_TOKEN) with Workers KV edit, unless a proxy adds it."""

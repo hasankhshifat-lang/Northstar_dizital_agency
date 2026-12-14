@@ -1,6 +1,6 @@
-# KhaiKhai Dhaka on Cloudflare
+# KhaiDai Dhaka on Cloudflare
 
-Live: https://khaikhai-dhaka.khshifat5.workers.dev (Worker `khaikhai-dhaka`, account khshifat5).
+Live: https://khaidai.khshifat5.workers.dev (Worker `khaidai`, account khshifat5; the old address khaikhai-dhaka.khshifat5.workers.dev forwards here).
 
 The Worker (`worker.js`) serves the built site from the Workers KV namespace `khaikhai-dhaka-site` (`kv.json`).
 KV is used instead of Workers static assets because the static-asset upload step uses a short-lived upload
@@ -35,7 +35,7 @@ The site address used in canonical links, the sitemap and share tags is `origin`
 ### Own domain (when bought)
 
 1. Cloudflare dashboard: add the domain (free plan), change its nameservers at the registrar to Cloudflare's.
-2. Workers & Pages > khaikhai-dhaka > Settings > Domains & Routes > Add custom domain (e.g. `khaikhai.com.bd`).
+2. Workers & Pages > khaidai > Settings > Domains & Routes > Add custom domain (e.g. `khaidai.com.bd`).
 3. Set `origin` in `site.json` to `https://<domain>`, add `"vars": { "CANONICAL_HOST": "<domain>" }` to `wrangler.jsonc`
    (the workers.dev address then forwards there with 301), rebuild, deploy both.
 4. Google Search Console: add the domain property, submit `https://<domain>/sitemap.xml`.
@@ -95,5 +95,5 @@ Daily cap: 33 Google calls (about 1,000 a month, the free allowance) (`GP_DAY_MA
 
 1. Google Cloud console → APIs & Services → enable **Places API (New)**; billing must be on.
 2. Credentials → Create API key → restrict it to **Places API (New)**.
-3. Cloudflare dashboard → Workers & Pages → khaikhai-dhaka → Settings → Variables and Secrets → Add →
+3. Cloudflare dashboard → Workers & Pages → khaidai → Settings → Variables and Secrets → Add →
    type **Secret**, name `GOOGLE_PLACES_KEY`, paste the key → Deploy. (Or `npx wrangler secret put GOOGLE_PLACES_KEY`.)

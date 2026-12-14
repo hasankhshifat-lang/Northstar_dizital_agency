@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<title>খাইখাই KhaiKhai — Dhaka's best food, ranked by Google reviews and your votes</title>
+<title>খাইদাই KhaiDai — Dhaka's best food, ranked by Google reviews and your votes</title>
 <meta name="description" content="ঢাকার কোন রেস্টুরেন্টের খাবার সেরা? একই খাবার, একই এলাকা, আলাদা Restaurant-এর Battle। Google রেটিং, আসল দাম, Near Me আর আপনার Vote।">
 <link rel="canonical" href="">
 <meta name="robots" content="index,follow">
-<meta property="og:type" content="website"><meta property="og:site_name" content="KhaiKhai"><meta property="og:locale" content="bn_BD">
-<meta property="og:title" content="খাইখাই KhaiKhai — Dhaka fast food prices and ratings, compared"><meta property="og:description" content=""><meta property="og:url" content=""><meta property="og:image" content="">
+<meta property="og:type" content="website"><meta property="og:site_name" content="KhaiDai"><meta property="og:locale" content="bn_BD">
+<meta property="og:title" content="খাইদাই KhaiDai — Dhaka fast food prices and ratings, compared"><meta property="og:description" content=""><meta property="og:url" content=""><meta property="og:image" content="">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,7 +179,7 @@ dialog.full .fvn { font-size: .8rem; }
   .tabbar .cam .ico { width: 26px; height: 26px; }
   body { padding-bottom: 84px; }
 }
-/* ---- KhaiKhai Dhaka additions ---- */
+/* ---- KhaiDai Dhaka additions ---- */
 .loc { flex: 0 1 auto; min-width: 0; } .loc select { max-width: 210px; min-width: 0; text-overflow: ellipsis; }
 @media (max-width: 860px) { .loc select { max-width: 118px; } }
 .gr { display: inline-flex; align-items: baseline; gap: 3px; font-weight: 800; color: #92400e; white-space: nowrap; }
@@ -299,7 +299,7 @@ dialog.full .fvn { font-size: .8rem; }
 <a class="skip" href="#main">Skip to content</a>
 <div class="topad"><div id="ad-top"></div></div>
 <div class="app">
-  <aside class="rail" aria-label="Sidebar"><a class="logo" href="#/"><i>খা</i><span><b>খাইখাই</b><small>KhaiKhai · Dhaka Food Battles</small></span></a><nav aria-label="Main" id="rnav"></nav><div class="foot" id="rfoot"></div></aside>
+  <aside class="rail" aria-label="Sidebar"><a class="logo" href="#/"><i>খা</i><span><b>খাইদাই</b><small>KhaiDai · Dhaka Food Battles</small></span></a><nav aria-label="Main" id="rnav"></nav><div class="foot" id="rfoot"></div></aside>
   <div class="feedcol">
     <div class="appbar" id="abar"></div>
     <main id="main" tabindex="-1"></main>
@@ -322,7 +322,7 @@ const TIER = ['', '৳', '৳৳', '৳৳৳'];
 const initials = (n) => String(n).split(' ').map((x) => x[0]).join('').slice(0, 2).toUpperCase();
 const rCount = (a) => FB.restaurants.filter((r) => r.area === a).length;
 const gb = (it) => '<span class="gr" title="Google rating and reviews of this branch">' + icon('star') + it.gR.toFixed(1) + ' <small>' + num(it.gN) + ' Google reviews</small></span>';
-const kv = (it) => it.pN ? '<small class="z">' + num(it.pN) + ' KhaiKhai votes · ★' + it.pR + '</small>' : '<small class="z cta">Vote দিন ' + icon('right') + '</small>';
+const kv = (it) => it.pN ? '<small class="z">' + num(it.pN) + ' KhaiDai votes · ★' + it.pR + '</small>' : '<small class="z cta">Vote দিন ' + icon('right') + '</small>';
 const lk = (n) => n >= 100000 ? (n / 100000).toFixed(2).replace(/\.?0+$/, '') + ' লাখ' : num(n);
 const mapsUrl = (r) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.name + ' ' + r.loc + ' ' + r.area + ' Dhaka');
 const avatar = (name, src, size) => src ? '<img class="av" src="' + src + '" alt="" style="width:' + (size || 40) + 'px;height:' + (size || 40) + 'px;object-fit:cover">' : '<span class="av" aria-hidden="true" style="width:' + (size || 40) + 'px;height:' + (size || 40) + 'px">' + esc(initials(name)) + '</span>';
@@ -416,8 +416,8 @@ function battleCard(cat, a, b, head) {
     (cOn() && (latestC(a.id) || latestC(b.id)) ? '<div class="lcrow">' + [a, b].map((x) => latestC(x.id, 70) || '<span></span>').join('') + '</div>' : '') +
     cList('b:' + a.id + '-' + b.id, FB.votesFor(a.id).concat(FB.votesFor(b.id)), 'এই battle-এর সব comment', true) +
     '<div class="vrow">' + [a, b].map((x) => '<button class="btn m" type="button" data-kk="vote" data-id="' + x.id + '" aria-label="Vote for ' + esc(x.name) + ' from ' + esc(x.restaurant.name) + '">' + icon('star') + '<span>Vote দিন</span></button>').join('') + '</div>' +
-    '<div class="foot">' + [a, b].map((x, i) => '<span' + (i ? ' style="text-align:right"' : '') + '><b class="fp">' + tk(x.price) + '</b>' + (x.price.unit === 'from' ? '' : '<small>' + esc(x.price.unit) + '</small>') + '<br>' + gBtn(x.restaurant, '<b>★ ' + x.restaurant.g.toFixed(1) + '</b> · ' + num(x.restaurant.n) + ' Google reviews', x.id) + (x.pN ? '<br><small>' + num(x.pN) + ' KhaiKhai votes · ★' + x.pR + '</small>' : '') + (fpLink(x, true) ? '<br>' + fpLink(x, true) : '') + '</span>').join('') + '</div>' +
-    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">' + (kindOf(a) !== 'any' ? 'দুটোতেই ' + KIND_NAME[kindOf(a)] + ' · ' : '') + 'একই খাবার, একই এলাকা, কাছাকাছি দাম · Rating আর review count: Google + KhaiKhai votes</p></div>';
+    '<div class="foot">' + [a, b].map((x, i) => '<span' + (i ? ' style="text-align:right"' : '') + '><b class="fp">' + tk(x.price) + '</b>' + (x.price.unit === 'from' ? '' : '<small>' + esc(x.price.unit) + '</small>') + '<br>' + gBtn(x.restaurant, '<b>★ ' + x.restaurant.g.toFixed(1) + '</b> · ' + num(x.restaurant.n) + ' Google reviews', x.id) + (x.pN ? '<br><small>' + num(x.pN) + ' KhaiDai votes · ★' + x.pR + '</small>' : '') + (fpLink(x, true) ? '<br>' + fpLink(x, true) : '') + '</span>').join('') + '</div>' +
+    '<p class="mu" style="margin:6px 0 0;font-size:.78rem;text-align:center">' + (kindOf(a) !== 'any' ? 'দুটোতেই ' + KIND_NAME[kindOf(a)] + ' · ' : '') + 'একই খাবার, একই এলাকা, কাছাকাছি দাম · Rating আর review count: Google + KhaiDai votes</p></div>';
 }
 // Battles: same kind of dish (category + main ingredient), same area, two different restaurant brands, prices within 70%.
 const kindOf = FB.kindOf;
@@ -479,11 +479,11 @@ setInterval(() => {
 
 function vpost(v) {
   const it = FB.item(v.itemId); const left = FB.editLeft(v);
-  return '<article class="card post"><div class="hd">' + avatar(v.user, null) + '<div style="flex:1"><b>' + esc(v.user) + '</b><small>' + FB.ago(v.at) + (v.edited ? ' · Edited' : '') + ' · KhaiKhai vote</small></div></div>' +
+  return '<article class="card post"><div class="hd">' + avatar(v.user, null) + '<div style="flex:1"><b>' + esc(v.user) + '</b><small>' + FB.ago(v.at) + (v.edited ? ' · Edited' : '') + ' · KhaiDai vote</small></div></div>' +
     '<div class="bd"><a class="vitem" href="#/item/' + it.id + '"><img src="' + it.img + '" alt=""><span><b>' + esc(it.name) + '</b><small>' + esc(it.restaurant.name) + ' · ' + esc(it.restaurant.area) + ' · #' + FB.rankOf(it.id) + ' in ' + esc(it.category.name) + '</small></span></a>' + stars(v.rating) + '<p>' + esc(v.text) + '</p>' + (v.tags && v.tags.length ? '<div class="chips">' + v.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>' +
-    '<div class="acts"><button type="button" data-kk="helpful" data-id="' + v.id + '" aria-pressed="' + !!v.helpfulOn + '">' + icon('thumb') + 'Helpful ' + (v.helpful || 0) + '</button>' + (v.mine && left ? '<button type="button" data-kk="edit" data-id="' + v.id + '">' + icon('clock') + 'Edit · ' + Math.ceil(left / 60e3) + ' min left</button>' : '') + '<button type="button" data-act="share" data-text="' + esc(it.name) + ' on KhaiKhai">' + icon('share') + '</button>' + (v.mine ? '' : '<button type="button" data-act="report" data-what="review" data-id="' + v.id + '" aria-label="Report">' + icon('flag') + '</button>') + '</div></article>';
+    '<div class="acts"><button type="button" data-kk="helpful" data-id="' + v.id + '" aria-pressed="' + !!v.helpfulOn + '">' + icon('thumb') + 'Helpful ' + (v.helpful || 0) + '</button>' + (v.mine && left ? '<button type="button" data-kk="edit" data-id="' + v.id + '">' + icon('clock') + 'Edit · ' + Math.ceil(left / 60e3) + ' min left</button>' : '') + '<button type="button" data-act="share" data-text="' + esc(it.name) + ' on KhaiDai">' + icon('share') + '</button>' + (v.mine ? '' : '<button type="button" data-act="report" data-what="review" data-id="' + v.id + '" aria-label="Report">' + icon('flag') + '</button>') + '</div></article>';
 }
-// Platform comments (KhaiKhai votes) under every item: the newest one always shows, the rest open in a collapsible list.
+// Platform comments (KhaiDai votes) under every item: the newest one always shows, the rest open in a collapsible list.
 // Shown only once the votes have loaded from the live server (never in pre-rendered pages, where "no reviews" could be stale).
 const cOn = () => FB.status === 'ok';
 const vByNew = (vs) => vs.slice().sort((a, b) => b.at - a.at);
@@ -512,7 +512,7 @@ const syncLine = () => icon('clock') + ' Google numbers checked ' + D.checked;
 // 5 Google reviews of the branch, live from Google's Places API (/api/greviews), loaded only when the visitor opens them.
 // They are reviews of the whole branch, so they are labelled that way. Kept in memory for this visit only, never saved.
 const GREV = {};
-// Reviews of ONE dish: KhaiKhai reviews of that exact dish, plus only those of Google's reviews (Google gives at most 5, for the
+// Reviews of ONE dish: KhaiDai reviews of that exact dish, plus only those of Google's reviews (Google gives at most 5, for the
 // whole branch) whose text names the dish. Without a dish (restaurant page) the branch's Google reviews are shown, labelled so.
 const gMentions = (it, text) => nrm(text).includes(nrm(it.name));
 function gRev(r, iid) {
@@ -537,12 +537,12 @@ function loadGRev(rid) {
   fetch('/api/greviews?rid=' + encodeURIComponent(rid)).then((x) => x.json()).catch(() => ({ off: true, why: 'Google did not answer.' }))
     .then((j) => { GREV[rid] = j; document.querySelectorAll('.grx[data-grx="' + rid + '"]').forEach((el) => { el.innerHTML = gRevBody(rid, el.dataset.gi || null); }); });
 }
-// Tap a Google review count. With a dish: that dish's KhaiKhai reviews + Google reviews that name it. Without: the branch's Google reviews.
+// Tap a Google review count. With a dish: that dish's KhaiDai reviews + Google reviews that name it. Without: the branch's Google reviews.
 function gRevModal(rid, iid) {
   const r = FB.restaurant(rid); if (!r) return; const it = iid && FB.item(iid);
   const kk = it && cOn() ? vByNew(FB.votesFor(it.id)) : [];
   modal('<h2 id="fb-mt">' + (it ? esc(it.name) + '-এর review' : 'Google reviews') + '</h2><p class="fb-sub">' + esc(r.name) + ' · ' + esc(r.loc) + ', ' + esc(r.area) + '</p>' +
-    (kk.length ? '<h3 class="gh3">KhaiKhai · এই খাবারের ' + kk.length + 'টি review</h3><div class="gr5m"><ul>' + kk.map((v) => cRow(v)).join('') + '</ul></div>' : '') +
+    (kk.length ? '<h3 class="gh3">KhaiDai · এই খাবারের ' + kk.length + 'টি review</h3><div class="gr5m"><ul>' + kk.map((v) => cRow(v)).join('') + '</ul></div>' : '') +
     (it ? '<h3 class="gh3">Google · ★ ' + r.g.toFixed(1) + ' · ' + num(r.n) + ' reviews (পুরো branch)</h3>' : '') +
     '<div class="grx gr5m" data-grx="' + rid + '" data-gi="' + (iid || '') + '">' + gRevBody(rid, iid) + '</div>');
   loadGRev(rid);
@@ -575,7 +575,7 @@ function locate() {
   NEAR.busy = true; go.keep = true; go.focus = false; go();
   navigator.geolocation.getCurrentPosition((p) => {
     const pos = [p.coords.latitude, p.coords.longitude]; NEAR.busy = false;
-    if (FB.km(pos, DHAKA) > 45) NEAR.err = 'আপনি এখন Dhaka-র বাইরে আছেন। KhaiKhai এখন শুধু Dhaka-তে, নিচে একটি Area বেছে নিন।';
+    if (FB.km(pos, DHAKA) > 45) NEAR.err = 'আপনি এখন Dhaka-র বাইরে আছেন। KhaiDai এখন শুধু Dhaka-তে, নিচে একটি Area বেছে নিন।';
     else { NEAR.pos = pos; NEAR.label = 'Your location'; chrome(); }
     go.keep = true; go.focus = false; go();
   }, (e) => {
@@ -590,7 +590,7 @@ function nearPage() {
     '<div class="row"><button class="btn m" type="button" data-kk="locate"' + (NEAR.busy ? ' aria-busy="true" disabled' : '') + '>' + icon('locate') + '<span>' + (NEAR.busy ? 'Location খোঁজা হচ্ছে…' : 'Use my location') + '</span></button>' +
     '<span style="opacity:.85">অথবা</span>' + areaPick('near-area') + '</div>' +
     (NEAR.err ? '<p class="err" role="alert">' + esc(NEAR.err) + '</p>' : '') +
-    '<p style="font-size:.82rem;opacity:.85;margin:12px 0 0">' + icon('shield') + ' আপনার location শুধু আপনার phone-এ দূরত্ব হিসাব করতে ব্যবহার হয়। KhaiKhai এটা save বা share করে না।</p></section>' +
+    '<p style="font-size:.82rem;opacity:.85;margin:12px 0 0">' + icon('shield') + ' আপনার location শুধু আপনার phone-এ দূরত্ব হিসাব করতে ব্যবহার হয়। KhaiDai এটা save বা share করে না।</p></section>' +
     '<h2 class="t">Popular Areas</h2><div class="card" style="padding:14px"><div class="achips">' + FB.areaCentres().map(([a]) => [a, rCount(a)]).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([a, c]) => '<button type="button" class="chip" data-kk="near-area" data-a="' + esc(a) + '">' + esc(a) + ' · ' + c + '</button>').join('') + '</div></div>';
   const all = FB.near(NEAR.pos, NEAR.km);
   const withItems = all.map((x) => Object.assign({}, x, { items: NEAR.cat === 'all' ? x.items : x.items.filter((i) => i.cat === NEAR.cat) })).filter((x) => x.items.length);
@@ -610,7 +610,7 @@ function nearPage() {
     '<div class="nrow"><span class="lbl">Sort</span><div class="seg" role="group" aria-label="Sort">' + [['near', 'Nearest'], ['rank', 'Best ranked'], ['price', 'Lowest price']].map(([v, x]) => '<button type="button" data-kk="near-sort" data-v="' + v + '" aria-pressed="' + (NEAR.sort === v) + '">' + x + '</button>').join('') + '</div></div>' +
     (rs.length ? (topItems.length > 2 ? '<h2 class="t">Best Near You</h2><div class="rail-h">' + topItems.map(([i, d]) => tile(i, fmtKm(d))).join('') + '</div>' : '') +
       '<h2 class="t">Restaurants by ' + (NEAR.sort === 'near' ? 'distance' : NEAR.sort === 'rank' ? 'ranking' : 'price') + '</h2>' + rs.map((x, k) => card(x) + (k === 2 ? inAd() : '')).join('')
-      : '<div class="card empty"><b>' + NEAR.km + ' km-এর মধ্যে ' + (NEAR.cat === 'all' ? '' : esc(FB.categories.find((c) => c.id === NEAR.cat).name) + '-এর ') + 'Restaurant এখনো KhaiKhai-তে আসেনি।</b>' + (more ? '<p><button class="btn t sm" type="button" data-kk="near-km" data-v="' + more + '">' + more + ' km পর্যন্ত দেখুন</button></p>' : '') + '</div>') +
+      : '<div class="card empty"><b>' + NEAR.km + ' km-এর মধ্যে ' + (NEAR.cat === 'all' ? '' : esc(FB.categories.find((c) => c.id === NEAR.cat).name) + '-এর ') + 'Restaurant এখনো KhaiDai-তে আসেনি।</b>' + (more ? '<p><button class="btn t sm" type="button" data-kk="near-km" data-v="' + more + '">' + more + ' km পর্যন্ত দেখুন</button></p>' : '') + '</div>') +
     '<p class="note src">' + icon('info') + '<span>দূরত্ব সোজা লাইনে (রাস্তায় একটু বেশি হতে পারে)। Price: প্রতিটা item-এর ৳ দাম restaurant-এর নিজের website বা foodpanda / Pathao listing থেকে নেওয়া (item page-এ source link দেখুন); branch বা offer অনুযায়ী একটু আলাদা হতে পারে। Google rating আর review count প্রতিদিন update হয়।</span></p>';
 }
 function home() {
@@ -638,7 +638,7 @@ function home() {
     inAd() +
     '<h2 class="t">Latest Votes</h2>' + (votes.length ? votes.slice(0, 10).map(vpost).join('') : '') +
     '<div class="card list"><p class="mu" style="margin:8px 12px 4px;font-size:.85rem">আপনার পছন্দের খাবারে Vote দিন:</p>' + inA.slice(0, 6).map(li).join('') + '</div>' +
-    '<p class="note" style="margin-top:16px">' + icon('info') + '<span>Google rating and review count are for each restaurant branch. KhaiKhai updates every branch once a day; last update ' + D.checked + '. <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
+    '<p class="note" style="margin-top:16px">' + icon('info') + '<span>Google rating and review count are for each restaurant branch. KhaiDai updates every branch once a day; last update ' + D.checked + '. <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
 }
 // Full review posts: the newest is always visible, older ones are in a collapsible block.
 function postsC(key, vs) {
@@ -661,11 +661,11 @@ function rankPage([cat], qs, base) {
   const c = FB.categories.find((x) => x.id === S.cat);
   const rows = l.map(li); const la = ad(300, 250, 'list'); if (rows.length > 6 && la) rows.splice(6, 0, '<div style="padding:8px 0">' + la + '</div>');
   return catsRow(base || 'rank') + '<h1 class="t" style="margin-top:4px">' + (c ? 'Best ' + c.name : 'All Items') + ' · ' + an(S.area) + ' <small class="mu" style="font-weight:500">' + l.length + ' items</small></h1>' +
-    '<div class="seg" role="group" aria-label="Sort">' + [['rank', 'Ranking'], ['rating', 'Google Rating'], ['reviews', 'Most Reviews'], ['votes', 'KhaiKhai Votes'], ['price', 'Budget']].map(([v, x]) => '<button type="button" data-sort="' + v + '" aria-pressed="' + (S.sort === v) + '">' + x + '</button>').join('') + '</div>' +
+    '<div class="seg" role="group" aria-label="Sort">' + [['rank', 'Ranking'], ['rating', 'Google Rating'], ['reviews', 'Most Reviews'], ['votes', 'KhaiDai Votes'], ['price', 'Budget']].map(([v, x]) => '<button type="button" data-sort="' + v + '" aria-pressed="' + (S.sort === v) + '">' + x + '</button>').join('') + '</div>' +
     (S.q ? '<p class="mu">“' + esc(S.q) + '” — ' + l.length + ' results' + (S.sort === 'rank' ? ', best ranked first' : '') + ' <button class="btn sm" type="button" id="clr">Clear</button></p>' : '') +
     '<div class="card list" style="margin-top:8px">' + (l.length ? rows.join('') : '<div class="empty"><b>এই Area-র Restaurant শীঘ্রই আসছে</b><p class="mu">পাশের Area দেখুন অথবা Restaurant যোগ করুন।</p><button class="btn t sm" type="button" data-area="all">All Dhaka</button> <a class="btn sm" href="#/owners">' + icon('plus') + ' List a restaurant</a></div>') + '</div>' +
     areaLinks(S.cat) +
-    '<p class="note" style="margin-top:12px">' + icon('info') + '<span>Ranking = average rating (Google + KhaiKhai votes)। Review সংখ্যা শুধু সমান rating হলে কাজে লাগে। <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
+    '<p class="note" style="margin-top:12px">' + icon('info') + '<span>Ranking = average rating (Google + KhaiDai votes)। Review সংখ্যা শুধু সমান rating হলে কাজে লাগে। <a href="#/about" style="color:var(--teal)">How Ranking Works</a></span></p>';
 }
 function itemPage([id]) {
   const it = FB.item(id); if (!it) return nf(); const r = it.restaurant; const vs = FB.votesFor(id);
@@ -673,10 +673,10 @@ function itemPage([id]) {
   return '<div class="hero"><img src="' + it.img + '" alt="' + esc(it.name) + '"><a class="back" href="#/rank/' + it.cat + '" aria-label="Back">' + icon('left') + '</a></div>' +
     '<div style="padding:14px 4px 0"><span class="pill gold">' + icon('trophy') + ' #' + FB.rankOf(id) + ' ' + esc(it.category.name) + ' · Dhaka</span><h1 style="margin:8px 0 2px;font-size:1.7rem;line-height:1.15">' + esc(it.name) + '</h1>' +
     '<a href="#/r/' + it.rid + '" style="text-decoration:none;font-weight:700;color:var(--teal)">' + esc(r.name) + '</a> <span class="mu">· ' + esc(r.loc) + ', ' + esc(r.area) + '</span>' +
-    '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div>' + gBtn(r, '<b>' + num(r.n) + '</b><small>Google reviews ›</small>', it.id) + (it.pN ? '<div><b>' + num(it.pN) + ' · ★' + it.pR + '</b><small>KhaiKhai votes</small></div>' : '') + '</div>' +
+    '<div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div>' + gBtn(r, '<b>' + num(r.n) + '</b><small>Google reviews ›</small>', it.id) + (it.pN ? '<div><b>' + num(it.pN) + ' · ★' + it.pR + '</b><small>KhaiDai votes</small></div>' : '') + '</div>' +
     '<div class="prow"><span class="pv"><b>' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : '<small>' + esc(it.price.unit) + '</small>') + '</span>' + fpLink(it) + '</div>' + priceSrc(it) + '<div class="chips">' + it.tags.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
     '<div style="display:flex;gap:8px;margin:14px 0">' + (cv.ok || cv.why === 'off' ? '<button class="btn t" type="button" data-kk="vote" data-id="' + id + '" style="flex:1">' + icon('star') + ' Vote দিন ও Review লিখুন</button>' : '<span class="pill" style="flex:1;justify-content:center;min-height:48px">' + icon('check') + (cv.why === 'item' ? ' Vote দিয়েছেন · আবার দিতে পারবেন ' + FB.ago(Date.now() * 2 - cv.next).replace(' ago', '') + ' পরে' : ' আজকের 5টি vote দেওয়া শেষ') + '</span>') + '<button class="btn" type="button" data-act="share" data-text="' + esc(it.name) + '" aria-label="Share">' + icon('share') + '</button></div></div>' +
-    (vs.length ? '<h2 class="t">KhaiKhai Reviews <small class="mu" style="font-weight:500">' + vs.length + '</small></h2>' + postsC('ip:' + id, vs) : '') +
+    (vs.length ? '<h2 class="t">KhaiDai Reviews <small class="mu" style="font-weight:500">' + vs.length + '</small></h2>' + postsC('ip:' + id, vs) : '') +
     googleBox(it) + inAd() +
     '<h2 class="t">Same Dish, Other Restaurants<a href="#/battle/' + ((pairs(it.category).find((p) => p[0].id === it.id || p[1].id === it.id) || pairs(it.category)[0] || []).map((x) => x.id).join('-') || it.cat) + '">Battle ' + icon('right') + '</a></h2><div class="rail-h">' + rivals.map((x) => tile(x)).join('') + '</div>' +
     '<p class="note src" style="margin-top:14px">' + icon('info') + '<span>Google rating ' + r.g.toFixed(1) + ' (' + num(r.n) + ' reviews) is for the ' + esc(r.name) + ' ' + esc(r.area) + ' branch. <a href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(r.name + ' ' + r.loc + ' ' + r.area + ' Dhaka') + '" target="_blank" rel="noopener noreferrer">See it on Google Maps</a> · checked ' + D.checked + '.</span></p>';
@@ -700,7 +700,7 @@ function mapPage() {
 function restaurantPage([id]) {
   const r = FB.restaurant(id); if (!r) return nf(); const its = FB.itemsOf(id); const sib = FB.restaurants.filter((x) => x.name === r.name && x.id !== id);
   return '<p><a href="#/map" class="mu">' + icon('left') + ' Areas</a></p><div class="card" style="padding:18px"><span class="pill">' + icon('pin') + ' ' + esc(r.area) + '</span>' + '<h1 style="margin:8px 0 4px">' + esc(r.name) + '</h1><p class="mu" style="margin:0">' + esc(r.loc) + ', Dhaka</p>' +
-    '<p class="sync" style="margin:10px 0 0">' + syncLine() + '</p><div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div>' + gBtn(r, '<b>' + num(r.n) + '</b><small>Google reviews ›</small>') + (its.some((i) => i.pN) ? '<div><b>' + num(its.reduce((a, i) => a + i.pN, 0)) + '</b><small>KhaiKhai votes</small></div>' : '') + '</div>' +
+    '<p class="sync" style="margin:10px 0 0">' + syncLine() + '</p><div class="kp"><div><b>' + r.g.toFixed(1) + ' ★</b><small>Google rating</small></div>' + gBtn(r, '<b>' + num(r.n) + '</b><small>Google reviews ›</small>') + (its.some((i) => i.pN) ? '<div><b>' + num(its.reduce((a, i) => a + i.pN, 0)) + '</b><small>KhaiDai votes</small></div>' : '') + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="' + mapsUrl(r) + '" target="_blank" rel="noopener">' + icon('globe') + ' Google Maps</a>' + '<a class="btn m sm" href="#/owners?r=' + r.id + '">' + icon('store') + ' Owner? Claim & list items</a>' + '</div></div>' +
     '<h2 class="t">Items in Battle</h2><div class="card list">' + its.map((it) => '<a class="li" href="#/item/' + it.id + '"><span class="n">#' + FB.rankOf(it.id) + '</span><img src="' + it.img + '" alt="" loading="lazy"><span><b>' + esc(it.name) + '</b><small>' + esc(it.category.name) + ' · ' + '<b class="lp">' + tk(it.price) + '</b>' + (it.price.unit === 'from' ? '' : ' (' + esc(it.price.unit) + ')') + '</small></span><span class="v">' + kv(it) + '</span></a>').join('') + '</div>' +
     (sib.length ? '<h2 class="t">Other Branches</h2><div class="card list">' + sib.map((x) => '<a class="li" href="#/r/' + x.id + '" style="grid-template-columns:1fr auto"><span><b>' + esc(x.name) + ' · ' + esc(x.area) + '</b><small>' + esc(x.loc) + '</small></span><span class="v">' + gb({ gR: x.g, gN: x.n }) + '</span></a>').join('') + '</div>' : '') + inAd() +
@@ -713,15 +713,15 @@ const PLANS = [
 ];
 function ownersPage(_, qs) {
   S.claim = qs && qs.r ? qs.r : S.claim;
-  return '<section class="welcome"><h1>List your Restaurant on KhaiKhai</h1><p>আপনার Restaurant আর Food Item list করুন, customer-এর Review পান, reply দিন, আর দেখুন আপনার item কোন Area-তে কত নম্বরে।</p></section>' +
+  return '<section class="welcome"><h1>List your Restaurant on KhaiDai</h1><p>আপনার Restaurant আর Food Item list করুন, customer-এর Review পান, reply দিন, আর দেখুন আপনার item কোন Area-তে কত নম্বরে।</p></section>' +
     '<h2 class="t">Monthly Subscription</h2><div class="plans">' + PLANS.map((p) => '<div class="card plan' + (p.hot ? ' hot' : '') + '">' + (p.hot ? '<span class="pill gold">Most popular</span>' : '') + '<h3>' + p.name + '</h3><p class="price"><b>৳' + num(p.price) + '</b>/month</p><ul>' + p.f.map((x) => '<li>' + icon('check') + x + '</li>').join('') + '</ul><button class="btn ' + (p.hot ? 't' : '') + ' sm" type="button" data-kk="plan" data-plan="' + p.id + '">Choose ' + p.name + '</button></div>').join('') + '</div>' +
     '<p class="note" style="margin-top:12px">' + icon('shield') + '<span>Subscription ranking কিনে না। Rank শুধু Google reviews আর customer votes থেকে আসে; Sponsored card সবসময় “Sponsored” লেখা থাকে। Request পাঠানোর পর আমরা ফোন করে plan আর payment (bKash, Nagad বা card) confirm করব। Cancel anytime.</span></p>' +
-    '<h2 class="t">How it works</h2><div class="card" style="padding:16px"><ol class="steps"><li><b>Choose a plan</b> and submit your restaurant and items.</li><li><b>No Google account needed:</b> KhaiKhai finds your branch’s Google rating and review count and updates them once a day. Only the numbers are shown, never reviewers’ comments, names or pictures.</li><li><b>Verify</b> with trade licence or a call to the outlet number (24–48 h).</li><li><b>Go live:</b> your items join the battles in your area and customers start voting.</li><li><b>Grow:</b> reply to KhaiKhai reviews, track rank and votes every week.</li></ol></div>' + inAd();
+    '<h2 class="t">How it works</h2><div class="card" style="padding:16px"><ol class="steps"><li><b>Choose a plan</b> and submit your restaurant and items.</li><li><b>No Google account needed:</b> KhaiDai finds your branch’s Google rating and review count and updates them once a day. Only the numbers are shown, never reviewers’ comments, names or pictures.</li><li><b>Verify</b> with trade licence or a call to the outlet number (24–48 h).</li><li><b>Go live:</b> your items join the battles in your area and customers start voting.</li><li><b>Grow:</b> reply to KhaiDai reviews, track rank and votes every week.</li></ol></div>' + inAd();
 }
 function planForm(pid) {
   const p = PLANS.find((x) => x.id === pid) || PLANS[1];
   const w = modal('<p class="fb-kicker">' + icon('store') + ' ' + p.name + ' · ৳' + num(p.price) + '/month</p><h2 id="fb-mt">List your restaurant</h2>' +
-    '<form class="fb-form" id="kk-of" novalidate><label for="o0">Your branch</label><select id="o0"><option value="">New restaurant (not on KhaiKhai yet)</option>' + FB.restaurants.slice().sort((a, b) => (a.name + a.area).localeCompare(b.name + b.area)).map((r) => '<option value="' + r.id + '"' + (S.claim === r.id ? ' selected' : '') + '>' + esc(r.name) + ' · ' + esc(r.area) + '</option>').join('') + '</select>' +
+    '<form class="fb-form" id="kk-of" novalidate><label for="o0">Your branch</label><select id="o0"><option value="">New restaurant (not on KhaiDai yet)</option>' + FB.restaurants.slice().sort((a, b) => (a.name + a.area).localeCompare(b.name + b.area)).map((r) => '<option value="' + r.id + '"' + (S.claim === r.id ? ' selected' : '') + '>' + esc(r.name) + ' · ' + esc(r.area) + '</option>').join('') + '</select>' +
     '<div id="o-new"><label for="o1">Restaurant name</label><input id="o1" placeholder="e.g. Chillox">' +
     '<label for="o2">Branch area</label><select id="o2">' + FB.areas.map((a) => '<option>' + esc(a.id) + '</option>').join('') + '</select>' +
     '<label for="o3">Branch address</label><input id="o3" placeholder="House, Road, Area"></div>' +
@@ -747,17 +747,17 @@ function planForm(pid) {
 function aboutPage() {
   const s = D.sources;
   return '<div class="card" style="padding:18px"><h1 style="margin:0 0 8px;font-size:1.4rem">How Ranking Works</h1>' +
-    '<ol style="padding-left:18px;margin:0" class="mu"><li><b>Google reviews first.</b> Every item starts with its branch’s Google rating and review count.</li><li><b>KhaiKhai votes add on top.</b> Each vote (star rating + written review) is added to the review count and the average: (Google reviews × Google rating + votes × vote rating) ÷ all reviews.</li><li><b>Rating decides, not review count.</b> More reviews doesn’t mean more positive reviews, so items are ranked by their average rating. Review count is shown, and only breaks a tie between equal ratings.</li><li><b>At least 50 reviews.</b> An item needs 50 reviews (Google + votes) to be ranked; with fewer, it is listed after the ranked items.</li><li><b>Signature dish.</b> A branch’s main dish gets the full score; its other dishes are placed 0.2 lower.</li><li><b>Google numbers:</b> each branch’s public Google rating and review count (last checked ' + D.checked + '). Owners don’t need to connect a Google account. Only the numbers are used: Google reviewers’ comments, names and pictures are never shown. Names appear only for people who vote on KhaiKhai.</li><li><b>Voting limits:</b> 5 votes a day per device, each for a different item; one item once every 24 hours; reviews can be edited for 30 minutes.</li><li><b>No paid ranking.</b> Advertisement and subscriptions never change a rank.</li></ol></div>' +
+    '<ol style="padding-left:18px;margin:0" class="mu"><li><b>Google reviews first.</b> Every item starts with its branch’s Google rating and review count.</li><li><b>KhaiDai votes add on top.</b> Each vote (star rating + written review) is added to the review count and the average: (Google reviews × Google rating + votes × vote rating) ÷ all reviews.</li><li><b>Rating decides, not review count.</b> More reviews doesn’t mean more positive reviews, so items are ranked by their average rating. Review count is shown, and only breaks a tie between equal ratings.</li><li><b>At least 50 reviews.</b> An item needs 50 reviews (Google + votes) to be ranked; with fewer, it is listed after the ranked items.</li><li><b>Signature dish.</b> A branch’s main dish gets the full score; its other dishes are placed 0.2 lower.</li><li><b>Google numbers:</b> each branch’s public Google rating and review count (last checked ' + D.checked + '). Owners don’t need to connect a Google account. Only the numbers are used: Google reviewers’ comments, names and pictures are never shown. Names appear only for people who vote on KhaiDai.</li><li><b>Voting limits:</b> 5 votes a day per device, each for a different item; one item once every 24 hours; reviews can be edited for 30 minutes.</li><li><b>No paid ranking.</b> Advertisement and subscriptions never change a rank.</li></ol></div>' +
     '<h2 class="t">Data Sources</h2><div class="card" style="padding:16px"><ul class="srclist src">' +
     [['Wanderlog · best fast food in Dhaka', s.ff], ['Wanderlog · 50 best fast food, Dhaka City', s.ff2], ['Wanderlog · cheap eats, Dhaka City', s.cheap], ['Wanderlog · best restaurants, Dhaka Division', s.div]].map(([t, u]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + t + '</a></li>').join('') +
     D.editorial.map((e) => '<li><a href="' + e.url + '" target="_blank" rel="noopener">' + esc(e.title) + '</a> — ' + esc(e.note) + '</li>').join('') + '</ul>' +
     '<p class="mu" style="font-size:.85rem;margin:10px 0 0">Ratings and review counts are the public numbers Google Maps shows for each branch (numbers only: no Google reviews, reviewer names or photos are copied). Prices come from each restaurant’s foodpanda or Pathao Food listing or its own website and can change. Food photos are illustrative (Unsplash), not taken at the restaurant. Areas: Dhaka North and South City Corporation thanas and the five upazilas of Dhaka District.</p></div>' +
     '<div class="card" id="terms" style="padding:18px;margin-top:14px"><h2 style="margin:0 0 8px;font-size:1.15rem">Terms, copyright &amp; trademarks</h2><ul class="mu" style="padding-left:18px;margin:0;display:grid;gap:6px">' +
-    '<li><b>Your reviews:</b> write in your own words, about food you ate. Don’t copy reviews, photos or text from Google, foodpanda, Facebook or any other site. By posting, you allow KhaiKhai to show your name, rating and review on this site. Reviews that are copied, abusive or fake are removed.</li>' +
-    '<li><b>Not affiliated:</b> KhaiKhai is independent. Restaurant names, Google, Google Maps, foodpanda and Pathao Food are trademarks of their owners and are named only to say which place, listing or service is meant; no endorsement is implied.</li>' +
+    '<li><b>Your reviews:</b> write in your own words, about food you ate. Don’t copy reviews, photos or text from Google, foodpanda, Facebook or any other site. By posting, you allow KhaiDai to show your name, rating and review on this site. Reviews that are copied, abusive or fake are removed.</li>' +
+    '<li><b>Not affiliated:</b> KhaiDai is independent. Restaurant names, Google, Google Maps, foodpanda and Pathao Food are trademarks of their owners and are named only to say which place, listing or service is meant; no endorsement is implied.</li>' +
     '<li><b>Photos:</b> food photos are stock photos from Unsplash (Unsplash License), shown as illustrations; they are not taken at the restaurant.</li>' +
-    '<li><b>Ratings and prices:</b> facts collected from public listings and shown with a link to check them. KhaiKhai doesn’t copy Google reviews, reviewer names or photos, or restaurant logos and menus.</li>' +
-    '<li><b>Privacy:</b> KhaiKhai counts visits to improve the site: which page was opened, where the visit came from, and a random number your browser keeps (no cookies, no name, no IP address, no location). Near Me works only in your browser; your location is never sent. Cloudflare Web Analytics may also count page loads without cookies.</li>' +
+    '<li><b>Ratings and prices:</b> facts collected from public listings and shown with a link to check them. KhaiDai doesn’t copy Google reviews, reviewer names or photos, or restaurant logos and menus.</li>' +
+    '<li><b>Privacy:</b> KhaiDai counts visits to improve the site: which page was opened, where the visit came from, and a random number your browser keeps (no cookies, no name, no IP address, no location). Near Me works only in your browser; your location is never sent. Cloudflare Web Analytics may also count page loads without cookies.</li>' +
     '<li><b>Fonts and icons:</b> Plus Jakarta Sans and Hind Siliguri (SIL Open Font License), icons from Lucide (ISC License).</li></ul>' +
     '<p class="mu" style="margin:12px 0 8px">Do you own something shown here and want it changed or removed?</p><button class="btn sm" type="button" data-kk="takedown">' + icon('flag') + ' Copyright or trademark request</button></div>' + inAd();
 }
@@ -791,7 +791,7 @@ function renameForm() {
   const w = modal('<h2 id="fb-mt">আপনার নাম</h2><p class="fb-sub">আপনার নাম পরের vote-গুলোর সাথে দেখাবে।</p><form class="fb-form" id="kk-rn" novalidate><label for="kk-rnm">Your name</label><input id="kk-rnm" autocomplete="name" maxlength="40" value="' + esc(FB.user ? FB.user.name : '') + '"><p class="fb-err" id="kk-rne" role="alert"></p><button class="fb-btn" type="submit">Save</button></form>');
   w.querySelector('#kk-rn').addEventListener('submit', (e) => { e.preventDefault(); const n = w.querySelector('#kk-rnm').value.trim(); if (n.length < 2) { w.querySelector('#kk-rne').textContent = 'আপনার নাম লিখুন।'; return; } FB.setName(n); close(); toast('Name saved'); });
 }
-// Paste-a-link lookup: a foodpanda / Pathao / restaurant-website link -> the EXACT dish on KhaiKhai, never a guess.
+// Paste-a-link lookup: a foodpanda / Pathao / restaurant-website link -> the EXACT dish on KhaiDai, never a guess.
 // 1) the link's listing code (foodpanda /restaurant/<code>/, Pathao /restaurants/<code>/) or website host picks the restaurant;
 // 2) the dish is chosen only when its full name appears in the link or in the page title (read by /api/link);
 // 3) otherwise the visitor picks the dish. Google rates branches, not dishes, so Google numbers are shown as the branch's.
@@ -834,8 +834,8 @@ function linkMatch(cands, texts, titles) {
 function linkCard(it) {
   const r = it.restaurant, vs = FB.votesFor(it.id), avg = vs.length ? vs.reduce((a, v) => a + v.rating, 0) / vs.length : 0;
   return '<article class="card lk"><a class="lkh" href="#/item/' + it.id + '"><img src="' + it.img + '" alt=""><span><b>' + esc(it.name) + '</b><small>' + esc(r.name) + ' · ' + esc(r.loc) + ', ' + esc(r.area) + '</small><small>#' + FB.rankOf(it.id) + ' ' + esc(it.category.name) + ' in Dhaka · ' + tk(it.price) + (it.price.unit === 'from' ? '' : ' ' + esc(it.price.unit)) + '</small></span></a>' +
-    '<div class="lkg"' + (vs.length ? '' : ' style="grid-template-columns:1fr"') + '>' + (vs.length ? '<div><b>★ ' + avg.toFixed(1) + '</b><small>' + num(vs.length) + ' KhaiKhai review' + (vs.length === 1 ? '' : 's') + '<br>of this exact dish</small></div>' : '') + gBtn(r, '<b>★ ' + r.g.toFixed(1) + '</b><small>' + num(r.n) + ' Google reviews ›<br>of the whole ' + esc(r.area) + ' branch</small>', it.id) + '</div>' +
-    (cOn() && vs.length ? latestC(it.id, 140) + cList('lk:' + it.id, vs, 'এই খাবারের সব KhaiKhai review') : '') +
+    '<div class="lkg"' + (vs.length ? '' : ' style="grid-template-columns:1fr"') + '>' + (vs.length ? '<div><b>★ ' + avg.toFixed(1) + '</b><small>' + num(vs.length) + ' KhaiDai review' + (vs.length === 1 ? '' : 's') + '<br>of this exact dish</small></div>' : '') + gBtn(r, '<b>★ ' + r.g.toFixed(1) + '</b><small>' + num(r.n) + ' Google reviews ›<br>of the whole ' + esc(r.area) + ' branch</small>', it.id) + '</div>' +
+    (cOn() && vs.length ? latestC(it.id, 140) + cList('lk:' + it.id, vs, 'এই খাবারের সব KhaiDai review') : '') +
     gRev(r, it.id) + '<p class="note" style="margin:10px 0 0;font-size:.8rem">' + icon('info') + '<span>Google gives one rating to the whole branch, not to each dish: ★ ' + r.g.toFixed(1) + ' from ' + num(r.n) + ' Google reviews (checked ' + D.checked + '). <a href="' + mapsUrl(r) + '" target="_blank" rel="noopener noreferrer">Google Maps</a></span></p>' +
     '<div class="vrow" style="margin-top:10px"><a class="btn sm" href="#/item/' + it.id + '">' + icon('right') + '<span>Item page</span></a><button class="btn t sm" type="button" data-kk="vote" data-id="' + it.id + '">' + icon('star') + '<span>Review দিন</span></button></div></article>';
 }
@@ -874,8 +874,8 @@ function linkPage(_, qs) {
   const found = pick ? [pick] : linkMatch(cands, [L.text].concat(LINK.words), LINK.words);
   const src = '<p class="mu lks">' + icon('globe') + ' ' + esc(L.host) + (LINK.words[0] ? ' · “' + esc(clip(LINK.words[0], 80)) + '”' : '') + (LINK.busy ? ' · page পড়া হচ্ছে…' : '') + '</p>';
   if (!cands.length && C.other.length) { const bs = [...new Set(C.other.map((it) => it.restaurant.name))];
-    return head + src + '<div class="card" style="padding:14px"><b>এই branch এখনো KhaiKhai-তে নেই</b><p class="mu" style="margin:4px 0 0">Link-টা ' + esc(bs.join(', ')) + '-এর অন্য একটা branch-এর। একই brand-এর যে branch-গুলো আমাদের list-এ আছে (আলাদা branch, আলাদা Google rating):</p></div><div class="card list" style="margin-top:8px">' + C.other.filter((it, i, a) => a.indexOf(it) === i).map(li).join('') + '</div>'; }
-  if (!cands.length) return head + src + '<div class="card empty"><b>এই restaurant এখনো KhaiKhai-তে নেই</b><p class="mu">Link-টা আমাদের list-এর কোনো restaurant-এর সাথে মেলেনি, তাই আমরা কোনো খাবার আন্দাজ করে দেখাচ্ছি না।' + (LINK.why ? ' (' + esc(LINK.why) + ')' : '') + '</p>' +
+    return head + src + '<div class="card" style="padding:14px"><b>এই branch এখনো KhaiDai-তে নেই</b><p class="mu" style="margin:4px 0 0">Link-টা ' + esc(bs.join(', ')) + '-এর অন্য একটা branch-এর। একই brand-এর যে branch-গুলো আমাদের list-এ আছে (আলাদা branch, আলাদা Google rating):</p></div><div class="card list" style="margin-top:8px">' + C.other.filter((it, i, a) => a.indexOf(it) === i).map(li).join('') + '</div>'; }
+  if (!cands.length) return head + src + '<div class="card empty"><b>এই restaurant এখনো KhaiDai-তে নেই</b><p class="mu">Link-টা আমাদের list-এর কোনো restaurant-এর সাথে মেলেনি, তাই আমরা কোনো খাবার আন্দাজ করে দেখাচ্ছি না।' + (LINK.why ? ' (' + esc(LINK.why) + ')' : '') + '</p>' +
     (LINK.words[0] ? '<a class="btn sm" href="#/rank?q=' + encodeURIComponent(clip(LINK.words[0].split(/[|\-–—:]/)[0], 50)) + '">' + icon('search') + ' নাম দিয়ে খুঁজুন</a> ' : '') + '<a class="btn sm" href="#/owners">' + icon('plus') + ' Restaurant যোগ করুন</a></div>';
   const rs = [...new Set(cands.map((it) => it.restaurant.name + ' · ' + it.restaurant.area))];
   if (found.length) return head + src + '<p class="lkok">' + icon('check') + ' Link-এ ' + (pick ? 'আপনার বেছে নেওয়া' : 'নাম মিলেছে এমন') + ' খাবার: <b>' + found.length + '</b>' + (found.length > 1 ? ' (একই খাবার, আলাদা branch)' : '') + '</p>' + found.map(linkCard).join('') + dealsSec(found[0]) +
@@ -888,7 +888,7 @@ const nf = () => '<div class="card empty"><b>Not found</b><p><a href="#/">Home</
 // ---------- text vote + review ----------
 const TAGS = ['Juicy', 'Crispy', 'Spicy', 'Cheesy', 'Big portion', 'Value for money', 'Hot on arrival', 'Good packaging', 'Late delivery', 'Too oily'];
 function voteForm(itemId, edit) {
-  if (FB.status === 'off') { toast('Voting এই copy-তে চালু নেই। khaikhai-dhaka.khshifat5.workers.dev-এ Vote দিন।', 'bad'); return; }
+  if (FB.status === 'off') { toast('Voting এই copy-তে চালু নেই। khaidai.khshifat5.workers.dev-এ Vote দিন।', 'bad'); return; }
   if (!itemId) return pickItem();
   const it = FB.item(itemId);
   if (!edit) { const c = FB.canVote(itemId); if (!c.ok) { toast(c.why === 'item' ? 'এই item-এ 24 ঘণ্টায় একবার vote দেওয়া যায়।' : 'আজকের 5টি vote দেওয়া শেষ, কাল আবার দিন।', 'bad'); return; } }
@@ -948,26 +948,26 @@ function areaPage([as, cat], qs) {
 }
 // Title, description, canonical address, share picture and schema.org data of any route. Used by the app on every page
 // change and by scripts/prerender.mjs, which writes them into each page's HTML for Google and link previews.
-const ORIGIN = document.documentElement.dataset.origin || 'https://khaikhai-dhaka.khshifat5.workers.dev'; // preview copies point their canonical links at the live site
+const ORIGIN = document.documentElement.dataset.origin || 'https://khaidai.khshifat5.workers.dev'; // preview copies point their canonical links at the live site
 const HOME_DESC = (document.querySelector('meta[name=description]') || {}).content || '';
 function metaFor(route) {
   const [path] = String(route || '').split('?'), p = path.split('/').filter(Boolean);
   const abs = (x) => ORIGIN + '/' + x;
-  const site = { '@type': 'WebSite', '@id': ORIGIN + '/#site', name: 'KhaiKhai', alternateName: 'খাইখাই', url: ORIGIN + '/', inLanguage: ['bn', 'en'],
+  const site = { '@type': 'WebSite', '@id': ORIGIN + '/#site', name: 'KhaiDai', alternateName: 'খাইদাই', url: ORIGIN + '/', inLanguage: ['bn', 'en'],
     potentialAction: { '@type': 'SearchAction', target: ORIGIN + '/rank?q={search_term_string}', 'query-input': 'required name=search_term_string' } };
-  const crumbs = (l) => ({ '@type': 'BreadcrumbList', itemListElement: [['KhaiKhai', '']].concat(l).map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: abs(u) })) });
+  const crumbs = (l) => ({ '@type': 'BreadcrumbList', itemListElement: [['KhaiDai', '']].concat(l).map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: abs(u) })) });
   const offer = (it) => ({ '@type': 'Offer', price: it.price.tk, priceCurrency: 'BDT', url: it.price.url || undefined });
   const listLd = (l, name) => ({ '@type': 'ItemList', name, numberOfItems: l.length, itemListElement: l.slice(0, 30).map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(linkFor('item/' + it.id)), name: it.name + ' — ' + it.restaurant.name + ' ' + it.restaurant.area })) });
-  const m = { title: 'খাইখাই KhaiKhai — Dhaka fast food prices and ratings, compared', desc: HOME_DESC,
+  const m = { title: 'খাইদাই KhaiDai — Dhaka fast food prices and ratings, compared', desc: HOME_DESC,
     path: '', img: 'og/default.jpg', ld: [site], index: true };
-  const T = (t) => t + ' | KhaiKhai';
+  const T = (t) => t + ' | KhaiDai';
   const pr = (it) => (it.price.unit === 'from' ? 'from ' : '') + '৳' + num(it.price.tk) + (it.price.unit && it.price.unit !== 'from' ? ' (' + it.price.unit + ')' : '');
   if (p[0] === 'item') {
     const it = FB.item(p[1]); if (!it) return Object.assign(m, { title: T('Not found'), index: false });
     const r = it.restaurant, n = FB.list({ cat: it.cat }).length;
     m.path = linkFor('item/' + it.id); m.img = 'og/item-' + it.id + '.jpg';
     m.title = T(it.name + ' at ' + r.name + ' ' + r.area + ': ' + pr(it));
-    m.desc = it.name + ' at ' + r.name + ' (' + r.loc + ', ' + r.area + ') costs ' + pr(it) + '. #' + FB.rankOf(it.id) + ' of ' + n + ' ' + it.category.name.toLowerCase() + ' in Dhaka by rating. Branch Google rating ' + it.gR.toFixed(1) + ' from ' + num(it.gN) + ' reviews (checked ' + D.checked + '). Compare and vote on KhaiKhai.';
+    m.desc = it.name + ' at ' + r.name + ' (' + r.loc + ', ' + r.area + ') costs ' + pr(it) + '. #' + FB.rankOf(it.id) + ' of ' + n + ' ' + it.category.name.toLowerCase() + ' in Dhaka by rating. Branch Google rating ' + it.gR.toFixed(1) + ' from ' + num(it.gN) + ' reviews (checked ' + D.checked + '). Compare and vote on KhaiDai.';
     m.ld = [site, { '@type': 'MenuItem', name: it.name, url: abs(m.path), image: it.img, offers: offer(it), menuAddOn: undefined,
       isPartOf: { '@type': 'Restaurant', name: r.name + ' ' + r.area, url: abs('r/' + r.id), address: { '@type': 'PostalAddress', streetAddress: r.loc, addressLocality: r.area, addressRegion: 'Dhaka', addressCountry: 'BD' } } },
       crumbs([[it.category.name, 'rank/' + it.cat], [it.name + ' — ' + r.name, m.path]])];
@@ -979,7 +979,7 @@ function metaFor(route) {
     m.ld = [site, { '@type': 'Restaurant', name: r.name + ' ' + r.area, url: abs(m.path), priceRange: TIER[r.tier], servesCuisine: [...new Set(its.map((it) => it.category.name))],
       address: { '@type': 'PostalAddress', streetAddress: r.loc, addressLocality: r.area, addressRegion: 'Dhaka', addressCountry: 'BD' },
       geo: r.geo ? { '@type': 'GeoCoordinates', latitude: r.geo[0], longitude: r.geo[1] } : undefined,
-      hasMenu: { '@type': 'Menu', hasMenuSection: { '@type': 'MenuSection', name: 'On KhaiKhai', hasMenuItem: its.map((it) => ({ '@type': 'MenuItem', name: it.name, url: abs(linkFor('item/' + it.id)), offers: offer(it) })) } } },
+      hasMenu: { '@type': 'Menu', hasMenuSection: { '@type': 'MenuSection', name: 'On KhaiDai', hasMenuItem: its.map((it) => ({ '@type': 'MenuItem', name: it.name, url: abs(linkFor('item/' + it.id)), offers: offer(it) })) } } },
       crumbs([[r.area, 'area/' + aslug(r.area)], [r.name + ' ' + r.area, m.path]])];
   } else if (p[0] === 'rank' || p[0] === 'area') {
     const a = p[0] === 'area' ? areaBySlug(p[1]) : null; if (p[0] === 'area' && !a) return Object.assign(m, { title: T('Not found'), index: false });
@@ -987,21 +987,21 @@ function metaFor(route) {
     const where = a ? a.id : 'Dhaka', l = FB.list({ cat: cid || 'all', area: a ? a.id : 'all' });
     m.path = p[0] === 'area' ? 'area/' + p[1] + (c ? '/' + c.id : '') : 'rank' + (c ? '/' + c.id : '');
     m.title = T((c ? 'Best ' + c.name.toLowerCase() : 'Best fast food') + ' in ' + where + (a ? ', Dhaka' : '') + ': ' + l.length + ' ranked with prices');
-    m.desc = (c ? c.bn : 'ফাস্ট ফুড') + ', ' + (a ? a.bn : 'ঢাকা') + ': ' + l.slice(0, 3).map((it, i) => '#' + (i + 1) + ' ' + it.name + ' (' + it.restaurant.name + ') ' + pr(it)).join(', ') + '. Ranked by rating, with real prices, on KhaiKhai.';
+    m.desc = (c ? c.bn : 'ফাস্ট ফুড') + ', ' + (a ? a.bn : 'ঢাকা') + ': ' + l.slice(0, 3).map((it, i) => '#' + (i + 1) + ' ' + it.name + ' (' + it.restaurant.name + ') ' + pr(it)).join(', ') + '. Ranked by rating, with real prices, on KhaiDai.';
     if (l[0]) m.img = 'og/item-' + l[0].id + '.jpg';
     m.index = l.length >= (a ? AREA_MIN : 1);
-    m.ld = [site, listLd(l, m.title.replace(/ \| KhaiKhai$/, '')), crumbs(a ? [[a.id, 'area/' + p[1]]].concat(c ? [[c.name, m.path]] : []) : (c ? [[c.name, m.path]] : [['All items', 'rank']]))];
+    m.ld = [site, listLd(l, m.title.replace(/ \| KhaiDai$/, '')), crumbs(a ? [[a.id, 'area/' + p[1]]].concat(c ? [[c.name, m.path]] : []) : (c ? [[c.name, m.path]] : [['All items', 'rank']]))];
   } else if (p[0] === 'battle') {
     const f = findBattle(p[1]); if (!f) return Object.assign(m, { title: T('Not found'), index: false });
     const [c, [a, b]] = f; m.path = linkFor('battle/' + a.id + '-' + b.id); m.img = 'og/battle-' + a.id + '-' + b.id + '.jpg';
     m.title = T(a.restaurant.name + ' vs ' + b.restaurant.name + ' ' + c.name.toLowerCase() + ' in ' + a.restaurant.area + ': ' + a.name + ' or ' + b.name + '?');
-    m.desc = a.name + ' (' + a.restaurant.name + ', ' + pr(a) + ') vs ' + b.name + ' (' + b.restaurant.name + ', ' + pr(b) + ') in ' + a.restaurant.area + '. Prices, ratings and votes side by side. Which one wins? Vote on KhaiKhai.';
+    m.desc = a.name + ' (' + a.restaurant.name + ', ' + pr(a) + ') vs ' + b.name + ' (' + b.restaurant.name + ', ' + pr(b) + ') in ' + a.restaurant.area + '. Prices, ratings and votes side by side. Which one wins? Vote on KhaiDai.';
     m.ld = [site, crumbs([['Battles', 'battles'], [a.restaurant.name + ' vs ' + b.restaurant.name, m.path]])];
   } else if (p[0] === 'battles') { m.path = 'battles'; m.title = T('Dhaka food battles: same dish, same area, two restaurants'); m.desc = 'একই খাবার, একই এলাকা, আলাদা Restaurant, কাছাকাছি দাম। Compare prices and ratings, then vote for the winner.'; }
   else if (p[0] === 'map') { m.path = 'map'; m.title = T('Dhaka restaurants by area: ' + FB.areas.length + ' areas'); m.desc = 'Find fast food restaurants in every area of Dhaka, with prices and Google ratings.'; }
   else if (p[0] === 'near') { m.path = 'near'; m.title = T('Fast food near me in Dhaka, sorted by distance'); m.desc = 'আপনার কাছের Restaurant, দূরত্ব অনুযায়ী। Prices, ratings and rank for every item near you. Your location never leaves your phone.'; }
-  else if (p[0] === 'about') { m.path = 'about'; m.title = T('How KhaiKhai ranks food, sources and terms'); m.desc = 'How rankings work, where prices and Google numbers come from, photo credits, terms and copyright requests.'; }
-  else if (p[0] === 'owners') { m.path = 'owners'; m.title = T('For restaurant owners: list your restaurant on KhaiKhai'); m.desc = 'Claim your page, update prices and reply to reviews. Plans for single outlets and chains in Dhaka.'; }
+  else if (p[0] === 'about') { m.path = 'about'; m.title = T('How KhaiDai ranks food, sources and terms'); m.desc = 'How rankings work, where prices and Google numbers come from, photo credits, terms and copyright requests.'; }
+  else if (p[0] === 'owners') { m.path = 'owners'; m.title = T('For restaurant owners: list your restaurant on KhaiDai'); m.desc = 'Claim your page, update prices and reply to reviews. Plans for single outlets and chains in Dhaka.'; }
   else if (p[0] === 'me') { m.path = 'me'; m.title = T('My votes'); m.index = false; }
   else if (p[0] === 'link') { m.path = 'link'; m.title = T('Find a dish from a link'); m.index = false; }
   else if (p[0]) Object.assign(m, { title: T('Not found'), index: false });

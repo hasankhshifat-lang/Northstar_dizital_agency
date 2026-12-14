@@ -1,5 +1,5 @@
-// KhaiKhai: up to 5 Google reviews of one branch, live from Google's official Places API (New).  GET /api/greviews?rid=<branch id>
-// - Needs the Worker secret GOOGLE_PLACES_KEY (Cloudflare dashboard → Workers → khaikhai-dhaka → Settings → Variables and Secrets).
+// KhaiDai: up to 5 Google reviews of one branch, live from Google's official Places API (New).  GET /api/greviews?rid=<branch id>
+// - Needs the Worker secret GOOGLE_PLACES_KEY (Cloudflare dashboard → Workers → khaidai → Settings → Variables and Secrets).
 // - Reviews are fetched only when a visitor opens them and are never stored (Google's terms); only the Google place id is kept
 //   in KV (_place/<rid>), which the terms allow. Each review keeps its author name and link, as Google requires.
 // - The browser can only name a branch id from dist/_places.json, so the key can't be used for other searches.

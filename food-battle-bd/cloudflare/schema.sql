@@ -1,4 +1,4 @@
--- KhaiKhai Dhaka votes (D1 database khaikhai-votes). No phone numbers, no raw IP addresses.
+-- KhaiDai Dhaka votes (D1 database khaikhai-votes). No phone numbers, no raw IP addresses.
 -- device = random id the browser keeps; ipday = hash of (IP + Dhaka day), only for the daily cap; token = hash of the 30-min edit key.
 CREATE TABLE IF NOT EXISTS votes (
   id TEXT PRIMARY KEY,

@@ -17,7 +17,7 @@ def table(title, rows):
     keys = list(rows[0]); w = {k: max(len(k), *(len(str(r[k])) for r in rows)) for k in keys}
     print('  '.join(k.ljust(w[k]) for k in keys))
     for r in rows: print('  '.join(str(r[k]).ljust(w[k]) for k in keys))
-print(f'KhaiKhai, last {days} days (Dhaka dates)')
+print(f'KhaiDai, last {days} days (Dhaka dates)')
 table('North star: weekly active comparers (compared 2+ items, opened a battle or voted)',
       q(f"SELECT COUNT(DISTINCT vid) AS comparers FROM act WHERE day > {SINCE} AND kind IN ('compare','vote')"))
 table('Visitors per day', q(f"SELECT day, COUNT(DISTINCT vid) AS visitors, SUM(kind='compare') AS comparers, SUM(kind='vote') AS voters FROM act WHERE day > {SINCE} GROUP BY day ORDER BY day"))

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the KhaiKhai Dhaka site into dist/ for Cloudflare (served from Workers KV by cloudflare/worker.js).
+# Build the KhaiDai Dhaka site into dist/ for Cloudflare (served from Workers KV by cloudflare/worker.js).
 # 1. copy the app, with absolute paths and real page links switched on (data-paths="1");
 # 2. scripts/prerender.mjs writes a ready HTML page for every address (pages/), share images (og/), sitemap.xml and robots.txt.
 set -euo pipefail

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Daily update of Google rating + review count for every KhaiKhai Dhaka branch.
+"""Daily update of Google rating + review count for every KhaiDai Dhaka branch.
 
 Reads the public Wanderlog place page of each branch (it shows the place's Google rating and
 number of Google reviews) and rewrites the numbers in khaikhai-dhaka/data-dhaka.js.
@@ -22,7 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / 'khaikhai-dhaka' / 'data-dhaka.js'
 IDS = ROOT / 'khaikhai-dhaka' / 'wanderlog-ids.json'
 LOG = ROOT / 'khaikhai-dhaka' / 'google-counts-log.md'
-UA = {'User-Agent': 'Mozilla/5.0 (KhaiKhai daily rating check)'}
+UA = {'User-Agent': 'Mozilla/5.0 (KhaiDai daily rating check)'}
 LISTS = ['488313/fast-food', '479465/fast-food', '183659/cheap-food', '206593/where-to-eat-the-best-restaurants-in-dhaka-division']
 ROW = re.compile(r"\['([a-z0-9-]+)', ((?:\"[^\"]*\"|'(?:[^'\\]|\\.)*')), '([^']+)', ((?:\"[^\"]*\"|'(?:[^'\\]|\\.)*')), ([0-9.]+), (\d+), (\d), ")
 

@@ -1,4 +1,4 @@
-/* KhaiKhai — real Dhaka data for the UI design.
+/* KhaiDai — real Dhaka data for the UI design.
    Restaurants: real, currently operating branches (permanently closed ones removed).
    g / n = the branch's Google rating and number of Google reviews, as shown on Wanderlog
    on each branch's place page, re-read once a day by scripts/update_google_counts.py. They are branch ratings,

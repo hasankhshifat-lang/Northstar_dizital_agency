@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "khaikhai-dhaka",
+  "name": "khaidai",
   "main": "cloudflare/worker.js",
   "compatibility_date": "2026-12-10",
   // Site files live in KV (uploaded by scripts/deploy_cloudflare.py), not Workers static assets.

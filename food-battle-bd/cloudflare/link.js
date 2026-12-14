@@ -1,7 +1,7 @@
-// KhaiKhai "paste a link" helper: GET /api/link?u=<url>
+// KhaiDai "paste a link" helper: GET /api/link?u=<url>
 // Reads ONE public page the visitor pasted (like a link preview) and returns only its title words:
 // <title>, og:title and schema.org names. Nothing is stored, no reviews are copied.
-// The browser then matches those words EXACTLY against the dishes on KhaiKhai (see linkPage in index.html).
+// The browser then matches those words EXACTLY against the dishes on KhaiDai (see linkPage in index.html).
 const json = (o, s, h) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, h || {}) });
 const MAX_BYTES = 400000;
 const ent = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
@@ -46,7 +46,7 @@ export async function linkApi(request) {
   const hit = await cache.match(key); if (hit) return hit;
   let res;
   try {
-    res = await fetch(x.toString(), { redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; KhaiKhaiLinkPreview/1.0)', accept: 'text/html,application/xhtml+xml' }, signal: AbortSignal.timeout(6000), cf: { cacheTtl: 3600 } });
+    res = await fetch(x.toString(), { redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; KhaiDaiLinkPreview/1.0)', accept: 'text/html,application/xhtml+xml' }, signal: AbortSignal.timeout(6000), cf: { cacheTtl: 3600 } });
   } catch (e) { return json({ url: u, host: x.hostname, words: [], fetched: false, why: 'The site did not answer.' }); }
   const type = res.headers.get('content-type') || '';
   if (!res.ok || !/html/i.test(type)) return json({ url: u, host: x.hostname, words: [], fetched: false, why: 'The site answered ' + res.status + '.' });

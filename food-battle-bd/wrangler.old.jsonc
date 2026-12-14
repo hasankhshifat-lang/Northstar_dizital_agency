@@ -1,0 +1,8 @@
+{
+  // Old address only: forwards khaikhai-dhaka.khshifat5.workers.dev to the renamed site (deploy: npx wrangler@4 deploy -c wrangler.old.jsonc)
+  "name": "khaikhai-dhaka",
+  "main": "cloudflare/redirect-old.js",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "preview_urls": false
+}

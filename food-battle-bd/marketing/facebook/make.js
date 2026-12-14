@@ -1,4 +1,4 @@
-// Facebook Page images for KhaiKhai, rendered from HTML with Playwright (run: node marketing/facebook/make.js from food-battle-bd/).
+// Facebook Page images for KhaiDai, rendered from HTML with Playwright (run: node marketing/facebook/make.js from food-battle-bd/).
 // Brand: teal #0f766e, mango #fbbf24, ink #10201d; Hind Siliguri (Bangla) + Plus Jakarta Sans. Photos: shared/img (Unsplash License).
 // Cover 1640x924: Facebook shows the middle band (about 1640x624) on desktop and nearly all of it on phones, so all text stays inside y 170-754.
 const { chromium } = require('playwright');
@@ -19,8 +19,8 @@ const files = {
     <div style="position:absolute;left:820px;top:0;width:24px;height:924px;background:linear-gradient(90deg,#0f766e,transparent)"></div>
     <div style="position:absolute;left:110px;top:190px;width:680px;display:flex;flex-direction:column;gap:28px">
       <div style="display:flex;align-items:center;gap:18px"><div class="mark" style="width:78px;height:78px;font-size:40px">খা</div>
-        <div><div class="bn" style="font-size:44px;line-height:1">খাইখাই</div><div style="font-size:21px;font-weight:600;opacity:.88;margin-top:6px">KhaiKhai · Dhaka</div></div></div>
-      <div class="bn" style="font-size:78px;line-height:1.12">অর্ডারের আগে<br>KhaiKhai দেখে নিন</div>
+        <div><div class="bn" style="font-size:44px;line-height:1">খাইদাই</div><div style="font-size:21px;font-weight:600;opacity:.88;margin-top:6px">KhaiDai · Dhaka</div></div></div>
+      <div class="bn" style="font-size:78px;line-height:1.12">অর্ডারের আগে<br>KhaiDai দেখে নিন</div>
       <div style="font-size:30px;font-weight:600;line-height:1.35;opacity:.92">Same dish, many restaurants:<br>prices, ratings and foodie votes, side by side.</div>
       <div style="display:inline-flex;align-self:flex-start;background:#fbbf24;color:#10201d;font-weight:800;font-size:26px;padding:12px 24px;border-radius:999px">Battle of the Day · প্রতিদিন</div>
     </div>`],
@@ -33,7 +33,7 @@ const files = {
       <div class="bn" style="font-size:84px;line-height:1.1;text-shadow:0 4px 24px rgba(0,0,0,.45)">কোনটা সেরা? আপনি ঠিক করুন</div>
       <div style="font-size:32px;font-weight:700;margin-top:14px;opacity:.95">Same dish · same area · two restaurants · real prices</div></div>
     <div style="position:absolute;left:110px;top:190px;display:flex;align-items:center;gap:16px"><div class="mark" style="width:72px;height:72px;font-size:38px">খা</div>
-      <div class="bn" style="font-size:42px;text-shadow:0 2px 12px rgba(0,0,0,.5)">খাইখাই</div></div>`]
+      <div class="bn" style="font-size:42px;text-shadow:0 2px 12px rgba(0,0,0,.5)">খাইদাই</div></div>`]
 };
 (async () => {
   const b = await chromium.launch();

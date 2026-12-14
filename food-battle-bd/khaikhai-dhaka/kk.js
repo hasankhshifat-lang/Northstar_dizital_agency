@@ -1,6 +1,6 @@
-/* KhaiKhai Dhaka engine: real restaurants + Google ratings (data-dhaka.js) and on-platform text votes.
+/* KhaiDai Dhaka engine: real restaurants + Google ratings (data-dhaka.js) and on-platform text votes.
    Rules (owner, 10 Dec 2026):
-   - Rankings start from Google ratings and review counts; KhaiKhai votes are counted separately and added on top.
+   - Rankings start from Google ratings and review counts; KhaiDai votes are counted separately and added on top.
    - A vote = voter's name + star rating + written review. No sign-in, no phone number (owner, 11 Dec 2026).
    - Votes are public: stored by the site's Worker (/api/votes, D1) and shown to every visitor.
    - One device: max 5 votes per day (Dhaka calendar day), each for a different item; one item once per 24 h (checked by the server too).
@@ -25,7 +25,7 @@
   const R = (id) => restaurants.find((r) => r.id === id);
 
   // Ranking is by rating, not by how many reviews: more reviews doesn't mean more positive reviews.
-  // Score = combined average rating (Google + KhaiKhai votes). Review count only breaks ties.
+  // Score = combined average rating (Google + KhaiDai votes). Review count only breaks ties.
   // Items with fewer than MIN_REVIEWS reviews are listed after the ranked ones (too few to trust the average).
   const MIN_REVIEWS = 50;
   const rateScore = (n, avg) => (n >= MIN_REVIEWS ? 10 : 0) + avg;
