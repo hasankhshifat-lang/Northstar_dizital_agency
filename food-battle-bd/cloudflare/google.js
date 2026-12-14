@@ -17,7 +17,7 @@ async function placeId(env, rid, p) {
   if (p.geo) body.locationBias = { circle: { center: { latitude: p.geo[0], longitude: p.geo[1] }, radius: 1500 } };
   const r = await fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST', body: JSON.stringify(body),
     headers: { 'content-type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY, 'X-Goog-FieldMask': 'places.id,places.displayName' } });
-  if (!r.ok) throw new Error('search ' + r.status);
+  if (!r.ok) throw new Error('search ' + r.status + ' ' + (await r.text()).slice(0, 400));
   const j = await r.json();
   // only a place whose Google name contains the brand counts; otherwise we show nothing rather than another place's reviews
   const hit = (j.places || []).find((x) => norm(x.displayName && x.displayName.text).includes(norm(p.brand)));
@@ -43,7 +43,7 @@ export async function googleReviewsApi(request, env) {
     if (!id) return json({ off: true, why: 'Google place not found for this branch.' });
     const r = await fetch('https://places.googleapis.com/v1/places/' + encodeURIComponent(id) + '?languageCode=en', {
       headers: { 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY, 'X-Goog-FieldMask': 'displayName,rating,userRatingCount,googleMapsUri,reviews' } });
-    if (!r.ok) throw new Error('details ' + r.status);
+    if (!r.ok) throw new Error('details ' + r.status + ' ' + (await r.text()).slice(0, 400));
     const d = await r.json();
     const reviews = (d.reviews || []).slice(0, 5).map((v) => ({ rating: v.rating, when: v.relativePublishTimeDescription || '', text: (v.originalText || v.text || {}).text || '',
       author: (v.authorAttribution || {}).displayName || 'Google user', authorUri: (v.authorAttribution || {}).uri || '', uri: v.googleMapsUri || '' }));
