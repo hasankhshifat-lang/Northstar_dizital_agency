@@ -474,6 +474,7 @@
   .apsortl select { min-width:0; }
   @media (max-width:600px) { .apsortl { flex:1 1 100%; } .apsortl select { flex:1; } }
   /* loading pop-up (owner 2026-12-13): a square box in the middle while an FID list loads */
+  .netbar { position:fixed; top:0; left:0; right:0; padding-top:calc(10px + env(safe-area-inset-top)); z-index:50; background:#b42318; color:#fff; font-weight:600; font-size:14px; padding:10px 16px; text-align:center; }
   #toast { position:fixed; inset:auto 0 calc(24px + env(safe-area-inset-bottom)) 0; margin:0 auto; width:max-content; max-width:calc(100% - 32px);
     border:0; border-radius:999px; padding:12px 20px; font-weight:600; font-size:15px; color:#fff; background:#12b76a; box-shadow:0 8px 24px rgba(16,24,40,.25); display:none; }
   #toast.bad { background:#e5484d; } #toast.on, #toast:popover-open { display:block; animation:toastIn .18s ease-out; }
@@ -795,6 +796,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
 </div>
 
 <dialog id="dlg"><div class="body" id="dlgBody"></div></dialog>
+<div id="netBar" class="netbar" hidden role="alert"></div>
 <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <div id="loader" popover="manual" role="status" aria-live="polite"><div class="ldbox"><i class="ldspin" aria-hidden="true"></i><b id="ldMsg">Fetching FIDs…</b><span>Please wait</span></div></div>
 
@@ -842,8 +844,19 @@ function whoClick() {
   if (ME && ME.login_required) { location.href = "/logout"; return false; }
   askName(); $("#who").textContent = `${myName() || "Team"} · change name`; return false;
 }
+// Connection status (review 2026-12-16): when the server can't be reached the page says so and keeps showing the last
+// data; the banner goes away by itself on the next successful call.
+let NET_DOWN = false;
+function netState(down) { if (down === NET_DOWN) return; NET_DOWN = down;
+  const el = $("#netBar"); el.hidden = !down;
+  if (down) el.innerHTML = `📡 No connection to the tracker. Showing data from ${FETCHED_AT ? fmtTime(new Date(FETCHED_AT).toISOString()) : "earlier"}. Retrying…`;
+  else if (FETCHED_AT) QUIET.load(); }
+window.addEventListener("online", () => QUIET.load());
+window.addEventListener("unhandledrejection", (e) => { const m = e.reason?.message || ""; if (m && m !== "login" && !/fetch|network|load failed/i.test(m)) toast("✗ " + m, false); });
 async function api(path, opts = {}) {
-  const r = await fetch(path, {...opts, headers: {"Content-Type": "application/json", ...nameHeader(), ...(opts.headers || {})}});
+  let r; try { r = await fetch(path, {...opts, headers: {"Content-Type": "application/json", ...nameHeader(), ...(opts.headers || {})}}); }
+  catch (e) { netState(true); throw new Error("No connection. Check the network and try again."); }
+  netState(false);
   if (r.status === 401) { location.href = "/login"; throw new Error("login"); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.detail || r.statusText);
@@ -866,7 +879,7 @@ async function load() {
   const hr = new Date(Date.now() + 8 * 3600e3).getUTCHours();
   const team = d.shift.team ? `Team ${d.shift.team}` : (myName() || "team");
   $("#hello").textContent = `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}, ${team} 👋`;
-  $("#shift").textContent = `${d.shift.shift} shift ${d.shift.date} · ends ${fmtTime(d.shift.ends)} · ${d.open} open${d.overdue ? `, ${d.overdue} overdue` : ""}`;
+  $("#shift").textContent = `${d.shift.shift} shift ${d.shift.date} · ends ${fmtTime(d.shift.ends)} · ${d.open} open${d.overdue ? `, ${d.overdue} overdue` : ""} · updated ${new Date().toLocaleTimeString("en-SG", {timeZone: "Asia/Singapore", hour: "2-digit", minute: "2-digit", hour12: false})}`;
   $("#dutyTeam").value = d.shift.team ?? "";
   $("#dutyTeam").style.outline = d.shift.team ? "" : "2px solid #fdb022";
   const c = [["Open", d.open, "", "ALL"], ["Urgent", d.urgent, "red", "URGENT"], ["Normal", d.normal, "", "NORMAL"],
@@ -1984,9 +1997,22 @@ async function enablePush() {
     pushState();
   } catch (e) { alert("Could not turn on alerts: " + e.message); }
 }
+function statusHtml(h) {
+  const row = (ok, name, text) => `<tr><td>${ok === null ? "⚪" : ok ? "🟢" : "🔴"}</td><td><b>${name}</b></td><td class="muted">${text}</td></tr>`;
+  const ago = iso => { if (!iso) return "never"; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? "just now" : m < 120 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+  return `<div class="twrap"><table><tbody>
+    ${row(h.ok, "Database", h.ok ? `OK (${h.db_ms} ms) · ${h.open ?? "-"} open faults` : esc(h.db_error || "error"))}
+    ${row(h.cron_ok, "Reminders / background jobs", `last run ${ago(h.cron_last)}`)}
+    ${row(!h.ismm_link ? null : h.ismm?.ok ?? null, "ISMM link", !h.ismm_link ? "off" : h.ismm ? `last full sync ${ago(h.ismm.at)} ${h.ismm.ok ? "OK" : "· " + esc(h.ismm.error || "failed")}` : "no sync yet")}
+    ${row(h.push, "Phone alerts (push)", h.push ? "set up" : "not set up")}
+    ${row(h.close_pin ? true : null, "Close FID in ISMM", h.close_pin ? "PIN set" : "off (no PIN set)")}
+    ${row(h.login ? true : false, "Login", h.login ? "name + password required" : "off: anyone with the link can open the tracker")}
+  </tbody></table></div>`;
+}
 async function openSettings() {
-  const devices = await api("/api/push/devices");
+  const [devices, st] = await Promise.all([api("/api/push/devices"), api("/api/status").catch(e => ({ok: false, db_error: e.message}))]);
   $("#dlgBody").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Settings</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
+    <h3 style="font-size:14px">System status</h3>${statusHtml(st)}
     <h3 style="font-size:14px">Alert system (all devices)</h3><div id="alertSys">${alertSysHtml()}</div>
     <h3 style="font-size:14px">Devices getting alerts (${devices.length})</h3>
     <div class="twrap"><table><thead><tr><th>Who</th><th>Device</th><th>Since</th><th>Last alert</th></tr></thead><tbody>

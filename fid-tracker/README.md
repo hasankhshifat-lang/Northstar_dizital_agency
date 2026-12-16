@@ -246,3 +246,13 @@ button shows "Saving…" and is locked until the server answers, so a double pre
 Taps needing a second press: the fault list was redrawn every second (countdown) and the tiles every 30 s, so a tap that
 landed during a redraw lost its element. Now lists are only redrawn when their content changes, and the countdown updates
 the numbers in place.
+
+## Review hardening (2026-12-16)
+
+- Security headers on every response (X-Frame-Options DENY, nosniff, HSTS, same-origin referrer, CSP frame-ancestors),
+  `X-Robots-Tag: noindex` and `/robots.txt` disallow all.
+- Settings → **System status**: database, background jobs (cron heartbeat `cron_last`), ISMM last sync, push, Close FID
+  PIN, login (`GET /api/status`; `/api/health` stays a bare liveness probe).
+- Connection banner when the server can't be reached (last data stays on screen; clears itself), errors that nobody
+  caught show as a red toast, and the home header shows when the data was last updated.
+- `OVERVIEW.md`: one-page summary for review and approval.

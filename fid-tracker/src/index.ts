@@ -805,6 +805,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       return json({ ok: true });
     }
   }
+  if (p === "/api/status" && m === "GET") return json(await health(env));
   if (p === "/api/ismm/sync" && m === "POST") return json(await syncIsmm(env));
   // ---- Close FID in ISMM (owner 2026-12-14) ----
   if (p === "/api/close/check" && m === "POST") { // read only: where the FID is in ISMM
@@ -900,11 +901,50 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   return err("not found", 404);
 }
 
+// Security headers on every response (review 2026-12-16): no framing, no MIME sniffing, no referrer leaks to other
+// sites, HTTPS only, and kept out of search engines (the tracker is reached by direct link).
+const SEC_HEADERS: Record<string, string> = {
+  "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "same-origin",
+  "strict-transport-security": "max-age=31536000", "x-robots-tag": "noindex, nofollow",
+  "permissions-policy": "camera=(self), microphone=(), geolocation=()", "content-security-policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+};
+function secure(res: Response) {
+  if (res.status === 101) return res;
+  const r = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SEC_HEADERS)) if (!r.headers.has(k)) r.headers.set(k, v);
+  return r;
+}
+async function health(env: Env) { // System status (Settings): database, ISMM link, reminders
+  const t0 = Date.now(); const out: Record<string, any> = { ok: true, time: nowIso() };
+  try {
+    const rows = await env.DB.prepare("SELECT key, value FROM settings WHERE key IN ('ismm_last_sync','cron_last')").all<{ key: string; value: string }>();
+    out.db_ms = Date.now() - t0;
+    const m = Object.fromEntries((rows.results ?? []).map((r) => [r.key, r.value]));
+    if (m.ismm_last_sync) { const v = JSON.parse(m.ismm_last_sync); out.ismm = { at: v.at, ok: !!v.ok, error: v.error ?? null }; }
+    out.cron_last = m.cron_last ?? null;
+    out.cron_ok = !!m.cron_last && Date.now() - Date.parse(m.cron_last) < 5 * 60e3;
+    out.open = (await env.DB.prepare(`SELECT COUNT(*) n FROM faults WHERE ${S.LIVE_SQL}`).first<{ n: number }>().catch(() => null))?.n ?? null;
+  } catch (e) { out.ok = false; out.db_error = (e as Error).message; }
+  out.ismm_link = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
+  out.login = env.LOGIN_REQUIRED !== "off"; out.close_pin = !!env.CLOSE_PIN; out.push = !!env.VAPID_PUBLIC_KEY;
+  return out;
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    return secure(await handle(req, env, ctx));
+  },
+  async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(env.DB.prepare("INSERT INTO settings (key, value) VALUES ('cron_last', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(nowIso()).run().catch(() => {}));
+    return scheduledRun(_c, env, ctx);
+  },
+};
+
+async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     setOffset(Number(env.TZ_OFFSET_MINUTES ?? 480));
     const url = new URL(req.url), p = url.pathname;
-    if (p === "/api/health") return json({ ok: true, time: nowIso() });
+    if (p === "/api/health") return json({ ok: true, time: nowIso() }); // public liveness probe (no details)
+    if (p === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
     if (env.MODE === "redirect" && env.REDIRECT_TO) {
       // Old address. Phones that installed the app here keep getting full alerts (their service worker reads
       // /api/notifications from this origin) until they move; everything else goes to the new address.
@@ -941,8 +981,9 @@ export default {
     if (p === "/" || p === "/index.html") return html(PAGE as string);
     if (p === "/share") return html(SHARE as string);
     return err("not found", 404);
-  },
-  async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
+}
+
+async function scheduledRun(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
     setOffset(Number(env.TZ_OFFSET_MINUTES ?? 480));
     const minute = new Date(_c.scheduledTime).getUTCMinutes();
     const owner = (await env.DB.prepare("SELECT value FROM settings WHERE key='ismm_sync_owner'").first<{ value: string }>())?.value;
@@ -970,5 +1011,4 @@ export default {
       .then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
     // growth points history: one value per day even when nobody opens the Overview page (hourly, at :40)
     if (minute === 40) ctx.waitUntil(overviewData(env).then(() => undefined, (e) => console.log(`overview snapshot: ${(e as Error).message}`)));
-  },
-} satisfies ExportedHandler<Env>;
+}
