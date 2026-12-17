@@ -10,7 +10,7 @@ export type Env = {
   ISMM_SITE_IDS?: string; LOGIN_REQUIRED?: string; MODE?: string; REDIRECT_TO?: string; ISMM_SYNC_DAYS?: string; ISMM_SYNC?: string; TRACK_FROM_CREATED?: string; ISMM_SYNC_EVERY_MIN?: string; REMINDER_EVERY_MIN?: string; TZ_OFFSET_MINUTES?: string; ISMM_BASE_URL?: string; MAX_UPLOAD_MB?: string;
 };
 export type Fault = Record<string, any> & { id: number };
-const OPEN_WORK = new Set(["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED"]);
+const OPEN_WORK = new Set(["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_SMM_APPROVAL", "EOT_NEEDED", "DONE_NOT_CLOSED"]);
 /** How a fault is named in alerts: its site FID, plus the contractor when one is set ("MHA-ICA1-FID14420 [DS]"). */
 export const label = (f: Fault) => `${f.site_fault_number || f.fault_number}${f.contractor ? ` [${f.contractor}]` : ""}`;
 
@@ -200,7 +200,7 @@ export async function applyUpdate(env: Env, f: Fault, text: string, status: stri
   if (status === "EOT_NEEDED" && f.eot_status === "NONE")
     await notify(db, `${label(f)}: technician says EOT is needed. Request it from SMM before ${fmtLocal(f.active_deadline)}.`, "WARN", f.id);
   if (status !== f.work_status) changes.work_status = status;
-  if (status === "COMPLETED" && f.closure_status === "NOT_READY") {
+  if ((status === "COMPLETED" || status === "DONE_NOT_CLOSED") && f.closure_status === "NOT_READY") { // job done: close it in ISMM
     changes.closure_status = "READY";
     await notify(db, `${label(f)} completed by technician. Close it in ISMM with the report text and photos.`, "WARN", f.id);
   }

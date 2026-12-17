@@ -86,10 +86,10 @@ export function extractFaultRefs(text: string): Ref[] {
   return refs;
 }
 
-export type WorkStatus = "IN_PROGRESS" | "PENDING_MATERIAL" | "PENDING_ACCESS" | "EOT_NEEDED" | "COMPLETED";
+export type WorkStatus = "IN_PROGRESS" | "PENDING_MATERIAL" | "PENDING_SMM_APPROVAL" | "EOT_NEEDED" | "COMPLETED";
 const STATUS_RULES: [WorkStatus, RegExp][] = [
   ["PENDING_MATERIAL", /(?:pending|waiting|await\w*)\b[\w ]{0,30}?\b(?:materials?|parts?|spares?|stock|delivery)\b|spare (?:part )?(?:not available|unavailable)|need(?:s)? (?:to )?(?:order|replace(?:ment)?)/],
-  ["PENDING_ACCESS", /no access|unable to access|cannot access|can't access|access not (?:given|granted)/],
+  ["PENDING_SMM_APPROVAL", /(?:pending|waiting|await\w*)\b[\w ]{0,20}?\bapprov\w*/], // owner 2026-12-17: replaces "pending access"
   ["EOT_NEEDED", /\beot\b|extension of time/],
   ["COMPLETED", /\b(?:clear(?:ed)?\s+(?:the\s+|tha\s+)?chok\w*|unchok\w*|back to normal|completed?|done|rectified|fixed|resolved|replaced and tested|tested (?:ok|working|successfully)|working (?:normally|fine|ok)|job (?:done|completed?))\b/],
   ["IN_PROGRESS", /\b(?:attended|responded|on site|checking|checked|inspect(?:ed|ion)?|in progress|troubleshoot\w*|work(?:ing)? on)\b/],
@@ -100,7 +100,7 @@ export function detectStatus(text: string): [WorkStatus | null, "high" | "low" |
   const f = text.match(STATUS_FIELD);
   if (f) {
     const v = f[1].trim().toUpperCase().replace(/ /g, "_");
-    for (const st of ["PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED", "COMPLETED", "IN_PROGRESS"] as WorkStatus[]) {
+    for (const st of ["PENDING_MATERIAL", "PENDING_SMM_APPROVAL", "EOT_NEEDED", "COMPLETED", "IN_PROGRESS"] as WorkStatus[]) {
       if (v.startsWith(st) || (st === "EOT_NEEDED" && v.includes("EOT"))) return [st, "high"];
     }
   }

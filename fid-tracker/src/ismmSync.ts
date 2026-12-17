@@ -74,7 +74,7 @@ export async function scanToday(env: S.Env, since: string) {
         if (!/^FID\d+$/i.test(fn)) continue;
         if (await S.findFault(db, fn)) { out.already++; continue; } // tracked already: leave it exactly as it is
         const st = ismmStage(String(r.latest_status ?? "").trim().toLowerCase(), r.cancel_fault_flag != null ? String(r.cancel_fault_flag) : null);
-        if (st && DONE.has(st)) { out.skipped_done.push(fn); continue; }
+        // owner 2026-12-17: every FID raised today is tracked, with the status ISMM shows (Work Completed / Cancelled too)
         if (!wanted(env, { fault_number: fn, created_at: parseIsmmDate(r.created_at ?? undefined), trade: nm(r.trade), category: nm(r.type), fault_type: nm(r.category), description: r.description }, out)) continue;
         if (fetched >= NEW_PER_RUN) { out.more++; continue; }
         fetched++;

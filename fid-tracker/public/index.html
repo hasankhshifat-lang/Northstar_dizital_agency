@@ -1093,7 +1093,7 @@ function renderFaults() {
       <td class="c-loc">${esc(f.location_remarks || f.location)}<br><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
       <td class="c-left">${f.closure_status === "CLOSED" ? `<span class="pill CLOSED nw">Closed</span><br><span class="muted nw">raised ${fmtTime(f.created_at)}</span>`
         : `<span class="pill ${f.sla_status} left nw" data-sec="${f.seconds_left}" data-st="${f.sla_status}"></span><br><span class="muted nw">${FILTER === "NEW_TODAY" ? "raised " + fmtTime(f.created_at) + " · " : ""}due ${fmtTime(f.active_deadline)}</span>`}</td>
-      <td class="c-work">${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span> ` : ""}${esc(pretty(f.work_status))}${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}${f.handover_note ? `<br><span class="muted hnote" title="${esc(f.handover_note)}">${esc(f.handover_note)}</span>` : ""}</td>
+      <td class="c-work">${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span> ` : ""}${esc(wsLabel(f.work_status))}${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}${f.handover_note ? `<br><span class="muted hnote" title="${esc(f.handover_note)}">${esc(f.handover_note)}</span>` : ""}</td>
       <td class="c-ismm">${esc(f.ismm_status || "-")}</td>
       <td class="c-eot ${f.eot_status !== "NONE" ? "" : "none"}">${f.eot_status !== "NONE" ? `<span class="pill EOT">EOT ${esc(pretty(f.eot_status))}</span>` : "-"}</td></tr>`;
   }).join("") || '<tr><td colspan="7" class="muted">No faults in this view' + (CON ? ` for ${esc(CON === "-" ? "no contractor" : CON)}` : "") + '.</td></tr>';
@@ -1472,7 +1472,7 @@ function exSpec(d, report) {
   const frows = d.faults.map(f => [f.fid, {v: f.state, tone: EX_TONE[f.state]}, f.priority || "", f.trade || "", f.location || "", f.description || "", f.contractor || "",
     fmtTime(f.raised), fmtTime(f.deadline), f.left_min === null ? (f.closed_at ? `Closed ${fmtTime(f.closed_at)}` : "") : {v: exLeft(f.left_min), tone: f.left_min < 0 ? "red" : undefined}]);
   const xcols = [...fcols.slice(0, 9), {h: "Time left", w: 16}, {h: "ISMM status", w: 18}, {h: "Work status", w: 16}, {h: "EOT", w: 11}, {h: "Closed", w: 16}, {h: "Note", w: 30}];
-  const xrows = d.faults.map((f, i) => [...frows[i].slice(0, 9), f.left_min === null ? "" : frows[i][9], f.ismm_status || "", f.work_status || "", f.eot || "", f.closed_at ? fmtTime(f.closed_at) : "", f.note || ""]);
+  const xrows = d.faults.map((f, i) => [...frows[i].slice(0, 9), f.left_min === null ? "" : frows[i][9], f.ismm_status || "", wsLabel(f.work_status) || "", f.eot || "", f.closed_at ? fmtTime(f.closed_at) : "", f.note || ""]);
   const mcols = [{h: "FID", w: 14, pw: 70}, {h: "Status", w: 18, pw: 80}, {h: "Contractor", w: 13, pw: 60}, {h: "ISMM status", w: 18, pw: 80}, {h: "Location", w: 30, pw: 120},
     {h: "Note", w: 40}, {h: "Added", w: 16, pw: 60}, {h: "Added by", w: 14, pw: 60}, {h: "Updated", w: 16, pw: 60}];
   const mrows = d.manual.map(m => [m.fid, {v: m.status, tone: ["Work completed", "Closed"].includes(m.status) ? "green" : m.status === "Cancelled" ? undefined : "amber"}, m.contractor || "",
@@ -1821,7 +1821,7 @@ async function openFault(id) {
       <dt>Location</dt><dd>${esc(f.location)}<br>${esc(f.location_remarks)}</dd>
       <dt>Reported by</dt><dd>${esc(f.reported_by)} · end user ${esc(f.end_user_name)} ${esc(f.end_user_contact)}</dd>
       <dt>Impact</dt><dd>${esc(f.impact || "-")}</dd>
-      <dt>Status</dt><dd>Work ${esc(f.work_status)} · ISMM ${esc(f.ismm_status || "-")} · EOT ${esc(f.eot_status)} · Closure ${esc(f.closure_status)}${f.assigned_team ? " · Team " + esc(f.assigned_team) : ""}</dd>
+      <dt>Status</dt><dd>Work ${esc(wsLabel(f.work_status))} · ISMM ${esc(f.ismm_status || "-")} · EOT ${esc(f.eot_status)} · Closure ${esc(f.closure_status)}${f.assigned_team ? " · Team " + esc(f.assigned_team) : ""}</dd>
       <dt>Contractor</dt><dd>${esc(f.contractor || "-")}${f.handover_note ? `<br><span class="muted">Handover${f.handover_at ? " " + fmtTime(f.handover_at) : ""}:</span> ${esc(f.handover_note)}` : ""}</dd>
       <dt>ISMM progress</dt><dd>${ISMM_STATUSES.map(s => { const i = ISMM_STATUSES.indexOf(f.ismm_status); const j = ISMM_STATUSES.indexOf(s); return `<span class="pill ${j <= i ? "MET" : "NORMAL"}" style="opacity:${j <= i ? 1 : .5}">${s}</span>`; }).join(" › ")}</dd>
     </dl>
@@ -1830,7 +1830,7 @@ async function openFault(id) {
       <label>Contractor<input id="con" list="conList" placeholder="Pick or type" value="${esc(f.contractor || "")}"></label>
       <datalist id="conList">${CONTRACTORS.map(c => `<option>${c}</option>`).join("")}</datalist>
       <label>Team<select id="team"><option value="">-</option>${["A","B","C"].map(t => `<option ${t === f.assigned_team ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-      <label>Work status<select id="ws">${WORK_STATUSES.map(s => `<option value="${s}" ${s === f.work_status ? "selected" : ""}>${pretty(s)}</option>`).join("")}</select></label>
+      <label>Work status<select id="ws">${WORK_STATUSES.map(s => `<option value="${s}" ${s === f.work_status ? "selected" : ""}>${wsLabel(s)}</option>`).join("")}</select></label>
       <label>ISMM status<select id="ismmSt"><option value="">-</option>${ISMM_STATUSES.map(s => `<option ${s === f.ismm_status ? "selected" : ""}>${s}</option>`).join("")}</select></label>
     </div>
     <label class="fl">Handover note<input id="hnote" placeholder="Pending materials, waiting PO, EOT asked…" value="${esc(f.handover_note || "")}"></label>
@@ -1872,7 +1872,9 @@ async function openFault(id) {
     <div class="tl">${f.timeline.map(e => `<div><span class="muted">${fmtTime(e.at)} · ${esc(e.source)}${e.actor ? " · " + esc(e.actor) : ""}</span><br>${esc(e.text)}</div>`).join("")}</div>`;
   if (!dlg.open) dlg.showModal();
 }
-const WORK_STATUSES = ["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_ACCESS", "EOT_NEEDED", "COMPLETED"];
+const WORK_STATUSES = ["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_SMM_APPROVAL", "EOT_NEEDED", "DONE_NOT_CLOSED", "COMPLETED"];
+const WS_LABEL = {EOT_NEEDED: "EOT needed", PENDING_SMM_APPROVAL: "Pending approval by SMM", DONE_NOT_CLOSED: "Done, not closed", PENDING_ACCESS: "Pending approval by SMM"}; // owner 2026-12-17
+const wsLabel = s => WS_LABEL[s] || pretty(s);
 const CONTRACTORS = ["DS", "CBM", "TC", "Horticulture", "Multron", "X-Terminate", "Nationwell", "Agappe", "ESS"];
 async function saveFault(id) {
   const body = {work_status: $("#ws").value || null, ismm_status: $("#ismmSt").value || null, assigned_team: $("#team").value || null, note: $("#note").value || null,

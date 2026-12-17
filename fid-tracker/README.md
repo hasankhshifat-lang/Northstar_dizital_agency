@@ -256,3 +256,10 @@ the numbers in place.
 - Connection banner when the server can't be reached (last data stays on screen; clears itself), errors that nobody
   caught show as a red toast, and the home header shows when the data was last updated.
 - `OVERVIEW.md`: one-page summary for review and approval.
+
+## Work status options (owner 2026-12-17)
+
+New · In progress · Pending material · **Pending approval by SMM** (was "Pending access"; `PENDING_SMM_APPROVAL`, migration
+0011) · EOT needed · **Done, not closed** (`DONE_NOT_CLOSED`: the job is done, marks the FID "close it in ISMM" like
+Completed) · Completed. **New today** now tracks every FID raised today with the status ISMM shows, Work Completed and
+Cancelled ones included (only the not-our-type FIDs are skipped).
