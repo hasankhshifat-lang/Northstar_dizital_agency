@@ -394,13 +394,14 @@ function quoteDate(note: string): string | null {
 async function replFromReports(db: D1Database) {
   // the latest shift tech report is the current list (owner 2026-12-12): a FID that dropped out of it isn't listed from reports
   const reps = await all<any>(db, "SELECT id, shift_date, shift, submitted_at, submitted_by, parsed FROM shift_reports ORDER BY id DESC LIMIT 1");
-  const seen = new Set<string>(), out: any[] = [];
+  const seen = new Set<string>(), out: any[] = [], doneInReport = new Set<string>();
   for (const r of reps) {
     const p = JSON.parse(r.parsed ?? "{}"), byN = new Map<string, any[]>();
     for (const it of p.items ?? []) { if (!byN.has(it.n)) byN.set(it.n, []); byN.get(it.n)!.push(it); }
     for (const [n, items] of byN) {
       const fid = `FID${n}`; if (seen.has(fid)) continue; seen.add(fid);
-      // a FID can be listed twice in one report (e.g. Completed and "pending approval"): the approval line wins, flagged
+      // owner 2026-12-18: a FID in the Completed list counts as completed, even if it is also under follow-up / pending
+      if (items.some((x) => x.list === "completed")) { doneInReport.add(fid); continue; }
       const it = items.find((x) => x.list !== "completed" && replStage(`${x.note} ${x.line}`));
       if (!it) continue;
       out.push({ fid, stage: replStage(`${it.note} ${it.line}`), contractor: it.contractor, trade: it.trade, report_note: it.note || it.line, quote_date: quoteDate(it.line),
@@ -414,13 +415,14 @@ async function replFromReports(db: D1Database) {
     const lr = JSON.parse(f.last_report), txt = [lr.remark, lr.action_taken].filter(Boolean).join(" · ");
     const fid = manualFid(f.site_fault_number || f.fault_number); if (!fid || seen.has(fid)) continue;
     const stage = txt ? replStage(txt) : null; if (!stage) continue; seen.add(fid);
+    if (doneInReport.has(fid)) continue;
     out.push({ fid, stage, contractor: f.contractor, trade: lr.trade ?? null, report_note: txt, quote_date: quoteDate(txt), eot: null, report: { form: true, at: f.updated_at } });
   }
-  return out;
+  return Object.assign(out, { doneInReport });
 }
 async function replList(db: D1Database) {
   const rows = await all<any>(db, "SELECT * FROM replacement_approvals ORDER BY updated_at DESC LIMIT 500");
-  const auto = await replFromReports(db), autoBy = new Map(auto.map((a) => [a.fid, a]));
+  const auto = await replFromReports(db), doneInReport = auto.doneInReport, autoBy = new Map(auto.map((a) => [a.fid, a]));
   const out: any[] = [];
   for (const x of rows) { const a = autoBy.get(x.fid); out.push({ ...(await manualInfo(db, x)), source: "manual", latest_report: a ?? null, quote_date: a?.quote_date ?? null }); }
   const have = new Set(rows.map((x) => x.fid));
@@ -442,7 +444,7 @@ async function replList(db: D1Database) {
     o.waiting_from = since?.[0] ?? null; o.waiting_since = since?.[1] ?? null; o.waiting_days = since ? days(since[1]) : null;
   }
   // owner 2026-12-13: mobile crash barrier, lift and CCTV FIDs never show here (manual or from reports)
-  return out.filter((o) => !o.not_ours && !o.completed && !S.approvalExcluded({ text: [o.report_note, o.latest_report?.report_note].filter(Boolean).join(" ") }));
+  return out.filter((o) => !o.not_ours && !o.completed && !doneInReport.has(o.fid) && !S.approvalExcluded({ text: [o.report_note, o.latest_report?.report_note].filter(Boolean).join(" ") }));
 }
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;

@@ -268,3 +268,5 @@ Cancelled ones included (only the not-our-type FIDs are skipped).
 
 A FID leaves the Pending approval list (and the home tile count) as soon as it is completed: ISMM shows Work Completed,
 Closed or Cancelled, or the tracker has it closed or "Done, not closed". ISMM statuses come from the regular ISMM sync.
+Technician report rule (owner 2026-12-18): a FID listed under **Completed** in the latest technician shift report counts as
+completed, even if the same report also lists it under follow-up or pending approval; it is removed from the list.
