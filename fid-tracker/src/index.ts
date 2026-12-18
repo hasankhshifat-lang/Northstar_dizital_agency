@@ -401,7 +401,7 @@ async function replFromReports(db: D1Database) {
     for (const [n, items] of byN) {
       const fid = `FID${n}`; if (seen.has(fid)) continue; seen.add(fid);
       // owner 2026-12-18: a FID in the Completed list counts as completed, even if it is also under follow-up / pending
-      if (items.some((x) => x.list === "completed")) { doneInReport.add(fid); continue; }
+      if (items.some((x) => x.list === "completed")) doneInReport.add(fid);
       const it = items.find((x) => x.list !== "completed" && replStage(`${x.note} ${x.line}`));
       if (!it) continue;
       out.push({ fid, stage: replStage(`${it.note} ${it.line}`), contractor: it.contractor, trade: it.trade, report_note: it.note || it.line, quote_date: quoteDate(it.line),
@@ -415,12 +415,13 @@ async function replFromReports(db: D1Database) {
     const lr = JSON.parse(f.last_report), txt = [lr.remark, lr.action_taken].filter(Boolean).join(" · ");
     const fid = manualFid(f.site_fault_number || f.fault_number); if (!fid || seen.has(fid)) continue;
     const stage = txt ? replStage(txt) : null; if (!stage) continue; seen.add(fid);
-    if (doneInReport.has(fid)) continue;
     out.push({ fid, stage, contractor: f.contractor, trade: lr.trade ?? null, report_note: txt, quote_date: quoteDate(txt), eot: null, report: { form: true, at: f.updated_at } });
   }
   return Object.assign(out, { doneInReport });
 }
-async function replList(db: D1Database) {
+/** Pending approval list. Completed FIDs (owner 2026-12-18) are left out, or with withCompleted kept and marked
+ * `completed_reason` for the Completed tab. */
+async function replList(db: D1Database, withCompleted = false) {
   const rows = await all<any>(db, "SELECT * FROM replacement_approvals ORDER BY updated_at DESC LIMIT 500");
   const auto = await replFromReports(db), doneInReport = auto.doneInReport, autoBy = new Map(auto.map((a) => [a.fid, a]));
   const out: any[] = [];
@@ -444,7 +445,9 @@ async function replList(db: D1Database) {
     o.waiting_from = since?.[0] ?? null; o.waiting_since = since?.[1] ?? null; o.waiting_days = since ? days(since[1]) : null;
   }
   // owner 2026-12-13: mobile crash barrier, lift and CCTV FIDs never show here (manual or from reports)
-  return out.filter((o) => !o.not_ours && !o.completed && !doneInReport.has(o.fid) && !S.approvalExcluded({ text: [o.report_note, o.latest_report?.report_note].filter(Boolean).join(" ") }));
+  for (const o of out) o.completed_reason = doneInReport.has(o.fid) ? "Listed under Completed in the technician report"
+    : o.completed ? (o.tracker_status === "READY" ? "Done in the tracker, not closed in ISMM yet" : o.tracker_status === "CLOSED" && !o.ismm ? "Closed in the tracker" : `ISMM: ${o.ismm?.status ?? "completed"}`) : null;
+  return out.filter((o) => !o.not_ours && (withCompleted || !o.completed_reason) && !S.approvalExcluded({ text: [o.report_note, o.latest_report?.report_note].filter(Boolean).join(" ") }));
 }
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;
@@ -709,7 +712,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     return json({ ok: true });
   }
   // ---- Pending approval for replacement (owner 2026-12-11) ----
-  if (p === "/api/approvals" && m === "GET") return json({ stages: { open: REPL_OPEN, approved: REPL_APPROVED, done: REPL_DONE }, rows: await replList(db) });
+  if (p === "/api/approvals" && m === "GET") return json({ stages: { open: REPL_OPEN, approved: REPL_APPROVED, done: REPL_DONE }, rows: await replList(db, true) });
   if (p === "/api/approvals" && m === "POST") {
     const b = await req.json<any>().catch(() => ({}));
     const fid = manualFid(b.fid), stage = clean(b.stage, 40);

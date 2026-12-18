@@ -507,6 +507,7 @@
   .clthumbs button { position:absolute; top:4px; right:4px; width:24px; height:24px; border-radius:50%; border:0; background:rgba(16,24,40,.7); color:#fff; cursor:pointer; padding:0; line-height:24px; }
   .clthumbs .st { position:absolute; top:4px; left:4px; font-size:14px; }
   #clBtn:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
+  .apdone { color:#067647; font-size:13px; font-weight:600; }
   .clsteps { margin:0; padding-left:0; list-style:none; display:grid; gap:6px; }
   .clsteps li { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:10px; background:var(--soft,#eef0f4); font-size:14px; }
   .clsteps li i { font-style:normal; width:20px; text-align:center; flex:none; }
@@ -986,7 +987,7 @@ async function apCountRefresh(force) {
   if (!force && Date.now() - AP_COUNT_AT < 120e3) return; AP_COUNT_AT = Date.now();
   try { const a = await api("/api/approvals"); if (!AP_OK) { AP = a; AP_OK = true; } apCountSet(a); } catch (e) { AP_COUNT_AT = 0; }
 }
-function apCountSet(a) { const n = a.rows.filter(x => a.stages.open.includes(x.stage)).length; AP_COUNT_AT = Date.now();
+function apCountSet(a) { const n = a.rows.filter(x => !x.completed_reason && a.stages.open.includes(x.stage)).length; AP_COUNT_AT = Date.now();
   if (n === AP_COUNT) return; AP_COUNT = n;
   const el = document.querySelector('#cards .card[onclick*="APPROVAL"]'); if (el) { el.querySelector("b").textContent = n; el.classList.toggle("amber", n > 0); } }
 function renderListHead() {
@@ -1621,7 +1622,9 @@ async function loadApprovals() {
   show();
 }
 function renderApprovals() {
-  const rows = AP.rows, pend = rows.filter(x => AP.stages.open.includes(x.stage)), appr = rows.filter(x => x.stage === AP.stages.approved),
+  // Completed tab (owner 2026-12-18): FIDs completed in ISMM / the tracker / the technician report leave the other tabs
+  const comp = AP.rows.filter(x => x.completed_reason), rows = AP.rows.filter(x => !x.completed_reason),
+    pend = rows.filter(x => AP.stages.open.includes(x.stage)), appr = rows.filter(x => x.stage === AP.stages.approved),
     done = rows.filter(x => AP.stages.done.includes(x.stage));
   const n = st => rows.filter(x => x.stage === st).length;
   $("#apStats").innerHTML = `<span><b>${pend.length}</b>Pending</span>` + AP.stages.open.filter(n).map(st => `<span><b>${n(st)}</b>${esc(st)}</span>`).join("")
@@ -1629,12 +1632,12 @@ function renderApprovals() {
   // longest and average wait per tab (owner 2026-12-12); none for Done
   const waitOf = list => { const w = list.map(x => x.waiting_days).filter(v => v !== null && v !== undefined);
     return w.length ? {max: Math.max(...w), avg: Math.round(w.reduce((a, b) => a + b, 0) / w.length)} : null; };
-  const tabs = [["PENDING", "Pending approval", pend, true], ["APPROVED", "Approved, to replace", appr, true], ["DONE", "Done", done, false], ["ALL", "All", rows, false]];
+  const tabs = [["PENDING", "Pending approval", pend, true], ["APPROVED", "Approved, to replace", appr, true], ["COMPLETED", "✅ Completed", comp, false], ["DONE", "Done", done, false], ["ALL", "All", rows, false]];
   $("#apTabs").innerHTML = tabs.map(([k, l, list, showWait]) => { const w = showWait ? waitOf(list) : null;
     return `<button class="ghost ${k === AP_TAB ? "on" : ""}" onclick="AP_TAB='${k}';renderApprovals()" title="${w ? `Longest wait ${dayS(w.max)}, average ${dayS(w.avg)}` : ""}">${esc(l)} (${list.length})${w
       ? ` <span class="aptabw ${w.max > 30 ? "old" : ""}">⏱ up to ${w.max} d · avg ${w.avg} d</span>` : ""}</button>`; }).join("");
   const q = $("#apQ").value.trim().toLowerCase();
-  const view = (AP_TAB === "PENDING" ? pend : AP_TAB === "APPROVED" ? appr : AP_TAB === "DONE" ? done : rows)
+  const view = (AP_TAB === "PENDING" ? pend : AP_TAB === "APPROVED" ? appr : AP_TAB === "COMPLETED" ? comp : AP_TAB === "DONE" ? done : rows)
     .filter(x => !q || [x.fid, x.contractor, x.item, x.note, x.report_note, x.ismm?.location].join(" ").toLowerCase().includes(q))
     .sort(AP_SORTS[$("#apSort").value] || AP_SORTS.new); // chosen sort; default newest first (owner 2026-12-12)
   $("#apList").innerHTML = view.map(x => { const [ic, col] = AP_STYLE[x.stage] || ["•", "#667085"], w = apWarn(x);
@@ -1644,7 +1647,7 @@ function renderApprovals() {
         ${x.item ? `<span><b class="apitem">${esc(x.item)}</b></span>` : ""}
         <span class="muted">${esc(x.note || x.report_note || x.ismm?.location || "")}</span>
         <span class="muted apmeta">${apFrom(x)}${x.waiting_days !== null && x.waiting_days !== undefined ? ` · <b class="apwait ${x.waiting_days > 30 ? "old" : ""}">${apWaitText(x)}</b>` : ""}</span>
-        ${w.length ? `<span class="apwarn">⚠ ${esc(w.join(" · "))}</span>` : ""}</div>${apPill(x.stage)}</div>`; }).join("")
+        ${x.completed_reason ? `<span class="apdone">✅ Completed · ${esc(x.completed_reason)}</span>` : w.length ? `<span class="apwarn">⚠ ${esc(w.join(" · "))}</span>` : ""}</div>${apPill(x.stage)}</div>`; }).join("")
     || `<p class="muted">${rows.length ? "Nothing in this view." : "Nothing pending approval. Add a FID on the left."}</p>`;
 }
 const apIsmm = i => i ? `<dl><dt>ISMM</dt><dd>${esc(i.site)} · ${esc(i.status)}</dd><dt>Location</dt><dd>${esc(i.location || "-")}</dd>

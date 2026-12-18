@@ -270,3 +270,5 @@ A FID leaves the Pending approval list (and the home tile count) as soon as it i
 Closed or Cancelled, or the tracker has it closed or "Done, not closed". ISMM statuses come from the regular ISMM sync.
 Technician report rule (owner 2026-12-18): a FID listed under **Completed** in the latest technician shift report counts as
 completed, even if the same report also lists it under follow-up or pending approval; it is removed from the list.
+Completed FIDs are not deleted: they move to the **✅ Completed** tab on the Pending approval page, each with the reason
+(technician report, ISMM status, or done in the tracker). The other tabs and the home tile leave them out.
