@@ -185,7 +185,10 @@ async function manualInfo(db: D1Database, x: any) {
   const f = await one<any>(db, "SELECT id, closure_status FROM faults WHERE site_fault_number LIKE ? ORDER BY id DESC LIMIT 1", `%-FID${n}`);
   return { ...x, ismm: ix ? { site: ix.site_fault_number, status: statusLabel(ix.status_code, ix.cancel_flag), location: ix.location, trade: ix.trade, category: ix.category, fault_type: ix.fault_type, raised: ix.created_at } : null,
     not_ours: S.approvalExcluded({ trade: ix?.trade, category: ix?.category, fault_type: ix?.fault_type, description: ix?.description, text: [x.item, x.note, x.report_note].filter(Boolean).join(" ") }),
-    tracker_id: f?.id ?? null, tracker_status: f?.closure_status ?? null };
+    tracker_id: f?.id ?? null, tracker_status: f?.closure_status ?? null,
+    // owner 2026-12-18: a completed FID leaves the Pending approval list (ISMM Work Completed / Closed / Cancelled, or the
+    // tracker has it done: closed, or "Done, not closed")
+    completed: ["Work Completed", "Closed", "Cancelled"].includes(ismmStage(ix?.status_code, ix?.cancel_flag) ?? "") || f?.closure_status === "CLOSED" || f?.closure_status === "READY" };
 }
 
 /** Live check of one FID in ISMM (read only). Known FIDs are re-read if the copy is older than 10 minutes; unknown ones
@@ -439,7 +442,7 @@ async function replList(db: D1Database) {
     o.waiting_from = since?.[0] ?? null; o.waiting_since = since?.[1] ?? null; o.waiting_days = since ? days(since[1]) : null;
   }
   // owner 2026-12-13: mobile crash barrier, lift and CCTV FIDs never show here (manual or from reports)
-  return out.filter((o) => !o.not_ours && !S.approvalExcluded({ text: [o.report_note, o.latest_report?.report_note].filter(Boolean).join(" ") }));
+  return out.filter((o) => !o.not_ours && !o.completed && !S.approvalExcluded({ text: [o.report_note, o.latest_report?.report_note].filter(Boolean).join(" ") }));
 }
 async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;

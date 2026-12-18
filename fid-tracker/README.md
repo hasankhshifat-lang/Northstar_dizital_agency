@@ -263,3 +263,8 @@ New · In progress · Pending material · **Pending approval by SMM** (was "Pend
 0011) · EOT needed · **Done, not closed** (`DONE_NOT_CLOSED`: the job is done, marks the FID "close it in ISMM" like
 Completed) · Completed. **New today** now tracks every FID raised today with the status ISMM shows, Work Completed and
 Cancelled ones included (only the not-our-type FIDs are skipped).
+
+## Pending approval: completed FIDs drop off (owner 2026-12-18)
+
+A FID leaves the Pending approval list (and the home tile count) as soon as it is completed: ISMM shows Work Completed,
+Closed or Cancelled, or the tracker has it closed or "Done, not closed". ISMM statuses come from the regular ISMM sync.
