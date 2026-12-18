@@ -334,6 +334,7 @@
   .sr-steps b { width:22px; height:22px; border-radius:50%; background:#fff; color:#d9531e; display:grid; place-items:center; font-size:12px; }
   .srgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; }
   .srgrid > * { min-width:0; }
+  .srtips { margin:0; padding-left:18px; font-size:13px; line-height:1.55; } .srtips li { margin-bottom:6px; }
   @media (max-width:900px) { .srgrid { grid-template-columns:minmax(0,1fr); } }
   #shiftSec label.fl { font-weight:600; margin:0 0 4px; } #shiftSec label.fl input { margin-top:2px; }
   #shiftSec textarea { background:var(--soft); border:1px solid transparent; line-height:1.5; }
@@ -404,6 +405,30 @@
   .ptsGoal { margin-top:12px; background:rgba(255,255,255,.14); border-radius:12px; padding:10px 14px; font-size:14px; }
   .ptsHow { margin-top:10px; font-size:13px; } .ptsHow summary { cursor:pointer; opacity:.85; } .ptsHow p { opacity:.9; margin:6px 0 0; }
   .ovtiles { margin-top:16px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important; }
+  @media (min-width:1100px) { .ovtiles { grid-template-columns:repeat(6,minmax(0,1fr)) !important; } }
+  /* laptop review (owner 2026-12-18): home side panels, shorter table rows, wider Close FID page */
+  .wlist { display:flex; flex-direction:column; gap:2px; }
+  .wrow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 10px; align-items:center; padding:7px 6px; border-radius:10px; cursor:pointer; font-size:13px; }
+  .wrow:hover { background:var(--soft); } .wrow b { white-space:nowrap; } .wrow .wl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted); font-size:12px; }
+  .wrow .pill { white-space:nowrap; }
+  .hgrid .notes { max-height:300px; }
+  @media (min-width:901px) {
+    .ftable .c-loc > span.lt, .ftable .c-loc .muted, .ftable .c-work .hnote { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+    .ftable .c-loc > span.lt { -webkit-line-clamp:2; }
+    .ftable .c-work .hnote { -webkit-line-clamp:2; }
+    .ftable { table-layout:fixed; width:100%; }
+    .ftable th:nth-child(1) { width:13%; } .ftable th:nth-child(2) { width:8%; } .ftable th.c-loc { width:21%; }
+    .ftable th:nth-child(4) { width:16%; } .ftable th.c-work { width:20%; } .ftable th:nth-child(6) { width:11%; } .ftable th.c-eot { width:11%; }
+    .ftable td.c-left .pill { white-space:normal; display:inline-block; }
+    .ftable td.c-eot .pill { white-space:normal; display:inline-block; }
+    .ftable td.c-fault .muted.nw { white-space:normal; }
+    #srList { max-height:760px; overflow-y:auto; scrollbar-width:thin; }
+    #conFilterIn { display:none; }
+    .ftable .c-work .ws { white-space:nowrap; }
+  }
+  @media (min-width:1100px) { .hgrid { align-items:start; }
+    .hgrid > div:last-child { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; scrollbar-width:thin; padding-right:2px; } }
+  #page-close .pagebody { max-width:1240px; }
   .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt em b { font-size:inherit; display:inline; line-height:inherit; margin:0; } .ovt.ovlink { cursor:pointer; } .ovt.ovlink:hover { transform:translateY(-2px); } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
   .ovgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; } .ovgrid > * { min-width:0; }
   @media (max-width:980px) { .ovgrid { grid-template-columns:minmax(0,1fr); } }
@@ -570,14 +595,14 @@
   <div class="cardbar"><select id="conFilterTop" onchange="setCon(this.value)" aria-label="Contractor filter for the counts"></select>
     <span id="conNote" class="muted"></span></div>
   <div class="cards" id="cards"></div>
-  <div class="grid">
+  <div class="grid hgrid">
     <div>
       <section>
         <h2><span id="listTitle">Open faults</span> <span class="muted" id="listSort">(sorted by time left)</span></h2>
         <div class="tabs" id="tabs"></div>
-        <div class="tabs"><select id="conFilter" onchange="setCon(this.value)" aria-label="Contractor filter"></select></div>
+        <div class="tabs" id="conFilterIn"><select id="conFilter" onchange="setCon(this.value)" aria-label="Contractor filter"></select></div>
         <table class="ftable">
-          <thead><tr><th>Fault</th><th>Priority</th><th>Location / fault</th><th>Time left</th><th>Work</th><th>ISMM</th><th class="c-eot">EOT</th></tr></thead>
+          <thead><tr><th>Fault</th><th>Priority</th><th class="c-loc">Location / fault</th><th>Time left</th><th class="c-work">Work</th><th>ISMM</th><th class="c-eot">EOT</th></tr></thead>
           <tbody id="faults"></tbody>
         </table>
       </section>
@@ -590,6 +615,11 @@
       <section><h2>Alerts</h2>
         <div class="tabs"><select id="alertCon" onchange="setAlertCon(this.value)" aria-label="Alerts contractor filter"></select></div>
         <div class="notes" id="notes"></div></section>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#f79009">⏰</i>Next deadlines <span class="muted">(not overdue yet)</span></h2><div class="wlist" id="wNext"></div></section>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🛠️</i>Work status <span class="muted">(open faults)</span></h2><div class="bars" id="wWork"></div></section>
+      <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#e8a317">⏳</i>Waiting longest for approval
+        <button class="ghost small" style="margin:0 0 0 auto" onclick="goPage('#approvals')">All ›</button></h2><div class="wlist" id="wAppr"></div></section>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#9e77ed">📅</i>EOT faults</h2><div class="wlist" id="wEot"></div></section>
       <section><h2>Needs review</h2><div id="review" class="notes"></div></section>
     </div>
   </div>
@@ -605,6 +635,7 @@
         <div class="sr-steps"><span><b>1</b>Paste</span><span><b>2</b>Check with ISMM</span><span><b>3</b>Fix what's wrong</span></div>
       </div>
       <div class="srgrid">
+      <div>
       <section id="shiftSec"><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">📝</i>New report</h2>
         <label class="fl">Submitted by<input id="srBy" placeholder="Technician / team"></label>
         <label class="fl">Report text</label><textarea id="srText" style="min-height:260px" placeholder="07/12/2026 PM Shift
@@ -627,6 +658,15 @@ Others :
 1. Daily inspections."></textarea>
         <div class="row-actions"><button onclick="submitShift()" id="srBtn" class="srgo">🔎 Submit and check with ISMM</button><span id="srMsg" class="muted"></span></div>
       </section>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">💡</i>What the check looks at</h2>
+        <ul class="srtips">
+          <li><b>Completed FID</b>: each one should be Work Completed (or Closed) in ISMM. If not, it is listed to fix.</li>
+          <li><b>Follow up FID</b>: each one should still be open in ISMM. The note after the number (pending materials, EOT, waiting approval) is saved on the FID.</li>
+          <li><b>Pending approval</b>: FIDs waiting for a quotation, PO or SMM approval go to the Approval page with the day they started waiting.</li>
+          <li><b>Mistakes</b>: a wrong FID number (with the likely right one), a FID in two lists or twice in one list, a contractor or trade that differs from ISMM.</li>
+          <li>Open faults in the tracker that the report doesn't mention are listed too, so nothing is missed at handover.</li>
+        </ul></section>
+      </div>
       <div>
         <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🗂️</i>Recent reports</h2>
           <div id="srList"><p class="muted">No reports yet.</p></div></section>
@@ -672,6 +712,8 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       </section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🧭</i>Steps in ISMM</h2>
         <ol id="clSteps" class="clsteps"></ol>
+        <h2 class="sh2" style="margin-top:18px"><i class="ichip" style="--c:#f79009">📌</i>Done, waiting to be closed <span class="muted">(tap to fill the FID)</span></h2>
+        <div id="clReady" class="wlist"></div>
         <h2 class="sh2" style="margin-top:18px"><i class="ichip" style="--c:#667085">🗂️</i>Recent closes</h2>
         <div id="clRecent"><p class="muted">Loading…</p></div>
       </section>
@@ -874,6 +916,7 @@ async function api(path, opts = {}) {
 function fmtLeft(sec) {
   const neg = sec < 0; sec = Math.abs(sec);
   const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+  if (h >= 48) { const d = Math.floor(h / 24); return d + "d " + (h % 24) + "h" + (neg ? " overdue" : ""); } // owner 2026-12-18: days, not "-6063h"
   return (neg ? "-" : "") + h + "h " + String(m).padStart(2, "0") + "m";
 }
 function fmtTime(iso) { return iso ? new Date(iso).toLocaleString("en-SG", {timeZone: "Asia/Singapore", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}) : "-"; }
@@ -897,7 +940,7 @@ async function load() {
     ["New today", d.new_today, "", "NEW_TODAY"], ["Pending approval", AP_COUNT ?? "…", AP_COUNT ? "amber" : "", "APPROVAL"]]; // replaced "Needs review" (owner 2026-12-14)
   apCountRefresh();
   H("#cards").innerHTML = c.map(([l, v, cls, f]) => `<div class="card ${cls} ${f === FILTER ? "on" : ""}" style="--c:${CARD_ICON[f][1]}" role="button" tabindex="0" onclick="cardClick('${f}')" onkeydown="if(event.key==='Enter')cardClick('${f}')"><i class="chip" aria-hidden="true">${CARD_ICON[f][0]}</i><b>${v}</b><span>${l}</span></div>`).join("");
-  renderOverview();
+  renderOverview(); renderWidgets();
   renderListHead();
   renderConFilter();
   renderFaults();
@@ -986,7 +1029,7 @@ async function trackIsmm(ismmId, btn) {
 let AP_COUNT = null, AP_COUNT_AT = 0;
 async function apCountRefresh(force) {
   if (!force && Date.now() - AP_COUNT_AT < 120e3) return; AP_COUNT_AT = Date.now();
-  try { const a = await api("/api/approvals"); if (!AP_OK) { AP = a; AP_OK = true; } apCountSet(a); } catch (e) { AP_COUNT_AT = 0; }
+  try { const a = await api("/api/approvals"); if (!AP_OK) { AP = a; AP_OK = true; } apCountSet(a); if (FETCHED_AT) renderWidgets(); } catch (e) { AP_COUNT_AT = 0; }
 }
 function apCountSet(a) { const n = a.rows.filter(x => !x.completed_reason && a.stages.open.includes(x.stage)).length; AP_COUNT_AT = Date.now();
   if (n === AP_COUNT) return; AP_COUNT = n;
@@ -1066,13 +1109,34 @@ let ALERT_CON = localStorage.getItem("fid-alert-con") || "";
 if (ALERT_CON === "ATS") ALERT_CON = "ESS";
 const alertsUrl = () => "/api/notifications" + (ALERT_CON ? "?contractor=" + encodeURIComponent(ALERT_CON) : "");
 async function setAlertCon(v) { ALERT_CON = v; localStorage.setItem("fid-alert-con", v); renderAlerts(await api(alertsUrl())); }
+// home side panels (owner 2026-12-18: the right column was empty beside the long list); built from data already loaded
+function renderWidgets() {
+  const drift = Math.floor((Date.now() - FETCHED_AT) / 1000), open = FAULTS.filter(f => f.closure_status !== "CLOSED" && conMatch(f));
+  const row = (f, right, cls) => `<div class="wrow" role="button" tabindex="0" onpointerdown="preFault(${f.id})" onclick="openFault(${f.id})"><b>${esc(splitRef(f)[0])}</b>
+    <span class="wl" title="${esc(f.location_remarks || f.location || "")}">${f.contractor ? esc(f.contractor) + " · " : ""}${esc(f.location_remarks || f.location || "")}</span><span class="pill ${cls}">${right}</span></div>`;
+  const next = open.filter(f => f.seconds_left - drift > 0).sort((a, b) => a.seconds_left - b.seconds_left).slice(0, 6);
+  H("#wNext").innerHTML = next.map(f => row(f, fmtLeft(f.seconds_left - drift), f.sla_status)).join("") || '<p class="muted">Nothing left that is not overdue.</p>';
+  const by = {}; for (const f of open) { const k = f.work_status || "NEW"; by[k] = (by[k] || 0) + 1; }
+  const ws = Object.entries(by).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...ws.map(x => x[1]));
+  H("#wWork").innerHTML = ws.map(([k, n]) => `<div class="brow" style="cursor:default;grid-template-columns:150px minmax(0,1fr) 32px" title="${esc(wsLabel(k))}: ${n}">
+    <span class="bn">${esc(wsLabel(k))}</span><span class="bt"><span class="bf" style="display:block;width:${(n / mx * 100).toFixed(1)}%"></span></span><span class="bv">${n}</span></div>`).join("") || '<p class="muted">No open faults.</p>';
+  const ap = (AP.rows || []).filter(x => !x.completed_reason && (AP.stages.open || []).includes(x.stage)).sort((a, b) => (b.waiting_days ?? -1) - (a.waiting_days ?? -1)).slice(0, 5);
+  H("#wAppr").innerHTML = ap.map(x => `<div class="wrow" role="button" tabindex="0" onclick="goPage('#approvals')"><b>${esc(x.fid)}</b>
+    <span class="wl" title="${esc(x.item || x.ismm?.location || "")}">${esc(x.stage || "")}${x.item ? " · " + esc(x.item) : ""}</span>
+    <span class="pill ${x.waiting_days > 30 ? "OVERDUE" : "DUE_SOON"}">${x.waiting_days == null ? "-" : x.waiting_days + " d"}</span></div>`).join("")
+    || `<p class="muted">${AP_OK ? "Nothing waiting for approval." : "Loading…"}</p>`;
+  const eot = open.filter(f => f.eot_status && f.eot_status !== "NONE").sort((a, b) => a.seconds_left - b.seconds_left).slice(0, 6);
+  H("#wEot").innerHTML = eot.map(f => row(f, "EOT " + esc(pretty(f.eot_status)), "EOT")).join("")
+    + (eot.length && open.filter(f => f.eot_status && f.eot_status !== "NONE").length > 6 ? `<button class="ghost small" onclick="cardClick('EOT')">All EOT faults ›</button>` : "")
+    || '<p class="muted">No faults with an EOT.</p>';
+}
 function renderAlerts(notes) {
   const names = [...new Set([...CONTRACTORS, ...FAULTS.map(conOf).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
   if (ALERT_CON && ALERT_CON !== "-" && !names.some(n => n.toUpperCase() === ALERT_CON.toUpperCase())) names.push(ALERT_CON);
   const opt = (v, label) => `<option value="${esc(v)}" ${v.toUpperCase() === ALERT_CON.toUpperCase() ? "selected" : ""}>${esc(label)}</option>`;
   $("#alertCon").innerHTML = opt("", "All alerts") + names.map(c => opt(c, c)).join("") + opt("-", "No contractor / general");
   $("#alertCon").style.outline = ALERT_CON ? "2px solid var(--blue)" : "";
-  H("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${n.contractor && !n.message.includes(`[${n.contractor}]`) ? `<span class="pill CON">${esc(n.contractor)}</span> ` : ""}${esc(n.message)}</div>`).join("")
+  H("#notes").innerHTML = notes.map(n => `<div class="note ${n.level}"><span class="muted">${fmtTime(n.at)}</span> ${n.contractor && !n.message.includes(`[${n.contractor}]`) ? `<span class="pill CON">${esc(n.contractor)}</span> ` : ""}${esc(n.message.replace(/(Work(?: status)?: )([A-Z_]+)/g, (x, a, b) => a + wsLabel(b)).replace(/EOT: ([A-Z_]+)/g, (x, b) => "EOT: " + (b === "NONE" ? "none" : pretty(b))))}</div>`).join("")
     || `<p class="muted">${ALERT_CON ? "No alerts for " + esc(ALERT_CON === "-" ? "no contractor" : ALERT_CON) + "." : "No alerts yet."}</p>`;
 }
 // Contractor filter: works together with the tab (e.g. OVERDUE + DS). "-" = faults with no contractor set.
@@ -1099,10 +1163,10 @@ function renderFaults() {
     return `<tr class="row" onpointerdown="preFault(${f.id})" onclick="openFault(${f.id})">
       <td class="c-fault"><b class="nw" title="${esc(f.site_fault_number || "")}">${esc(splitRef(f)[0])}</b><br><span class="muted nw">${esc([splitRef(f)[1], f.fault_number].filter(Boolean).join(" · "))}</span></td>
       <td class="c-pri"><span class="pill ${f.priority}">${f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
-      <td class="c-loc">${esc(f.location_remarks || f.location)}<br><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
+      <td class="c-loc"><span class="lt" title="${esc(f.location_remarks || f.location)}">${esc(f.location_remarks || f.location)}</span><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
       <td class="c-left">${f.closure_status === "CLOSED" ? `<span class="pill CLOSED nw">Closed</span><br><span class="muted nw">raised ${fmtTime(f.created_at)}</span>`
         : `<span class="pill ${f.sla_status} left nw" data-sec="${f.seconds_left}" data-st="${f.sla_status}"></span><br><span class="muted nw">${FILTER === "NEW_TODAY" ? "raised " + fmtTime(f.created_at) + " · " : ""}due ${fmtTime(f.active_deadline)}</span>`}</td>
-      <td class="c-work">${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span> ` : ""}${esc(wsLabel(f.work_status))}${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}${f.handover_note ? `<br><span class="muted hnote" title="${esc(f.handover_note)}">${esc(f.handover_note)}</span>` : ""}</td>
+      <td class="c-work"><span class="ws">${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span> ` : ""}${esc(wsLabel(f.work_status))}</span>${f.closure_status === "READY" ? ' <span class="pill READY">close in ISMM</span>' : ""}${f.handover_note ? `<br><span class="muted hnote" title="${esc(f.handover_note)}">${esc(f.handover_note)}</span>` : ""}</td>
       <td class="c-ismm">${esc(f.ismm_status || "-")}</td>
       <td class="c-eot ${f.eot_status !== "NONE" ? "" : "none"}">${f.eot_status !== "NONE" ? `<span class="pill EOT">EOT ${esc(pretty(f.eot_status))}</span>` : "-"}</td></tr>`;
   }).join("") || '<tr><td colspan="7" class="muted">No faults in this view' + (CON ? ` for ${esc(CON === "-" ? "no contractor" : CON)}` : "") + '.</td></tr>';
@@ -1832,7 +1896,7 @@ async function openFault(id) {
       <dt>Location</dt><dd>${esc(f.location)}<br>${esc(f.location_remarks)}</dd>
       <dt>Reported by</dt><dd>${esc(f.reported_by)} · end user ${esc(f.end_user_name)} ${esc(f.end_user_contact)}</dd>
       <dt>Impact</dt><dd>${esc(f.impact || "-")}</dd>
-      <dt>Status</dt><dd>Work ${esc(wsLabel(f.work_status))} · ISMM ${esc(f.ismm_status || "-")} · EOT ${esc(f.eot_status)} · Closure ${esc(f.closure_status)}${f.assigned_team ? " · Team " + esc(f.assigned_team) : ""}</dd>
+      <dt>Status</dt><dd>Work ${esc(wsLabel(f.work_status))} · ISMM ${esc(f.ismm_status || "-")} · EOT ${esc(f.eot_status === "NONE" ? "none" : pretty(f.eot_status))} · Closure ${esc(f.closure_status === "READY" ? "ready to close in ISMM" : pretty(f.closure_status))}${f.assigned_team ? " · Team " + esc(f.assigned_team) : ""}</dd>
       <dt>Contractor</dt><dd>${esc(f.contractor || "-")}${f.handover_note ? `<br><span class="muted">Handover${f.handover_at ? " " + fmtTime(f.handover_at) : ""}:</span> ${esc(f.handover_note)}` : ""}</dd>
       <dt>ISMM progress</dt><dd>${ISMM_STATUSES.map(s => { const i = ISMM_STATUSES.indexOf(f.ismm_status); const j = ISMM_STATUSES.indexOf(s); return `<span class="pill ${j <= i ? "MET" : "NORMAL"}" style="opacity:${j <= i ? 1 : .5}">${s}</span>`; }).join(" › ")}</dd>
     </dl>
@@ -2204,7 +2268,13 @@ async function clRecent() {
       <br><span class="muted">${fmtTime(r.started_at)} · ${esc(r.started_by || "-")}${r.error ? " · " + esc(r.error) : ""}</span></div>`).join("") || '<p class="muted">None yet.</p>';
   } catch (e) { $("#clRecent").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
 }
-function loadClose() { if (!CL.running) { CL.steps = []; } clRender(); return clRecent(); }
+function loadClose() { if (!CL.running) { CL.steps = []; } clRender(); clReadyList(); return clRecent(); }
+function clReadyList() { // faults marked done in the tracker but still open in ISMM (owner 2026-12-18)
+  const r = FAULTS.filter(f => f.closure_status === "READY" || f.work_status === "DONE_NOT_CLOSED" || f.work_status === "COMPLETED").filter(f => f.closure_status !== "CLOSED");
+  H("#clReady").innerHTML = r.map(f => `<div class="wrow" role="button" tabindex="0" onclick="clPick('${esc(splitRef(f)[0])}')"><b>${esc(splitRef(f)[0])}</b>
+    <span class="wl">${f.contractor ? esc(f.contractor) + " · " : ""}${esc(f.location_remarks || f.location || "")}</span><span class="pill READY">${esc(wsLabel(f.work_status))}</span></div>`).join("")
+    || '<p class="muted">None right now.</p>'; }
+function clPick(fid) { $("#clFid").value = fid.replace(/^FID/i, ""); clReset(); clCheck(); $("#clFid").scrollIntoView({block: "center"}); }
 // Loading pop-up (owner 2026-12-13): only for the first load of each list after the app opens (that one takes a few
 // seconds); once its data is loaded, later clicks, page visits and refreshes don't show it. Background refreshes stay
 // quiet; loads under 150 ms show nothing, so the box doesn't flash.

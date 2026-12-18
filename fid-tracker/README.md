@@ -272,3 +272,12 @@ Technician report rule (owner 2026-12-18): a FID listed under **Completed** in t
 completed, even if the same report also lists it under follow-up or pending approval; it is removed from the list.
 Completed FIDs are not deleted: they move to the **✅ Completed** tab on the Pending approval page, each with the reason
 (technician report, ISMM status, or done in the tracker). The other tabs and the home tile leave them out.
+
+## Laptop layout review (2026-12-18)
+- Home right column: new panels built from data already loaded: Next deadlines (not overdue yet), Work status counts,
+  Waiting longest for approval (top 5), EOT faults. On wide screens the column stays in view while the list scrolls.
+- Fault table: fixed column widths; long location/handover text is cut to two lines (full text on hover and in the fault).
+  Time left over 48 h reads in days ("252d 16h overdue"), not "-6063h". One contractor filter on laptops (the one above the tiles).
+- Alerts and the fault window show readable statuses ("In progress", "EOT: none", "Closure: ready to close in ISMM").
+- Overview: tiles in two even rows of six. Shift report: a "What the check looks at" card; Recent reports list scrolls.
+- Close FID: wider page and a "Done, waiting to be closed" list; tap one to fill the FID and check it.
