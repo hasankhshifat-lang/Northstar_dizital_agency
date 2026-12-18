@@ -281,3 +281,6 @@ Completed FIDs are not deleted: they move to the **✅ Completed** tab on the Pe
 - Alerts and the fault window show readable statuses ("In progress", "EOT: none", "Closure: ready to close in ISMM").
 - Overview: tiles in two even rows of six. Shift report: a "What the check looks at" card; Recent reports list scrolls.
 - Close FID: wider page and a "Done, waiting to be closed" list; tap one to fill the FID and check it.
+- Phone check (2026-12-18): the location sits on its own line, the filter tabs wrap instead of scrolling off-screen,
+  the fault window reads "Work: … · ISMM: … · EOT: … · Closure: …", and the Export badges say "in file" (they count
+  what the current choices put in the file).

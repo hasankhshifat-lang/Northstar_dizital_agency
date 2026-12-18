@@ -157,7 +157,8 @@
     .ftable .c-left { flex:1 1 100%; order:2; }
     .ftable .c-left br { display:none; }
     .ftable .c-left .muted { margin-left:6px; }
-    .ftable .c-loc { flex:1 1 100%; order:3; }
+    .ftable .c-loc { flex:1 1 100%; order:3; } .ftable .c-loc .lt { display:block; }
+    #tabs { flex-wrap:wrap; overflow-x:visible; }
     .ftable .c-pri { order:4; }
     .ftable .c-work, .ftable .c-ismm, .ftable .c-eot { order:5; font-size:12px; color:var(--muted); }
     .ftable .c-work::before { content:"Work: "; } .ftable .c-ismm::before { content:"ISMM: "; }
@@ -712,7 +713,8 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       </section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🧭</i>Steps in ISMM</h2>
         <ol id="clSteps" class="clsteps"></ol>
-        <h2 class="sh2" style="margin-top:18px"><i class="ichip" style="--c:#f79009">📌</i>Done, waiting to be closed <span class="muted">(tap to fill the FID)</span></h2>
+        <h2 class="sh2" style="margin-top:18px"><i class="ichip" style="--c:#f79009">📌</i>Done, waiting to be closed</h2>
+        <p class="muted" style="margin:-6px 0 6px">Tap one to fill in the FID and check it.</p>
         <div id="clReady" class="wlist"></div>
         <h2 class="sh2" style="margin-top:18px"><i class="ichip" style="--c:#667085">🗂️</i>Recent closes</h2>
         <div id="clRecent"><p class="muted">Loading…</p></div>
@@ -1518,7 +1520,7 @@ async function exPreview() {
   try {
     const d = EX_LAST = await api(`/api/export?${exParams(false)}`);
     const byState = {}; d.faults.forEach(f => byState[f.state] = (byState[f.state] || 0) + 1);
-    $("#exStats").innerHTML = `<span><b>${d.faults.length}</b>Tracker FIDs</span><span><b>${d.manual.length}</b>Added FIDs</span><span><b>${d.approvals.length}</b>Pending approval</span>`;
+    $("#exStats").innerHTML = `<span><b>${d.faults.length}</b>Tracker FIDs in file</span><span><b>${d.manual.length}</b>Added FIDs in file</span><span><b>${d.approvals.length}</b>Approvals in file</span>`;
     $("#exCount").innerHTML = `<b>${d.faults.length + d.manual.length + d.approvals.length}</b> FIDs match` +
       (Object.keys(byState).length ? `<div class="exstate">${Object.entries(byState).map(([k, n]) => `<span class="xpill ${EX_TONE[k] || ""}">${esc(k)} · ${n}</span>`).join("")}</div>` : "");
     const rows = [...d.faults.slice(0, 10).map(f => `<div class="exprow"><b>${esc(f.fid.replace(/^MHA-ICA\d*-/, ""))}</b><span class="xpill ${EX_TONE[f.state] || ""}">${esc(f.state)}</span>
@@ -1896,7 +1898,7 @@ async function openFault(id) {
       <dt>Location</dt><dd>${esc(f.location)}<br>${esc(f.location_remarks)}</dd>
       <dt>Reported by</dt><dd>${esc(f.reported_by)} · end user ${esc(f.end_user_name)} ${esc(f.end_user_contact)}</dd>
       <dt>Impact</dt><dd>${esc(f.impact || "-")}</dd>
-      <dt>Status</dt><dd>Work ${esc(wsLabel(f.work_status))} · ISMM ${esc(f.ismm_status || "-")} · EOT ${esc(f.eot_status === "NONE" ? "none" : pretty(f.eot_status))} · Closure ${esc(f.closure_status === "READY" ? "ready to close in ISMM" : pretty(f.closure_status))}${f.assigned_team ? " · Team " + esc(f.assigned_team) : ""}</dd>
+      <dt>Status</dt><dd>Work: ${esc(wsLabel(f.work_status))} · ISMM: ${esc(f.ismm_status || "-")} · EOT: ${esc(f.eot_status === "NONE" ? "none" : pretty(f.eot_status))} · Closure: ${esc(f.closure_status === "READY" ? "ready to close in ISMM" : pretty(f.closure_status))}${f.assigned_team ? " · Team " + esc(f.assigned_team) : ""}</dd>
       <dt>Contractor</dt><dd>${esc(f.contractor || "-")}${f.handover_note ? `<br><span class="muted">Handover${f.handover_at ? " " + fmtTime(f.handover_at) : ""}:</span> ${esc(f.handover_note)}` : ""}</dd>
       <dt>ISMM progress</dt><dd>${ISMM_STATUSES.map(s => { const i = ISMM_STATUSES.indexOf(f.ismm_status); const j = ISMM_STATUSES.indexOf(s); return `<span class="pill ${j <= i ? "MET" : "NORMAL"}" style="opacity:${j <= i ? 1 : .5}">${s}</span>`; }).join(" › ")}</dd>
     </dl>
