@@ -846,6 +846,36 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     await S.notify(db, `Store import by ${user}: ${totals.add} added, ${totals.update} updated${totals.error ? `, ${totals.error} rows skipped with problems` : ""}.`, "INFO", null);
     return json({ plan, totals, written: todo.length });
   }
+  // item picture (owner 2026-12-20): the phone sends a full picture (≤1280 px) and a small one (≤240 px) for the list and the exports
+  if ((r = p.match(/^\/api\/store\/(\d+)\/photo$/)) && m === "GET") {
+    const x = await one<any>(db, "SELECT photo_key FROM store_items WHERE id=?", +r[1]);
+    const key = x?.photo_key ? (url.searchParams.get("size") === "thumb" ? x.photo_key.replace(/\.jpg$/, "-t.jpg") : x.photo_key) : null;
+    const obj = key && (await env.MEDIA.get(key));
+    if (!obj) return err("No picture", 404);
+    return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "image/jpeg", "cache-control": "private, max-age=2592000, immutable" } });
+  }
+  if ((r = p.match(/^\/api\/store\/(\d+)\/photo$/)) && (m === "POST" || m === "DELETE")) {
+    const x = await one<any>(db, "SELECT id, qty, photo_key FROM store_items WHERE id=? AND archived=0", +r[1]);
+    if (!x) return err("Not found", 404);
+    const at = nowIso(), oldKeys = x.photo_key ? [x.photo_key, x.photo_key.replace(/\.jpg$/, "-t.jpg")] : [];
+    if (m === "DELETE") {
+      await run(db, "UPDATE store_items SET photo_key=NULL, photo_at=NULL, updated_at=?, updated_by=? WHERE id=?", at, user, x.id);
+      if (oldKeys.length) await env.MEDIA.delete(oldKeys);
+      await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)", x.id, 0, x.qty, "EDIT", "Picture removed", at, user);
+      return json({ ok: true });
+    }
+    const fd = await req.formData().catch(() => null);
+    const full = fd?.get("photo"), thumb = fd?.get("thumb");
+    const okImg = (f: unknown, max: number): f is File => !!f && typeof f !== "string" && /^image\/(jpeg|png|webp)$/.test((f as File).type) && (f as File).size > 0 && (f as File).size <= max;
+    if (!okImg(full, 5 * 1024 * 1024) || !okImg(thumb, 512 * 1024)) return err("Send a JPEG, PNG or WebP picture under 5 MB.");
+    const key = `store/${x.id}/${Date.now()}.jpg`;
+    await env.MEDIA.put(key, await full.arrayBuffer(), { httpMetadata: { contentType: full.type } });
+    await env.MEDIA.put(key.replace(/\.jpg$/, "-t.jpg"), await thumb.arrayBuffer(), { httpMetadata: { contentType: thumb.type } });
+    await run(db, "UPDATE store_items SET photo_key=?, photo_at=?, updated_at=?, updated_by=? WHERE id=?", key, at, at, user, x.id);
+    if (oldKeys.length) await env.MEDIA.delete(oldKeys);
+    await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)", x.id, 0, x.qty, "EDIT", oldKeys.length ? "Picture changed" : "Picture added", at, user);
+    return json({ ok: true, photo_at: at });
+  }
   if ((r = p.match(/^\/api\/store\/(\d+)(\/move)?$/)) && m === "POST") {
     const x = await one<any>(db, "SELECT * FROM store_items WHERE id=? AND archived=0", +r[1]);
     if (!x) return err("Not found", 404);
