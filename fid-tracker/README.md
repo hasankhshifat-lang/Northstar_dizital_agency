@@ -307,8 +307,9 @@ Export page → **📦 Stock in/out**.
 ## Reminders tab (owner 2026-12-20)
 
 Side bar → **⏰ Reminders** (next to Store; also on the home buttons and the ⋮ menu).
-- **Counts on the Reminders buttons** (side bar, home button, ⋮ menu): amber = open FIDs due within 2 days, red =
-  overdue, the same numbers as the page tabs; updated with the FID list (every 30 s). Hover for the wording.
+- **Counts on the Reminders buttons** (side bar, home button, ⋮ menu): normal FIDs and FIDs in EOT only (the ones that
+  get reminders). Amber = due within 2 days, red = overdue; the page's Overdue / Due in 2 days tiles and tabs count the
+  same way (urgent FIDs without an EOT are only in the Urgent and All open tabs). Updated every 30 s.
 - **Open FIDs by deadline:** time left (counts down), the deadline, work and ISMM status, and the reminder times as chips:
   ✓ sent, ⏰ next (with how long until it), planned, or struck through when its time passed before the FID was tracked.
   Urgent FIDs without an EOT show "🔕 No reminders". Tabs: *Due in 2 days*, *Overdue* (most recently passed first),
