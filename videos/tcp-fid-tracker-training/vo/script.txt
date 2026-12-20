@@ -1,0 +1,21 @@
+Welcome to the TCP F-I-D Tracker. This short training shows you how to use it on every shift. The tracker follows every maintenance fault, from the moment it appears in I-S-M-M, until the work is completed and closed. You can open it in the browser on any phone or laptop.
+
+This is the home screen. At the top, you can see the current shift, when it ends, and how many faults are open. Each tile is a filter. Click Overdue, and the list shows only the overdue F-I-Ds. Click Open again, to see everything. To find one fault, type its number in the search box.
+
+Click any fault to open its details. You will see the deadline, the time left, the contractor, and the latest status from I-S-M-M. From here, you can update the work status, request an extension of time, called an E-O-T, or open the fault in I-S-M-M web.
+
+The Reminders tab lists the open faults by deadline. Normal faults are reminded one day, twelve hours, and six hours before the deadline. Faults in E-O-T get an extra reminder, two days before. A summary arrives every twelve hours, and new reminders pop up on the home screen, and as push alerts on your phone.
+
+At the end of each shift, open Shift tech report. Paste your report here, then press Submit and check with I-S-M-M. The tracker checks every F-I-D in the report against I-S-M-M, and shows any mismatch before you hand over.
+
+Replacement items, waiting for a quotation, a P-O, or approval, are listed under Pending approval. They are read from the shift reports automatically, and you can sort them by the longest waiting.
+
+When a job is finished, use Close F-I-D. Enter the F-I-D number, the action taken, and choose all the photos. With the PIN, the tracker completes every step in I-S-M-M for you, and checks each one.
+
+The Store keeps our spare parts. Search for an item, or press Scan to read its barcode. Press minus when you take parts out for a job, and plus when new stock arrives. Items at their reorder level show as low stock, and everyone gets an alert.
+
+On the Export page, choose a report: the F-I-D report, the F-I-D list, stock in and out, the inventory list, or low stock. Check the preview, then download it as Excel, or as a P-D-F.
+
+Supervisors can open Overview, to see the growth points, the open and overdue jobs for each contractor, and how many jobs were completed on time.
+
+Finally, click the refresh button for the latest updates, and turn on alerts from the menu, so you never miss a deadline. That's the TCP F-I-D Tracker. Thank you, and have a good shift.

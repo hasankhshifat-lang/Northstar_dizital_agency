@@ -1,0 +1,20 @@
+TCP FID Tracker: staff training film — credits and licences
+
+Picture
+- Screen recordings of the live TCP FID Tracker site (tcp.mysamplewebsites.com), the owner's own software,
+  recorded in Chromium (Playwright). Reporter names, contact numbers, fault photos and timeline names are blurred.
+  Nothing was saved on the live site while recording (every write request was blocked).
+- Wallpaper, browser frame, chapter pills, captions and cards: drawn in code for this film (build/composite.py).
+- Camera grammar after the Lemo-Opuscar "Mascot Screencast" (living-screencast) style, adapted: real site, no mascot.
+
+Voice
+- Narration: Microsoft VibeVoice (MIT licence), voice "Grace". Script written for this film (vo/script.txt).
+
+Music
+- Original soft piano/pad bed synthesised in code for this film (build/music.py). No samples, no third-party music.
+
+Fonts
+- Inter, by Rasmus Andersson — SIL Open Font License 1.1.
+
+Tools
+- FFmpeg (LGPL/GPL), Pillow (HPND), NumPy (BSD), Playwright (Apache 2.0), Groq Whisper (speech-to-text check only).
