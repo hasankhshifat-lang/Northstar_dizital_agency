@@ -20,6 +20,7 @@ import SHARE from "../public/share.html";
 // @ts-ignore
 import SW from "../public/sw.txt";
 import { lowReport, type LowScope, type LowItem, type LowUse } from "./storeLow";
+import { lookupCode, identifyPhoto } from "./storeLookup";
 import { planImport, IMPORT_MAX_ROWS, type ImportMode, type StoreItem } from "./storeImport";
 // @ts-ignore
 import SCAN_JS from "../public/scan.txt"; // barcode decoder for the Store scanner, built from web/scan.js (npm run build:scan)
@@ -790,6 +791,22 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)", id, qty, qty, "NEW", "Added to the store list", at, user);
     return json({ id });
   }
+  if (p === "/api/store/lookup" && m === "GET") { // details for a scanned barcode / QR code (new product)
+    const code = (url.searchParams.get("code") ?? "").trim();
+    if (!code) return err("No code.");
+    return json(await lookupCode(code));
+  }
+  if (p === "/api/store/identify" && m === "POST") { // photo of a product without a code: AI reads it; the photo gets a short-lived link for Google Lens
+    const type = (req.headers.get("content-type") ?? "").split(";")[0];
+    if (!/^image\/(jpeg|png|webp)$/.test(type)) return err("Send a JPEG, PNG or WebP photo.");
+    const bytes = new Uint8Array(await req.arrayBuffer());
+    if (!bytes.length || bytes.length > 5 * 1024 * 1024) return err("The photo must be under 5 MB.");
+    const id = crypto.randomUUID(), ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+    await env.MEDIA.put(`lens/${id}.${ext}`, bytes, { httpMetadata: { contentType: type } });
+    const photo = `${url.origin}/lens/${id}.${ext}`;
+    const f = await identifyPhoto(env.AI, bytes, type);
+    return json({ ...f, photo, lens: `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(photo)}` });
+  }
   if (p === "/api/store/import" && m === "POST") { // bulk import from Excel/CSV: {rows, mode, commit}; without commit it only previews
     const b = await req.json<any>().catch(() => ({}));
     const rows = Array.isArray(b.rows) ? b.rows : null, mode = ["count", "receive", "details"].includes(b.mode) ? b.mode as ImportMode : null;
@@ -1105,6 +1122,12 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
       }
       return new Response(null, { status: 301, headers: { location: env.REDIRECT_TO.replace(/\/$/, "") + p + url.search } });
     }
+    // product photos for Google Lens: public (Lens fetches them without our cookie), unguessable id, deleted after a day
+    const lens = p.match(/^\/lens\/([0-9a-f-]{36}\.(?:jpg|png|webp))$/);
+    if (lens && req.method === "GET") {
+      const o = await env.MEDIA.get(`lens/${lens[1]}`);
+      return o ? new Response(o.body, { headers: { "content-type": o.httpMetadata?.contentType ?? "image/jpeg", "cache-control": "private, max-age=3600", "x-robots-tag": "noindex" } }) : err("not found", 404);
+    }
     const file = PUBLIC_FILES[p];
     if (file) return new Response(file[0] as BodyInit, { headers: { "content-type": file[1], "cache-control": p === "/sw.js" ? "no-cache" : "public, max-age=86400" } });
     if (loginOff(env) && (p === "/login" || p === "/logout"))
@@ -1137,6 +1160,11 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
 async function scheduledRun(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
     setOffset(Number(env.TZ_OFFSET_MINUTES ?? 480));
     const minute = new Date(_c.scheduledTime).getUTCMinutes();
+    if (minute === 17) ctx.waitUntil((async () => { // Google Lens photos live one day
+      const old = Date.now() - 24 * 3600e3, l = await env.MEDIA.list({ prefix: "lens/", limit: 500 });
+      const del = l.objects.filter((o) => o.uploaded.getTime() < old).map((o) => o.key);
+      if (del.length) await env.MEDIA.delete(del);
+    })().catch((e) => console.error("lens cleanup", e)));
     const owner = (await env.DB.prepare("SELECT value FROM settings WHERE key='ismm_sync_owner'").first<{ value: string }>())?.value;
     if (env.MODE === "redirect") {
       // Old address: only reads ISMM, and only until the new address has the ISMM secrets (then it takes over).

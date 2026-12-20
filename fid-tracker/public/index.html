@@ -512,6 +512,13 @@
   .immap { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:6px 10px; } .immap label.fl { margin:0; }
   .immode { display:grid; gap:6px; margin:6px 0; } .immode label { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border:1px solid var(--line); border-radius:10px; cursor:pointer; }
   .immode label.on { border-color:var(--blue); background:color-mix(in srgb, var(--blue) 8%, transparent); } .immode label span { font-size:13px; } .immode label b { display:block; font-size:14px; }
+  .addvia { display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 8px; } .addvia button { margin:0; flex:1 1 150px; }
+  .pfound { display:flex; gap:12px; align-items:flex-start; margin:8px 0; padding:10px; border-radius:12px; background:color-mix(in srgb, var(--ok) 9%, transparent); border:1px solid color-mix(in srgb, var(--ok) 30%, transparent); }
+  .pfound img { width:72px; height:72px; object-fit:contain; border-radius:8px; background:#fff; flex:none; } .pfound b { display:block; } .pfound .muted { font-size:12px; }
+  .pfound.miss { background:color-mix(in srgb, var(--due) 9%, transparent); border-color:color-mix(in srgb, var(--due) 30%, transparent); }
+  a.btnlink { display:inline-flex; align-items:center; gap:4px; padding:7px 12px; border-radius:10px; background:var(--soft); color:var(--blue); font-weight:600; text-decoration:none; margin:4px 4px 4px 0; }
+  a.btnlink.small { padding:4px 10px; font-size:12px; }
+  .pphoto { width:100%; max-height:38vh; object-fit:contain; border-radius:12px; background:#000; margin:6px 0; }
   .scpick { display:flex; flex-direction:column; gap:6px; margin:8px 0; } .scpick button { text-align:left; margin:0; }
   @media (max-width:520px) { .stitem { grid-template-columns:minmax(0,1fr) auto; } .stitem .sb { grid-column:1 / -1; justify-content:flex-end; } }
   .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt em b { font-size:inherit; display:inline; line-height:inherit; margin:0; } .ovt.ovlink { cursor:pointer; } .ovt.ovlink:hover { transform:translateY(-2px); } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
@@ -934,7 +941,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   <div class="pagebody">
     <div class="hello sr-hero">
       <div class="htext"><h2>Store inventory</h2>
-        <p>Spare parts and materials in our store. Press − when parts are taken (with the FID they are for), + when stock arrives, or press 📷 Scan and point the camera at the item's barcode. Items at or below their reorder level show as low stock.</p></div>
+        <p>Spare parts and materials in our store. Press − when parts are taken (with the FID they are for), + when stock arrives, or press 📷 Scan and point the camera at the item's barcode. New product: scan its barcode or QR code and the details are filled in, or take a photo when it has none (with a Google Lens search). Items at or below their reorder level show as low stock.</p></div>
       <div class="sr-steps" id="stStats"></div>
     </div>
     <div class="srgrid stgrid">
@@ -948,6 +955,10 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       </section>
       <div>
         <section><h2 class="sh2"><i class="ichip" style="--c:#12b76a">➕</i>Add an item</h2>
+          <div class="addvia"><button class="ghost" onclick="scOpen('new')" title="Scan the product's barcode or QR code: its details are looked up and filled in">📷 Scan barcode / QR</button>
+            <button class="ghost" onclick="stPhoto()" title="No barcode? Take a photo: the product is identified and can be searched in Google Lens">📸 Photo (no barcode)</button></div>
+          <input id="stPhotoIn" type="file" accept="image/*" capture="environment" hidden onchange="stPhotoGot(this)">
+          <div id="stFound"></div>
           <label class="fl">Item name<input id="stName" maxlength="120" placeholder="e.g. LED tube 4ft 18W"></label>
           <div class="fgrid"><label class="fl">Code / barcode (optional)<span class="incode"><input id="stCode" maxlength="40" placeholder="Part no. or scan"><button type="button" class="ghost" title="Scan the barcode" onclick="scOpen('stCode')">📷</button></span></label>
             <label class="fl">Category<input id="stCatIn" list="stCats" maxlength="40" placeholder="Electrical"></label></div>
@@ -957,6 +968,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
             <label class="fl">Reorder level<input id="stMin" type="number" min="0" step="any" inputmode="decimal" value="0"></label></div>
           <datalist id="stUnits"><option>pcs</option><option>box</option><option>set</option><option>roll</option><option>m</option><option>litre</option><option>kg</option><option>pack</option></datalist>
           <label class="fl">Shelf / location<input id="stLoc" maxlength="60" placeholder="e.g. Rack B2"></label>
+          <label class="fl">Details (brand, model, size, optional)<input id="stNote" maxlength="300" placeholder="e.g. Philips · TLED 18W 865 · 1200 mm"></label>
           <div class="row-actions"><button onclick="stAdd()">➕ Add to store</button></div>
         </section>
         <section><h2 class="sh2"><i class="ichip" style="--c:#667085">🕘</i>Recent movements</h2><div id="stMoves" class="notes"></div></section>
@@ -1382,10 +1394,10 @@ function stRender() {
       ${m.kind === "COUNT" ? " (stock count)" : ""}${m.fid ? ` · for ${esc(m.fid)}` : ""} · ${stNum(m.qty_after)} left${m.note ? ` · <span class="muted">${esc(m.note)}</span>` : ""}</div>`).join("") || '<p class="muted">No movements yet.</p>';
 }
 async function stAdd() {
-  const body = {name: $("#stName").value, code: $("#stCode").value, category: $("#stCatIn").value, qty: $("#stQty").value, unit: $("#stUnit").value, min_qty: $("#stMin").value, location: $("#stLoc").value};
+  const body = {name: $("#stName").value, code: $("#stCode").value, category: $("#stCatIn").value, qty: $("#stQty").value, unit: $("#stUnit").value, min_qty: $("#stMin").value, location: $("#stLoc").value, note: $("#stNote").value};
   if (!body.name.trim()) { toast("✗ Type the item name.", false); $("#stName").focus(); return; }
   await saving(async () => { const r = await apiBody("/api/store", body); if (!r.ok) throw new Error(r.data.detail);
-    for (const k of ["#stName", "#stCode", "#stLoc"]) $(k).value = ""; $("#stQty").value = 0; $("#stMin").value = 0; await loadStore(); }, "✓ Added to the store");
+    for (const k of ["#stName", "#stCode", "#stLoc", "#stNote"]) $(k).value = ""; $("#stFound").innerHTML = ""; $("#stQty").value = 0; $("#stMin").value = 0; await loadStore(); }, "✓ Added to the store");
 }
 function stMove(id, kind, scanned) {
   const x = ST.items.find(i => i.id === id); if (!x) return;
@@ -1463,7 +1475,7 @@ function scStop() { SC.run++; clearTimeout(SC.timer); SC.stream?.getTracks().for
 async function scOpen(target = "") {
   scStop(); SC.target = target; const run = SC.run;
   if (!scOpen.__hooked) { scOpen.__hooked = 1; dlg.addEventListener("close", scStop); }
-  $("#dlgBody").innerHTML = closeBar(target ? "Scan the item's barcode" : "Scan a barcode") +
+  $("#dlgBody").innerHTML = closeBar(target === "new" ? "Scan the new product" : target ? "Scan the item's barcode" : "Scan a barcode") +
     `<div class="scanbox"><video id="scVid" playsinline muted autoplay></video><div class="aim"></div><button class="ghost small torch" id="scTorch" hidden onclick="scTorch()">🔦 Light</button></div>
     <p id="scMsg" class="muted">Starting the camera…</p>
     <label class="fl">Or type the code<span class="incode"><input id="scType" maxlength="40" placeholder="Code on the label" onkeydown="if(event.key==='Enter')scGot(this.value,1)"><button type="button" onclick="scGot($('#scType').value,1)">Find</button></span></label>`;
@@ -1509,8 +1521,10 @@ async function scTorch() { const t = SC.stream?.getVideoTracks()[0]; if (!t) ret
 async function scGot(raw, typed) {
   const code = String(raw || "").trim().slice(0, 40); if (!code) { if (typed) $("#scType").focus(); return; }
   scStop();
+  if (SC.target === "new") SC.target = "";
   if (SC.target) { const el = $("#" + SC.target); if (SC.target === "stCode") dlg.close(); if (el) { el.value = code; el.dispatchEvent(new Event("input")); el.focus(); }
-    const owner = ST.items.find(x => scNorm(x.code) === scNorm(code)); toast(owner ? `✗ ${code} is already on ${owner.name}` : `✓ Scanned ${code}`, !owner); return; }
+    const owner = ST.items.find(x => scNorm(x.code) === scNorm(code)); toast(owner ? `✗ ${code} is already on ${owner.name}` : `✓ Scanned ${code}`, !owner);
+    if (!owner && SC.target === "stCode") stLookup(code, true); return; }
   if (!ST_OK) await loadStore().catch(() => {});
   const hits = ST.items.filter(x => scNorm(x.code) === scNorm(code));
   if (hits.length === 1) return stMove(hits[0].id, "OUT", code);
@@ -1519,17 +1533,84 @@ async function scGot(raw, typed) {
   const free = ST.items.filter(x => !x.code).concat(ST.items.filter(x => x.code));
   $("#dlgBody").innerHTML = closeBar("New code") + `<span class="scanhit" style="background:color-mix(in srgb, var(--due) 16%, transparent);color:var(--due)">📷 ${esc(code)}</span>
     <p>No item in the store list has this code yet.</p>
-    <div class="row-actions"><button onclick="scNewItem(${esc(JSON.stringify(code))})">➕ Add a new item with this code</button><button class="ghost" onclick="scOpen()">📷 Scan again</button></div>
+    <div id="scInfo"><p class="muted">🔎 Looking up the product details…</p></div>
+    <div class="row-actions"><button onclick="scNewItem(${esc(JSON.stringify(code))})">➕ Add as a new item</button><button class="ghost" onclick="scOpen()">📷 Scan again</button></div>
     ${ST.items.length ? `<h3 style="margin:16px 0 6px;font-size:15px">Or give this code to an item already in the list</h3>
     <div class="strow"><select id="scLink" style="flex:1 1 220px">${free.map(x => `<option value="${x.id}">${esc(x.name)}${x.code ? ` (now ${esc(x.code)})` : ""}${x.location ? " · " + esc(x.location) : ""}</option>`).join("")}</select>
       <button style="margin:0" onclick="scLinkSave(${esc(JSON.stringify(code))})">🔗 Save code</button></div>
     <p class="muted">Items without a code are listed first. Next time this barcode opens that item at once.</p>` : ""}`;
   if (!dlg.open) dlg.showModal();
+  stLookup(code);
 }
-function scNewItem(code) { dlg.close(); $("#stCode").value = code; const n = $("#stName"); n.scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(() => n.focus(), 250); toast("Type the name and quantity, then press Add to store."); }
+function scNewItem(code) { dlg.close(); $("#stCode").value = code; if (ST_FOUND?.code === code) return stFill(ST_FOUND.f, code); const n = $("#stName"); n.scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(() => n.focus(), 250); toast("Type the name and quantity, then press Add to store."); }
 async function scLinkSave(code) {
   const id = +$("#scLink").value;
   await saving(async () => { const r = await apiBody(`/api/store/${id}`, {code}); if (!r.ok) throw new Error(r.data.detail); await loadStore(); stMove(id, "OUT", code); }, "✓ Code saved on the item");
+}
+// ---- New product details: barcode / QR lookup, photo + Google Lens (owner 2026-12-20) ----
+// A scanned code is looked up online (/api/store/lookup: product databases for barcodes, the linked page for QR links,
+// "Model: …" lines for QR text). No code: a photo is read by AI (/api/store/identify) and can be opened in Google Lens.
+// Found details only fill the Add form: nothing is saved until Add to store is pressed.
+let ST_FOUND = null;
+const stSrcLine = f => [f.brand, f.model, f.details].filter(Boolean).join(" · ");
+function stFoundCard(f, code, inDlg) {
+  if (!f.found) return `<div class="pfound miss"><div><b>No details found online${code ? " for " + esc(code) : ""}.</b>
+    <span class="muted">Many spare parts are not in public barcode lists. Take a photo to identify it, or type the details.</span>
+    <div class="row-actions" style="margin-top:6px"><button class="ghost small" onclick="stPhoto(${code ? esc(JSON.stringify(code)) : ""})">📸 Identify by photo</button>
+    ${code && !/^https?:/i.test(code) ? `<a class="ghost small btnlink" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(code)}">🔎 Search Google for ${esc(code)}</a>` : ""}${f.link ? ` <a class="ghost small btnlink" target="_blank" rel="noopener" href="${esc(f.link)}">Open the link ↗</a>` : ""}</div></div></div>`;
+  return `<div class="pfound">${f.image ? `<img src="${esc(f.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><b>${esc(f.name)}</b>
+    ${stSrcLine(f) ? `<span class="muted">${esc(stSrcLine(f))}</span><br>` : ""}<span class="muted">From ${esc(f.source || "lookup")}${f.category ? " · " + esc(f.category) : ""}${f.confidence ? " · " + esc(f.confidence) + " confidence" : ""}${f.link ? ` · <a target="_blank" rel="noopener" href="${esc(f.link)}">page ↗</a>` : ""}</span>
+    ${inDlg ? `<div class="row-actions" style="margin-top:6px"><button class="small" onclick='dlg.close();stFill(ST_FOUND.f, ${esc(JSON.stringify(code || ""))})'>✓ Use these details</button></div>` : ""}</div></div>`;
+}
+async function stLookup(code, intoForm) {
+  const box = () => intoForm ? $("#stFound") : $("#scInfo");
+  if (intoForm) $("#stFound").innerHTML = `<p class="muted">🔎 Looking up ${esc(code)}…</p>`;
+  let f; try { const r = await fetch("/api/store/lookup?code=" + encodeURIComponent(code), {headers: nameHeader()}); f = r.ok ? await r.json() : {found: false}; } catch { f = {found: false}; }
+  ST_FOUND = {code, f}; const el = box(); if (!el) return;
+  if (intoForm) { f.found ? stFill(f, code) : (el.innerHTML = stFoundCard(f, code)); }
+  else el.innerHTML = stFoundCard(f, code, true);
+}
+function stCatMatch(c) { if (!c) return ""; const have = [...new Set(ST.items.map(x => x.category).filter(Boolean))]; return have.find(x => x.toLowerCase() === c.toLowerCase()) || c; }
+function stFill(f, code) {
+  if (code && !/^https?:/i.test(code) && code.length <= 40) $("#stCode").value = code;
+  if (f.name) $("#stName").value = f.name.slice(0, 120);
+  if (f.category && !$("#stCatIn").value) $("#stCatIn").value = stCatMatch(f.category);
+  if (f.unit) $("#stUnit").value = f.unit;
+  const note = stSrcLine(f); if (note) $("#stNote").value = note.slice(0, 300);
+  $("#stFound").innerHTML = stFoundCard(f, code);
+  const q = $("#stQty"); q.scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(() => { q.focus(); q.select(); }, 250);
+  toast("Check the details, type the quantity, then press Add to store.");
+}
+let ST_PHOTO_CODE = "";
+function stPhoto(code = "") { ST_PHOTO_CODE = code; const i = $("#stPhotoIn"); i.value = ""; i.click(); }
+async function stPhotoBlob(file) { // shrink to 1280 px JPEG on the phone: faster upload, enough to read a label
+  const img = await createImageBitmap(file).catch(() => null); if (!img) return {blob: file, canvas: null};
+  const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return {blob: await new Promise(ok => c.toBlob(ok, "image/jpeg", .86)), canvas: c};
+}
+async function stPhotoCode(canvas) { // a barcode in the photo beats guessing
+  try { if ("BarcodeDetector" in window) { const d = (await new BarcodeDetector().detect(canvas))[0]?.rawValue; if (d) return d; }
+    const FS = await scLib(); return FS.decode(canvas.getContext("2d", {willReadFrequently: true}), canvas.width, canvas.height) || ""; } catch { return ""; }
+}
+async function stPhotoGot(input) {
+  const file = input.files?.[0]; if (!file) return;
+  if (!ST_OK) await loadStore().catch(() => {});
+  const {blob, canvas} = await stPhotoBlob(file), src = URL.createObjectURL(blob);
+  $("#dlgBody").innerHTML = closeBar("Identify the product") + `<img class="pphoto" src="${src}" alt="Product photo"><div id="phInfo"><p class="muted">🔎 Reading the photo…</p></div>`;
+  if (!dlg.open) dlg.showModal();
+  const seen = canvas ? await stPhotoCode(canvas) : "";
+  if (seen) { const hit = ST.items.find(x => scNorm(x.code) === scNorm(seen)); if (hit) { toast(`✓ Barcode ${seen} in the photo: ${hit.name}`); return stMove(hit.id, "IN", seen); } }
+  let f; try { const r = await fetch("/api/store/identify", {method: "POST", headers: {"Content-Type": blob.type || "image/jpeg", ...nameHeader()}, body: blob});
+    f = await r.json().catch(() => ({found: false, error: r.statusText})); if (!r.ok) f = {found: false, error: f.detail || r.statusText}; } catch (e) { f = {found: false, error: e.message}; }
+  let code = ST_PHOTO_CODE || seen || f.barcode || "";
+  if (code && !f.found) { const r = await fetch("/api/store/lookup?code=" + encodeURIComponent(code), {headers: nameHeader()}).then(r => r.json()).catch(() => null); if (r?.found) f = {...r, lens: f.lens}; }
+  ST_FOUND = {code, f};
+  const lens = f.lens ? `<a class="ghost btnlink" target="_blank" rel="noopener" href="${esc(f.lens)}">🔎 Search in Google Lens</a>` : "";
+  $("#phInfo").innerHTML = (seen ? `<span class="scanhit">📷 Barcode in the photo: ${esc(seen)}</span>` : "") +
+    (f.found ? stFoundCard(f, code) : `<div class="pfound miss"><div><b>Could not identify it from the photo.</b><span class="muted">${esc(f.error || "")} Try Google Lens, or take a closer photo of the label.</span></div></div>`) +
+    `<div class="row-actions">${f.found ? `<button onclick='dlg.close();stFill(ST_FOUND.f, ST_FOUND.code)'>✓ Use these details</button>` : ""}${lens}<button class="ghost" onclick="stPhoto(ST_FOUND.code)">📸 Retake</button></div>
+    <p class="muted">Google Lens searches the web for this photo. Copy the name you find into the form. The photo link is deleted after a day.</p>`;
 }
 // ---- Bulk import from Excel / CSV (owner 2026-12-20) ----
 // The file is read on this device (.xlsx with /export.js, CSV here). Columns are matched by their header names; the server

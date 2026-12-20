@@ -412,3 +412,18 @@ Store page → **📥 Import**.
 - Export page → **🗂️ Inventory list**: every Store item with #, item, code, category, shelf, unit, stock, reorder level, status (In stock / Low / Out), note and last update.
 - Options: all items, in stock only, or low + out of stock; one category or all; sort by category, name, shelf or lowest stock; an optional blank **Counted** column for a stock-take.
 - Excel (.xlsx, with a "By category" sheet) or PDF (summary tiles, the list, a by-category table). The Store page's All tab has a "⬇️ Inventory list" shortcut.
+
+## Store: add a new product by scanning or photo (2026-12-20)
+
+In **Store → Add an item**:
+- **📷 Scan barcode / QR**: the code is looked up and the form is filled in (name, brand/model, category, picture). Barcodes
+  (EAN/UPC) are checked in free product lists (UPCitemdb trial, Open Products / Food Facts). A QR code with a link reads the
+  linked page; a QR code with text reads its "Brand: / Model: / Description:" lines. Scanning an unknown code from the
+  📷 Scan button does the same lookup in its "New code" window.
+- **📸 Photo (no barcode)**: take a photo of the product. If a barcode is visible in the photo it is used; otherwise Cloudflare
+  Workers AI reads the label and names the product (`[ai]` binding, no API key). **🔎 Search in Google Lens** opens the same
+  photo in Google Lens for a full web search. The photo gets a private random link (`/lens/<id>.jpg`, needed so Lens can
+  fetch it) and is deleted after one day.
+- Found details only fill the form. Nothing is saved until **Add to store** is pressed. Electrical and building spare parts
+  are often missing from public barcode lists: then use the photo, or type the details.
+- Code: `src/storeLookup.ts` (`GET /api/store/lookup?code=`, `POST /api/store/identify`), tests in `test/storeLookup.test.ts`.

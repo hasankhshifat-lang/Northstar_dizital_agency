@@ -28,6 +28,10 @@ migrations_dir = "migrations"
 binding = "MEDIA"
 bucket_name = "fid-tracker-media"
 
+# Workers AI: reads product photos for the Store (src/storeLookup.ts)
+[ai]
+binding = "AI"
+
 [triggers]
 crons = ["* * * * *"]   # reminder check every minute
 
