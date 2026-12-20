@@ -1627,7 +1627,8 @@ async function stPhotoGot(input) {
   ST_FOUND = {code, f};
   const lens = f.lens ? `<a class="ghost btnlink" target="_blank" rel="noopener" href="${esc(f.lens)}">🔎 Search in Google Lens</a>` : "";
   $("#phInfo").innerHTML = (seen ? `<span class="scanhit">📷 Barcode in the photo: ${esc(seen)}</span>` : "") +
-    (f.found ? stFoundCard(f, code) : `<div class="pfound miss"><div><b>Could not identify it from the photo.</b><span class="muted">${esc(f.error || "")} Try Google Lens, or take a closer photo of the label.</span></div></div>`) +
+    (f.found && f.confidence === "low" ? `<p class="muted" style="color:var(--due)">⚠️ Not sure about this one. Take the photo of the <b>front</b> of the product (the side with the brand and product name), or use Google Lens.</p>` : "") +
+(f.found ? stFoundCard(f, code) : `<div class="pfound miss"><div><b>Could not identify it from the photo.</b><span class="muted">${esc(f.error || "")} Try Google Lens, or take a closer photo of the label.</span></div></div>`) +
     `<div class="row-actions">${f.found ? `<button onclick='dlg.close();stFill(ST_FOUND.f, ST_FOUND.code)'>✓ Use these details</button>` : ""}${lens}<button class="ghost" onclick="stPhoto(ST_FOUND.code)">📸 Retake</button></div>
     <p class="muted">Google Lens searches the web for this photo. Copy the name you find into the form. The photo link is deleted after a day.</p>`;
 }
