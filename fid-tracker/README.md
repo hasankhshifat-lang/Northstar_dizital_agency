@@ -425,7 +425,7 @@ In **Store → Add an item**:
   the more certain reading fills the form and the other is offered as "Or did you mean". Only the details are shown; the
   photo is not stored. (Owner 2026-12-20: no Google Lens inside the system. Google Lens has no API, and driving it
   automatically from the server would mean scraping Google, which it blocks and its terms forbid, so it is not used.)
-- Found details only fill the form. Nothing is saved until **Add to inventory** is pressed (on a phone, **➕ Add an item** beside 📷 Scan jumps to the form). Electrical and building spare parts
+- Found details only fill the form. Nothing is saved until **Add to inventory** is pressed (**➕ Add an item** beside 📷 Scan jumps to the form). Electrical and building spare parts
   are often missing from public barcode lists: then use the photo, or type the details.
 - Code: `src/storeLookup.ts` (`GET /api/store/lookup?code=`, `POST /api/store/identify`), tests in `test/storeLookup.test.ts`.
 
