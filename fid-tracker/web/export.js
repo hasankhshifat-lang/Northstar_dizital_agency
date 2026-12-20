@@ -70,12 +70,12 @@ function drawingXml(anchors, firstImg) {
     return `<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${a.col}</xdr:col><xdr:colOff>${4 * EMU}</xdr:colOff><xdr:row>${a.row0}</xdr:row><xdr:rowOff>${3 * EMU}</xdr:rowOff></xdr:from><xdr:to><xdr:col>${a.col}</xdr:col><xdr:colOff>${(4 + w) * EMU}</xdr:colOff><xdr:row>${a.row0}</xdr:row><xdr:rowOff>${(3 + h) * EMU}</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id + 1}" name="Picture ${id}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w * EMU}" cy="${h * EMU}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>`; }).join("")}</xdr:wsDr>`;
 }
 function xlsx(sheets, filename) {
-  const built = sheets.map((s) => sheetXml(s, true)), extra = [], over = []; let img = 0, dn = 0;
+  const built = sheets.map((s) => sheetXml(s, true)), extra = [], over = [], media = new Map(); let img = 0, dn = 0;
+  const mediaOf = (pic) => { if (!media.has(pic)) { media.set(pic, ++img); extra.push([`xl/media/image${img}.jpeg`, pic.data]); } return media.get(pic); }; // the same picture is stored once
   built.forEach((b, i) => { if (!b.anchors.length) return; dn++;
     extra.push([`xl/worksheets/_rels/sheet${i + 1}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${dn}.xml"/></Relationships>`]);
     extra.push([`xl/drawings/drawing${dn}.xml`, drawingXml(b.anchors)]);
-    extra.push([`xl/drawings/_rels/drawing${dn}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${b.anchors.map((a, k) => `<Relationship Id="rId${k + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${img + k + 1}.jpeg"/>`).join("")}</Relationships>`]);
-    b.anchors.forEach((a) => extra.push([`xl/media/image${++img}.jpeg`, a.pic.data]));
+    extra.push([`xl/drawings/_rels/drawing${dn}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${b.anchors.map((a, k) => `<Relationship Id="rId${k + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${mediaOf(a.pic)}.jpeg"/>`).join("")}</Relationships>`]);
     over.push(`<Override PartName="/xl/drawings/drawing${dn}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`);
   });
   const names = sheets.map((s, i) => (s.name || `Sheet${i + 1}`).replace(/[\\/?*[\]:]/g, " ").slice(0, 31));
