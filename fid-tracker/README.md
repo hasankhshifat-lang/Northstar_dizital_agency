@@ -307,6 +307,14 @@ Export page → **📦 Stock in/out**.
 ## Reminders tab (owner 2026-12-20)
 
 Side bar → **⏰ Reminders** (next to Store; also on the home buttons and the ⋮ menu).
+- **Pop-up on the home tab** (owner 2026-12-20): a new reminder, overdue alert or 12-hour summary pops up as a card (up
+  to 4, "+N more"). Tap a reminder to open its FID (the summary opens this page); tap anywhere else, ✕ or Esc to close.
+  Reminders that come while another page or a FID is open pop up when Home is shown again. Only reminders from the last
+  24 h, and only ones newer than what this browser has already seen.
+- **Push notifications** (phone and laptop): every device with 🔔 Alerts on gets each reminder within a minute, titled
+  "⏰ FID reminder", "🚨 FID overdue" or "🗓️ Deadline summary"; they stay on screen until tapped, and tapping opens the
+  FID. Each phone/laptop has to turn alerts on once (iPhone: from the Home Screen app). Alerts are marked by
+  `notifications.kind` (migration 0013).
 - **Counts on the Reminders buttons** (side bar, home button, ⋮ menu): amber = normal FIDs and FIDs in EOT due within
   2 days (the ones that get reminders); red = every overdue FID, urgent ones included. The page's tiles and tabs count
   the same way. Updated every 30 s.

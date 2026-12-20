@@ -103,6 +103,6 @@ export async function sendDigest(env: Env, now = nowIso()) {
   if (!d.rows.some((r) => r.reminded)) { await putSettingDb(env, "reminder_digest", JSON.stringify({ at: now, message: "No open normal or EOT FIDs.", counts: d.counts })); return; }
   const message = digestMessage(d.rows, now);
   const level = d.counts.overdue || d.counts.h6 || d.counts.h12 ? "WARN" : "INFO";
-  await notify(env.DB, message, level, null);
+  await notify(env.DB, message, level, null, "DIGEST");
   await putSettingDb(env, "reminder_digest", JSON.stringify({ at: now, message, counts: d.counts }));
 }

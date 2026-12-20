@@ -18,9 +18,10 @@ export async function event(db: D1Database, faultId: number, source: string, kin
   actor: string | null = null, data: unknown = null, at: string | null = null) {
   await insert(db, "fault_events", { fault_id: faultId, at: at ?? nowIso(), source, kind, text, actor, data: data ? JSON.stringify(data) : null });
 }
-export async function notify(db: D1Database, message: string, level: "INFO" | "WARN" | "ALERT", faultId: number | null) {
-  // Phase 1: dashboard. WhatsApp templates / email plug in here.
-  await insert(db, "notifications", { fault_id: faultId, at: nowIso(), level, message });
+export type NoteKind = "REMINDER" | "OVERDUE" | "DIGEST";
+export async function notify(db: D1Database, message: string, level: "INFO" | "WARN" | "ALERT", faultId: number | null, kind: NoteKind | null = null) {
+  // Phase 1: dashboard. WhatsApp templates / email plug in here. kind marks reminder alerts (home pop-up, push title).
+  await insert(db, "notifications", kind ? { fault_id: faultId, at: nowIso(), level, message, kind } : { fault_id: faultId, at: nowIso(), level, message });
 }
 
 async function schedule(db: D1Database, f: Fault, deadline: string, kind: "SLA" | "EOT", now: string) {
@@ -407,9 +408,9 @@ export async function processDueEvents(env: Env, now = nowIso()) {
       if (f.closure_status === "READY") msg = `${label(f)}: ${left} left on ${what} (${dueAt}). Job done - CLOSE IT IN ISMM now.`;
       else if (f.work_status === "NEW") msg = `${label(f)}: ${left} left on ${what} (${dueAt}) and NO technician update yet.${f.eot_status === "NONE" ? " Consider requesting EOT." : ""}`;
       else msg = `${label(f)}: ${left} left on ${what} (${dueAt}). Work status: ${f.work_status}.`;
-      await notify(db, msg, ev.minutes_before <= 360 ? "ALERT" : "WARN", f.id);
+      await notify(db, msg, ev.minutes_before <= 360 ? "ALERT" : "WARN", f.id, "REMINDER");
     } else {
-      await notify(db, `OVERDUE ${label(f)}: ${what} passed ${dueAt} (${fmtLeft(minutesBetween(f.active_deadline, now))} ago). Work: ${f.work_status}, EOT: ${f.eot_status}.`, "ALERT", f.id);
+      await notify(db, `OVERDUE ${label(f)}: ${what} passed ${dueAt} (${fmtLeft(minutesBetween(f.active_deadline, now))} ago). Work: ${f.work_status}, EOT: ${f.eot_status}.`, "ALERT", f.id, "OVERDUE");
     }
   }
   return due.length;

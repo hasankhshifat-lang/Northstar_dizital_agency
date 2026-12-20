@@ -433,6 +433,23 @@
   #page-store .pagebody { max-width:1240px; }
   .strow { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .strow input { flex:1 1 150px; min-width:0; } .strow input[type=checkbox] { flex:none; } .strow select { flex:0 1 200px; }
   #page-reminders .pagebody { max-width:1240px; }
+  /* reminder pop-up on the home tab (owner 2026-12-20): tap the card to open the FID, tap anywhere else to close */
+  .rmpop { position:fixed; inset:0; z-index:60; background:rgba(16,14,40,.28); display:flex; justify-content:center; align-items:flex-start; padding:76px 14px 14px; animation:rmpFade .18s ease-out; }
+  .rmpop[hidden] { display:none; }
+  .rmpcard { width:min(460px, 100%); background:var(--card, #fff); color:var(--ink); border-radius:18px; box-shadow:0 18px 50px rgba(16,14,40,.3); overflow:hidden; animation:rmpIn .22s ease-out; }
+  .rmphead { display:flex; align-items:center; gap:8px; padding:12px 12px 8px 16px; font-weight:800; font-size:15px; }
+  .rmphead .x { margin-left:auto; width:34px; height:34px; padding:0; border-radius:10px; font-size:18px; background:transparent; color:var(--muted); }
+  .rmprow { display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left; background:transparent; color:inherit; border:0; border-top:1px solid var(--line);
+    padding:12px 16px; margin:0; border-radius:0; font:inherit; cursor:pointer; }
+  .rmprow:hover, .rmprow:focus-visible { background:color-mix(in srgb, var(--blue) 7%, transparent); }
+  .rmprow .ic { font-size:20px; line-height:1.2; } .rmprow .tx { flex:1; min-width:0; font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
+  .rmprow .tx small { display:block; color:var(--muted); font-size:12px; margin-top:2px; } .rmprow .go { color:var(--blue); font-weight:700; font-size:13px; white-space:nowrap; align-self:center; }
+  .rmprow.overdue .ic { color:var(--late); }
+  .rmpfoot { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 16px 12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+  .rmpfoot button { margin:0; padding:6px 10px; font-size:12px; }
+  html.dark .rmpcard { background:#1b1934; }
+  @keyframes rmpFade { from { opacity:0; } } @keyframes rmpIn { from { transform:translateY(-14px); opacity:0; } }
+  @media (max-width:640px) { .rmpop { padding-top:64px; } }
   /* counts on the Reminders buttons (owner 2026-12-20): due within 2 days (amber), overdue (red) */
   #sideRem { position:relative; }
   .rmbs { position:absolute; top:3px; right:4px; display:flex; flex-direction:column; align-items:flex-end; gap:2px; pointer-events:none; }
@@ -931,6 +948,13 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <section><h2 class="sh2"><i class="ichip" style="--c:#667085">🕘</i>Recent movements</h2><div id="stMoves" class="notes"></div></section>
       </div>
     </div>
+  </div>
+</div>
+<div id="rmPop" class="rmpop" hidden onclick="rmpClose()">
+  <div class="rmpcard" role="alertdialog" aria-labelledby="rmpTitle">
+    <div class="rmphead"><span id="rmpTitle">⏰ New reminder</span><button class="x" aria-label="Close" onclick="rmpClose()">✕</button></div>
+    <div id="rmpRows"></div>
+    <div class="rmpfoot"><span>Tap outside to close</span><button class="ghost" onclick="event.stopPropagation();rmpClose();goPage('#reminders')">All reminders ›</button></div>
   </div>
 </div>
 <div class="page" id="page-reminders" hidden>
@@ -2520,7 +2544,7 @@ function showPage() {
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
   $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals"); $("#sideStore").classList.toggle("on", id === "page-store"); $("#sideRem").classList.toggle("on", id === "page-reminders");
   if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") loadStore(); if (id === "page-reminders") loadReminders(); }
-  else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
+  else { renderAlertsBar(); window.scrollTo(0, HOME_Y); setTimeout(rmpShow, 300); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }
 function goHome() { if (FROM_HOME) { FROM_HOME = false; history.back(); } else { history.replaceState(null, "", location.pathname); showPage(); } }
@@ -2754,8 +2778,32 @@ function beep(times) {
       g.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.35); g.gain.setValueAtTime(0, ctx.currentTime + i * 0.35 + 0.2);
       o.start(ctx.currentTime + i * 0.35); o.stop(ctx.currentTime + i * 0.35 + 0.22); } } catch {}
 }
+// ---- reminder pop-up (owner 2026-12-20): new deadline reminders pop up on the home tab. Tap one to open its FID; tap
+// anywhere else (or ✕ / Esc) to close. Reminders that come while another page is open wait until Home is shown again.
+const RMP_KINDS = {REMINDER: "⏰", OVERDUE: "🚨", DIGEST: "🗓️"};
+let RMP_Q = [], RMP_SHOWN = [];
+function rmpQueue(list) {
+  const day = Date.now() - 24 * 3600e3;
+  for (const n of list) if (RMP_KINDS[n.kind] && Date.parse(n.at) > day && !RMP_Q.some(x => x.id === n.id)) RMP_Q.push(n);
+  rmpShow();
+}
+function rmpShow() {
+  if (!RMP_Q.length || PAGES[location.hash] || dlg.open || !$("#rmPop").hidden) return; // home tab only, nothing else open
+  RMP_SHOWN = RMP_Q.sort((a, b) => b.id - a.id); RMP_Q = [];
+  const top = RMP_SHOWN.slice(0, 4), more = RMP_SHOWN.length - top.length;
+  $("#rmpTitle").textContent = RMP_SHOWN.length > 1 ? `⏰ ${RMP_SHOWN.length} new reminders` : RMP_SHOWN[0].kind === "OVERDUE" ? "🚨 FID overdue" : RMP_SHOWN[0].kind === "DIGEST" ? "🗓️ Deadline summary" : "⏰ New reminder";
+  H("#rmpRows").innerHTML = top.map((n, i) => `<button class="rmprow ${n.kind === "OVERDUE" ? "overdue" : ""}" onclick="event.stopPropagation();rmpOpen(${i})">
+      <span class="ic">${RMP_KINDS[n.kind]}</span><span class="tx">${esc(n.message)}<small>${esc(fmtTime(n.at))}</small></span>
+      <span class="go">${n.fault_id ? "Open FID ›" : "Open ›"}</span></button>`).join("")
+    + (more > 0 ? `<button class="rmprow" onclick="event.stopPropagation();rmpClose();goPage('#reminders')"><span class="ic">➕</span><span class="tx">${more} more reminder${more === 1 ? "" : "s"}</span><span class="go">See all ›</span></button>` : "");
+  $("#rmPop").hidden = false;
+}
+function rmpClose() { $("#rmPop").hidden = true; RMP_SHOWN = []; }
+function rmpOpen(i) { const n = RMP_SHOWN[i]; rmpClose(); if (!n) return; if (n.fault_id) openFault(n.fault_id); else goPage("#reminders"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#rmPop").hidden) rmpClose(); });
 function alertNew(notes) {
   const fresh = notes.filter(n => n.id > LAST_SEEN);
+  if (LAST_SEEN && fresh.length) rmpQueue(fresh);
   if (LAST_SEEN && fresh.length) {
     const alert = fresh.some(n => n.level === "ALERT"), warn = fresh.some(n => n.level === "WARN");
     if ((alert || warn) && ALERTS.on) beep(alert ? 3 : 1);
@@ -2878,6 +2926,7 @@ async function testIsmm() {
   const fid = new URLSearchParams(location.search).get("fault"); if (fid) openFault(Number(fid));
 })();
 const dlg = $("#dlg");
+dlg.addEventListener("close", () => setTimeout(rmpShow, 300)); // reminders that came while a FID was open pop up after it closes
 // ---- Close FID in ISMM (owner 2026-12-14) ----
 // RA Conducted -> Work Started -> every picture -> Work Completed with the action taken. The server checks ISMM before and
 // after every step and stops at the first problem; Work Completed is pressed only when every picture is confirmed in ISMM.
