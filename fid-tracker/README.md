@@ -29,8 +29,8 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   reminded. EOT deadlines 2 days, 1 day, 12 h and 6 h before; normal FIDs 1 day, 12 h and 6 h before; one OVERDUE alert
   when the deadline passes. Urgent FIDs without an EOT get no reminders and no overdue alert (the "New URGENT fault"
   alert when the ISMM update adds one stays). Checked every minute; only the newest due reminder per fault is sent. A
-  **deadline summary** every 12 h (08:10 and 20:10 Singapore) for normal and EOT FIDs. ISMM is read twice a day (08:02
-  and 20:02, ISMM_SYNC_EVERY_MIN=720): new FIDs, status changes, EOTs. See "Reminders tab" below.
+  **deadline summary** every 12 h (08:10 and 20:10 Singapore) for normal and EOT FIDs. ISMM is read every hour (at :02
+  past each hour, ISMM_SYNC_EVERY_MIN=60): new FIDs, status changes, EOTs. See "Reminders tab" below.
 - **Shift report** (owner 2026-12-08): before each shift ends the technician pastes the end-of-shift report (Completed
   FID, Follow up FID, contractor lists, Others) into "Shift report". The tracker reads ISMM's last 7 days live
   (read-only), checks every FID and shows a pop-up of mismatches: completed but not completed in ISMM, follow-up but
@@ -340,7 +340,7 @@ Side bar → **⏰ Reminders** (next to Store; also on the home buttons and the 
   summary (no repeats: on 2026-12-20, 59 of 61 open FIDs were overdue).
 - **12-hour deadline summary** at 08:10 and 20:10: one alert for normal and EOT FIDs, e.g. "Deadline check 20:10: 59
   overdue, 0 due within 12 h, 1 more within 2 days. Ending soonest: …". The last one is shown on the tab.
-- **ISMM updates:** twice a day (08:02 and 20:02) the normal ISMM update reads new FIDs, status changes and EOTs; the tab
+- **ISMM updates:** every hour (at :02) the normal ISMM update reads new FIDs, status changes and EOTs; the tab
   shows the last and next update. The separate 2-hourly urgent-FID scan was stopped (owner 2026-12-20).
 - **Server:** `GET /api/reminders`; times in `src/sla.ts` (REMINDER_OFFSETS, remindsFor) and `src/reminders.ts`
   (SCHEDULE); tests in `test/reminders.test.ts`. After each change of times the reminders still to come are re-planned

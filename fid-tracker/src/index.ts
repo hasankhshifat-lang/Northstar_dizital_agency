@@ -1174,11 +1174,11 @@ async function scheduledRun(_c: ScheduledController, env: Env, ctx: ExecutionCon
     }
     if (env.ISMM_EMAIL && owner !== "main")
       await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('ismm_sync_owner', 'main') ON CONFLICT(key) DO UPDATE SET value='main'").run();
-    // ISMM check every ISMM_SYNC_EVERY_MIN minutes (owner 2026-12-08 testing: 720 = 08:02 and 20:02 SGT)
+    // ISMM check every ISMM_SYNC_EVERY_MIN minutes (owner 2026-12-20: 60 = every hour at :02)
     const every = Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120));
     const syncMinute = Math.floor(_c.scheduledTime / 60000) % every === 2;
     const ismmOn = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
-    // ISMM is read twice a day (08:02 and 20:02 SGT, ISMM_SYNC_EVERY_MIN=720); the older tracked FIDs it queues are read
+    // ISMM is read every hour at :02 (ISMM_SYNC_EVERY_MIN=60); the older tracked FIDs it queues are read
     // a few pages a minute right after. No separate urgent-FID scan (owner 2026-12-20: stopped).
     const t = _c.scheduledTime;
     const ismm = ismmOn && syncMinute

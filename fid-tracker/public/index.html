@@ -988,7 +988,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   <div class="pagebody">
     <div class="hello sr-hero">
       <div class="htext"><h2>Deadline reminders</h2>
-        <p>Every open FID by how long is left. Normal FIDs and FIDs in EOT are reminded before their deadline, a deadline summary comes every 12 hours, and ISMM is checked twice a day for updates.</p></div>
+        <p>Every open FID by how long is left. Normal FIDs and FIDs in EOT are reminded before their deadline, a deadline summary comes every 12 hours, and ISMM is checked every hour for updates.</p></div>
       <div class="sr-steps" id="rmStats"></div>
     </div>
     <div class="srgrid stgrid">
@@ -1456,9 +1456,9 @@ function rmRender() {
   const d = RM.digest;
   H("#rmDigest").innerHTML = `<div class="rmbox"><b>Next summary</b>${esc(rmWhen(RM.next_digest_at))} · sent at 08:10 and 20:10 (normal and EOT FIDs)</div>`
     + (d ? `<div class="rmbox"><b>Last summary · ${esc(fmtTime(d.at))}</b>${esc(d.message)}</div>` : `<div class="rmbox muted">No summary sent yet.</div>`);
-  const u = RM.ismm_last, every = RM.ismm_every_min % 60 ? `${RM.ismm_every_min} min` : `${RM.ismm_every_min / 60} hours`;
+  const u = RM.ismm_last, every = RM.ismm_every_min % 60 ? `${RM.ismm_every_min} min` : (RM.ismm_every_min === 60 ? "hour" : `${RM.ismm_every_min / 60} hours`);
   H("#rmIsmm").innerHTML = (!RM.ismm_on ? `<div class="rmbox muted">The ISMM link is off, so ISMM is not checked.</div>` : "")
-    + `<div class="rmbox"><b>Next update</b>${esc(rmWhen(RM.ismm_next_at))} · every ${esc(every)} (twice a day: new FIDs, status changes and EOTs)</div>`
+    + `<div class="rmbox"><b>Next update</b>${esc(rmWhen(RM.ismm_next_at))} · every ${esc(every)} (new FIDs, status changes and EOTs)</div>`
     + (u ? `<div class="rmbox"><b>Last update · ${esc(fmtTime(u.at))}</b>${u.ok
         ? `${u.seen} FIDs read${u.created?.length ? ` · new: ${esc(u.created.join(", "))}` : " · no new FIDs"}${u.status_changes?.length ? ` · ${u.status_changes.length} status change${u.status_changes.length === 1 ? "" : "s"}` : ""}${u.eots?.length ? ` · EOT: ${esc(u.eots.join(", "))}` : ""}`
         : `<span style="color:var(--late)">Failed: ${esc(u.error || "")}</span>`}</div>` : `<div class="rmbox muted">Not updated yet.</div>`);
