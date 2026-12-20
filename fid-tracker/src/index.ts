@@ -252,6 +252,15 @@ const ismmBrief = (row: any) => ({ site: row.site_fault_number, status: statusLa
 const sgDate = (iso: string) => new Date(Date.parse(iso) + 8 * 3600e3).toISOString().slice(0, 10);
 /** Growth points 0-100: jobs completed in the last 30 days against jobs overdue right now. More completions raise
  * it, more overdue jobs lower it. Both zero = 100. */
+/** last ISMM update for the home page: when, ok or the error, and the next run (checks run when UTC minute % every == 2) */
+async function ismmLast(db: D1Database, env: Env) {
+  const every = Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120)), on = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
+  const v = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_last_sync'");
+  const l = v ? JSON.parse(v.value) : null, nowMin = Math.floor(Date.now() / 60e3);
+  const next = new Date(((Math.floor((nowMin - 2) / every) + 1) * every + 2) * 60e3).toISOString();
+  return { on, every_min: every, next_at: on ? next : null, last: l ? { at: l.at, ok: !!l.ok, error: l.ok ? null : String(l.error ?? "").slice(0, 160),
+    seen: l.seen ?? null, created: l.created?.length ?? 0, status_changes: l.status_changes?.length ?? 0 } : null };
+}
 const growthPoints = (completed: number, overdue: number) => completed + overdue ? Math.round(100 * completed / (completed + overdue)) : 100;
 async function overviewData(env: Env) {
   const db = env.DB, now = nowIso(), nowMs = Date.parse(now);
@@ -610,6 +619,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       contractor: con || null,
       needs_review: (await one(db, "SELECT COUNT(*) n FROM inbound_messages WHERE needs_review=1"))?.n ?? 0,
       ismm_statuses: ISMM_STATUSES,
+      ismm: await ismmLast(db, env),
       alerts: await alertsState(db),
     });
   }

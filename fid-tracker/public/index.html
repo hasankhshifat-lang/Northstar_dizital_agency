@@ -234,6 +234,10 @@
     display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; justify-content:space-between; }
   .hello::after { content:""; position:absolute; right:-40px; top:-60px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,.13); pointer-events:none; }
   .hello::before { content:""; position:absolute; right:90px; bottom:-90px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,.10); pointer-events:none; }
+  .ismmUp { display:inline-flex; align-items:center; gap:6px; margin:6px 12px 0 0; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600;
+    background:rgba(255,255,255,.2); color:inherit; text-decoration:none; } .ismmUp:hover { background:rgba(255,255,255,.3); }
+  .ismmUp i { width:8px; height:8px; border-radius:50%; background:#32d583; box-shadow:0 0 0 2px rgba(255,255,255,.35); flex:none; }
+  .ismmUp.bad { background:#fff; color:#b42318; } .ismmUp.bad i { background:#f04438; } .ismmUp.late i { background:#fdb022; }
   .hello h2 { margin:0; font-size:22px; } .hello p { margin:4px 0 0; font-size:13px; opacity:.95; }
   .hello .hctl { position:relative; z-index:1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .hello select { border:0; background:rgba(255,255,255,.95); color:#1f1d3d; font-weight:600; }
@@ -672,7 +676,7 @@
 <div id="alertsOff" class="offbar" hidden></div>
 <main>
   <div class="hello">
-    <div class="htext"><h2 id="hello">Hello 👋</h2><p id="shift"></p><a href="#" id="who" onclick="return whoClick()"></a></div>
+    <div class="htext"><h2 id="hello">Hello 👋</h2><p id="shift"></p><a href="#reminders" onclick="goPage('#reminders');return false" id="ismmUp" class="ismmUp" hidden title="Last ISMM update: new FIDs, status changes and EOTs. Tap for details."></a><a href="#" id="who" onclick="return whoClick()"></a></div>
     <div class="hctl">
       <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
       <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
@@ -1129,6 +1133,19 @@ function fmtLeft(sec) {
 }
 function fmtTime(iso) { return iso ? new Date(iso).toLocaleString("en-SG", {timeZone: "Asia/Singapore", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}) : "-"; }
 
+function ismmAgo(iso) { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60e3));
+  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + " min " : ""}ago` : `${Math.floor(m / 1440)} d ago`; }
+function ismmBadge(s) { // home page: last ISMM update (owner 2026-12-20)
+  const el = $("#ismmUp"); if (!el) return; ISMM_BADGE = s || null; if (!s) { el.hidden = true; return; }
+  const hm = iso => new Date(iso).toLocaleTimeString("en-SG", {timeZone: "Asia/Singapore", hour: "2-digit", minute: "2-digit", hour12: false});
+  const l = s.last, late = l && Date.now() - Date.parse(l.at) > (2 * s.every_min + 10) * 60e3;
+  el.hidden = false; el.className = "ismmUp" + (l && !l.ok ? " bad" : late || !s.on ? " late" : "");
+  el.innerHTML = !s.on ? `<i></i>ISMM link off` : !l ? `<i></i>ISMM not updated yet · next ${esc(hm(s.next_at))}`
+    : `<i></i>ISMM ${l.ok ? "updated" : "update FAILED"} ${esc(hm(l.at))} (${esc(ismmAgo(l.at))})${s.next_at ? ` · next ${esc(hm(s.next_at))}` : ""}`;
+  el.title = l && !l.ok ? `Last ISMM update failed: ${l.error}` : l ? `Last ISMM update ${fmtTime(l.at)}: ${l.seen ?? "?"} FIDs read, ${l.created} new, ${l.status_changes} status changes. Tap for details.` : el.title;
+}
+let ISMM_BADGE = null;
+setInterval(() => ISMM_BADGE && ismmBadge(ISMM_BADGE), 60e3); // keep "x min ago" fresh between refreshes
 async function load() {
   const [d, faults, notes, review] = await Promise.all([api("/api/dashboard" + (CON ? "?contractor=" + encodeURIComponent(CON) : "")), api("/api/faults"), api("/api/notifications"), api("/api/review")]);
   TODAY = FILTER === "NEW_TODAY" ? await api("/api/faults?since=" + encodeURIComponent(todayFrom())) : [];
@@ -1139,7 +1156,8 @@ async function load() {
   const hr = new Date(Date.now() + 8 * 3600e3).getUTCHours();
   const team = d.shift.team ? `Team ${d.shift.team}` : (myName() || "team");
   $("#hello").textContent = `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}, ${team} 👋`;
-  $("#shift").textContent = `${d.shift.shift} shift ${d.shift.date} · ends ${fmtTime(d.shift.ends)} · ${d.open} open${d.overdue ? `, ${d.overdue} overdue` : ""} · updated ${new Date().toLocaleTimeString("en-SG", {timeZone: "Asia/Singapore", hour: "2-digit", minute: "2-digit", hour12: false})}`;
+  $("#shift").textContent = `${d.shift.shift} shift ${d.shift.date} · ends ${fmtTime(d.shift.ends)} · ${d.open} open${d.overdue ? `, ${d.overdue} overdue` : ""} · refreshed ${new Date().toLocaleTimeString("en-SG", {timeZone: "Asia/Singapore", hour: "2-digit", minute: "2-digit", hour12: false})}`;
+  ismmBadge(d.ismm);
   $("#dutyTeam").value = d.shift.team ?? "";
   $("#dutyTeam").style.outline = d.shift.team ? "" : "2px solid #fdb022";
   const c = [["Open", d.open, "", "ALL"], ["Urgent", d.urgent, "red", "URGENT"], ["Normal", d.normal, "", "NORMAL"],
