@@ -711,6 +711,52 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     await run(db, "UPDATE shift_reports SET checked=?, checked_at=? WHERE id=?", JSON.stringify({ ...c, notes_updated: old.notes_updated ?? [], deep_done: old.deep_done }), c.at, x.id);
     return json({ ok: true });
   }
+  // ---- Store inventory (owner 2026-12-20) ----
+  if (p === "/api/store" && m === "GET") {
+    const items = await all<any>(db, "SELECT * FROM store_items WHERE archived=0 ORDER BY (qty <= min_qty) DESC, category, name");
+    const moves = await all<any>(db, "SELECT mv.*, it.name, it.unit FROM store_moves mv JOIN store_items it ON it.id = mv.item_id ORDER BY mv.id DESC LIMIT 40");
+    return json({ items, moves });
+  }
+  const num = (v: unknown) => { const n = typeof v === "number" ? v : parseFloat(String(v ?? "")); return Number.isFinite(n) ? Math.round(n * 100) / 100 : null; };
+  if (p === "/api/store" && m === "POST") {
+    const b = await req.json<any>().catch(() => ({}));
+    const name = clean(b.name, 120); if (!name) return err("Type the item name.");
+    const qty = num(b.qty) ?? 0, min = num(b.min_qty) ?? 0;
+    if (qty < 0 || min < 0) return err("Quantities can't be negative.");
+    const dup = await one<any>(db, "SELECT id FROM store_items WHERE archived=0 AND lower(name)=lower(?) AND COALESCE(lower(code),'')=COALESCE(lower(?),'')", name, clean(b.code, 40));
+    if (dup) return err(`${name} is already in the store list. Use + / − on it instead.`, 409);
+    const at = nowIso();
+    const res = await db.prepare("INSERT INTO store_items (name, code, category, unit, qty, min_qty, location, note, created_at, created_by, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(name, clean(b.code, 40), clean(b.category, 40), clean(b.unit, 20) ?? "pcs", qty, min, clean(b.location, 60), clean(b.note, 300), at, user, at, user).run();
+    const id = Number(res.meta.last_row_id);
+    await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)", id, qty, qty, "NEW", "Added to the store list", at, user);
+    return json({ id });
+  }
+  if ((r = p.match(/^\/api\/store\/(\d+)(\/move)?$/)) && m === "POST") {
+    const x = await one<any>(db, "SELECT * FROM store_items WHERE id=? AND archived=0", +r[1]);
+    if (!x) return err("Not found", 404);
+    const b = await req.json<any>().catch(() => ({})), at = nowIso();
+    if (r[2]) { // stock movement: IN (received), OUT (used), COUNT (stock count sets the quantity)
+      const kind = ["IN", "OUT", "COUNT"].includes(b.kind) ? b.kind : null, n = num(b.qty);
+      if (!kind || n === null || n < 0 || (kind !== "COUNT" && n === 0)) return err("Type a quantity.");
+      const after = kind === "IN" ? x.qty + n : kind === "OUT" ? x.qty - n : n;
+      if (after < 0) return err(`Only ${x.qty} ${x.unit} in the store.`);
+      const fid = clean(b.fid, 30) ? (manualFid(b.fid) ?? clean(b.fid, 30)) : null;
+      await run(db, "UPDATE store_items SET qty=?, updated_at=?, updated_by=? WHERE id=?", after, at, user, x.id);
+      await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, fid, note, at, by) VALUES (?,?,?,?,?,?,?,?)", x.id, Math.round((after - x.qty) * 100) / 100, after, kind, fid, clean(b.note, 300), at, user);
+      if (after <= x.min_qty && x.qty > x.min_qty) await S.notify(db, `Store: ${x.name} is low (${after} ${x.unit} left, reorder level ${x.min_qty}).`, "WARN", null);
+      return json({ ok: true, qty: after });
+    }
+    if (b.archive === true) { await run(db, "UPDATE store_items SET archived=1, updated_at=?, updated_by=? WHERE id=?", at, user, x.id);
+      await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)", x.id, 0, x.qty, "EDIT", "Removed from the store list", at, user);
+      return json({ ok: true }); }
+    const v = { name: clean(b.name, 120) ?? x.name, code: b.code === undefined ? x.code : clean(b.code, 40), category: b.category === undefined ? x.category : clean(b.category, 40),
+      unit: clean(b.unit, 20) ?? x.unit, min_qty: num(b.min_qty) ?? x.min_qty, location: b.location === undefined ? x.location : clean(b.location, 60), note: b.note === undefined ? x.note : clean(b.note, 300) };
+    if (v.min_qty < 0) return err("Reorder level can't be negative.");
+    await run(db, "UPDATE store_items SET name=?, code=?, category=?, unit=?, min_qty=?, location=?, note=?, updated_at=?, updated_by=? WHERE id=?", v.name, v.code, v.category, v.unit, v.min_qty, v.location, v.note, at, user, x.id);
+    await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)", x.id, 0, x.qty, "EDIT", "Details edited", at, user);
+    return json({ ok: true });
+  }
   // ---- Pending approval for replacement (owner 2026-12-11) ----
   if (p === "/api/approvals" && m === "GET") return json({ stages: { open: REPL_OPEN, approved: REPL_APPROVED, done: REPL_DONE }, rows: await replList(db, true) });
   if (p === "/api/approvals" && m === "POST") {

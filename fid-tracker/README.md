@@ -284,3 +284,15 @@ Completed FIDs are not deleted: they move to the **✅ Completed** tab on the Pe
 - Phone check (2026-12-18): the location sits on its own line, the filter tabs wrap instead of scrolling off-screen,
   the fault window reads "Work: … · ISMM: … · EOT: … · Closure: …", and the Export badges say "in file" (they count
   what the current choices put in the file).
+
+## Store inventory (2026-12-20)
+- New **Store** page (sidebar, second from the top; also in the ⋮ menu and on the home banner). Table `store_items`
+  and an append-only log `store_moves` (migration 0012).
+- Each item: name, code, category, unit, quantity, reorder level, shelf/location, note. **−** takes stock out (with the
+  FID it is for), **+** adds received stock, **Stock count** sets the counted quantity. Every change is logged with who
+  and when; quantity can't go below zero. Editing details never changes the quantity.
+- Low stock = at or below the reorder level (or nothing left). Going low adds an alert. Tabs: All / Low / Out of
+  stock; search, category filter and CSV download. "Remove from list" hides an item and keeps its history.
+- Home right column: "Store: low stock" panel (refreshed at most every 2 minutes).
+- API: `GET /api/store`, `POST /api/store` (add), `POST /api/store/:id` (edit, or `{archive:true}`),
+  `POST /api/store/:id/move` (`{kind: IN|OUT|COUNT, qty, fid, note}`).

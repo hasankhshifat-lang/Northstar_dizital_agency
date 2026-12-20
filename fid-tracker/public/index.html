@@ -430,6 +430,15 @@
   @media (min-width:1100px) { .hgrid { align-items:start; }
     .hgrid > div:last-child { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; scrollbar-width:thin; padding-right:2px; } }
   #page-close .pagebody { max-width:1240px; }
+  #page-store .pagebody { max-width:1240px; }
+  .strow { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .strow input { flex:1 1 220px; } .strow select { flex:0 1 200px; }
+  .stitem { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px 12px; align-items:center; padding:10px 6px; border-bottom:1px solid var(--line); }
+  .stitem .sn { cursor:pointer; min-width:0; } .stitem .sn b { display:block; overflow-wrap:anywhere; } .stitem .sn span { font-size:12px; color:var(--muted); }
+  .stitem .sq { text-align:right; font-variant-numeric:tabular-nums; min-width:76px; } .stitem .sq b { font-size:20px; } .stitem .sq span { display:block; font-size:11px; color:var(--muted); }
+  .stitem.low .sq b { color:var(--late); } .stitem.out { background:color-mix(in srgb, var(--late) 7%, transparent); border-radius:10px; }
+  .stitem .sb { display:flex; gap:6px; } .stitem .sb button { width:44px; height:40px; padding:0; font-size:20px; font-weight:700; margin:0; }
+  .stmv { font-size:13px; padding:6px 0; border-bottom:1px solid var(--line); } .stmv .d { font-weight:700; font-variant-numeric:tabular-nums; } .stmv .d.in { color:var(--ok); } .stmv .d.out { color:var(--late); }
+  @media (max-width:520px) { .stitem { grid-template-columns:minmax(0,1fr) auto; } .stitem .sb { grid-column:1 / -1; justify-content:flex-end; } }
   .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt em b { font-size:inherit; display:inline; line-height:inherit; margin:0; } .ovt.ovlink { cursor:pointer; } .ovt.ovlink:hover { transform:translateY(-2px); } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
   .ovgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; } .ovgrid > * { min-width:0; }
   @media (max-width:980px) { .ovgrid { grid-template-columns:minmax(0,1fr); } }
@@ -552,6 +561,7 @@
 <nav class="side" aria-label="Main">
   <div class="logo">TCP</div>
   <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
+  <button id="sideStore" onclick="goPage('#store')"><span>📦</span>Store</button>
   <button id="sideOverview" onclick="goPage('#overview')"><span>📊</span>Overview</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
   <button id="sideClose" onclick="goPage('#close')"><span>✅</span>Close FID</button>
@@ -569,6 +579,7 @@
     <button class="ghost iconbtn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh" title="Refresh"><span>⟳</span></button>
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
+        <button class="ghost" onclick="closeMenu();goPage('#store')">📦 Store inventory</button>
         <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
@@ -586,6 +597,7 @@
       <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
       <button class="hbtn" onclick="goPage('#close')">✅ Close FID</button>
       <button class="hbtn" onclick="goPage('#overview')">📊 Overview</button>
+      <button class="hbtn" onclick="goPage('#store')">📦 Store</button>
     </div>
   </div>
   <div class="search" role="search">
@@ -616,6 +628,8 @@
       <section><h2>Alerts</h2>
         <div class="tabs"><select id="alertCon" onchange="setAlertCon(this.value)" aria-label="Alerts contractor filter"></select></div>
         <div class="notes" id="notes"></div></section>
+      <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#0ba5ec">📦</i>Store: low stock
+        <button class="ghost small" style="margin:0 0 0 auto" onclick="goPage('#store')">Store ›</button></h2><div class="wlist" id="wStore"><p class="muted">Loading…</p></div></section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#f79009">⏰</i>Next deadlines <span class="muted">(not overdue yet)</span></h2><div class="wlist" id="wNext"></div></section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🛠️</i>Work status <span class="muted">(open faults)</span></h2><div class="bars" id="wWork"></div></section>
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#e8a317">⏳</i>Waiting longest for approval
@@ -797,6 +811,40 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <p id="exMsg" class="muted"></p>
         <div id="exPreview"></div>
       </section>
+    </div>
+  </div>
+</div>
+<div class="page" id="page-store" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Store <span>(inventory)</span></h1></div>
+  <div class="pagebody">
+    <div class="hello sr-hero">
+      <div class="htext"><h2>Store inventory</h2>
+        <p>Spare parts and materials in our store. Press − when parts are taken (with the FID they are for), + when stock arrives. Items at or below their reorder level show as low stock.</p></div>
+      <div class="sr-steps" id="stStats"></div>
+    </div>
+    <div class="srgrid stgrid">
+      <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#0ba5ec">📦</i>Inventory list
+          <button class="ghost small" style="margin:0 0 0 auto" onclick="stCsv()">⬇️ CSV</button></h2>
+        <div class="strow"><input id="stQ" type="search" placeholder="🔍 Search item, code, shelf…" oninput="stRender()">
+          <select id="stCat" onchange="stRender()" aria-label="Category"></select></div>
+        <div class="tabs" id="stTabs"></div>
+        <div id="stList"><p class="muted">Loading…</p></div>
+      </section>
+      <div>
+        <section><h2 class="sh2"><i class="ichip" style="--c:#12b76a">➕</i>Add an item</h2>
+          <label class="fl">Item name<input id="stName" maxlength="120" placeholder="e.g. LED tube 4ft 18W"></label>
+          <div class="fgrid"><label class="fl">Code (optional)<input id="stCode" maxlength="40" placeholder="Part no."></label>
+            <label class="fl">Category<input id="stCatIn" list="stCats" maxlength="40" placeholder="Electrical"></label></div>
+          <datalist id="stCats"></datalist>
+          <div class="fgrid"><label class="fl">Quantity now<input id="stQty" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+            <label class="fl">Unit<input id="stUnit" list="stUnits" maxlength="20" value="pcs"></label>
+            <label class="fl">Reorder level<input id="stMin" type="number" min="0" step="any" inputmode="decimal" value="0"></label></div>
+          <datalist id="stUnits"><option>pcs</option><option>box</option><option>set</option><option>roll</option><option>m</option><option>litre</option><option>kg</option><option>pack</option></datalist>
+          <label class="fl">Shelf / location<input id="stLoc" maxlength="60" placeholder="e.g. Rack B2"></label>
+          <div class="row-actions"><button onclick="stAdd()">➕ Add to store</button></div>
+        </section>
+        <section><h2 class="sh2"><i class="ichip" style="--c:#667085">🕘</i>Recent movements</h2><div id="stMoves" class="notes"></div></section>
+      </div>
     </div>
   </div>
 </div>
@@ -1127,10 +1175,89 @@ function renderWidgets() {
     <span class="wl" title="${esc(x.item || x.ismm?.location || "")}">${esc(x.stage || "")}${x.item ? " · " + esc(x.item) : ""}</span>
     <span class="pill ${x.waiting_days > 30 ? "OVERDUE" : "DUE_SOON"}">${x.waiting_days == null ? "-" : x.waiting_days + " d"}</span></div>`).join("")
     || `<p class="muted">${AP_OK ? "Nothing waiting for approval." : "Loading…"}</p>`;
+  const sl = (ST.items || []).filter(stLow).sort((a, b) => a.qty - b.qty);
+  H("#wStore").innerHTML = sl.slice(0, 6).map(x => `<div class="wrow" role="button" tabindex="0" onclick="goPage('#store')"><b>${esc(x.name)}</b>
+    <span class="wl">${esc(x.location || x.category || "")}</span><span class="pill ${x.qty <= 0 ? "OVERDUE" : "DUE_SOON"}">${x.qty <= 0 ? "Out" : stNum(x.qty) + " " + esc(x.unit)}</span></div>`).join("")
+    || `<p class="muted">${!ST_OK ? "Loading…" : ST.items.length ? "Nothing low. All items are above their reorder level." : "No items in the store list yet."}</p>`;
+  if (Date.now() - ST_AT > 120e3) { ST_AT = Date.now(); loadStore().catch(() => { ST_AT = 0; }); }
   const eot = open.filter(f => f.eot_status && f.eot_status !== "NONE").sort((a, b) => a.seconds_left - b.seconds_left).slice(0, 6);
   H("#wEot").innerHTML = eot.map(f => row(f, "EOT " + esc(pretty(f.eot_status)), "EOT")).join("")
     + (eot.length && open.filter(f => f.eot_status && f.eot_status !== "NONE").length > 6 ? `<button class="ghost small" onclick="cardClick('EOT')">All EOT faults ›</button>` : "")
     || '<p class="muted">No faults with an EOT.</p>';
+}
+// ---- Store inventory (owner 2026-12-20) ----
+let ST = {items: [], moves: []}, ST_OK = false, ST_AT = 0, ST_TAB = "ALL";
+const stNum = n => (Math.round(n * 100) / 100).toString();
+const stLow = x => x.qty <= x.min_qty && (x.min_qty > 0 || x.qty <= 0);
+async function loadStore(quiet) { ST = await api("/api/store"); ST_OK = true; ST_AT = Date.now(); if (!$("#page-store").hidden) stRender(); renderWidgets(); }
+function stRender() {
+  const cats = [...new Set(ST.items.map(x => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)), cur = $("#stCat").value;
+  $("#stCat").innerHTML = `<option value="">All categories (${ST.items.length})</option>` + cats.map(c => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("");
+  $("#stCats").innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join("");
+  const low = ST.items.filter(stLow), out = ST.items.filter(x => x.qty <= 0);
+  $("#stStats").innerHTML = `<span><b>${ST.items.length}</b>Items</span><span><b>${low.length}</b>Low stock</span><span><b>${out.length}</b>Out of stock</span>`;
+  const tabs = {ALL: "All", LOW: `Low stock (${low.length})`, OUT: `Out of stock (${out.length})`};
+  H("#stTabs").innerHTML = Object.entries(tabs).map(([k, l]) => `<button class="ghost ${k === ST_TAB ? "on" : ""}" style="${k === ST_TAB ? "color:#fff;background:var(--blue)" : ""}" onclick="ST_TAB='${k}';stRender()">${l}</button>`).join("");
+  const q = $("#stQ").value.trim().toLowerCase(), cat = $("#stCat").value;
+  const rows = ST.items.filter(x => (!cat || x.category === cat) && (ST_TAB === "ALL" || (ST_TAB === "LOW" ? stLow(x) : x.qty <= 0))
+    && (!q || [x.name, x.code, x.category, x.location, x.note].filter(Boolean).join(" ").toLowerCase().includes(q)));
+  H("#stList").innerHTML = rows.map(x => `<div class="stitem ${stLow(x) ? "low" : ""} ${x.qty <= 0 ? "out" : ""}">
+      <div class="sn" role="button" tabindex="0" onclick="stEdit(${x.id})" title="Edit details"><b>${esc(x.name)}${x.code ? ` <span>· ${esc(x.code)}</span>` : ""}</b>
+        <span>${esc([x.category, x.location ? "📍 " + x.location : ""].filter(Boolean).join(" · ") || "No category")}${stLow(x) ? ` · <b style="display:inline;color:var(--late)">${x.qty <= 0 ? "Out of stock" : "Low stock"}</b>` : ""}</span></div>
+      <div class="sq"><b>${stNum(x.qty)}</b><span>${esc(x.unit)}${x.min_qty ? ` · reorder ≤ ${stNum(x.min_qty)}` : ""}</span></div>
+      <div class="sb"><button class="ghost" title="Take out (used)" onclick="stMove(${x.id},'OUT')">−</button><button class="ghost" title="Stock received" onclick="stMove(${x.id},'IN')">+</button></div></div>`).join("")
+    || `<p class="muted">${ST.items.length ? "No items match." : "No items yet. Add the first one on the right."}</p>`;
+  H("#stMoves").innerHTML = ST.moves.map(m => `<div class="stmv"><span class="muted">${fmtTime(m.at)} · ${esc(m.by || "-")}</span><br>
+      ${m.kind === "IN" || m.kind === "OUT" || m.kind === "COUNT" ? `<span class="d ${m.delta > 0 ? "in" : m.delta < 0 ? "out" : ""}">${m.delta > 0 ? "+" : ""}${stNum(m.delta)} ${esc(m.unit)}</span> ` : ""}<b>${esc(m.name)}</b>
+      ${m.kind === "COUNT" ? " (stock count)" : ""}${m.fid ? ` · for ${esc(m.fid)}` : ""} · ${stNum(m.qty_after)} left${m.note ? ` · <span class="muted">${esc(m.note)}</span>` : ""}</div>`).join("") || '<p class="muted">No movements yet.</p>';
+}
+async function stAdd() {
+  const body = {name: $("#stName").value, code: $("#stCode").value, category: $("#stCatIn").value, qty: $("#stQty").value, unit: $("#stUnit").value, min_qty: $("#stMin").value, location: $("#stLoc").value};
+  if (!body.name.trim()) { toast("✗ Type the item name.", false); $("#stName").focus(); return; }
+  await saving(async () => { const r = await apiBody("/api/store", body); if (!r.ok) throw new Error(r.data.detail);
+    for (const k of ["#stName", "#stCode", "#stLoc"]) $(k).value = ""; $("#stQty").value = 0; $("#stMin").value = 0; await loadStore(); }, "✓ Added to the store");
+}
+function stMove(id, kind) {
+  const x = ST.items.find(i => i.id === id); if (!x) return;
+  const t = {OUT: "Take out (used)", IN: "Stock received", COUNT: "Stock count"};
+  $("#dlgBody").innerHTML = closeBar(x.name) + `<p class="muted">${stNum(x.qty)} ${esc(x.unit)} in the store${x.location ? " · 📍 " + esc(x.location) : ""}</p>
+    <div class="tabs">${Object.entries(t).map(([k, l]) => `<button class="ghost ${k === kind ? "on" : ""}" style="${k === kind ? "color:#fff;background:var(--blue)" : ""}" onclick="stMove(${id},'${k}')">${l}</button>`).join("")}</div>
+    <label class="fl">${kind === "COUNT" ? "Quantity counted on the shelf" : "Quantity"} (${esc(x.unit)})<input id="mvQty" type="number" min="0" step="any" inputmode="decimal" value="${kind === "COUNT" ? stNum(x.qty) : 1}"></label>
+    ${kind === "OUT" ? `<label class="fl">For FID (optional)<input id="mvFid" inputmode="numeric" placeholder="e.g. 14628"></label>` : ""}
+    <label class="fl">Note (optional)<input id="mvNote" maxlength="300" placeholder="${kind === "IN" ? "e.g. PO 6000263336, delivered by supplier" : kind === "OUT" ? "e.g. taken by Ali, Team B" : "e.g. monthly count"}"></label>
+    <div class="row-actions"><button onclick="stMoveSave(${id},'${kind}')">${kind === "OUT" ? "− Take out" : kind === "IN" ? "+ Add stock" : "Save count"}</button></div>`;
+  if (!dlg.open) dlg.showModal(); setTimeout(() => $("#mvQty").select(), 50);
+}
+async function stMoveSave(id, kind) {
+  await saving(async () => { const r = await apiBody(`/api/store/${id}/move`, {kind, qty: $("#mvQty").value, fid: $("#mvFid")?.value, note: $("#mvNote").value});
+    if (!r.ok) throw new Error(r.data.detail); dlg.close(); await loadStore(); }, "✓ Stock updated");
+}
+function stEdit(id) {
+  const x = ST.items.find(i => i.id === id); if (!x) return;
+  const f = (k, l, v, a = "") => `<label class="fl">${l}<input id="se_${k}" value="${esc(v ?? "")}" ${a}></label>`;
+  $("#dlgBody").innerHTML = closeBar("Edit item") + f("name", "Item name", x.name, 'maxlength="120"') +
+    `<div class="fgrid">${f("code", "Code", x.code, 'maxlength="40"')}${f("category", "Category", x.category, 'list="stCats" maxlength="40"')}</div>
+    <div class="fgrid">${f("unit", "Unit", x.unit, 'list="stUnits" maxlength="20"')}${f("min_qty", "Reorder level", stNum(x.min_qty), 'type="number" min="0" step="any"')}</div>
+    ${f("location", "Shelf / location", x.location, 'maxlength="60"')}${f("note", "Note", x.note, 'maxlength="300"')}
+    <p class="muted">The quantity changes only with − / + or a stock count, so every change is logged.</p>
+    <div class="row-actions"><button onclick="stEditSave(${id})">Save</button><button class="ghost" onclick="stMove(${id},'COUNT')">Stock count</button>
+      <button class="ghost" style="margin-left:auto;color:var(--late)" onclick="stArchive(${id})">Remove from list</button></div>`;
+  if (!dlg.open) dlg.showModal();
+}
+async function stEditSave(id) {
+  const b = {}; for (const k of ["name", "code", "category", "unit", "min_qty", "location", "note"]) b[k] = $("#se_" + k).value;
+  await saving(async () => { const r = await apiBody(`/api/store/${id}`, b); if (!r.ok) throw new Error(r.data.detail); dlg.close(); await loadStore(); });
+}
+async function stArchive(id) {
+  const x = ST.items.find(i => i.id === id); if (!x || !confirm(`Remove "${x.name}" from the store list? Its history is kept.`)) return;
+  await saving(async () => { const r = await apiBody(`/api/store/${id}`, {archive: true}); if (!r.ok) throw new Error(r.data.detail); dlg.close(); await loadStore(); }, "✓ Removed");
+}
+function stCsv() {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [["Item", "Code", "Category", "Location", "Quantity", "Unit", "Reorder level", "Status", "Note", "Updated", "Updated by"].map(q).join(",")]
+    .concat(ST.items.map(x => [x.name, x.code, x.category, x.location, stNum(x.qty), x.unit, stNum(x.min_qty), x.qty <= 0 ? "Out of stock" : stLow(x) ? "Low stock" : "OK", x.note, fmtTime(x.updated_at), x.updated_by].map(q).join(",")));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], {type: "text/csv"}));
+  a.download = `store-inventory-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 function renderAlerts(notes) {
   const names = [...new Set([...CONTRACTORS, ...FAULTS.map(conOf).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
@@ -1786,14 +1913,14 @@ async function saveApproval(id) {
   const r = await apiBody(`/api/approvals/${id}`, {stage: $("#apNew").value, contractor: $("#apNewCon").value, item: $("#apNewItem").value, note: $("#apNewNote").value});
   if (r.ok) { toast("✓ Saved"); await loadApprovals(); openApproval(`m${id}`); } else { $("#apSaveMsg").textContent = r.data.detail || "Could not save."; toast("✗ Not saved", false); }
 }
-const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close"};
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close", "#store": "page-store"};
 let HOME_Y = 0, FROM_HOME = false;
 function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
-  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); }
+  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals"); $("#sideStore").classList.toggle("on", id === "page-store");
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") loadStore(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }
