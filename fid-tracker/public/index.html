@@ -931,7 +931,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   <div class="pagebody">
     <div class="hello sr-hero">
       <div class="htext"><h2>Deadline reminders</h2>
-        <p>Every open FID by how long is left. Alerts go out by themselves before each deadline, a deadline summary comes every 12 hours, and ISMM is checked every 2 hours for new urgent FIDs.</p></div>
+        <p>Every open FID by how long is left. Normal FIDs and FIDs in EOT are reminded before their deadline, a deadline summary comes every 12 hours, and ISMM is checked twice a day for updates.</p></div>
       <div class="sr-steps" id="rmStats"></div>
     </div>
     <div class="srgrid stgrid">
@@ -943,8 +943,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       <div>
         <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🔔</i>When alerts go out</h2><div id="rmRules"></div></section>
         <section><h2 class="sh2"><i class="ichip" style="--c:#0ba5ec">🗓️</i>12-hour deadline summary</h2><div id="rmDigest"></div></section>
-        <section><h2 class="sh2"><i class="ichip" style="--c:#f04438">🚨</i>Urgent FIDs in ISMM</h2><div id="rmUrgent"></div>
-          <div class="row-actions"><button class="ghost" id="rmCheckBtn" onclick="rmCheckUrgent()">🔄 Check ISMM for urgent FIDs now</button></div></section>
+        <section><h2 class="sh2"><i class="ichip" style="--c:#12b76a">🔄</i>ISMM updates</h2><div id="rmIsmm"></div></section>
       </div>
     </div>
   </div>
@@ -1351,12 +1350,12 @@ function rmRender() {
   const drift = (Date.now() - RM_AT) / 60e3;
   const rows = RM.rows.map(r => { const left = r.minutes_left - drift; return {...r, left, b: left <= 0 ? "overdue" : left <= 360 ? "h6" : left <= 720 ? "h12" : left <= 1440 ? "h24" : left <= 2880 ? "h48" : "later"}; });
   const n = b => rows.filter(r => r.b === b).length, urgent = rows.filter(r => r.priority === "URGENT");
-  $("#rmStats").innerHTML = `<span><b>${n("overdue")}</b>Overdue</span><span><b>${n("h6") + n("h12")}</b>Within 12 h</span><span><b>${n("h24") + n("h48")}</b>12 h – 2 days</span><span><b>${urgent.filter(r => r.left > 0).length}</b>Urgent on time</span>`;
-  const soon = rows.filter(r => r.left > 0 && r.left <= 2880);
-  const tabs = {SOON: `Due in 2 days (${soon.length})`, OVERDUE: `Overdue (${n("overdue")})`, URGENT: `Urgent (${urgent.length})`, ALL: `All open (${rows.length})`};
+  $("#rmStats").innerHTML = `<span><b>${n("overdue")}</b>Overdue</span><span><b>${n("h6") + n("h12")}</b>Within 12 h</span><span><b>${n("h24") + n("h48")}</b>12 h – 2 days</span><span><b>${rows.filter(r => r.key === "EOT").length}</b>In EOT</span>`;
+  const soon = rows.filter(r => r.left > 0 && r.left <= 2880), eot = rows.filter(r => r.key === "EOT");
+  const tabs = {SOON: `Due in 2 days (${soon.length})`, OVERDUE: `Overdue (${n("overdue")})`, EOT: `In EOT (${eot.length})`, URGENT: `Urgent (${urgent.length})`, ALL: `All open (${rows.length})`};
   H("#rmTabs").innerHTML = Object.entries(tabs).map(([k, l]) => `<button class="ghost ${k === RM_TAB ? "on" : ""}" style="${k === RM_TAB ? "color:#fff;background:var(--blue)" : ""}" onclick="RM_TAB='${k}';rmRender()">${l}</button>`).join("");
   const q = $("#rmQ").value.trim().toLowerCase();
-  let list = rows.filter(r => RM_TAB === "ALL" || (RM_TAB === "SOON" ? r.left > 0 && r.left <= 2880 : RM_TAB === "OVERDUE" ? r.b === "overdue" : r.priority === "URGENT"))
+  let list = rows.filter(r => RM_TAB === "ALL" || (RM_TAB === "SOON" ? r.left > 0 && r.left <= 2880 : RM_TAB === "OVERDUE" ? r.b === "overdue" : RM_TAB === "EOT" ? r.key === "EOT" : r.priority === "URGENT"))
     .filter(r => !q || [r.fid, r.contractor, r.where, r.what, r.work_status, r.ismm_status].filter(Boolean).join(" ").toLowerCase().includes(q));
   list = RM_TAB === "OVERDUE" ? list.sort((a, b) => b.left - a.left) : list.sort((a, b) => a.left - b.left); // overdue: most recently passed first
   const kind = r => r.key === "EOT" ? `<span class="pill NORMAL">EOT</span>` : `<span class="pill ${r.priority}">${r.priority === "URGENT" ? "Urgent" : "Normal"}</span>`;
@@ -1365,30 +1364,23 @@ function rmRender() {
         <span class="sub">${esc([r.what, r.where].filter(Boolean).join(" · ") || "-")}</span>
         <span class="sub">Deadline ${esc(r.deadline_local)} · Work: ${esc(wsLabel(r.work_status || "NEW"))}${r.ismm_status ? " · ISMM: " + esc(r.ismm_status) : ""}</span></div>
       <div class="rl"><b>${r.left > 0 ? rmDur(r.left) : rmDur(r.left) + " late"}</b><span>${r.left > 0 ? "left" : "overdue"}</span></div>
-      <div class="rmsteps">${r.steps.map(s => `<span class="rmstep ${s.state}" title="${esc(fmtTime(s.at))}">${s.state === "sent" ? "✓ " : s.state === "next" ? "⏰ " : ""}${esc(s.label)}${s.state === "next" ? " · " + rmDur((Date.parse(s.at) - Date.now()) / 60e3) : ""}</span>`).join("")}
-        ${r.b === "overdue" ? `<span class="rmstep ${r.overdue_alert_at ? "sent" : ""}">${r.overdue_alert_at ? "✓ " : ""}Overdue alert</span>` : ""}</div></div>`).join("")
+      <div class="rmsteps">${r.reminded ? "" : `<span class="rmstep">🔕 No reminders (urgent, not in EOT)</span>`}${r.steps.map(s => `<span class="rmstep ${s.state}" title="${esc(fmtTime(s.at))}">${s.state === "sent" ? "✓ " : s.state === "next" ? "⏰ " : ""}${esc(s.label)}${s.state === "next" ? " · " + rmDur((Date.parse(s.at) - Date.now()) / 60e3) : ""}</span>`).join("")}
+        ${r.b === "overdue" && r.reminded ? `<span class="rmstep ${r.overdue_alert_at ? "sent" : ""}">${r.overdue_alert_at ? "✓ " : ""}Overdue alert</span>` : ""}</div></div>`).join("")
     || `<p class="muted">${rows.length ? (RM_TAB === "SOON" ? "No deadline ends in the next 2 days." : "No FIDs here.") : "No open FIDs."}</p>`;
   const R = RM.rules;
-  H("#rmRules").innerHTML = `<ul class="rmrules"><li><b>Normal FIDs:</b> ${R.NORMAL.join(", ")}.</li><li><b>EOT deadlines:</b> ${R.EOT.join(", ")}.</li>
-    <li><b>Urgent FIDs:</b> ${R.URGENT.join(", ")}.</li><li>One <b>overdue</b> alert when a deadline passes; after that the FID is listed in the 12-hour summary.</li>
+  H("#rmRules").innerHTML = `<ul class="rmrules"><li><b>FIDs in EOT:</b> ${R.EOT.join(", ")}.</li><li><b>Normal FIDs:</b> ${R.NORMAL.join(", ")}.</li>
+    <li><b>Urgent FIDs:</b> no reminders, unless they get an EOT (then the EOT times above).</li>
+    <li>One <b>overdue</b> alert when a deadline passes; after that the FID is listed in the 12-hour summary.</li>
     <li>Alerts are checked every minute and pushed to every device with 🔔 Alerts on.</li></ul>`;
   const d = RM.digest;
-  H("#rmDigest").innerHTML = `<div class="rmbox"><b>Next summary</b>${esc(rmWhen(RM.next_digest_at))} · sent at 08:10 and 20:10</div>`
+  H("#rmDigest").innerHTML = `<div class="rmbox"><b>Next summary</b>${esc(rmWhen(RM.next_digest_at))} · sent at 08:10 and 20:10 (normal and EOT FIDs)</div>`
     + (d ? `<div class="rmbox"><b>Last summary · ${esc(fmtTime(d.at))}</b>${esc(d.message)}</div>` : `<div class="rmbox muted">No summary sent yet.</div>`);
-  const u = RM.urgent_check;
-  H("#rmUrgent").innerHTML = (!RM.ismm_on ? `<div class="rmbox muted">The ISMM link is off, so ISMM is not checked.</div>` : "")
-    + `<div class="rmbox"><b>Next check</b>${esc(rmWhen(RM.next_urgent_check_at))} · every 2 hours${RM.next_urgent_reminder_at ? `, and again just before the next urgent reminder (${esc(fmtTime(RM.next_urgent_reminder_at))})` : ""}</div>`
-    + (u ? `<div class="rmbox"><b>Last check · ${esc(fmtTime(u.at))} (${esc(u.why || "")})</b>${u.ok
-        ? `${u.urgent_in_ismm} urgent FID${u.urgent_in_ismm === 1 ? "" : "s"} open in ISMM (last 2 days)${u.added.length ? ` · <b style="display:inline;color:var(--late)">new: ${esc(u.added.join(", "))}</b>` : " · nothing new"}${u.status_changes.length ? ` · status updated: ${esc(u.status_changes.join(", "))}` : ""}`
-        : `<span style="color:var(--late)">Failed: ${esc(u.error || "")}</span>`}</div>` : `<div class="rmbox muted">Not checked yet.</div>`);
-}
-async function rmCheckUrgent() {
-  const b = $("#rmCheckBtn"); b.disabled = true; b.textContent = "Checking ISMM…";
-  try { const r = await api("/api/reminders/check-urgent", {method: "POST"});
-    toast(r.cached ? "Checked less than 10 minutes ago: showing that result" : r.ok ? (r.added.length ? `🚨 New urgent: ${r.added.join(", ")}` : "✓ ISMM checked: no new urgent FID") : "✗ ISMM check failed", r.ok !== false);
-    await loadReminders(); if (r.added?.length) load(); }
-  catch (e) { toast("✗ " + (e.message || e), false); }
-  finally { b.disabled = false; b.textContent = "🔄 Check ISMM for urgent FIDs now"; }
+  const u = RM.ismm_last, every = RM.ismm_every_min % 60 ? `${RM.ismm_every_min} min` : `${RM.ismm_every_min / 60} hours`;
+  H("#rmIsmm").innerHTML = (!RM.ismm_on ? `<div class="rmbox muted">The ISMM link is off, so ISMM is not checked.</div>` : "")
+    + `<div class="rmbox"><b>Next update</b>${esc(rmWhen(RM.ismm_next_at))} · every ${esc(every)} (twice a day: new FIDs, status changes and EOTs)</div>`
+    + (u ? `<div class="rmbox"><b>Last update · ${esc(fmtTime(u.at))}</b>${u.ok
+        ? `${u.seen} FIDs read${u.created?.length ? ` · new: ${esc(u.created.join(", "))}` : " · no new FIDs"}${u.status_changes?.length ? ` · ${u.status_changes.length} status change${u.status_changes.length === 1 ? "" : "s"}` : ""}${u.eots?.length ? ` · EOT: ${esc(u.eots.join(", "))}` : ""}`
+        : `<span style="color:var(--late)">Failed: ${esc(u.error || "")}</span>`}</div>` : `<div class="rmbox muted">Not updated yet.</div>`);
 }
 // ---- Barcode / QR scanner (owner 2026-12-20) ----
 // Camera scan on phones/laptops: the browser's own BarcodeDetector where it has one (Android Chrome), else /scan.js (ZXing,
