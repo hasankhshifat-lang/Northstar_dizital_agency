@@ -587,6 +587,9 @@
   .xpill.green { background:color-mix(in srgb, var(--ok) 15%, transparent); color:var(--ok); }
   @media (max-width:1100px) and (min-width:641px) { .exkind { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:640px) { .exkind, .exrow { grid-template-columns:1fr; } .exprow { grid-template-columns:auto 1fr; } .exprow .muted { grid-column:1 / -1; } }
+  .exprow.pic { grid-template-columns:40px auto auto 1fr auto; } .exprow .xpic { width:40px; height:40px; border-radius:8px; overflow:hidden; border:1px solid var(--line, #e8e6f4); display:grid; place-items:center; font-size:15px; color:var(--muted); background:transparent; }
+  .exprow .xpic img { width:100%; height:100%; object-fit:cover; display:block; } .exprow .xpic.none { border-style:dashed; }
+  @media (max-width:640px) { .exprow.pic { grid-template-columns:40px minmax(0,1fr) auto; } .exprow.pic .muted { grid-column:2 / -1; } }
   #page-approvals .pagebody { max-width:1240px; }
   .apsrc { margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--soft); font-size:13px; line-height:1.45; }
   .apsrcpill { background:var(--soft); color:var(--brand); }
@@ -2402,7 +2405,9 @@ async function exStockPreview() {
     const sum = k => d.items.reduce((a, x) => a + x[k], 0), used = d.items.filter(x => x.in || x.out || x.count_adj);
     $("#exStats").innerHTML = `<span><b>${d.items.length}</b>Items in file</span><span><b>${d.moves.length}</b>Movements</span><span><b>${used.length}</b>Items moved</span>`;
     $("#exCount").innerHTML = `<b>${d.moves.length}</b> movements · ${esc(exPeriod(d.filters))}<div class="exstate"><span class="xpill green">In · ${stNum(sum("in"))}</span><span class="xpill red">Out · ${stNum(sum("out"))}</span>${sum("count_adj") ? `<span class="xpill amber">Count adjustments · ${sum("count_adj") > 0 ? "+" : ""}${stNum(sum("count_adj"))}</span>` : ""}</div>`;
-    const rows = d.moves.slice(-12).reverse().map(m => `<div class="exprow"><b>${esc(m.name)}</b><span class="xpill ${m.kind === "IN" ? "green" : m.kind === "OUT" ? "red" : "amber"}">${exMvLabel[m.kind]} ${m.delta > 0 ? "+" : ""}${stNum(m.delta)} ${esc(m.unit)}</span>
+    const pics = $("#exSPics").checked, byId = new Map(d.items.map(x => [x.id, x])); // pictures follow the "Include item pictures" box
+    const pic = m => { const x = byId.get(m.item_id); return !pics ? "" : x?.photo_at ? `<span class="xpic"><img src="${stPicUrl(x, true)}" alt="" loading="lazy"></span>` : `<span class="xpic none">📦</span>`; };
+    const rows = d.moves.slice(-12).reverse().map(m => `<div class="exprow${pics ? " pic" : ""}">${pic(m)}<b>${esc(m.name)}</b><span class="xpill ${m.kind === "IN" ? "green" : m.kind === "OUT" ? "red" : "amber"}">${exMvLabel[m.kind]} ${m.delta > 0 ? "+" : ""}${stNum(m.delta)} ${esc(m.unit)}</span>
         <span class="muted">${m.fid ? "For " + esc(m.fid) + " · " : ""}${esc(m.by || "-")}${m.note ? " · " + esc(m.note) : ""}</span><span class="muted">${fmtTime(m.at)}</span></div>`);
     $("#exPreview").innerHTML = rows.length ? rows.join("") + (d.moves.length > rows.length ? `<p class="muted">…and ${d.moves.length - rows.length} more in the file.</p>` : "")
       : `<p class="muted">${d.items.length ? "No movements in this period. The file still lists every item with its stock." : "No items in the store list yet."}</p>`;
