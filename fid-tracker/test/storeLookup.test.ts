@@ -101,3 +101,26 @@ describe("readers that disagree", () => {
     expect((await identifyPhoto({ run: async (m: string) => ({ response: same[m] }) }, new Uint8Array([1]))).confidence).toBe("high");
   });
 });
+
+describe("Brave Search for barcodes", () => {
+  const brave = (results: any[], status = 200) => (async (u: string, init: any) => {
+    if (String(u).includes("api.search.brave.com")) { expect(init.headers["x-subscription-token"]).toBe("bk"); return new Response(JSON.stringify({ web: { results } }), { status }); }
+    return new Response(JSON.stringify(String(u).includes("upcitemdb") ? { code: "EXCEED_LIMIT" } : { status: 0 }));
+  }) as unknown as typeof fetch;
+  const glade = [{ title: "Glade Automatic Spray Refill Wild Berries 175g - Shopee Indonesia", url: "https://shopee.co.id/glade-8992779072307", description: "Barcode 8992779072307 Glade refill" },
+    { title: "Unrelated page", url: "https://x.com", description: "nothing" }];
+  it("names the product from results that carry the number (AI summary)", async () => {
+    const ai = { run: async (_m: string, inp: any) => { expect(inp.messages[0].content).not.toContain("Unrelated page");
+      return { response: '{"found":true,"name":"Glade automatic spray refill Wild Berries 175 g","brand":"Glade","category":"Cleaning","unit":"pcs","confidence":"high"}' }; } };
+    const f = await lookupCode("8992779072307", brave(glade), { braveKey: "bk", ai });
+    expect(f).toMatchObject({ found: true, name: "Glade automatic spray refill Wild Berries 175 g", brand: "Glade", source: "Brave Search", link: "https://shopee.co.id/glade-8992779072307" });
+    expect(f.sources?.[0].title).toBe("shopee.co.id");
+  });
+  it("without AI uses the first title; ignores results without the number; reports a bad key", async () => {
+    expect(await lookupCode("8992779072307", brave(glade), { braveKey: "bk" })).toMatchObject({ found: true, name: "Glade Automatic Spray Refill Wild Berries 175g", confidence: "low" });
+    const none = await lookupCode("8992779072307", brave([glade[1]]), { braveKey: "bk" });
+    expect(none.found).toBe(false); expect(none.tried).toContain("Brave Search");
+    expect((await lookupCode("8992779072307", brave([], 401), { braveKey: "bk" })).tried).toContain("Brave Search (key not accepted)");
+    expect((await lookupCode("8992779072307", brave(glade))).found).toBe(false); // no key: Brave is not called
+  });
+});

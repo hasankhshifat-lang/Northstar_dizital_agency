@@ -428,3 +428,13 @@ In **Store → Add an item**:
 - Found details only fill the form. Nothing is saved until **Add to store** is pressed. Electrical and building spare parts
   are often missing from public barcode lists: then use the photo, or type the details.
 - Code: `src/storeLookup.ts` (`GET /api/store/lookup?code=`, `POST /api/store/identify`), tests in `test/storeLookup.test.ts`.
+
+### Brave Search for barcodes (2026-12-20)
+
+When a barcode or part number is not in the free lists, the site searches the web for it with the **Brave Search API**
+(not Google). Only results that contain the number are used; Cloudflare Workers AI reads those results and fills in the
+name, brand, model and details, with "Found on" links to the pages. Without the key this step is skipped.
+
+Set the key (owner, never in chat or git): sign in at https://api-dashboard.search.brave.com/, choose the free plan,
+create an API key, then Cloudflare dashboard → Workers & Pages → tcp-fid-tracker → Settings → Variables and Secrets →
+Add → type **Secret**, name `BRAVE_API_KEY` → Deploy.

@@ -804,7 +804,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   if (p === "/api/store/lookup" && m === "GET") { // details for a scanned barcode / QR code (new product)
     const code = (url.searchParams.get("code") ?? "").trim();
     if (!code) return err("No code.");
-    return json(await lookupCode(code));
+    return json(await lookupCode(code, fetch, { braveKey: env.BRAVE_API_KEY, ai: env.AI }));
   }
   if (p === "/api/store/identify" && m === "POST") { // photo of a product: AI reads it in the background, only the details come back (nothing stored)
     const type = (req.headers.get("content-type") ?? "").split(";")[0];

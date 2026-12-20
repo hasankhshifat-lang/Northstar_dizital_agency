@@ -8,7 +8,7 @@
 export type Found = {
   found: boolean; name?: string; brand?: string; model?: string; category?: string; unit?: string; details?: string;
   image?: string; source?: string; link?: string; text_seen?: string; barcode?: string; confidence?: string;
-  tried?: string[]; kind?: string;
+  tried?: string[]; kind?: string; sources?: { title: string; uri: string }[];
 };
 export const CATEGORIES = ["Electrical", "Lighting", "Plumbing", "ACMV", "Building / civil", "Doors & hardware", "Cleaning", "Safety", "Tools", "Consumables", "IT / CCTV", "Others"];
 export const UNITS = ["pcs", "box", "set", "roll", "m", "litre", "kg", "pack"];
@@ -99,7 +99,10 @@ async function getJson(fetcher: typeof fetch, url: string): Promise<any> {
 }
 
 /** look a scanned code up. fetcher is injectable for tests. */
-export async function lookupCode(code: string, fetcher: typeof fetch = fetch): Promise<Found> {
+/** optional web search for codes the free lists miss (owner 2026-12-20: Brave Search, not Google) */
+export type SearchCfg = { braveKey?: string; ai?: any };
+
+export async function lookupCode(code: string, fetcher: typeof fetch = fetch, web: SearchCfg = {}): Promise<Found> {
   const c = code.trim().slice(0, 500), kind = codeKind(c);
   if (kind === "url") {
     let u: URL; try { u = new URL(c); } catch { return { found: false }; }
@@ -115,7 +118,7 @@ export async function lookupCode(code: string, fetcher: typeof fetch = fetch): P
   const tried: string[] = [];
   if (kind === "code") { // a part number or store code (Code 128 / 39 labels): search by text, keep only results that carry the code
     if (!/^[A-Za-z0-9][A-Za-z0-9 ./_-]{3,39}$/.test(c)) return { found: false, tried };
-    const hit = await upcSearch(fetcher, c, tried);
+    const hit = (await upcSearch(fetcher, c, tried)) ?? (web.braveKey ? await braveLookup(web, c, tried, fetcher) : null);
     return hit ?? { found: false, tried, kind: "part" } as Found;
   }
   // GTIN: the same product can be written as UPC-A (12), EAN-13 with a leading 0, or GTIN-14 with leading zeros
@@ -143,7 +146,42 @@ export async function lookupCode(code: string, fetcher: typeof fetch = fetch): P
     }
     tried.push(src);
   }
+  // 5) Brave web search for the number (results must contain it), read by Cloudflare AI
+  if (web.braveKey) { const b = await braveLookup(web, core, tried, fetcher); if (b) return b; }
   return { found: false, tried };
+}
+
+const siteTail = (t: string) => t.replace(/\s+[|–—-]\s+[^|–—-]{2,40}$/, "").replace(/\s+[|–—-]\s+[^|–—-]{2,40}$/, "").trim();
+
+/** Brave Search API: search the code, keep results that carry it, let Workers AI name the product from those results only */
+export async function braveLookup(web: SearchCfg, code: string, tried: string[], fetcher: typeof fetch = fetch): Promise<Found | null> {
+  let res: any[] = [];
+  try {
+    const r = await fetcher(`https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(`"${code}"`)}&count=10&safesearch=moderate&text_decorations=false`,
+      { headers: { accept: "application/json", "x-subscription-token": web.braveKey! }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) { tried.push(r.status === 401 || r.status === 403 ? "Brave Search (key not accepted)" : r.status === 429 ? "Brave Search (limit reached)" : `Brave Search (error ${r.status})`); return null; }
+    res = ((await r.json()) as any)?.web?.results ?? [];
+  } catch { tried.push("Brave Search (no answer)"); return null; }
+  const want = squash(code);
+  const strip = (x: string) => String(x ?? "").replace(/<[^>]+>/g, "").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
+  const hits = res.map((x) => ({ title: strip(x.title), url: String(x.url ?? ""), text: strip(x.description) }))
+    .filter((x) => squash(`${x.title} ${x.text} ${x.url}`).includes(want)).slice(0, 6);
+  if (!hits.length) { tried.push("Brave Search"); return null; }
+  const link = hits[0].url;
+  let f: Found | null = null;
+  if (web.ai) {
+    try {
+      const list = hits.map((h, i) => `${i + 1}. ${h.title}\n   ${h.text}\n   ${h.url}`).join("\n");
+      const r: any = await web.ai.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { temperature: 0.1, max_tokens: 400, messages: [{ role: "user", content:
+        `These web search results all mention the barcode / part number ${code}. Which product is it? Use only these results; never invent a brand or model.
+${list}
+Reply with ONLY one JSON object: {"found": true or false, "name": "short inventory name with size/variant", "brand": "", "model": "", "category": "one of: ${CATEGORIES.join(", ")}", "unit": "one of: ${UNITS.join(", ")}", "details": "one line: size, ratings, pack size", "confidence": "high, medium or low"}` }] });
+      const j = parseAiJson(typeof r?.response === "string" ? r.response : JSON.stringify(r?.response ?? ""));
+      if (j && j.found !== false) { const n = normaliseAi(j); if (n.found) f = n; }
+    } catch { /* fall back to the first title */ }
+  }
+  if (!f) { const t = cut(siteTail(hits[0].title), 120); if (!t) { tried.push("Brave Search"); return null; } f = { found: true, name: t, details: cut(hits[0].text, 300), category: guessCategory(`${hits[0].title} ${hits[0].text}`), confidence: "low" }; }
+  return { ...f, barcode: undefined, link, source: "Brave Search", sources: hits.slice(0, 3).map((h) => ({ title: (() => { try { return new URL(h.url).hostname.replace(/^www\./, ""); } catch { return "result"; } })(), uri: h.url })) };
 }
 
 const squash = (s: unknown) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
