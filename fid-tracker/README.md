@@ -25,10 +25,11 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   at once. Duplicates are ignored.
 - **Deadlines** from the ISMM created date, Singapore time: `Priority 1/2 ... Urgent` -> 4 h, `Priority 3/4 ... Normal`
   -> 48 h. Unknown priority -> treated as urgent and flagged. Timers never pause.
-- **Reminders** (stored, so nothing is lost): urgent 2 h/1 h/30/15 min, normal 24/12/6/2/1 h, EOT 24/6/2/1 h, then
-  overdue repeats (urgent 1 h / normal 2 h / EOT 1 h) until ISMM shows Work Completed. Testing phase (owner 2026-12-08): ISMM status is
-  checked twice a day at 08:02 and 20:02 Singapore (ISMM_SYNC_EVERY_MIN=720, old tracked FIDs included) and reminders
-  are sent at 08:10 and 20:10 (REMINDER_EVERY_MIN=720); only the newest due reminder per fault is sent.
+- **Reminders** (stored, so nothing is lost; owner 2026-12-20): normal FIDs and EOT deadlines 2 days, 1 day, 12 h and 6 h
+  before; urgent FIDs 2 h, 1 h and 30 min before; one OVERDUE alert when the deadline passes. Checked every minute, so each
+  goes out at its time; only the newest due reminder per fault is sent. A **deadline summary** every 12 h (08:10 and 20:10
+  Singapore) lists what is overdue and what ends soonest. ISMM status for all FIDs is still synced twice a day (08:02 and
+  20:02, ISMM_SYNC_EVERY_MIN=720). See "Reminders tab" below.
 - **Shift report** (owner 2026-12-08): before each shift ends the technician pastes the end-of-shift report (Completed
   FID, Follow up FID, contractor lists, Others) into "Shift report". The tracker reads ISMM's last 7 days live
   (read-only), checks every FID and shows a pop-up of mismatches: completed but not completed in ISMM, follow-up but
@@ -301,6 +302,26 @@ Export page → **📦 Stock in/out**.
   - *Parts used per FID*.
   - *Every movement*, with the date, quantity, stock after, FID, note and who made it.
 - **Server:** `GET /api/store/report?from=YYYY-MM-DD&to=YYYY-MM-DD&kinds=IN,OUT,COUNT&category=`.
+
+## Reminders tab (owner 2026-12-20)
+
+Side bar → **⏰ Reminders** (next to Store; also on the home buttons and the ⋮ menu).
+- **Open FIDs by deadline:** time left (counts down), the deadline, work and ISMM status, and the reminder times as chips:
+  ✓ sent, ⏰ next (with how long until it), planned, or struck through when its time passed before the FID was tracked.
+  Tabs: *Due in 2 days*, *Overdue* (most recently passed first), *Urgent*, *All open*; search by FID, contractor or place.
+  Tap a FID to open it.
+- **When alerts go out:** normal and EOT 2 days, 1 day, 12 h, 6 h before; urgent 2 h, 1 h, 30 min before; one overdue
+  alert, after which the FID is listed in the 12-hour summary (no repeats: on 2026-12-20, 59 of 61 open FIDs were overdue).
+- **12-hour deadline summary** at 08:10 and 20:10: one alert, e.g. "Deadline check 20:10: 59 overdue, 0 due within 12 h,
+  1 more within 2 days. Ending soonest: …". The last one is shown on the tab.
+- **Urgent FIDs in ISMM:** every 2 hours (:06 on even UTC hours) ISMM's fault list for the last 2 days is read (one
+  page, read only). Urgent FIDs (Priority1-Critical, Priority2-Urgent) not tracked yet are added, which sends the "New
+  URGENT fault" alert and starts their reminders. Tracked FIDs on that page take ISMM's status. The same check also runs
+  just before each urgent reminder (at most once every 10 min), so a job already finished in ISMM is not reminded.
+  "Check ISMM for urgent FIDs now" runs it at once (at most once every 10 min for everyone).
+- **Server:** `GET /api/reminders`, `POST /api/reminders/check-urgent`; times in `src/sla.ts` (REMINDER_OFFSETS) and
+  `src/reminders.ts` (SCHEDULE); the ISMM check is `checkUrgent` in `src/ismmSync.ts`; tests in `test/reminders.test.ts`.
+  On the first run after deploy the reminders still to come were re-planned once with the new times (`replanReminders`).
 
 ## Low stock report on Export (2026-12-20)
 

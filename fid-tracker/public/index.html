@@ -432,6 +432,22 @@
   #page-close .pagebody { max-width:1240px; }
   #page-store .pagebody { max-width:1240px; }
   .strow { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .strow input { flex:1 1 150px; min-width:0; } .strow input[type=checkbox] { flex:none; } .strow select { flex:0 1 200px; }
+  #page-reminders .pagebody { max-width:1240px; }
+  .rmitem { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:10px 8px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .rmitem:hover { background:color-mix(in srgb, var(--blue) 5%, transparent); }
+  .rmitem .rn { min-width:0; } .rmitem .rn b { overflow-wrap:anywhere; } .rmitem .rn .sub { display:block; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+  .rmitem .rl { text-align:right; font-variant-numeric:tabular-nums; } .rmitem .rl b { display:block; font-size:18px; } .rmitem .rl span { font-size:11px; color:var(--muted); }
+  .rmitem.overdue .rl b { color:var(--late); } .rmitem.h6 .rl b, .rmitem.h12 .rl b { color:var(--due); }
+  .rmitem.overdue { background:color-mix(in srgb, var(--late) 5%, transparent); }
+  .rmsteps { grid-column:1 / -1; display:flex; gap:5px; flex-wrap:wrap; }
+  .rmstep { font-size:11px; font-weight:600; padding:2px 8px; border-radius:99px; background:var(--chip, #f2f4f7); color:var(--muted); white-space:nowrap; }
+  .rmstep.sent { background:color-mix(in srgb, var(--ok) 15%, transparent); color:var(--ok); }
+  .rmstep.next { background:color-mix(in srgb, var(--blue) 15%, transparent); color:var(--blue); }
+  .rmstep.missed { text-decoration:line-through; opacity:.6; }
+  html.dark .rmstep { background:#24223f; }
+  .rmrules { margin:0; padding-left:18px; font-size:13px; line-height:1.6; }
+  .rmbox { font-size:13px; padding:8px 0; border-bottom:1px solid var(--line); } .rmbox:last-child { border-bottom:0; }
+  .rmbox b { display:block; }
   .stitem { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px 12px; align-items:center; padding:10px 6px; border-bottom:1px solid var(--line); }
   .stitem .sn { cursor:pointer; min-width:0; } .stitem .sn b { display:block; overflow-wrap:anywhere; } .stitem .sn span { font-size:12px; color:var(--muted); }
   .stitem .sq { text-align:right; font-variant-numeric:tabular-nums; min-width:76px; } .stitem .sq b { font-size:20px; } .stitem .sq span { display:block; font-size:11px; color:var(--muted); }
@@ -590,6 +606,7 @@
   <div class="logo">TCP</div>
   <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
   <button id="sideStore" onclick="goPage('#store')"><span>📦</span>Store</button>
+  <button id="sideRem" onclick="goPage('#reminders')"><span>⏰</span>Reminders</button>
   <button id="sideOverview" onclick="goPage('#overview')"><span>📊</span>Overview</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
   <button id="sideClose" onclick="goPage('#close')"><span>✅</span>Close FID</button>
@@ -608,6 +625,7 @@
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
         <button class="ghost" onclick="closeMenu();goPage('#store')">📦 Store inventory</button>
+        <button class="ghost" onclick="closeMenu();goPage('#reminders')">⏰ Deadline reminders</button>
         <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
@@ -626,6 +644,7 @@
       <button class="hbtn" onclick="goPage('#close')">✅ Close FID</button>
       <button class="hbtn" onclick="goPage('#overview')">📊 Overview</button>
       <button class="hbtn" onclick="goPage('#store')">📦 Store</button>
+      <button class="hbtn" onclick="goPage('#reminders')">⏰ Reminders</button>
     </div>
   </div>
   <div class="search" role="search">
@@ -903,6 +922,29 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
           <div class="row-actions"><button onclick="stAdd()">➕ Add to store</button></div>
         </section>
         <section><h2 class="sh2"><i class="ichip" style="--c:#667085">🕘</i>Recent movements</h2><div id="stMoves" class="notes"></div></section>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="page" id="page-reminders" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Reminders <span>(deadlines)</span></h1></div>
+  <div class="pagebody">
+    <div class="hello sr-hero">
+      <div class="htext"><h2>Deadline reminders</h2>
+        <p>Every open FID by how long is left. Alerts go out by themselves before each deadline, a deadline summary comes every 12 hours, and ISMM is checked every 2 hours for new urgent FIDs.</p></div>
+      <div class="sr-steps" id="rmStats"></div>
+    </div>
+    <div class="srgrid stgrid">
+      <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#f04438">⏰</i>Open FIDs by deadline</h2>
+        <div class="strow"><input id="rmQ" type="search" placeholder="🔍 Search FID, contractor, place…" oninput="rmRender()"></div>
+        <div class="tabs" id="rmTabs"></div>
+        <div id="rmList"><p class="muted">Checking deadlines…</p></div>
+      </section>
+      <div>
+        <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🔔</i>When alerts go out</h2><div id="rmRules"></div></section>
+        <section><h2 class="sh2"><i class="ichip" style="--c:#0ba5ec">🗓️</i>12-hour deadline summary</h2><div id="rmDigest"></div></section>
+        <section><h2 class="sh2"><i class="ichip" style="--c:#f04438">🚨</i>Urgent FIDs in ISMM</h2><div id="rmUrgent"></div>
+          <div class="row-actions"><button class="ghost" id="rmCheckBtn" onclick="rmCheckUrgent()">🔄 Check ISMM for urgent FIDs now</button></div></section>
       </div>
     </div>
   </div>
@@ -1293,6 +1335,60 @@ function stMove(id, kind, scanned) {
 async function stMoveSave(id, kind, next) {
   await saving(async () => { const r = await apiBody(`/api/store/${id}/move`, {kind, qty: $("#mvQty").value, fid: $("#mvFid")?.value, note: $("#mvNote").value});
     if (!r.ok) throw new Error(r.data.detail); if (next) scOpen(); else dlg.close(); await loadStore(); }, "✓ Stock updated");
+}
+// ---- Reminders tab (owner 2026-12-20): open FIDs by deadline, reminder times, 12-hour summary, urgent ISMM check ----
+let RM = null, RM_TAB = "SOON", RM_AT = 0, RM_TIMER = 0;
+async function loadReminders() {
+  try { RM = await api("/api/reminders"); RM_AT = Date.now(); rmRender(); }
+  catch (e) { H("#rmList").innerHTML = `<p class="muted">Could not load the deadlines: ${esc(e.message || e)}</p>`; }
+  clearInterval(RM_TIMER); RM_TIMER = setInterval(() => { if ($("#page-reminders").hidden) { clearInterval(RM_TIMER); return; } if (Date.now() - RM_AT > 5 * 60e3) loadReminders(); else rmRender(); }, 60e3);
+}
+function rmDur(min) { const m = Math.max(0, Math.floor(Math.abs(min))), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60;
+  return d ? `${d}d ${h}h` : h ? `${h}h ${String(mm).padStart(2, "0")}m` : `${mm}m`; }
+function rmWhen(iso) { if (!iso) return "-"; const min = (Date.parse(iso) - Date.now()) / 60e3; return `${fmtTime(iso)} (${min >= 0 ? "in " + rmDur(min) : rmDur(min) + " ago"})`; }
+function rmRender() {
+  if (!RM) return;
+  const drift = (Date.now() - RM_AT) / 60e3;
+  const rows = RM.rows.map(r => { const left = r.minutes_left - drift; return {...r, left, b: left <= 0 ? "overdue" : left <= 360 ? "h6" : left <= 720 ? "h12" : left <= 1440 ? "h24" : left <= 2880 ? "h48" : "later"}; });
+  const n = b => rows.filter(r => r.b === b).length, urgent = rows.filter(r => r.priority === "URGENT");
+  $("#rmStats").innerHTML = `<span><b>${n("overdue")}</b>Overdue</span><span><b>${n("h6") + n("h12")}</b>Within 12 h</span><span><b>${n("h24") + n("h48")}</b>12 h – 2 days</span><span><b>${urgent.filter(r => r.left > 0).length}</b>Urgent on time</span>`;
+  const soon = rows.filter(r => r.left > 0 && r.left <= 2880);
+  const tabs = {SOON: `Due in 2 days (${soon.length})`, OVERDUE: `Overdue (${n("overdue")})`, URGENT: `Urgent (${urgent.length})`, ALL: `All open (${rows.length})`};
+  H("#rmTabs").innerHTML = Object.entries(tabs).map(([k, l]) => `<button class="ghost ${k === RM_TAB ? "on" : ""}" style="${k === RM_TAB ? "color:#fff;background:var(--blue)" : ""}" onclick="RM_TAB='${k}';rmRender()">${l}</button>`).join("");
+  const q = $("#rmQ").value.trim().toLowerCase();
+  let list = rows.filter(r => RM_TAB === "ALL" || (RM_TAB === "SOON" ? r.left > 0 && r.left <= 2880 : RM_TAB === "OVERDUE" ? r.b === "overdue" : r.priority === "URGENT"))
+    .filter(r => !q || [r.fid, r.contractor, r.where, r.what, r.work_status, r.ismm_status].filter(Boolean).join(" ").toLowerCase().includes(q));
+  list = RM_TAB === "OVERDUE" ? list.sort((a, b) => b.left - a.left) : list.sort((a, b) => a.left - b.left); // overdue: most recently passed first
+  const kind = r => r.key === "EOT" ? `<span class="pill NORMAL">EOT</span>` : `<span class="pill ${r.priority}">${r.priority === "URGENT" ? "Urgent" : "Normal"}</span>`;
+  H("#rmList").innerHTML = list.map(r => `<div class="rmitem ${r.b}" role="button" tabindex="0" onpointerdown="preFault(${r.id})" onclick="openFault(${r.id})">
+      <div class="rn"><b>${esc(r.fid)}</b> ${kind(r)}${r.contractor ? ` <span class="pill NORMAL">${esc(r.contractor)}</span>` : ""}${r.ready ? ` <span class="pill DUE_SOON">Done – close in ISMM</span>` : ""}
+        <span class="sub">${esc([r.what, r.where].filter(Boolean).join(" · ") || "-")}</span>
+        <span class="sub">Deadline ${esc(r.deadline_local)} · Work: ${esc(wsLabel(r.work_status || "NEW"))}${r.ismm_status ? " · ISMM: " + esc(r.ismm_status) : ""}</span></div>
+      <div class="rl"><b>${r.left > 0 ? rmDur(r.left) : rmDur(r.left) + " late"}</b><span>${r.left > 0 ? "left" : "overdue"}</span></div>
+      <div class="rmsteps">${r.steps.map(s => `<span class="rmstep ${s.state}" title="${esc(fmtTime(s.at))}">${s.state === "sent" ? "✓ " : s.state === "next" ? "⏰ " : ""}${esc(s.label)}${s.state === "next" ? " · " + rmDur((Date.parse(s.at) - Date.now()) / 60e3) : ""}</span>`).join("")}
+        ${r.b === "overdue" ? `<span class="rmstep ${r.overdue_alert_at ? "sent" : ""}">${r.overdue_alert_at ? "✓ " : ""}Overdue alert</span>` : ""}</div></div>`).join("")
+    || `<p class="muted">${rows.length ? (RM_TAB === "SOON" ? "No deadline ends in the next 2 days." : "No FIDs here.") : "No open FIDs."}</p>`;
+  const R = RM.rules;
+  H("#rmRules").innerHTML = `<ul class="rmrules"><li><b>Normal FIDs:</b> ${R.NORMAL.join(", ")}.</li><li><b>EOT deadlines:</b> ${R.EOT.join(", ")}.</li>
+    <li><b>Urgent FIDs:</b> ${R.URGENT.join(", ")}.</li><li>One <b>overdue</b> alert when a deadline passes; after that the FID is listed in the 12-hour summary.</li>
+    <li>Alerts are checked every minute and pushed to every device with 🔔 Alerts on.</li></ul>`;
+  const d = RM.digest;
+  H("#rmDigest").innerHTML = `<div class="rmbox"><b>Next summary</b>${esc(rmWhen(RM.next_digest_at))} · sent at 08:10 and 20:10</div>`
+    + (d ? `<div class="rmbox"><b>Last summary · ${esc(fmtTime(d.at))}</b>${esc(d.message)}</div>` : `<div class="rmbox muted">No summary sent yet.</div>`);
+  const u = RM.urgent_check;
+  H("#rmUrgent").innerHTML = (!RM.ismm_on ? `<div class="rmbox muted">The ISMM link is off, so ISMM is not checked.</div>` : "")
+    + `<div class="rmbox"><b>Next check</b>${esc(rmWhen(RM.next_urgent_check_at))} · every 2 hours${RM.next_urgent_reminder_at ? `, and again just before the next urgent reminder (${esc(fmtTime(RM.next_urgent_reminder_at))})` : ""}</div>`
+    + (u ? `<div class="rmbox"><b>Last check · ${esc(fmtTime(u.at))} (${esc(u.why || "")})</b>${u.ok
+        ? `${u.urgent_in_ismm} urgent FID${u.urgent_in_ismm === 1 ? "" : "s"} open in ISMM (last 2 days)${u.added.length ? ` · <b style="display:inline;color:var(--late)">new: ${esc(u.added.join(", "))}</b>` : " · nothing new"}${u.status_changes.length ? ` · status updated: ${esc(u.status_changes.join(", "))}` : ""}`
+        : `<span style="color:var(--late)">Failed: ${esc(u.error || "")}</span>`}</div>` : `<div class="rmbox muted">Not checked yet.</div>`);
+}
+async function rmCheckUrgent() {
+  const b = $("#rmCheckBtn"); b.disabled = true; b.textContent = "Checking ISMM…";
+  try { const r = await api("/api/reminders/check-urgent", {method: "POST"});
+    toast(r.cached ? "Checked less than 10 minutes ago: showing that result" : r.ok ? (r.added.length ? `🚨 New urgent: ${r.added.join(", ")}` : "✓ ISMM checked: no new urgent FID") : "✗ ISMM check failed", r.ok !== false);
+    await loadReminders(); if (r.added?.length) load(); }
+  catch (e) { toast("✗ " + (e.message || e), false); }
+  finally { b.disabled = false; b.textContent = "🔄 Check ISMM for urgent FIDs now"; }
 }
 // ---- Barcode / QR scanner (owner 2026-12-20) ----
 // Camera scan on phones/laptops: the browser's own BarcodeDetector where it has one (Android Chrome), else /scan.js (ZXing,
@@ -2403,14 +2499,14 @@ async function saveApproval(id) {
   const r = await apiBody(`/api/approvals/${id}`, {stage: $("#apNew").value, contractor: $("#apNewCon").value, item: $("#apNewItem").value, note: $("#apNewNote").value});
   if (r.ok) { toast("✓ Saved"); await loadApprovals(); openApproval(`m${id}`); } else { $("#apSaveMsg").textContent = r.data.detail || "Could not save."; toast("✗ Not saved", false); }
 }
-const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close", "#store": "page-store"};
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close", "#store": "page-store", "#reminders": "page-reminders"};
 let HOME_Y = 0, FROM_HOME = false;
 function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
-  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals"); $("#sideStore").classList.toggle("on", id === "page-store");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") loadStore(); }
+  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals"); $("#sideStore").classList.toggle("on", id === "page-store"); $("#sideRem").classList.toggle("on", id === "page-reminders");
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") loadStore(); if (id === "page-reminders") loadReminders(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }
@@ -2914,6 +3010,7 @@ const loud = (fn, msg, ready = () => false) => { let done = false; // pop-up unt
     return loading(Promise.resolve(p).then((v) => { done = true; return v; }), msg); }; };
 load = loud(load); loadShiftReports = loud(loadShiftReports); loadManual = loud(loadManual); loadOverview = loud(loadOverview, "Generating Overview…", () => !!OV_D);
 loadApprovals = loud(loadApprovals, undefined, () => AP_OK); exInit = loud(exInit); loadStore = loud(loadStore, "Checking inventory…", () => ST_OK);
+loadReminders = loud(loadReminders, "Checking deadlines…", () => !!RM);
 applyTheme(); load().then(() => setTimeout(() => { if (!OV_D) QUIET.loadOverview(); }, 1500)); showPage(); // overview fetched early so its page opens at once QUIET.loadShiftReports(); $("#srBy").value = myName();
 setInterval(() => QUIET.load(), 30000); setInterval(() => QUIET.loadShiftReports(), 60000); setInterval(tickFaults, 1000);
 </script>

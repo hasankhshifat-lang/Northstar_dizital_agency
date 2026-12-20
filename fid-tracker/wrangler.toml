@@ -40,7 +40,7 @@ ISMM_APP_URL = "https://ismm-midland.sg/app"
 ISMM_SYNC = "on"
 LOGIN_REQUIRED = "off"   # owner 2026-12-08: open by direct link; set "on" to bring the login back
 ISMM_SYNC_DAYS = "7"
-REMINDER_EVERY_MIN = "720"   # owner 2026-12-08 testing phase: reminders twice a day (08:10 and 20:10 Singapore)
+# Reminders: checked every minute; deadline summary at 08:10 and 20:10 SGT; ISMM urgent-FID check every 2 h (owner 2026-12-20, src/reminders.ts SCHEDULE)
 ISMM_SYNC_EVERY_MIN = "720"  # owner 2026-12-08 testing phase: ISMM status check twice a day (08:02 and 20:02 Singapore)
 TRACK_FROM_CREATED = "2026-12-07T12:00:00.000Z"   # owner 2026-12-08: auto-track only faults raised after the 07/12 PM handover (20:00 SGT); lifts and CCTV never
 VAPID_PUBLIC_KEY = "BMVmTQ5HoG3vAG7SxmcSdz7cBscKH3sWagEBn9-7eEnl-HBv0Xsmbdst1qDo2wzbUOBEQU1zy3cRPH5vHy5lKkQ"   # public half of the push key (private half is a secret)

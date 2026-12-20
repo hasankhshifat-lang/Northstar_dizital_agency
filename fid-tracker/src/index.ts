@@ -4,7 +4,9 @@ import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
 import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
 import { closeInfo, closeStep } from "./ismmClose";
-import { ismmStage, queueRefreshFor, reconcileFromIndex, refreshStep, scanToday, lastTodayScan, syncIsmm, trackIsmmFault } from "./ismmSync";
+import { checkUrgent, ismmStage, queueRefreshFor, reconcileFromIndex, refreshStep, scanToday, lastTodayScan, syncIsmm, trackIsmmFault } from "./ismmSync";
+import * as R from "./reminders";
+import { isRunMinute } from "./reminders";
 import * as SR from "./shiftReport";
 import { indexRows, statusLabel } from "./ismmIndex";
 import { alertsState, pushAll, pushIfNew } from "./push";
@@ -723,6 +725,16 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     return json({ items, moves });
   }
   // stock in/out report for the Export page (owner 2026-12-20): opening, in, out, counts, closing per item + every movement
+  // Reminders tab (owner 2026-12-20): open FIDs by deadline, reminder times, the 12-hourly summary and the urgent ISMM check
+  if (p === "/api/reminders" && m === "GET") return json(await R.remindersData(env));
+  if (p === "/api/reminders/check-urgent" && m === "POST") { // "Check ISMM now" button: at most once every 10 minutes for everyone
+    if (env.ISMM_SYNC === "off" || !env.ISMM_EMAIL) return err("The ISMM link is not set up.", 400);
+    const last = JSON.parse((await one<{ value: string }>(env.DB, "SELECT value FROM settings WHERE key='ismm_urgent_check'"))?.value ?? "{}");
+    if (last.at && Date.now() - Date.parse(last.at) < 10 * 60e3) return json({ ...last, cached: true });
+    const r = await checkUrgent(env, `checked now by ${user}`);
+    await S.processDueEvents(env); await pushIfNew(env);
+    return json(r);
+  }
   if (p === "/api/store/low" && m === "GET") { // low stock report: ?scope=low|out|soon&days=30&category=
     const scope = (["low", "out", "soon"].includes(url.searchParams.get("scope") ?? "") ? url.searchParams.get("scope") : "low") as LowScope;
     const days = [7, 14, 30, 60, 90].includes(+(url.searchParams.get("days") ?? "")) ? +url.searchParams.get("days")! : 30;
@@ -1130,16 +1142,25 @@ async function scheduledRun(_c: ScheduledController, env: Env, ctx: ExecutionCon
     const every = Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120));
     const syncMinute = Math.floor(_c.scheduledTime / 60000) % every === 2;
     const ismmOn = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
+    // Urgent FIDs (owner 2026-12-20): ISMM checked every 2 h for new urgent FIDs, and again just before an urgent reminder
+    // (at most once every 10 min) so a job already finished in ISMM is not reminded.
+    const t = _c.scheduledTime;
+    const lastUrgent = Date.parse(JSON.parse((await env.DB.prepare("SELECT value FROM settings WHERE key='ismm_urgent_check'").first<{ value: string }>())?.value ?? "{}").at ?? "1970-01-01");
+    const urgentTick = ismmOn && !syncMinute && isRunMinute(t, R.SCHEDULE.urgentEvery, R.SCHEDULE.urgentAt);
+    const urgentPre = ismmOn && !syncMinute && !urgentTick && t - lastUrgent > R.SCHEDULE.urgentBeforeReminderMin * 60e3 && await R.urgentReminderDue(env);
     const ismm = ismmOn && syncMinute
       ? syncIsmm(env).then((r) => console.log(`ISMM sync: ${r.ok ? "ok" : r.error} seen=${r.seen} new=${r.created.length} status=${r.status_changes.length}`))
-      : ismmOn // other minutes: read the queued older FIDs a few pages at a time
-        ? refreshStep(env).then(async (r) => { if (r) console.log(`ISMM ${r}`); if (!r || r.startsWith("refresh done")) await SR.recheckPending(env); })
-        : Promise.resolve();
-    // reminders once every REMINDER_EVERY_MIN minutes (testing: 08:10 and 20:10 SGT, after the older-FID refresh); new-alert pushes every minute
-    const remEvery = Math.max(1, Number(env.REMINDER_EVERY_MIN ?? 60));
-    const remMinute = Math.floor(_c.scheduledTime / 60000) % remEvery === 10 % remEvery;
-    ctx.waitUntil(ismm.then(() => (remMinute ? S.processDueEvents(env) : 0))
-      .then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); await pushIfNew(env); }));
+      : urgentTick || urgentPre
+        ? checkUrgent(env, urgentTick ? "every 2 h" : "before an urgent reminder").then((r) => console.log(`ISMM urgent check: ${r.ok ? "ok" : r.error} urgent=${r.urgent_in_ismm} added=${r.added.length} status=${r.status_changes.length}`))
+        : ismmOn // other minutes: read the queued older FIDs a few pages at a time
+          ? refreshStep(env).then(async (r) => { if (r) console.log(`ISMM ${r}`); if (!r || r.startsWith("refresh done")) await SR.recheckPending(env); })
+          : Promise.resolve();
+    // Reminders (owner 2026-12-20): checked every minute, so each one goes out at its time (normal/EOT 2 days, 1 day, 12 h, 6 h
+    // before; urgent 2 h, 1 h, 30 min before). A deadline summary every 12 h (08:10 and 20:10 SGT). New-alert pushes every minute.
+    const digest = isRunMinute(t, R.SCHEDULE.digestEvery, R.SCHEDULE.digestAt);
+    ctx.waitUntil(ismm.then(() => S.replanReminders(env)).then((n) => { if (n) console.log(`reminders re-planned: ${n} event(s)`); return S.processDueEvents(env); })
+      .then(async (n) => { if (n) console.log(`processed ${n} reminder event(s)`); if (digest) await R.sendDigest(env); await pushIfNew(env); })
+      .catch((e) => console.log(`reminders: ${(e as Error).message}`)));
     // growth points history: one value per day even when nobody opens the Overview page (hourly, at :40)
     if (minute === 40) ctx.waitUntil(overviewData(env).then(() => undefined, (e) => console.log(`overview snapshot: ${(e as Error).message}`)));
 }

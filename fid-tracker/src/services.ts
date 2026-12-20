@@ -1,6 +1,6 @@
 import { all, insert, one, run, update } from "./db";
 import * as P from "./parsers";
-import { OVERDUE_REPEAT_MINUTES, deadlineFor, planEvents, slaStatus } from "./sla";
+import { REMINDER_OFFSETS, deadlineFor, planEvents, slaStatus } from "./sla";
 import { addMinutes, fmtLeft, fmtLocal, localDate, minutesBetween, nowIso, parseFormDate, parseIsmmDate, shiftFor } from "./time";
 
 export type Env = {
@@ -406,15 +406,33 @@ export async function processDueEvents(env: Env, now = nowIso()) {
       if (f.closure_status === "READY") msg = `${label(f)}: ${left} left on ${what} (${dueAt}). Job done - CLOSE IT IN ISMM now.`;
       else if (f.work_status === "NEW") msg = `${label(f)}: ${left} left on ${what} (${dueAt}) and NO technician update yet.${f.eot_status === "NONE" ? " Consider requesting EOT." : ""}`;
       else msg = `${label(f)}: ${left} left on ${what} (${dueAt}). Work status: ${f.work_status}.`;
-      await notify(db, msg, ev.minutes_before <= 60 ? "ALERT" : "WARN", f.id);
+      await notify(db, msg, ev.minutes_before <= 60 || (f.priority === "URGENT" && ev.deadline_kind !== "EOT") ? "ALERT" : "WARN", f.id);
     } else {
       await notify(db, `OVERDUE ${label(f)}: ${what} passed ${dueAt} (${fmtLeft(minutesBetween(f.active_deadline, now))} ago). Work: ${f.work_status}, EOT: ${f.eot_status}.`, "ALERT", f.id);
-      const key = ev.deadline_kind === "EOT" ? "EOT" : f.priority;
-      await insert(db, "sla_events", { fault_id: f.id, deadline_kind: ev.deadline_kind, kind: "OVERDUE", minutes_before: 0, scheduled_at: addMinutes(now, OVERDUE_REPEAT_MINUTES[key]) });
     }
   }
   return due.length;
 }
+
+/** Owner 2026-12-20: new reminder times. Once, re-plans the reminders still to come for every open FID (overdue ones keep
+ * their one OVERDUE alert already sent; they appear in the 12-hourly summary). */
+export const REMINDER_PLAN = "2026-12-20";
+export async function replanReminders(env: Env, now = nowIso()) {
+  const db = env.DB;
+  if ((await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='reminder_plan'"))?.value === REMINDER_PLAN) return 0;
+  await putSettingDb(env, "reminder_plan", REMINDER_PLAN); // first, so two cron runs never both re-plan
+  await run(db, "UPDATE sla_events SET cancelled=1 WHERE processed_at IS NULL AND cancelled=0");
+  let n = 0;
+  for (const f of await all(db, `SELECT * FROM faults WHERE ${LIVE_SQL}`)) {
+    const kind = f.eot_status === "APPROVED" ? "EOT" : "SLA";
+    for (const e of planEvents(f.active_deadline, kind === "EOT" ? "EOT" : f.priority, now)) {
+      if (e.kind === "OVERDUE" && f.active_deadline <= now) continue;
+      await insert(db, "sla_events", { fault_id: f.id, deadline_kind: kind, ...e }); n++;
+    }
+  }
+  return n;
+}
+export { REMINDER_OFFSETS };
 
 export async function putSettingDb(env: Env, key: string, value: string) {
   await env.DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(key, value).run();

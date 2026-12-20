@@ -1,13 +1,14 @@
 import { addHours, addMinutes, minutesBetween } from "./time";
 
 export const SLA_HOURS = { URGENT: 4, NORMAL: 48 } as const;
+// Owner 2026-12-20: normal FIDs (and EOT deadlines) 2 days, 1 day, 12 h and 6 h before; urgent 2 h, 1 h and 30 min before.
 export const REMINDER_OFFSETS: Record<string, number[]> = {
-  URGENT: [120, 60, 30, 15],
-  NORMAL: [1440, 720, 360, 120, 60],
-  EOT: [1440, 360, 120, 60],
+  URGENT: [120, 60, 30],
+  NORMAL: [2880, 1440, 720, 360],
+  EOT: [2880, 1440, 720, 360],
 };
-// Reminders are sent once an hour (owner 2026-12-08), so overdue repeats are at least hourly.
-export const OVERDUE_REPEAT_MINUTES: Record<string, number> = { URGENT: 60, NORMAL: 120, EOT: 60 };
+// One OVERDUE alert when a deadline passes; after that, overdue FIDs are listed in the 12-hourly deadline summary
+// (no repeats: 59 of 61 open FIDs were overdue on 2026-12-20, and repeats every minute-check would flood the alerts).
 
 export const deadlineFor = (createdAt: string, priority: "URGENT" | "NORMAL") => addHours(createdAt, SLA_HOURS[priority]);
 
