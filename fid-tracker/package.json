@@ -8,10 +8,12 @@
     "smoke": "node test/smoke.mjs",
     "deploy": "wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply fid-tracker --remote",
-    "build:export": "esbuild web/export.js --bundle --minify --format=iife --platform=browser --target=es2019 --external:html2canvas --external:dompurify --external:canvg --outfile=public/export.txt"
+    "build:export": "esbuild web/export.js --bundle --minify --format=iife --platform=browser --target=es2019 --external:html2canvas --external:dompurify --external:canvg --outfile=public/export.txt",
+    "build:scan": "esbuild web/scan.js --bundle --minify --format=iife --platform=browser --target=es2019 --outfile=public/scan.txt"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
+    "@zxing/library": "^0.21.3",
     "esbuild": "^0.28.2",
     "jspdf": "^2.5.2",
     "jspdf-autotable": "^3.8.4",

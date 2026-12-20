@@ -307,3 +307,17 @@ Export page → **📦 Stock in/out**.
   - *Parts used per FID*.
   - *Every movement*, with the date, quantity, stock after, FID, note and who made it.
 - **Server:** `GET /api/store/report?from=YYYY-MM-DD&to=YYYY-MM-DD&kinds=IN,OUT,COUNT&category=`.
+
+## Barcode scanner on the Store page (2026-12-20)
+
+- **📷 Scan** (next to the search box) opens the phone or laptop camera; hold the barcode or QR code in the box and it reads by itself.
+  Reads Code 128, Code 39/93, EAN-13/8, UPC, ITF, Codabar, QR and Data Matrix. A 🔦 light button shows where the phone allows it.
+  - Known code → the item opens on **Take out**, with **Take out + scan next** for a run of items.
+  - Unknown code → **Add a new item with this code** (fills the Add form) or **give the code to an item already in the list**.
+  - The 📷 button beside **Code / barcode** in the Add form scans straight into that field.
+  - No camera / permission refused → type the code in the same window.
+- **Handheld USB/Bluetooth scanners** type into the search box and press Enter: an exact code match opens the item.
+- One code per item: the server refuses a code already on another item, so a scan always finds one item.
+- How it reads: the browser's own BarcodeDetector where there is one (Android Chrome); otherwise `/scan.js`, a ZXing decoder
+  bundled from `web/scan.js` (`npm run build:scan`, ~300 KB, loaded only when the scanner first opens; iPhone Safari). The camera stops
+  when the window closes. The page needs HTTPS for the camera (the live site has it); `permissions-policy` allows `camera=(self)`.

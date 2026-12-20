@@ -18,6 +18,8 @@ import SHARE from "../public/share.html";
 // @ts-ignore
 import SW from "../public/sw.txt";
 // @ts-ignore
+import SCAN_JS from "../public/scan.txt"; // barcode decoder for the Store scanner, built from web/scan.js (npm run build:scan)
+// @ts-ignore
 import EXPORT_JS from "../public/export.txt"; // Excel + PDF maker, built from web/export.js (npm run build:export) // service worker source, bundled as text (a .js import would be bundled as code)
 // @ts-ignore
 import MANIFEST from "../public/manifest.webmanifest";
@@ -54,6 +56,7 @@ async function sessionUser(req: Request, env: Env): Promise<string | null> {
 const PUBLIC_FILES: Record<string, [unknown, string]> = {
   "/sw.js": [SW, "text/javascript"],
   "/export.js": [EXPORT_JS, "text/javascript"],
+  "/scan.js": [SCAN_JS, "text/javascript"],
   "/manifest.webmanifest": [MANIFEST, "application/manifest+json"],
   "/icon-192.png": [ICON192, "image/png"],
   "/icon-512.png": [ICON512, "image/png"],
@@ -750,6 +753,8 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     if (qty < 0 || min < 0) return err("Quantities can't be negative.");
     const dup = await one<any>(db, "SELECT id FROM store_items WHERE archived=0 AND lower(name)=lower(?) AND COALESCE(lower(code),'')=COALESCE(lower(?),'')", name, clean(b.code, 40));
     if (dup) return err(`${name} is already in the store list. Use + / − on it instead.`, 409);
+    const codeOwner = clean(b.code, 40) ? await one<any>(db, "SELECT name FROM store_items WHERE archived=0 AND lower(code)=lower(?)", clean(b.code, 40)) : null;
+    if (codeOwner) return err(`Code ${clean(b.code, 40)} is already on ${codeOwner.name}. One code per item, so a scan finds one item.`, 409);
     const at = nowIso();
     const res = await db.prepare("INSERT INTO store_items (name, code, category, unit, qty, min_qty, location, note, created_at, created_by, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
       .bind(name, clean(b.code, 40), clean(b.category, 40), clean(b.unit, 20) ?? "pcs", qty, min, clean(b.location, 60), clean(b.note, 300), at, user, at, user).run();
@@ -778,6 +783,8 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const v = { name: clean(b.name, 120) ?? x.name, code: b.code === undefined ? x.code : clean(b.code, 40), category: b.category === undefined ? x.category : clean(b.category, 40),
       unit: clean(b.unit, 20) ?? x.unit, min_qty: num(b.min_qty) ?? x.min_qty, location: b.location === undefined ? x.location : clean(b.location, 60), note: b.note === undefined ? x.note : clean(b.note, 300) };
     if (v.min_qty < 0) return err("Reorder level can't be negative.");
+    const codeOwner = v.code ? await one<any>(db, "SELECT name FROM store_items WHERE archived=0 AND id<>? AND lower(code)=lower(?)", x.id, v.code) : null;
+    if (codeOwner) return err(`Code ${v.code} is already on ${codeOwner.name}. One code per item, so a scan finds one item.`, 409);
     await run(db, "UPDATE store_items SET name=?, code=?, category=?, unit=?, min_qty=?, location=?, note=?, updated_at=?, updated_by=? WHERE id=?", v.name, v.code, v.category, v.unit, v.min_qty, v.location, v.note, at, user, x.id);
     await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)", x.id, 0, x.qty, "EDIT", "Details edited", at, user);
     return json({ ok: true });

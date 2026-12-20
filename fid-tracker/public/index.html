@@ -431,13 +431,22 @@
     .hgrid > div:last-child { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; scrollbar-width:thin; padding-right:2px; } }
   #page-close .pagebody { max-width:1240px; }
   #page-store .pagebody { max-width:1240px; }
-  .strow { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .strow input { flex:1 1 220px; } .strow select { flex:0 1 200px; }
+  .strow { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .strow input { flex:1 1 150px; min-width:0; } .strow select { flex:0 1 200px; }
   .stitem { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px 12px; align-items:center; padding:10px 6px; border-bottom:1px solid var(--line); }
   .stitem .sn { cursor:pointer; min-width:0; } .stitem .sn b { display:block; overflow-wrap:anywhere; } .stitem .sn span { font-size:12px; color:var(--muted); }
   .stitem .sq { text-align:right; font-variant-numeric:tabular-nums; min-width:76px; } .stitem .sq b { font-size:20px; } .stitem .sq span { display:block; font-size:11px; color:var(--muted); }
   .stitem.low .sq b { color:var(--late); } .stitem.out { background:color-mix(in srgb, var(--late) 7%, transparent); border-radius:10px; }
   .stitem .sb { display:flex; gap:6px; } .stitem .sb button { width:44px; height:40px; padding:0; font-size:20px; font-weight:700; margin:0; }
   .stmv { font-size:13px; padding:6px 0; border-bottom:1px solid var(--line); } .stmv .d { font-weight:700; font-variant-numeric:tabular-nums; } .stmv .d.in { color:var(--ok); } .stmv .d.out { color:var(--late); }
+  .scanbtn { margin:0; white-space:nowrap; } .incode { display:flex; gap:6px; } .incode input { flex:1; min-width:0; } .incode button { margin:0; padding:0 12px; }
+  .scanbox { position:relative; margin:10px 0; border-radius:14px; overflow:hidden; background:#000; aspect-ratio:4 / 3; max-height:58vh; }
+  .scanbox video { width:100%; height:100%; object-fit:cover; display:block; }
+  .scanbox .aim { position:absolute; left:10%; right:10%; top:28%; bottom:28%; border:3px solid rgba(255,255,255,.9); border-radius:12px; box-shadow:0 0 0 999px rgba(0,0,0,.35); pointer-events:none; }
+  .scanbox .aim::after { content:""; position:absolute; left:6%; right:6%; top:50%; height:2px; background:#f04438; box-shadow:0 0 8px #f04438; animation:scanl 1.6s ease-in-out infinite alternate; }
+  @keyframes scanl { from { transform:translateY(-34px); } to { transform:translateY(34px); } }
+  .scanbox .torch { position:absolute; right:10px; bottom:10px; margin:0; }
+  .scanhit { display:inline-block; margin:4px 0 8px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; background:color-mix(in srgb, var(--ok) 16%, transparent); color:var(--ok); }
+  .scpick { display:flex; flex-direction:column; gap:6px; margin:8px 0; } .scpick button { text-align:left; margin:0; }
   @media (max-width:520px) { .stitem { grid-template-columns:minmax(0,1fr) auto; } .stitem .sb { grid-column:1 / -1; justify-content:flex-end; } }
   .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt em b { font-size:inherit; display:inline; line-height:inherit; margin:0; } .ovt.ovlink { cursor:pointer; } .ovt.ovlink:hover { transform:translateY(-2px); } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
   .ovgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; } .ovgrid > * { min-width:0; }
@@ -839,13 +848,14 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   <div class="pagebody">
     <div class="hello sr-hero">
       <div class="htext"><h2>Store inventory</h2>
-        <p>Spare parts and materials in our store. Press − when parts are taken (with the FID they are for), + when stock arrives. Items at or below their reorder level show as low stock.</p></div>
+        <p>Spare parts and materials in our store. Press − when parts are taken (with the FID they are for), + when stock arrives, or press 📷 Scan and point the camera at the item's barcode. Items at or below their reorder level show as low stock.</p></div>
       <div class="sr-steps" id="stStats"></div>
     </div>
     <div class="srgrid stgrid">
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#0ba5ec">📦</i>Inventory list
           <button class="ghost small" style="margin:0 0 0 auto" onclick="stCsv()">⬇️ CSV</button></h2>
-        <div class="strow"><input id="stQ" type="search" placeholder="🔍 Search item, code, shelf…" oninput="stRender()">
+        <div class="strow"><button class="scanbtn" onclick="scOpen()" title="Scan a barcode or QR code with the camera">📷 Scan</button>
+          <input id="stQ" type="search" placeholder="🔍 Search item, code, shelf…" title="A handheld barcode scanner works here too: scan, and the item opens" oninput="stRender()" onkeydown="if(event.key==='Enter'){event.preventDefault();scFromSearch()}">
           <select id="stCat" onchange="stRender()" aria-label="Category"></select></div>
         <div class="tabs" id="stTabs"></div>
         <div id="stList"><p class="muted">Loading…</p></div>
@@ -853,7 +863,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       <div>
         <section><h2 class="sh2"><i class="ichip" style="--c:#12b76a">➕</i>Add an item</h2>
           <label class="fl">Item name<input id="stName" maxlength="120" placeholder="e.g. LED tube 4ft 18W"></label>
-          <div class="fgrid"><label class="fl">Code (optional)<input id="stCode" maxlength="40" placeholder="Part no."></label>
+          <div class="fgrid"><label class="fl">Code / barcode (optional)<span class="incode"><input id="stCode" maxlength="40" placeholder="Part no. or scan"><button type="button" class="ghost" title="Scan the barcode" onclick="scOpen('stCode')">📷</button></span></label>
             <label class="fl">Category<input id="stCatIn" list="stCats" maxlength="40" placeholder="Electrical"></label></div>
           <datalist id="stCats"></datalist>
           <div class="fgrid"><label class="fl">Quantity now<input id="stQty" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
@@ -1237,20 +1247,105 @@ async function stAdd() {
   await saving(async () => { const r = await apiBody("/api/store", body); if (!r.ok) throw new Error(r.data.detail);
     for (const k of ["#stName", "#stCode", "#stLoc"]) $(k).value = ""; $("#stQty").value = 0; $("#stMin").value = 0; await loadStore(); }, "✓ Added to the store");
 }
-function stMove(id, kind) {
+function stMove(id, kind, scanned) {
   const x = ST.items.find(i => i.id === id); if (!x) return;
   const t = {OUT: "Take out (used)", IN: "Stock received", COUNT: "Stock count"};
-  $("#dlgBody").innerHTML = closeBar(x.name) + `<p class="muted">${stNum(x.qty)} ${esc(x.unit)} in the store${x.location ? " · 📍 " + esc(x.location) : ""}</p>
-    <div class="tabs">${Object.entries(t).map(([k, l]) => `<button class="ghost ${k === kind ? "on" : ""}" style="${k === kind ? "color:#fff;background:var(--blue)" : ""}" onclick="stMove(${id},'${k}')">${l}</button>`).join("")}</div>
+  $("#dlgBody").innerHTML = closeBar(x.name) + (scanned ? `<span class="scanhit">📷 Scanned ${esc(scanned)}</span>` : "") + `<p class="muted">${stNum(x.qty)} ${esc(x.unit)} in the store${x.location ? " · 📍 " + esc(x.location) : ""}</p>
+    <div class="tabs">${Object.entries(t).map(([k, l]) => `<button class="ghost ${k === kind ? "on" : ""}" style="${k === kind ? "color:#fff;background:var(--blue)" : ""}" onclick="stMove(${id},'${k}',${scanned ? esc(JSON.stringify(scanned)) : "''"})">${l}</button>`).join("")}</div>
     <label class="fl">${kind === "COUNT" ? "Quantity counted on the shelf" : "Quantity"} (${esc(x.unit)})<input id="mvQty" type="number" min="0" step="any" inputmode="decimal" value="${kind === "COUNT" ? stNum(x.qty) : 1}"></label>
     ${kind === "OUT" ? `<label class="fl">For FID (optional)<input id="mvFid" inputmode="numeric" placeholder="e.g. 14628"></label>` : ""}
     <label class="fl">Note (optional)<input id="mvNote" maxlength="300" placeholder="${kind === "IN" ? "e.g. PO 6000263336, delivered by supplier" : kind === "OUT" ? "e.g. taken by Ali, Team B" : "e.g. monthly count"}"></label>
-    <div class="row-actions"><button onclick="stMoveSave(${id},'${kind}')">${kind === "OUT" ? "− Take out" : kind === "IN" ? "+ Add stock" : "Save count"}</button></div>`;
+    <div class="row-actions"><button onclick="stMoveSave(${id},'${kind}')">${kind === "OUT" ? "− Take out" : kind === "IN" ? "+ Add stock" : "Save count"}</button>
+      ${scanned ? `<button class="ghost" onclick="stMoveSave(${id},'${kind}',1)">${kind === "OUT" ? "− Take out" : kind === "IN" ? "+ Add" : "Save"} + scan next</button>` : ""}</div>`;
   if (!dlg.open) dlg.showModal(); setTimeout(() => $("#mvQty").select(), 50);
 }
-async function stMoveSave(id, kind) {
+async function stMoveSave(id, kind, next) {
   await saving(async () => { const r = await apiBody(`/api/store/${id}/move`, {kind, qty: $("#mvQty").value, fid: $("#mvFid")?.value, note: $("#mvNote").value});
-    if (!r.ok) throw new Error(r.data.detail); dlg.close(); await loadStore(); }, "✓ Stock updated");
+    if (!r.ok) throw new Error(r.data.detail); if (next) scOpen(); else dlg.close(); await loadStore(); }, "✓ Stock updated");
+}
+// ---- Barcode / QR scanner (owner 2026-12-20) ----
+// Camera scan on phones/laptops: the browser's own BarcodeDetector where it has one (Android Chrome), else /scan.js (ZXing,
+// loaded on first use; iPhone Safari). A handheld USB/Bluetooth scanner types into the search box and presses Enter.
+let SC = {stream: null, timer: 0, target: "", det: null, run: 0}, SC_LIB = null;
+const scNorm = c => String(c || "").trim().toLowerCase();
+function scLib() { return SC_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/scan.js";
+  sc.onload = () => window.FidScan ? ok(window.FidScan) : bad(new Error("Scanner did not load.")); sc.onerror = () => { SC_LIB = null; bad(new Error("Could not load the scanner (offline?).")); };
+  document.head.appendChild(sc); }); }
+function scStop() { SC.run++; clearTimeout(SC.timer); SC.stream?.getTracks().forEach(t => t.stop()); SC.stream = null; }
+async function scOpen(target = "") {
+  scStop(); SC.target = target; const run = SC.run;
+  if (!scOpen.__hooked) { scOpen.__hooked = 1; dlg.addEventListener("close", scStop); }
+  $("#dlgBody").innerHTML = closeBar(target ? "Scan the item's barcode" : "Scan a barcode") +
+    `<div class="scanbox"><video id="scVid" playsinline muted autoplay></video><div class="aim"></div><button class="ghost small torch" id="scTorch" hidden onclick="scTorch()">🔦 Light</button></div>
+    <p id="scMsg" class="muted">Starting the camera…</p>
+    <label class="fl">Or type the code<span class="incode"><input id="scType" maxlength="40" placeholder="Code on the label" onkeydown="if(event.key==='Enter')scGot(this.value,1)"><button type="button" onclick="scGot($('#scType').value,1)">Find</button></span></label>`;
+  if (!dlg.open) dlg.showModal();
+  if (!navigator.mediaDevices?.getUserMedia) { $("#scMsg").textContent = "This browser can't open the camera here. Type the code below, or use a handheld scanner in the search box."; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: "environment"}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false});
+    if (run !== SC.run) { stream.getTracks().forEach(t => t.stop()); return; }
+    SC.stream = stream; const v = $("#scVid"); v.srcObject = stream; await v.play().catch(() => {});
+    const caps = stream.getVideoTracks()[0]?.getCapabilities?.() || {}; if (caps.torch) $("#scTorch").hidden = false;
+    if ("BarcodeDetector" in window && !SC.det) {
+      try { const want = ["code_128", "code_39", "code_93", "ean_13", "ean_8", "upc_a", "upc_e", "itf", "codabar", "qr_code", "data_matrix"];
+        const have = await BarcodeDetector.getSupportedFormats(); const f = want.filter(x => have.includes(x)); if (f.length) SC.det = new BarcodeDetector({formats: f}); } catch {}
+    }
+    if (!SC.det) { $("#scMsg").textContent = "Loading the scanner…"; await scLib(); }
+    if (run !== SC.run) return;
+    $("#scMsg").textContent = "Hold the barcode or QR code inside the box. It reads by itself.";
+    scLoop(run);
+  } catch (e) {
+    if (run !== SC.run) return;
+    $("#scMsg").innerHTML = e?.name === "NotAllowedError" ? "Camera permission was refused. Allow the camera for this site in the browser settings, or type the code below."
+      : e?.name === "NotFoundError" ? "No camera found on this device. Type the code below, or use a handheld scanner." : `Camera could not start (${esc(e?.message || e)}). Type the code below.`;
+  }
+}
+async function scLoop(run) {
+  if (run !== SC.run) return; const v = $("#scVid");
+  if (v && v.readyState >= 2 && v.videoWidth) {
+    try {
+      let code = null;
+      if (SC.det) code = (await SC.det.detect(v))[0]?.rawValue || null;
+      else { // middle of the frame (where the box is), scaled down: faster and fewer stray reads
+        const vw = v.videoWidth, vh = v.videoHeight, cw = Math.round(vw * .8), ch = Math.round(vh * .6), k = Math.min(1, 900 / cw);
+        const c = scLoop.c ??= document.createElement("canvas"); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+        const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(v, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, c.width, c.height);
+        code = window.FidScan.decode(g, c.width, c.height);
+      }
+      if (code && run === SC.run) { navigator.vibrate?.(60); return scGot(code); }
+    } catch {}
+  }
+  SC.timer = setTimeout(() => scLoop(run), SC.det ? 120 : 200);
+}
+async function scTorch() { const t = SC.stream?.getVideoTracks()[0]; if (!t) return; SC.torch = !SC.torch; await t.applyConstraints({advanced: [{torch: SC.torch}]}).catch(() => {}); }
+async function scGot(raw, typed) {
+  const code = String(raw || "").trim().slice(0, 40); if (!code) { if (typed) $("#scType").focus(); return; }
+  scStop();
+  if (SC.target) { const el = $("#" + SC.target); if (SC.target === "stCode") dlg.close(); if (el) { el.value = code; el.dispatchEvent(new Event("input")); el.focus(); }
+    const owner = ST.items.find(x => scNorm(x.code) === scNorm(code)); toast(owner ? `✗ ${code} is already on ${owner.name}` : `✓ Scanned ${code}`, !owner); return; }
+  if (!ST_OK) await loadStore().catch(() => {});
+  const hits = ST.items.filter(x => scNorm(x.code) === scNorm(code));
+  if (hits.length === 1) return stMove(hits[0].id, "OUT", code);
+  if (hits.length > 1) { $("#dlgBody").innerHTML = closeBar("Which item?") + `<span class="scanhit">📷 Scanned ${esc(code)}</span><div class="scpick">${hits.map(x =>
+      `<button class="ghost" onclick='stMove(${x.id},"OUT",${esc(JSON.stringify(code))})'><b>${esc(x.name)}</b> · ${stNum(x.qty)} ${esc(x.unit)}${x.location ? " · 📍 " + esc(x.location) : ""}</button>`).join("")}</div>`; if (!dlg.open) dlg.showModal(); return; }
+  const free = ST.items.filter(x => !x.code).concat(ST.items.filter(x => x.code));
+  $("#dlgBody").innerHTML = closeBar("New code") + `<span class="scanhit" style="background:color-mix(in srgb, var(--due) 16%, transparent);color:var(--due)">📷 ${esc(code)}</span>
+    <p>No item in the store list has this code yet.</p>
+    <div class="row-actions"><button onclick="scNewItem(${esc(JSON.stringify(code))})">➕ Add a new item with this code</button><button class="ghost" onclick="scOpen()">📷 Scan again</button></div>
+    ${ST.items.length ? `<h3 style="margin:16px 0 6px;font-size:15px">Or give this code to an item already in the list</h3>
+    <div class="strow"><select id="scLink" style="flex:1 1 220px">${free.map(x => `<option value="${x.id}">${esc(x.name)}${x.code ? ` (now ${esc(x.code)})` : ""}${x.location ? " · " + esc(x.location) : ""}</option>`).join("")}</select>
+      <button style="margin:0" onclick="scLinkSave(${esc(JSON.stringify(code))})">🔗 Save code</button></div>
+    <p class="muted">Items without a code are listed first. Next time this barcode opens that item at once.</p>` : ""}`;
+  if (!dlg.open) dlg.showModal();
+}
+function scNewItem(code) { dlg.close(); $("#stCode").value = code; const n = $("#stName"); n.scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(() => n.focus(), 250); toast("Type the name and quantity, then press Add to store."); }
+async function scLinkSave(code) {
+  const id = +$("#scLink").value;
+  await saving(async () => { const r = await apiBody(`/api/store/${id}`, {code}); if (!r.ok) throw new Error(r.data.detail); await loadStore(); stMove(id, "OUT", code); }, "✓ Code saved on the item");
+}
+function scFromSearch() { // handheld scanners type the code and press Enter
+  const q = $("#stQ").value.trim(); if (!q) return; const hits = ST.items.filter(x => scNorm(x.code) === scNorm(q));
+  if (hits.length) { $("#stQ").value = ""; stRender(); scGot(q); }
 }
 function stEdit(id) {
   const x = ST.items.find(i => i.id === id); if (!x) return;
