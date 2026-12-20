@@ -124,3 +124,13 @@ describe("Brave Search for barcodes", () => {
     expect((await lookupCode("8992779072307", brave(glade))).found).toBe(false); // no key: Brave is not called
   });
 });
+
+import { gs1Origin } from "../src/storeLookup";
+describe("gs1Origin", () => {
+  it("names the registering country", () => {
+    expect(gs1Origin("9300697130860")).toBe("Australia");
+    expect(gs1Origin("8992779072307")).toBe("Indonesia");
+    expect(gs1Origin("8881234567890")).toBe("Singapore");
+    expect(gs1Origin("ABC")).toBeUndefined();
+  });
+});

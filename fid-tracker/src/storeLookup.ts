@@ -8,7 +8,7 @@
 export type Found = {
   found: boolean; name?: string; brand?: string; model?: string; category?: string; unit?: string; details?: string;
   image?: string; source?: string; link?: string; text_seen?: string; barcode?: string; confidence?: string;
-  tried?: string[]; kind?: string; sources?: { title: string; uri: string }[];
+  tried?: string[]; origin?: string; kind?: string; sources?: { title: string; uri: string }[];
 };
 export const CATEGORIES = ["Electrical", "Lighting", "Plumbing", "ACMV", "Building / civil", "Doors & hardware", "Cleaning", "Safety", "Tools", "Consumables", "IT / CCTV", "Others"];
 export const UNITS = ["pcs", "box", "set", "roll", "m", "litre", "kg", "pack"];
@@ -148,7 +148,19 @@ export async function lookupCode(code: string, fetcher: typeof fetch = fetch, we
   }
   // 5) Brave web search for the number (results must contain it), read by Cloudflare AI
   if (web.braveKey) { const b = await braveLookup(web, core, tried, fetcher); if (b) return b; }
-  return { found: false, tried };
+  return { found: false, tried, origin: gs1Origin(core) };
+}
+
+/** GS1 prefix → country where the barcode was registered (not always where it was made) */
+const GS1: [number, number, string][] = [[0, 139, "USA / Canada"], [300, 379, "France"], [400, 440, "Germany"], [450, 459, "Japan"], [490, 499, "Japan"],
+  [471, 471, "Taiwan"], [480, 480, "Philippines"], [489, 489, "Hong Kong"], [500, 509, "United Kingdom"], [690, 699, "China"], [800, 839, "Italy"], [840, 849, "Spain"],
+  [880, 880, "South Korea"], [885, 885, "Thailand"], [888, 888, "Singapore"], [890, 890, "India"], [893, 893, "Vietnam"], [899, 899, "Indonesia"],
+  [930, 939, "Australia"], [940, 949, "New Zealand"], [955, 955, "Malaysia"]];
+export function gs1Origin(code: string): string | undefined {
+  const c = code.length === 12 ? "0" + code : code;
+  if (c.length !== 13) return undefined;
+  const n = +c.slice(0, 3);
+  return GS1.find(([a, b]) => n >= a && n <= b)?.[2];
 }
 
 const siteTail = (t: string) => t.replace(/\s+[|–—-]\s+[^|–—-]{2,40}$/, "").replace(/\s+[|–—-]\s+[^|–—-]{2,40}$/, "").trim();
