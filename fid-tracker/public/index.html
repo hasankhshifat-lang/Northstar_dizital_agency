@@ -910,6 +910,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
           </div>
           <div class="exlabel">Movements to list</div>
           <div class="exchips" id="exSKind"><label class="exchk"><input type="checkbox" name="exSKind" value="IN" checked onchange="exChanged()"><span>Stock in (received)</span></label><label class="exchk"><input type="checkbox" name="exSKind" value="OUT" checked onchange="exChanged()"><span>Stock out (used)</span></label><label class="exchk"><input type="checkbox" name="exSKind" value="COUNT" checked onchange="exChanged()"><span>Stock counts</span></label><label class="exchk"><input type="checkbox" name="exSKind" value="NEW" onchange="exChanged()"><span>New items added</span></label></div>
+          <div class="exchips"><label class="exchk"><input type="checkbox" id="exSPics" checked onchange="exChanged()"><span>Include item pictures (stock per item)</span></label></div>
         </div>
         <div id="exFidOpts">
         <div class="exlabel">Quick pick</div>
@@ -2407,14 +2408,14 @@ async function exStockPreview() {
       : `<p class="muted">${d.items.length ? "No movements in this period. The file still lists every item with its stock." : "No items in the store list yet."}</p>`;
   } catch (e) { $("#exCount").textContent = e.message; }
 }
-function exStockSpec(d) {
+function exStockSpec(d, pics) {
   const today = sgToday(), title = "TCP Store - Stock in/out report";
   const lines = [`Generated ${fmtTime(d.generated)} by ${localStorage.getItem("fid-name") || "this device"}`, `Period: ${exPeriod(d.filters)}`,
     `Category: ${d.filters.category || "All"}`, `Movements listed: ${d.filters.kinds.map(k => exMvLabel[k]).join(", ") || "none"}`];
   const n = v => Math.round(v * 100) / 100, low = x => x.now <= x.min_qty && (x.min_qty > 0 || x.now <= 0);
-  const icols = [{h: "Item", w: 30, pw: 120}, {h: "Code", w: 12, pw: 50}, {h: "Category", w: 14, pw: 60}, {h: "Unit", w: 7, pw: 30}, {h: "Opening", w: 9, pw: 44},
+  const icols = [...(pics ? [{h: "Picture", w: 10, pw: 46}] : []), {h: "Item", w: 30, pw: 120}, {h: "Code", w: 12, pw: 50}, {h: "Category", w: 14, pw: 60}, {h: "Unit", w: 7, pw: 30}, {h: "Opening", w: 9, pw: 44},
     {h: "In", w: 8, pw: 38}, {h: "Out", w: 8, pw: 38}, {h: "Count adj.", w: 10, pw: 46}, {h: "Closing", w: 9, pw: 44}, {h: "Reorder level", w: 12, pw: 50}, {h: "Status now", w: 13}];
-  const irows = d.items.map(x => [x.name + (x.archived ? " (removed)" : ""), x.code || "", x.category || "", x.unit, n(x.opening + x.added), x.in ? {v: n(x.in), tone: "green"} : 0,
+  const irows = d.items.map(x => [...(pics ? [""] : []), x.name + (x.archived ? " (removed)" : ""), x.code || "", x.category || "", x.unit, n(x.opening + x.added), x.in ? {v: n(x.in), tone: "green"} : 0,
     x.out ? {v: n(x.out), tone: "red"} : 0, x.count_adj ? {v: n(x.count_adj), tone: "amber"} : 0, n(x.closing), n(x.min_qty),
     x.archived ? "Removed" : {v: x.now <= 0 ? "Out of stock" : low(x) ? "Low stock" : "OK", tone: x.now <= 0 || low(x) ? "red" : "green"}]);
   const mcols = [{h: "Date", w: 16, pw: 62}, {h: "Item", w: 30, pw: 120}, {h: "Code", w: 12, pw: 50}, {h: "Type", w: 12, pw: 52}, {h: "Qty", w: 8, pw: 36},
@@ -2426,11 +2427,12 @@ function exStockSpec(d) {
     ["Count adjustments", sum("count_adj"), "amber"], ["Low or out of stock now", d.items.filter(x => !x.archived && low(x)).length, "red"]];
   const byFid = {}; d.moves.filter(m => m.kind === "OUT" && m.fid).forEach(m => { (byFid[m.fid] ??= []).push(`${n(-m.delta)} ${m.unit} ${m.name}`); });
   const frows = Object.entries(byFid).sort((a, b) => a[0].localeCompare(b[0])).map(([f, l]) => [f, l.join(", ")]);
-  const blocks = [{heading: "Summary", kpis}, {heading: `Stock per item (${d.items.length})`, columns: icols, rows: irows,
+  const pp = pics ? {pics: d.items.map(x => pics[x.id] || null), picCol: 0} : {};
+  const blocks = [{heading: "Summary", kpis}, {heading: `Stock per item (${d.items.length})`, columns: icols, rows: irows, ...pp,
       note: "Opening = stock at the start of the period (items added during the period start from their first quantity). Closing = stock at the end of the period."}];
   if (frows.length) blocks.push({heading: `Parts used per FID (${frows.length})`, columns: [{h: "FID", w: 14, pw: 80}, {h: "Parts taken out", w: 80}], rows: frows});
   blocks.push({heading: `Movements (${d.moves.length})`, columns: mcols, rows: mrows});
-  const sheets = [{name: "Stock per item", title, lines: [...lines, "Opening = stock at the start of the period; Closing = stock at the end of the period."], columns: icols, rows: irows},
+  const sheets = [{name: "Stock per item", title, lines: [...lines, "Opening = stock at the start of the period; Closing = stock at the end of the period."], columns: icols, rows: irows, ...pp},
     {name: "Movements", title: `Movements (${d.moves.length})`, lines: [`Period: ${exPeriod(d.filters)}`], columns: mcols, rows: mrows}];
   if (frows.length) sheets.push({name: "Used per FID", title: "Parts used per FID", lines: [`Period: ${exPeriod(d.filters)}`], columns: [{h: "FID", w: 14}, {h: "Parts taken out", w: 80}], rows: frows});
   return {file: `TCP-store-stock-${d.filters.from || "start"}-to-${d.filters.to || today}`, sheets, pdf: {title, lines, blocks}};
@@ -2650,7 +2652,9 @@ async function exMake(type) {
       const sp = exLowSpec(d, $("#exLPics").checked ? await exInvPics(d.rows) : null);
       if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
       $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.rows.length} items).`; btn.disabled = false; return; }
-    if (exKind() === "stock") { const [lib, d] = await Promise.all([exLib(), api(`/api/store/report?${exStockParams()}`)]), sp = exStockSpec(d);
+    if (exKind() === "stock") { const [lib, d] = await Promise.all([exLib(), api(`/api/store/report?${exStockParams()}`)]);
+      if ($("#exSPics").checked) $("#exMsg").textContent = "Adding the pictures…";
+      const sp = exStockSpec(d, $("#exSPics").checked ? await exInvPics(d.items) : null);
       if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
       $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.items.length} items, ${d.moves.length} movements).`; btn.disabled = false; return; }
     const [lib, d] = await Promise.all([exLib(), api(`/api/export?${exParams(report)}`)]);

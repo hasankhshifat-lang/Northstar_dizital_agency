@@ -776,7 +776,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       const sums = await one<any>(db, `SELECT SUM(CASE WHEN kind='IN' THEN delta ELSE 0 END) i, SUM(CASE WHEN kind='OUT' THEN -delta ELSE 0 END) o,
         SUM(CASE WHEN kind='COUNT' THEN delta ELSE 0 END) c, SUM(CASE WHEN kind='NEW' THEN delta ELSE 0 END) n, COUNT(*) k FROM store_moves WHERE item_id=? AND at>=? AND at<?`, it.id, a, z);
       if (it.archived && !sums?.k) continue;
-      rows.push({ id: it.id, name: it.name, code: it.code, category: it.category, unit: it.unit, location: it.location, min_qty: it.min_qty, archived: !!it.archived,
+      rows.push({ id: it.id, photo_at: it.photo_at, name: it.name, code: it.code, category: it.category, unit: it.unit, location: it.location, min_qty: it.min_qty, archived: !!it.archived,
         opening: before?.qty_after ?? 0, added: sums?.n ?? 0, in: sums?.i ?? 0, out: sums?.o ?? 0, count_adj: sums?.c ?? 0, closing: end?.qty_after ?? 0, now: it.qty });
     }
     const ids = rows.map((r) => r.id);
