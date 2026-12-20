@@ -427,3 +427,14 @@ In **Store → Add an item**:
 - Found details only fill the form. Nothing is saved until **Add to store** is pressed. Electrical and building spare parts
   are often missing from public barcode lists: then use the photo, or type the details.
 - Code: `src/storeLookup.ts` (`GET /api/store/lookup?code=`, `POST /api/store/identify`), tests in `test/storeLookup.test.ts`.
+
+### Gemini with Google Search (2026-12-20)
+
+With the secret `GEMINI_API_KEY` set, photos are read by Google Gemini with the Google Search tool (it reads the label,
+then searches Google to confirm the exact product and model, and shows the Google results it used). Barcodes that the
+free lists don't know are also searched on Google by Gemini; that answer is used only when a search result backs it.
+Without the key, or if Gemini fails, the Cloudflare Workers AI reader is used, as before. Optional var `GEMINI_MODEL`
+picks the model (default `gemini-flash-latest`, then `gemini-2.5-flash`).
+
+Set the key (owner, never in chat or git): create it at https://aistudio.google.com/apikey, then Cloudflare dashboard →
+Workers & Pages → tcp-fid-tracker → Settings → Variables and Secrets → Add → type Secret, name `GEMINI_API_KEY` → Deploy.

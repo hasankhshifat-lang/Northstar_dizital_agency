@@ -48,4 +48,4 @@ ISMM_SYNC_DAYS = "7"
 ISMM_SYNC_EVERY_MIN = "720"  # owner 2026-12-08 testing phase: ISMM status check twice a day (08:02 and 20:02 Singapore)
 TRACK_FROM_CREATED = "2026-12-07T12:00:00.000Z"   # owner 2026-12-08: auto-track only faults raised after the 07/12 PM handover (20:00 SGT); lifts and CCTV never
 VAPID_PUBLIC_KEY = "BMVmTQ5HoG3vAG7SxmcSdz7cBscKH3sWagEBn9-7eEnl-HBv0Xsmbdst1qDo2wzbUOBEQU1zy3cRPH5vHy5lKkQ"   # public half of the push key (private half is a secret)
-# Secrets (never in this file): APP_PASSWORD, VAPID_PRIVATE_JWK, ISMM_EMAIL, ISMM_PASSWORD  ->  npx wrangler secret put NAME
+# Secrets (never in this file): APP_PASSWORD, VAPID_PRIVATE_JWK, ISMM_EMAIL, ISMM_PASSWORD, GEMINI_API_KEY (Store photo reading with Google Search)  ->  npx wrangler secret put NAME

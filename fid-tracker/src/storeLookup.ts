@@ -8,7 +8,10 @@
 export type Found = {
   found: boolean; name?: string; brand?: string; model?: string; category?: string; unit?: string; details?: string;
   image?: string; source?: string; link?: string; text_seen?: string; barcode?: string; confidence?: string;
+  sources?: { title: string; uri: string }[];
 };
+/** Gemini with Google Search (owner 2026-12-20). Without a key the free lists + Workers AI are used. */
+export type GeminiCfg = { key?: string; model?: string };
 export const CATEGORIES = ["Electrical", "Lighting", "Plumbing", "ACMV", "Building / civil", "Doors & hardware", "Cleaning", "Safety", "Tools", "Consumables", "IT / CCTV", "Others"];
 export const UNITS = ["pcs", "box", "set", "roll", "m", "litre", "kg", "pack"];
 
@@ -98,7 +101,7 @@ async function getJson(fetcher: typeof fetch, url: string): Promise<any> {
 }
 
 /** look a scanned code up. fetcher is injectable for tests. */
-export async function lookupCode(code: string, fetcher: typeof fetch = fetch): Promise<Found> {
+export async function lookupCode(code: string, fetcher: typeof fetch = fetch, gem: GeminiCfg = {}): Promise<Found> {
   const c = code.trim().slice(0, 500), kind = codeKind(c);
   if (kind === "url") {
     let u: URL; try { u = new URL(c); } catch { return { found: false }; }
@@ -127,6 +130,8 @@ export async function lookupCode(code: string, fetcher: typeof fetch = fetch): P
         details: cut(p.generic_name || p.categories, 300), image: p.image_front_url || p.image_url, source: src, category: guessCategory(`${p.product_name} ${p.categories ?? ""}`) };
     } catch { /* next */ }
   }
+  // 4) not in the free lists: Gemini searches Google for the number (only trusted when a search result backs it)
+  if (gem.key) { const g = await geminiBarcode(gem, c, fetcher).catch(() => null); if (g?.found) return g; }
   return { found: false };
 }
 
@@ -156,8 +161,62 @@ export function normaliseAi(j: Record<string, any> | null): Found {
 
 const b64 = (bytes: Uint8Array) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
 
-/** name the product in a photo with Cloudflare Workers AI (vision models, tried in turn) */
-export async function identifyPhoto(ai: any, bytes: Uint8Array, mime = "image/jpeg"): Promise<Found & { model_used?: string; error?: string }> {
+export const GEMINI_MODELS = ["gemini-flash-latest", "gemini-2.5-flash"];
+
+/** one Gemini call with the Google Search tool; returns the reply text and the web pages it used */
+export async function geminiCall(gem: GeminiCfg, parts: any[], fetcher: typeof fetch = fetch): Promise<{ text: string; sources: { title: string; uri: string }[]; model: string }> {
+  let last = "";
+  for (const model of gem.model ? [gem.model] : GEMINI_MODELS) {
+    const r = await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": gem.key! }, signal: AbortSignal.timeout(45000),
+      body: JSON.stringify({ contents: [{ role: "user", parts }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.1 } }),
+    });
+    const j: any = await r.json().catch(() => ({}));
+    if (!r.ok) { last = j?.error?.message ?? `HTTP ${r.status}`; if (r.status === 404 || r.status === 400 && /model/i.test(last)) continue; throw new Error(`Gemini: ${last}`); }
+    const cand = j?.candidates?.[0];
+    const text = (cand?.content?.parts ?? []).map((x: any) => x.text ?? "").join("");
+    const sources = (cand?.groundingMetadata?.groundingChunks ?? []).map((c: any) => c.web).filter((w: any) => w?.uri)
+      .slice(0, 4).map((w: any) => ({ title: String(w.title ?? "source").slice(0, 80), uri: String(w.uri) }));
+    return { text, sources, model };
+  }
+  throw new Error(`Gemini: ${last || "no model available"}`);
+}
+
+const GEM_PHOTO = PROMPT.replace("Never invent", "Use Google Search with the brand, model and text you can read to confirm the exact product name and model, and add \"link\": the best product page URL you found.\nNever invent");
+
+export async function geminiPhoto(gem: GeminiCfg, bytes: Uint8Array, mime: string, fetcher: typeof fetch = fetch): Promise<Found & { model_used?: string }> {
+  const g = await geminiCall(gem, [{ text: GEM_PHOTO }, { inline_data: { mime_type: mime, data: b64(bytes) } }], fetcher);
+  const j = parseAiJson(g.text), f = normaliseAi(j);
+  if (!f.found) return { found: false };
+  const link = typeof j?.link === "string" && /^https?:\/\//.test(j.link) ? j.link.slice(0, 500) : undefined;
+  return { ...f, link, sources: g.sources, source: "Photo (Gemini + Google Search)", model_used: g.model };
+}
+
+export async function geminiBarcode(gem: GeminiCfg, code: string, fetcher: typeof fetch = fetch): Promise<Found> {
+  const g = await geminiCall(gem, [{ text: `Use Google Search to find the product with the barcode (GTIN / EAN / UPC) ${code}.
+Answer found=true ONLY if a search result explicitly lists the number ${code} for that product; otherwise found=false. Never guess.
+Reply with ONLY one JSON object: {"found": true or false, "name": "short inventory name", "brand": "", "model": "", "category": "one of: ${CATEGORIES.join(", ")}",
+ "unit": "one of: ${UNITS.join(", ")}", "details": "one line: size, ratings, pack size", "link": "the product page URL"}` }], fetcher);
+  const j = parseAiJson(g.text);
+  if (!j || j.found !== true || !g.sources.length) return { found: false };
+  const f = normaliseAi(j);
+  if (!f.found) return { found: false };
+  const link = typeof j.link === "string" && /^https?:\/\//.test(j.link) ? j.link.slice(0, 500) : undefined;
+  return { ...f, link, barcode: undefined, sources: g.sources, source: "Google Search (Gemini)", confidence: undefined };
+}
+
+/** name the product in a photo: Gemini + Google Search when a key is set, else (or if Gemini fails) Cloudflare Workers AI */
+export async function identifyPhoto(ai: any, bytes: Uint8Array, mime = "image/jpeg", gem: GeminiCfg = {}, fetcher: typeof fetch = fetch): Promise<Found & { model_used?: string; error?: string; gemini_error?: string }> {
+  let gemErr: string | undefined;
+  if (gem.key) {
+    try { const f = await geminiPhoto(gem, bytes, mime, fetcher); if (f.found) return f; gemErr = "Gemini could not name the product"; }
+    catch (e) { gemErr = (e as Error).message; }
+  }
+  const f = await workersAiPhoto(ai, bytes, mime);
+  return gemErr ? { ...f, gemini_error: gemErr } : f;
+}
+
+async function workersAiPhoto(ai: any, bytes: Uint8Array, mime: string): Promise<Found & { model_used?: string; error?: string }> {
   if (!ai) return { found: false, error: "Photo reading is not switched on for this site." };
   const url = `data:${mime};base64,${b64(bytes)}`;
   const messages = [{ role: "user", content: [{ type: "text", text: PROMPT }, { type: "image_url", image_url: { url } }] }];
