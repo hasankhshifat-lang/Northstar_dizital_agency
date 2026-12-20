@@ -486,7 +486,8 @@
   .stitem.low .sq b { color:var(--late); } .stitem.out { background:color-mix(in srgb, var(--late) 7%, transparent); border-radius:10px; }
   .stitem .sb { display:flex; gap:6px; } .stitem .sb button { width:44px; height:40px; padding:0; font-size:20px; font-weight:700; margin:0; }
   .stmv { font-size:13px; padding:6px 0; border-bottom:1px solid var(--line); } .stmv .d { font-weight:700; font-variant-numeric:tabular-nums; } .stmv .d.in { color:var(--ok); } .stmv .d.out { color:var(--late); }
-  .scanbtn { margin:0; white-space:nowrap; } .incode { display:flex; gap:6px; } .incode input { flex:1; min-width:0; } .incode button { margin:0; padding:0 12px; }
+  .scanbtn { margin:0; white-space:nowrap; } .addjump { display:none; background:#12b76a; } @media (max-width:900px) { .addjump { display:inline-flex; align-items:center; } }
+  #stAddSec { scroll-margin-top:12px; } .incode { display:flex; gap:6px; } .incode input { flex:1; min-width:0; } .incode button { margin:0; padding:0 12px; }
   .scanbox { position:relative; margin:10px 0; border-radius:14px; overflow:hidden; background:#000; aspect-ratio:4 / 3; max-height:58vh; }
   .scanbox video { width:100%; height:100%; object-fit:cover; display:block; }
   .scanbox .aim { position:absolute; left:10%; right:10%; top:28%; bottom:28%; border:3px solid rgba(255,255,255,.9); border-radius:12px; box-shadow:0 0 0 999px rgba(0,0,0,.35); pointer-events:none; }
@@ -951,14 +952,14 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
     <div class="srgrid stgrid">
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#0ba5ec">📦</i>Inventory list
           <button class="ghost small" style="margin:0 0 0 auto" onclick="imOpen()">📥 Import</button><button class="ghost small" style="margin:0" onclick="lbOpen()">🏷️ Labels</button><button class="ghost small" style="margin:0" onclick="stCsv()">⬇️ CSV</button></h2>
-        <div class="strow"><button class="scanbtn" onclick="scOpen()" title="Scan a barcode or QR code with the camera">📷 Scan</button>
+        <div class="strow"><button class="scanbtn" onclick="scOpen()" title="Scan a barcode or QR code with the camera">📷 Scan</button><button class="scanbtn addjump" onclick="stGoAdd()" title="Add a new item to the inventory">➕ Add an item</button>
           <input id="stQ" type="search" placeholder="🔍 Search item, code, shelf…" title="A handheld barcode scanner works here too: scan, and the item opens" oninput="stRender()" onkeydown="if(event.key==='Enter'){event.preventDefault();scFromSearch()}">
           <select id="stCat" onchange="stRender()" aria-label="Category"></select></div>
         <div class="tabs" id="stTabs"></div>
         <div id="stList"><p class="muted">Checking inventory…</p></div>
       </section>
       <div>
-        <section><h2 class="sh2"><i class="ichip" style="--c:#12b76a">➕</i>Add an item</h2>
+        <section id="stAddSec"><h2 class="sh2"><i class="ichip" style="--c:#12b76a">➕</i>Add an item</h2>
           <div class="addvia"><button class="ghost" onclick="scOpen('new')" title="Scan the product's barcode or QR code: its details are looked up and filled in">📷 Scan barcode / QR</button>
             <button class="ghost" onclick="stPhoto()" title="No barcode? Take a photo of the front: the product is recognised and its details are filled in">📸 Photo (no barcode)</button></div>
           <input id="stPhotoIn" type="file" accept="image/*" capture="environment" hidden onchange="stPhotoGot(this)">
@@ -973,7 +974,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
           <datalist id="stUnits"><option>pcs</option><option>box</option><option>set</option><option>roll</option><option>m</option><option>litre</option><option>kg</option><option>pack</option></datalist>
           <label class="fl">Shelf / location<input id="stLoc" maxlength="60" placeholder="e.g. Rack B2"></label>
           <label class="fl">Details (brand, model, size, optional)<input id="stNote" maxlength="300" placeholder="e.g. Philips · TLED 18W 865 · 1200 mm"></label>
-          <div class="row-actions"><button onclick="stAdd()">➕ Add to store</button></div>
+          <div class="row-actions"><button onclick="stAdd()">➕ Add to inventory</button></div>
         </section>
         <section><h2 class="sh2"><i class="ichip" style="--c:#667085">🕘</i>Recent movements</h2><div id="stMoves" class="notes"></div></section>
       </div>
@@ -1560,7 +1561,8 @@ async function scGot(raw, typed) {
   if (!dlg.open) dlg.showModal();
   stLookup(code);
 }
-function scNewItem(code) { dlg.close(); $("#stCode").value = code; if (ST_FOUND?.code === code) return stFill(ST_FOUND.f, code); const n = $("#stName"); n.scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(() => n.focus(), 250); toast("Type the name and quantity, then press Add to store."); }
+function stGoAdd() { const s = $("#stAddSec"); s.scrollIntoView({behavior: "smooth", block: "start"}); setTimeout(() => $("#stName").focus({preventScroll: true}), 400); }
+function scNewItem(code) { dlg.close(); $("#stCode").value = code; if (ST_FOUND?.code === code) return stFill(ST_FOUND.f, code); const n = $("#stName"); n.scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(() => n.focus(), 250); toast("Type the name and quantity, then press Add to inventory."); }
 async function scLinkSave(code) {
   const id = +$("#scLink").value;
   await saving(async () => { const r = await apiBody(`/api/store/${id}`, {code}); if (!r.ok) throw new Error(r.data.detail); await loadStore(); stMove(id, "OUT", code); }, "✓ Code saved on the item");
@@ -1568,7 +1570,7 @@ async function scLinkSave(code) {
 // ---- New product details: barcode / QR lookup, photo recognition (owner 2026-12-20) ----
 // A scanned code is looked up online (/api/store/lookup: product databases for barcodes, the linked page for QR links,
 // "Model: …" lines for QR text). No code: a photo is read by AI in the background (/api/store/identify); only the details are shown.
-// Found details only fill the Add form: nothing is saved until Add to store is pressed.
+// Found details only fill the Add form: nothing is saved until Add to inventory is pressed.
 let ST_FOUND = null;
 const stSrcLine = f => [f.brand, f.model, f.details].filter(Boolean).join(" · ");
 function stFoundCard(f, code, inDlg) {
@@ -1599,7 +1601,7 @@ function stFill(f, code) {
   const note = stSrcLine(f); if (note) $("#stNote").value = note.slice(0, 300);
   $("#stFound").innerHTML = stFoundCard(f, code);
   const q = $("#stQty"); q.scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(() => { q.focus(); q.select(); }, 250);
-  toast("Check the details, type the quantity, then press Add to store.");
+  toast("Check the details, type the quantity, then press Add to inventory.");
 }
 let ST_PHOTO_CODE = "";
 function stPhoto(code = "") { ST_PHOTO_CODE = code; const i = $("#stPhotoIn"); i.value = ""; i.click(); }
