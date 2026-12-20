@@ -1268,15 +1268,15 @@ if (ALERT_CON === "ATS") ALERT_CON = "ESS";
 const alertsUrl = () => "/api/notifications" + (ALERT_CON ? "?contractor=" + encodeURIComponent(ALERT_CON) : "");
 async function setAlertCon(v) { ALERT_CON = v; localStorage.setItem("fid-alert-con", v); renderAlerts(await api(alertsUrl())); }
 // home side panels (owner 2026-12-18: the right column was empty beside the long list); built from data already loaded
-/** Counts on the Reminders buttons (owner 2026-12-20): normal FIDs and FIDs in EOT only (the ones that get reminders),
- * due within 2 days and overdue, the same as the Reminders page tabs. */
+/** Counts on the Reminders buttons (owner 2026-12-20): due within 2 days = normal FIDs and FIDs in EOT (the ones that get
+ * reminders); overdue = every open FID past its deadline, urgent ones too. The same as the Reminders page tabs. */
 function rmBadges() {
-  const drift = (Date.now() - FETCHED_AT) / 1000, live = FAULTS.filter(f => f.closure_status !== "CLOSED" && f.closure_status !== "UNTRACKED"
-    && (f.priority !== "URGENT" || f.eot_status === "APPROVED"));
-  const due = live.filter(f => f.seconds_left - drift > 0 && f.seconds_left - drift <= 172800).length, late = live.filter(f => f.seconds_left - drift <= 0).length;
-  const tip = `normal and EOT FIDs: ${due} due within 2 days · ${late} overdue`;
+  const drift = (Date.now() - FETCHED_AT) / 1000, live = FAULTS.filter(f => f.closure_status !== "CLOSED" && f.closure_status !== "UNTRACKED");
+  const due = live.filter(f => (f.priority !== "URGENT" || f.eot_status === "APPROVED") && f.seconds_left - drift > 0 && f.seconds_left - drift <= 172800).length;
+  const late = live.filter(f => f.seconds_left - drift <= 0).length;
+  const tip = `${due} normal/EOT FIDs due within 2 days · ${late} overdue (urgent included)`;
   const b = (n, c, t) => n ? `<i class="rmb ${c}" title="${t}">${n > 99 ? "99+" : n}</i>` : "";
-  const html = b(due, "due", `${due} normal/EOT FIDs due within 2 days`) + b(late, "late", `${late} normal/EOT FIDs overdue`);
+  const html = b(due, "due", `${due} normal/EOT FIDs due within 2 days`) + b(late, "late", `${late} FIDs overdue (urgent included)`);
   for (const id of ["#rmbSide", "#rmbMenu", "#rmbHome"]) { const el = $(id); if (el) el.innerHTML = html; }
   for (const id of ["#sideRem", "#rmMenuBtn", "#rmHomeBtn"]) { const el = $(id); if (el) { el.title = `Reminders: ${tip}`; el.setAttribute("aria-label", `Reminders, ${tip}`); } }
 }
@@ -1370,13 +1370,13 @@ function rmRender() {
   const drift = (Date.now() - RM_AT) / 60e3;
   const rows = RM.rows.map(r => { const left = r.minutes_left - drift; return {...r, left, b: left <= 0 ? "overdue" : left <= 360 ? "h6" : left <= 720 ? "h12" : left <= 1440 ? "h24" : left <= 2880 ? "h48" : "later"}; });
   const rem = rows.filter(r => r.reminded), urgent = rows.filter(r => r.priority === "URGENT");
-  const n = b => rem.filter(r => r.b === b).length; // owner 2026-12-20: due/overdue counts = normal and EOT FIDs only
+  const n = b => (b === "overdue" ? rows : rem).filter(r => r.b === b).length; // owner 2026-12-20: due = normal/EOT FIDs, overdue = all (urgent too)
   $("#rmStats").innerHTML = `<span><b>${n("overdue")}</b>Overdue</span><span><b>${n("h6") + n("h12")}</b>Within 12 h</span><span><b>${n("h24") + n("h48")}</b>12 h – 2 days</span><span><b>${rows.filter(r => r.key === "EOT").length}</b>In EOT</span>`;
   const soon = rem.filter(r => r.left > 0 && r.left <= 2880), eot = rows.filter(r => r.key === "EOT");
   const tabs = {SOON: `Due in 2 days (${soon.length})`, OVERDUE: `Overdue (${n("overdue")})`, EOT: `In EOT (${eot.length})`, URGENT: `Urgent (${urgent.length})`, ALL: `All open (${rows.length})`};
   H("#rmTabs").innerHTML = Object.entries(tabs).map(([k, l]) => `<button class="ghost ${k === RM_TAB ? "on" : ""}" style="${k === RM_TAB ? "color:#fff;background:var(--blue)" : ""}" onclick="RM_TAB='${k}';rmRender()">${l}</button>`).join("");
   const q = $("#rmQ").value.trim().toLowerCase();
-  let list = rows.filter(r => RM_TAB === "ALL" || (RM_TAB === "SOON" ? r.reminded && r.left > 0 && r.left <= 2880 : RM_TAB === "OVERDUE" ? r.reminded && r.b === "overdue" : RM_TAB === "EOT" ? r.key === "EOT" : r.priority === "URGENT"))
+  let list = rows.filter(r => RM_TAB === "ALL" || (RM_TAB === "SOON" ? r.reminded && r.left > 0 && r.left <= 2880 : RM_TAB === "OVERDUE" ? r.b === "overdue" : RM_TAB === "EOT" ? r.key === "EOT" : r.priority === "URGENT"))
     .filter(r => !q || [r.fid, r.contractor, r.where, r.what, r.work_status, r.ismm_status].filter(Boolean).join(" ").toLowerCase().includes(q));
   list = RM_TAB === "OVERDUE" ? list.sort((a, b) => b.left - a.left) : list.sort((a, b) => a.left - b.left); // overdue: most recently passed first
   const kind = r => r.key === "EOT" ? `<span class="pill NORMAL">EOT</span>` : `<span class="pill ${r.priority}">${r.priority === "URGENT" ? "Urgent" : "Normal"}</span>`;
