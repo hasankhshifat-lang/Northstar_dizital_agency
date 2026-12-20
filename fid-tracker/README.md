@@ -399,3 +399,10 @@ Store page → **📥 Import**.
 - **Templates:** an empty template (with a "How to fill" sheet) and **Current list to edit**: download it, type counted quantities, import with Stock take.
 - Planning logic: `src/storeImport.ts` (unit tests `test/storeImport.test.ts`).
 - `/export.js` and `/scan.js` are now loaded with `?v=<LIB_V>` (bump `LIB_V` in index.html when they change; browsers cache them for a day).
+
+## Site updates with the ⟳ button (2026-12-20)
+
+- Every deploy gets a site version (a hash of the page, scripts and service worker), served at `/api/version` and written into the page.
+- Tapping ⟳ first checks the version: if a newer one is live, the page reloads with it (and the service worker updates); otherwise ⟳ refreshes the FID data as before.
+- When the app is opened again (or every 30 min while open) and a new version is live, ⟳ shows an orange dot and a short message.
+- `/export.js` and `/scan.js` links carry the site version, so no manual `LIB_V` bump is needed any more.

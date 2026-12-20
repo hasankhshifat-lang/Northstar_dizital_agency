@@ -65,6 +65,18 @@ const PUBLIC_FILES: Record<string, [unknown, string]> = {
   "/icon-192.png": [ICON192, "image/png"],
   "/icon-512.png": [ICON512, "image/png"],
 };
+/** Site version: a hash of the page, scripts and service worker, so every deploy that changes them gets a new one.
+ *  The page carries it (__APP_VERSION__) and the ⟳ button compares it with /api/version to load updates. */
+let APP_VERSION = "";
+function appVersion(): string {
+  if (APP_VERSION) return APP_VERSION;
+  let h = 0x811c9dc5;
+  for (const part of [PAGE, EXPORT_JS, SCAN_JS, SW, SHARE] as string[])
+    for (let i = 0; i < part.length; i++) { h ^= part.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (APP_VERSION = (h >>> 0).toString(36));
+}
+let PAGE_V = "";
+const pageHtml = () => PAGE_V ||= (PAGE as string).replaceAll("__APP_VERSION__", appVersion());
 const html = (body: string, extra: Record<string, string> = {}) =>
   new Response(body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...extra } });
 
@@ -1082,6 +1094,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     setOffset(Number(env.TZ_OFFSET_MINUTES ?? 480));
     const url = new URL(req.url), p = url.pathname;
     if (p === "/api/health") return json({ ok: true, time: nowIso() }); // public liveness probe (no details)
+    if (p === "/api/version") return json({ v: appVersion() }); // the ⟳ button checks this for site updates
     if (p === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
     if (env.MODE === "redirect" && env.REDIRECT_TO) {
       // Old address. Phones that installed the app here keep getting full alerts (their service worker reads
@@ -1116,7 +1129,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
         return res;
       } catch (e) { console.error(e); return err(`Server error: ${(e as Error).message}`, 500); }
     }
-    if (p === "/" || p === "/index.html") return html(PAGE as string);
+    if (p === "/" || p === "/index.html") return html(pageHtml());
     if (p === "/share") return html(SHARE as string);
     return err("not found", 404);
 }

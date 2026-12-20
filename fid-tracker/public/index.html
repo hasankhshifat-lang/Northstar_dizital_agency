@@ -196,6 +196,8 @@
   .iconbtn { font-size:18px; line-height:1; padding:6px 12px; }
   #refreshBtn, .menu .dots { width:46px; height:46px; padding:0; display:inline-grid; place-items:center; }
   #refreshBtn span { font-size:30px; line-height:1; font-weight:700; display:inline-block; transform-origin:50% 54%; }
+  #refreshBtn { position:relative; }
+  #refreshBtn.upd::after { content:""; position:absolute; top:6px; right:6px; width:11px; height:11px; border-radius:50%; background:#f59e0b; box-shadow:0 0 0 2px #2b2a6e; }
   .iconbtn.spin span { display:inline-block; animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
 
@@ -1902,9 +1904,32 @@ async function loadShiftReports() {
 }
 // Top button: jump to the Shift report form (owner 2026-12-08)
 // Refresh (top bar) and dark mode (menu), owner 2026-12-08
+// Site updates (owner 2026-12-20): ⟳ also loads a new version of the site when one was deployed.
+const APP_VERSION = "__APP_VERSION__";
+async function liveVersion() {
+  try { const r = await fetch("/api/version", { cache: "no-store" }); return r.ok ? (await r.json()).v : null; } catch { return null; }
+}
+let UPDATE_READY = false;
+function markUpdate(on) {
+  UPDATE_READY = on; const b = $("#refreshBtn");
+  b.classList.toggle("upd", on); b.title = on ? "New version ready: tap to update" : "Refresh";
+}
+async function checkUpdate() { // quiet check when the app is opened again: shows a dot on ⟳
+  const v = await liveVersion(); if (v && v !== APP_VERSION && !UPDATE_READY) { markUpdate(true); toast("New version of the site is ready: tap ⟳ to update"); }
+}
+async function loadUpdate() {
+  toast("Updating to the new version…");
+  try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch {}
+  const u = new URL(location.href); u.searchParams.set("v", Date.now().toString(36)); // a fresh address so no cached copy is used
+  setTimeout(() => location.replace(u.toString()), 400);
+}
+if (new URL(location.href).searchParams.has("v")) { const u = new URL(location.href); u.searchParams.delete("v"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+setInterval(() => { if (!document.hidden) checkUpdate(); }, 30 * 60000); // also notice a deploy while the app stays open
 async function refreshAll() {
   const b = $("#refreshBtn"); if (b.classList.contains("spin")) return;
   b.classList.add("spin");
+  const v = await liveVersion();
+  if (v && v !== APP_VERSION) return loadUpdate();
   try { await Promise.all([QUIET.load(), QUIET.loadShiftReports(), location.hash === "#overview" ? QUIET.loadOverview() : 0, new Promise((r) => setTimeout(r, 600))]); } // quiet: the ⟳ icon spins instead of the pop-up
   catch (e) { alert(e.message); }
   b.classList.remove("spin");
@@ -2315,7 +2340,7 @@ async function exPreview() {
   } catch (e) { $("#exCount").textContent = e.message; }
 }
 let EX_LIB = null;
-const LIB_V = "20261220e"; // bump when /export.js or /scan.js change: they are cached by browsers for a day
+const LIB_V = APP_VERSION; // /export.js and /scan.js are cached for a day: the site version in the link loads new copies after a deploy
 function exLib() { return EX_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/export.js?v=" + LIB_V;
   sc.onload = () => window.FidExport ? ok(window.FidExport) : bad(new Error("Export tool did not load.")); sc.onerror = () => { EX_LIB = null; bad(new Error("Could not load the export tool (offline?).")); };
   document.head.appendChild(sc); }); }
@@ -2828,7 +2853,7 @@ function alertNew(notes) {
   if (notes.length) { LAST_SEEN = Math.max(LAST_SEEN, notes[0].id); localStorage.setItem("fid-last-seen", LAST_SEEN);
     navigator.serviceWorker?.controller?.postMessage({lastSeenId: LAST_SEEN}); }
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "TCP FID Tracker"; });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { document.title = "TCP FID Tracker"; checkUpdate(); } });
 const b64ToBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 async function pushState() {
   const btn = $("#pushBtn");
