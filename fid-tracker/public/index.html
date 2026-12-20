@@ -654,7 +654,7 @@
       <div class="menu-pop" id="menuPop" hidden>
         <button class="ghost" id="stMenuBtn" onclick="closeMenu();goPage('#store')">📦 Store inventory<i id="stbMenu"></i></button>
         <button class="ghost" id="rmMenuBtn" onclick="closeMenu();goPage('#reminders')">⏰ Deadline reminders<i id="rmbMenu"></i></button>
-        <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list / stock</button>
+        <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list / inventory</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
         <button class="ghost" id="themeBtn" onclick="cycleTheme()">🌓 Dark mode: Auto</button>
@@ -843,10 +843,10 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   <div class="pagebody" id="ovBody"><p class="muted">Loading…</p></div>
 </div>
 <div class="page" id="page-export" hidden>
-  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Export <span>(report, FID list or stock)</span></h1></div>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Export <span>(report, FID list or inventory)</span></h1></div>
   <div class="pagebody">
     <div class="hello sr-hero">
-      <div class="htext"><h2 id="exHead">Export report / FID list / stock</h2>
+      <div class="htext"><h2 id="exHead">Export report / FID list / inventory</h2>
         <p id="exSub">Pick the job statuses, then download an Excel (.xlsx) or PDF file. The file is made on this device.</p></div>
       <div class="sr-steps" id="exStats"></div>
     </div>
@@ -2377,7 +2377,7 @@ function exLowSpec(d) {
 async function exPreview() {
   const k = exKind(), stock = k === "stock", lowk = k === "low", inv = k === "inv";
   $("#exStockOpts").hidden = !stock; $("#exLowOpts").hidden = !lowk; $("#exInvOpts").hidden = !inv; $("#exFidOpts").hidden = stock || lowk || inv;
-  $("#exHead").textContent = stock ? "Export store stock in/out" : lowk ? "Export low stock report" : inv ? "Export inventory list" : "Export report / FID list / stock";
+  $("#exHead").textContent = stock ? "Export store stock in/out" : lowk ? "Export low stock report" : inv ? "Export inventory list" : "Export report / FID list / inventory";
   $("#exSub").textContent = (stock ? "Pick the period and the movements" : lowk ? "Pick which items and the usage period" : inv ? "Pick the items and the order" : "Pick the job statuses") + ", then download an Excel (.xlsx) or PDF file. The file is made on this device.";
   if (inv) return exInvPreview();
   if (lowk) return exLowPreview();
