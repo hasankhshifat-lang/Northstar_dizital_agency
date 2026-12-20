@@ -406,3 +406,9 @@ Store page → **📥 Import**.
 - Tapping ⟳ first checks the version: if a newer one is live, the page reloads with it (and the service worker updates); otherwise ⟳ refreshes the FID data as before.
 - When the app is opened again (or every 30 min while open) and a new version is live, ⟳ shows an orange dot and a short message.
 - `/export.js` and `/scan.js` links carry the site version, so no manual `LIB_V` bump is needed any more.
+
+## Inventory list export (2026-12-20)
+
+- Export page → **🗂️ Inventory list**: every Store item with #, item, code, category, shelf, unit, stock, reorder level, status (In stock / Low / Out), note and last update.
+- Options: all items, in stock only, or low + out of stock; one category or all; sort by category, name, shelf or lowest stock; an optional blank **Counted** column for a stock-take.
+- Excel (.xlsx, with a "By category" sheet) or PDF (summary tiles, the list, a by-category table). The Store page's All tab has a "⬇️ Inventory list" shortcut.

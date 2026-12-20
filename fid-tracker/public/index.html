@@ -856,7 +856,17 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
           <label><input type="radio" name="exKind" value="report" checked onchange="exChanged()"><span><b>📊 Report</b><small>Summary (growth points, counts, contractors, overdue ages) + the FID list</small></span></label>
           <label><input type="radio" name="exKind" value="list" onchange="exChanged()"><span><b>📋 FID list only</b><small>Just the FIDs that match</small></span></label>
           <label><input type="radio" name="exKind" value="stock" onchange="exChanged()"><span><b>📦 Stock in/out</b><small>Store: opening, received, used, closing per item + every movement</small></span></label>
+          <label><input type="radio" name="exKind" value="inv" onchange="exChanged()"><span><b>🗂️ Inventory list</b><small>Store: every item with code, category, shelf, stock, reorder level and status</small></span></label>
           <label><input type="radio" name="exKind" value="low" onchange="exChanged()"><span><b>⚠️ Low stock</b><small>Store items to order: out of stock or at the reorder level, with usage and a suggested order</small></span></label>
+        </div>
+        <div id="exInvOpts" hidden>
+          <div class="exlabel">Which items</div>
+          <div class="exchips"><label class="exchk"><input type="radio" name="exIScope" value="all" checked onchange="exChanged()"><span>All items</span></label><label class="exchk"><input type="radio" name="exIScope" value="in" onchange="exChanged()"><span>In stock only</span></label><label class="exchk"><input type="radio" name="exIScope" value="low" onchange="exChanged()"><span>Low + out of stock</span></label></div>
+          <div class="exrow">
+            <label class="fl">Category<select id="exICat" onchange="exChanged()"><option value="">All categories</option></select></label>
+            <label class="fl">Sort by<select id="exISort" onchange="exChanged()"><option value="cat">Category, then name</option><option value="name">Item name</option><option value="shelf">Shelf / location</option><option value="qty">Stock, lowest first</option></select></label>
+          </div>
+          <div class="exchips"><label class="exchk"><input type="checkbox" id="exICount" onchange="exChanged()"><span>Add a blank "Counted" column for a stock-take</span></label></div>
         </div>
         <div id="exLowOpts" hidden>
           <div class="exlabel">Which items</div>
@@ -1356,7 +1366,8 @@ function stRender() {
   $("#stStats").innerHTML = `<span><b>${ST.items.length}</b>Items</span><span><b>${low.length}</b>Low stock</span><span><b>${out.length}</b>Out of stock</span>`;
   const tabs = {ALL: `All <i class="rmb" style="background:var(--muted)">${ST.items.length}</i>`, LOW: `Low stock${low.length ? ` <i class="rmb due">${low.length}</i>` : " (0)"}`, OUT: `Out of stock${out.length ? ` <i class="rmb late">${out.length}</i>` : " (0)"}`};
   H("#stTabs").innerHTML = Object.entries(tabs).map(([k, l]) => `<button class="ghost ${k === ST_TAB ? "on" : ""}" style="${k === ST_TAB ? "color:#fff;background:var(--blue)" : ""}" onclick="ST_TAB='${k}';stRender()">${l}</button>`).join("")
-    + (low.length && ST_TAB !== "ALL" ? `<button class="ghost" style="margin-left:auto" onclick="exOpenLow()">⬇️ Low stock report</button>` : "");
+    + (low.length && ST_TAB !== "ALL" ? `<button class="ghost" style="margin-left:auto" onclick="exOpenLow()">⬇️ Low stock report</button>`
+      : ST.items.length ? `<button class="ghost" style="margin-left:auto" onclick="exOpenInv()">⬇️ Inventory list</button>` : "");
   const q = $("#stQ").value.trim().toLowerCase(), cat = $("#stCat").value;
   const rows = ST.items.filter(x => (!cat || x.category === cat) && (ST_TAB === "ALL" || (ST_TAB === "LOW" ? stLow(x) : x.qty <= 0))
     && (!q || [x.name, x.code, x.category, x.location, x.note].filter(Boolean).join(" ").toLowerCase().includes(q)));
@@ -2267,6 +2278,55 @@ function exStockSpec(d) {
   if (frows.length) sheets.push({name: "Used per FID", title: "Parts used per FID", lines: [`Period: ${exPeriod(d.filters)}`], columns: [{h: "FID", w: 14}, {h: "Parts taken out", w: 80}], rows: frows});
   return {file: `TCP-store-stock-${d.filters.from || "start"}-to-${d.filters.to || today}`, sheets, pdf: {title, lines, blocks}};
 }
+// ---- Full inventory list (owner 2026-12-20) ----
+function exOpenInv() { goPage("#export"); setTimeout(() => { const r = document.querySelector("input[name=exKind][value=inv]"); if (r) { r.checked = true; exChanged(true); } }, 80); }
+const stStatus = x => x.qty <= 0 ? ["Out of stock", "red"] : stLow(x) ? ["Low stock", "amber"] : ["In stock", "green"];
+function exInvRows() {
+  const scope = document.querySelector("input[name=exIScope]:checked").value, cat = $("#exICat").value, sort = $("#exISort").value;
+  const rows = ST.items.filter(x => (!cat || x.category === cat) && (scope === "all" || (scope === "in" ? x.qty > 0 : stLow(x))));
+  const by = {name: (a, b) => a.name.localeCompare(b.name), shelf: (a, b) => (a.location || "~").localeCompare(b.location || "~") || a.name.localeCompare(b.name),
+    qty: (a, b) => a.qty - b.qty || a.name.localeCompare(b.name), cat: (a, b) => (a.category || "~").localeCompare(b.category || "~") || a.name.localeCompare(b.name)};
+  return {rows: rows.sort(by[sort]), scope, cat, sort};
+}
+async function exInvPreview() {
+  $("#exCount").textContent = "Checking inventory…";
+  try {
+    await loadStore();
+    const cats = [...new Set(ST.items.map(x => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)), cur = $("#exICat").value;
+    $("#exICat").innerHTML = `<option value="">All categories</option>` + cats.map(c => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("");
+    const {rows, cat} = EX_LAST = exInvRows(), n = s => rows.filter(x => stStatus(x)[0] === s).length;
+    $("#exXlsx").disabled = $("#exPdf").disabled = !rows.length;
+    $("#exStats").innerHTML = `<span><b>${rows.length}</b>Items in file</span><span><b>${n("Low stock")}</b>Low stock</span><span><b>${n("Out of stock")}</b>Out of stock</span>`;
+    $("#exCount").innerHTML = `<b>${rows.length}</b> of ${ST.items.length} items${cat ? " in " + esc(cat) : ""}<div class="exstate"><span class="xpill green">In stock · ${n("In stock")}</span><span class="xpill amber">Low · ${n("Low stock")}</span><span class="xpill red">Out of stock · ${n("Out of stock")}</span></div>`;
+    const show = rows.slice(0, 12).map(x => { const [t, tone] = stStatus(x); return `<div class="exprow"><b>${esc(x.name)}</b><span class="xpill ${tone}">${t} · ${stNum(x.qty)} ${esc(x.unit)}</span>
+        <span class="muted">${esc([x.code, x.category, x.location].filter(Boolean).join(" · ") || "—")}</span><span class="muted">Reorder ≤ ${stNum(x.min_qty)}</span></div>`; });
+    $("#exPreview").innerHTML = show.length ? show.join("") + (rows.length > show.length ? `<p class="muted">…and ${rows.length - show.length} more in the file.</p>` : "")
+      : `<p class="muted">${ST.items.length ? "No items match these choices." : "No items in the store list yet."}</p>`;
+  } catch (e) { $("#exCount").textContent = e.message; }
+}
+function exInvSpec() {
+  const {rows, scope, cat, sort} = exInvRows(), today = sgToday(), title = "TCP Store - Inventory list", count = $("#exICount").checked;
+  const lines = [`Generated ${fmtTime(new Date().toISOString())} by ${localStorage.getItem("fid-name") || "this device"}`,
+    `Items: ${{all: "All items", in: "In stock only", low: "Low + out of stock"}[scope]}`, `Category: ${cat || "All"}`,
+    `Sorted by: ${{cat: "category, then name", name: "item name", shelf: "shelf / location", qty: "stock, lowest first"}[sort]}`];
+  const cols = [{h: "#", w: 5, pw: 20}, {h: "Item", w: 30}, {h: "Code", w: 12, pw: 50}, {h: "Category", w: 13, pw: 56}, {h: "Shelf", w: 11, pw: 46}, {h: "Unit", w: 9, pw: 40},
+    {h: "In store", w: 9, pw: 38}, {h: "Reorder level", w: 10, pw: 42}, {h: "Status", w: 13, pw: 52}, ...(count ? [{h: "Counted", w: 10, pw: 46}] : []),
+    {h: "Note", w: 22, pw: 70}, {h: "Last updated", w: 16, pw: 62}];
+  const trows = rows.map((x, i) => { const [t, tone] = stStatus(x); return [i + 1, x.name, x.code || "", x.category || "", x.location || "", x.unit,
+    tone === "green" ? x.qty : {v: x.qty, tone}, x.min_qty, {v: t, tone}, ...(count ? [""] : []), x.note || "", x.updated_at ? fmtTime(x.updated_at) + (x.updated_by ? ` · ${x.updated_by}` : "") : ""]; });
+  const n = s => rows.filter(x => stStatus(x)[0] === s).length;
+  const kpis = [["Items", rows.length], ["Categories", new Set(rows.map(x => x.category || "No category")).size], ["In stock", n("In stock"), "green"],
+    ["Low stock", n("Low stock"), "amber"], ["Out of stock", n("Out of stock"), "red"]];
+  const byCat = {}; rows.forEach(x => { const k = x.category || "No category", v = (byCat[k] ??= [0, 0, 0]); v[0]++; if (x.qty <= 0) v[2]++; else if (stLow(x)) v[1]++; });
+  const crow = Object.entries(byCat).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => [k, v[0], v[1] ? {v: v[1], tone: "amber"} : 0, v[2] ? {v: v[2], tone: "red"} : 0]);
+  const ccols = [{h: "Category", w: 24, pw: 140}, {h: "Items", w: 10, pw: 60}, {h: "Low stock", w: 12, pw: 70}, {h: "Out of stock", w: 12}];
+  const note = "Low stock = at or below the reorder level. Out of stock = nothing left." + (count ? " Counted: write the quantity found on the shelf." : "");
+  const blocks = [{heading: "Summary", kpis}, {heading: `Items (${rows.length})`, columns: cols, rows: trows, note}];
+  if (crow.length > 1) blocks.push({heading: "By category", columns: ccols, rows: crow});
+  const sheets = [{name: "Inventory", title, lines: [...lines, note], columns: cols, rows: trows}];
+  if (crow.length > 1) sheets.push({name: "By category", title: "Inventory by category", lines: [`Category: ${cat || "All"}`], columns: ccols, rows: crow});
+  return {file: `TCP-store-inventory-${today}`, sheets, pdf: {title, lines, blocks}, n: rows.length};
+}
 // ---- Low stock report (owner 2026-12-20) ----
 function exOpenLow() { goPage("#export"); setTimeout(() => { const r = document.querySelector("input[name=exKind][value=low]"); if (r) { r.checked = true; exChanged(true); } }, 80); }
 const exLowParams = () => { const q = new URLSearchParams({scope: document.querySelector("input[name=exLScope]:checked").value, days: $("#exLDays").value});
@@ -2315,10 +2375,11 @@ function exLowSpec(d) {
   return {file: `TCP-store-low-stock-${today}`, sheets, pdf: {title, lines, blocks}};
 }
 async function exPreview() {
-  const k = exKind(), stock = k === "stock", lowk = k === "low";
-  $("#exStockOpts").hidden = !stock; $("#exLowOpts").hidden = !lowk; $("#exFidOpts").hidden = stock || lowk;
-  $("#exHead").textContent = stock ? "Export store stock in/out" : lowk ? "Export low stock report" : "Export report / FID list / stock";
-  $("#exSub").textContent = (stock ? "Pick the period and the movements" : lowk ? "Pick which items and the usage period" : "Pick the job statuses") + ", then download an Excel (.xlsx) or PDF file. The file is made on this device.";
+  const k = exKind(), stock = k === "stock", lowk = k === "low", inv = k === "inv";
+  $("#exStockOpts").hidden = !stock; $("#exLowOpts").hidden = !lowk; $("#exInvOpts").hidden = !inv; $("#exFidOpts").hidden = stock || lowk || inv;
+  $("#exHead").textContent = stock ? "Export store stock in/out" : lowk ? "Export low stock report" : inv ? "Export inventory list" : "Export report / FID list / stock";
+  $("#exSub").textContent = (stock ? "Pick the period and the movements" : lowk ? "Pick which items and the usage period" : inv ? "Pick the items and the order" : "Pick the job statuses") + ", then download an Excel (.xlsx) or PDF file. The file is made on this device.";
+  if (inv) return exInvPreview();
   if (lowk) return exLowPreview();
   if (stock) { if (!$("#exSFrom").value && !$("#exSTo").value && !exPreview.__p) { exPreview.__p = 1; $("#exSFrom").value = `${sgToday().slice(0, 8)}01`; $("#exSTo").value = sgToday(); } return exStockPreview(); }
   const st = exVals("exSt"), mst = exVals("exMst"), ast = exVals("exAst");
@@ -2413,6 +2474,9 @@ async function exMake(type) {
   const report = exKind() === "report", btn = type === "xlsx" ? $("#exXlsx") : $("#exPdf");
   btn.disabled = true; $("#exMsg").textContent = "Making the file…";
   try {
+    if (exKind() === "inv") { const [lib] = await Promise.all([exLib(), loadStore()]), sp = exInvSpec();
+      if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
+      $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${sp.n} items).`; btn.disabled = false; return; }
     if (exKind() === "low") { const [lib, d] = await Promise.all([exLib(), api(`/api/store/low?${exLowParams()}`)]), sp = exLowSpec(d);
       if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
       $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.rows.length} items).`; btn.disabled = false; return; }
