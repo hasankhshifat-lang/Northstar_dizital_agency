@@ -660,7 +660,7 @@
         <div class="tabs"><select id="alertCon" onchange="setAlertCon(this.value)" aria-label="Alerts contractor filter"></select></div>
         <div class="notes" id="notes"></div></section>
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#0ba5ec">📦</i>Store: low stock
-        <button class="ghost small" style="margin:0 0 0 auto" onclick="goPage('#store')">Store ›</button></h2><div class="wlist" id="wStore"><p class="muted">Loading…</p></div></section>
+        <button class="ghost small" style="margin:0 0 0 auto" onclick="goPage('#store')">Store ›</button></h2><div class="wlist" id="wStore"><p class="muted">Checking inventory…</p></div></section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#f79009">⏰</i>Next deadlines <span class="muted">(not overdue yet)</span></h2><div class="wlist" id="wNext"></div></section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🛠️</i>Work status <span class="muted">(open faults)</span></h2><div class="bars" id="wWork"></div></section>
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#e8a317">⏳</i>Waiting longest for approval
@@ -880,7 +880,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
           <input id="stQ" type="search" placeholder="🔍 Search item, code, shelf…" title="A handheld barcode scanner works here too: scan, and the item opens" oninput="stRender()" onkeydown="if(event.key==='Enter'){event.preventDefault();scFromSearch()}">
           <select id="stCat" onchange="stRender()" aria-label="Category"></select></div>
         <div class="tabs" id="stTabs"></div>
-        <div id="stList"><p class="muted">Loading…</p></div>
+        <div id="stList"><p class="muted">Checking inventory…</p></div>
       </section>
       <div>
         <section><h2 class="sh2"><i class="ichip" style="--c:#12b76a">➕</i>Add an item</h2>
@@ -1231,8 +1231,8 @@ function renderWidgets() {
   const sl = (ST.items || []).filter(stLow).sort((a, b) => a.qty - b.qty);
   H("#wStore").innerHTML = sl.slice(0, 6).map(x => `<div class="wrow" role="button" tabindex="0" onclick="goPage('#store')"><b>${esc(x.name)}</b>
     <span class="wl">${esc(x.location || x.category || "")}</span><span class="pill ${x.qty <= 0 ? "OVERDUE" : "DUE_SOON"}">${x.qty <= 0 ? "Out" : stNum(x.qty) + " " + esc(x.unit)}</span></div>`).join("")
-    || `<p class="muted">${!ST_OK ? "Loading…" : ST.items.length ? "Nothing low. All items are above their reorder level." : "No items in the store list yet."}</p>`;
-  if (Date.now() - ST_AT > 120e3) { ST_AT = Date.now(); loadStore().catch(() => { ST_AT = 0; }); }
+    || `<p class="muted">${!ST_OK ? "Checking inventory…" : ST.items.length ? "Nothing low. All items are above their reorder level." : "No items in the store list yet."}</p>`;
+  if (Date.now() - ST_AT > 120e3) { ST_AT = Date.now(); QUIET.loadStore().catch(() => { ST_AT = 0; }); } // home widget: no pop-up
   const eot = open.filter(f => f.eot_status && f.eot_status !== "NONE").sort((a, b) => a.seconds_left - b.seconds_left).slice(0, 6);
   H("#wEot").innerHTML = eot.map(f => row(f, "EOT " + esc(pretty(f.eot_status)), "EOT")).join("")
     + (eot.length && open.filter(f => f.eot_status && f.eot_status !== "NONE").length > 6 ? `<button class="ghost small" onclick="cardClick('EOT')">All EOT faults ›</button>` : "")
@@ -2870,17 +2870,19 @@ let LD_N = 0, LD_T = null;
 const ldShow = on => { const el = $("#loader");
   if (el.showPopover) { try { on ? (el.matches(":popover-open") && el.hidePopover(), el.showPopover()) : el.matches(":popover-open") && el.hidePopover(); } catch (e) {} }
   else el.classList.toggle("on", on); };
-function loading(p, msg = "Fetching FIDs…") {
-  if (!LD_N || msg !== "Fetching FIDs…") $("#ldMsg").textContent = msg; // the overview has its own wording
+function loading(p, msg) {
+  // default wording follows the page that is open: on the Store page the wait is for the inventory, not the FID list
+  const dflt = !msg; msg ||= $("#page-store")?.hidden === false ? "Checking inventory…" : "Fetching FIDs…";
+  if (!LD_N || !dflt) $("#ldMsg").textContent = msg; // the overview and the store have their own wording
   LD_N++; if (!LD_T) LD_T = setTimeout(() => { if (LD_N) ldShow(true); }, 150);
   return Promise.resolve(p).finally(() => { if (--LD_N <= 0) { LD_N = 0; clearTimeout(LD_T); LD_T = null; ldShow(false); } });
 }
-const QUIET = {load, loadShiftReports, loadOverview};
+const QUIET = {load, loadShiftReports, loadOverview, loadStore};
 const loud = (fn, msg, ready = () => false) => { let done = false; // pop-up until this list has loaded once
   return (...a) => { const p = fn(...a); if (done || ready()) { done = true; return p; }
     return loading(Promise.resolve(p).then((v) => { done = true; return v; }), msg); }; };
 load = loud(load); loadShiftReports = loud(loadShiftReports); loadManual = loud(loadManual); loadOverview = loud(loadOverview, "Generating Overview…", () => !!OV_D);
-loadApprovals = loud(loadApprovals, undefined, () => AP_OK); exInit = loud(exInit);
+loadApprovals = loud(loadApprovals, undefined, () => AP_OK); exInit = loud(exInit); loadStore = loud(loadStore, "Checking inventory…", () => ST_OK);
 applyTheme(); load().then(() => setTimeout(() => { if (!OV_D) QUIET.loadOverview(); }, 1500)); showPage(); // overview fetched early so its page opens at once QUIET.loadShiftReports(); $("#srBy").value = myName();
 setInterval(() => QUIET.load(), 30000); setInterval(() => QUIET.loadShiftReports(), 60000); setInterval(tickFaults, 1000);
 </script>
