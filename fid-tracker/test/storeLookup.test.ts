@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeKind, gtinOk, guessCategory, lookupCode, normaliseAi, parseAiJson, parsePage, parseQrText } from "../src/storeLookup";
+import { codeKind, gtinOk, guessCategory, identifyPhoto, lookupCode, normaliseAi, parseAiJson, parsePage, parseQrText } from "../src/storeLookup";
 
 const fake = (routes: Record<string, any>) => (async (u: string) => {
   const k = Object.keys(routes).find((x) => String(u).includes(x));
@@ -67,5 +67,37 @@ describe("lookup coverage", () => {
     const items = { items: [{ title: "Some other breaker", model: "XYZ" }, { title: "Schneider Acti9 iC60N MCB 2P 16A", brand: "Schneider", model: "A9F74216" }] };
     expect(await lookupCode("A9F74216", fake({ "upcitemdb.com/prod/trial/search": items }))).toMatchObject({ found: true, name: "Schneider Acti9 iC60N MCB 2P 16A", model: "A9F74216", source: "UPCitemdb search" });
     expect((await lookupCode("A9F74216", fake({ "upcitemdb.com/prod/trial/search": { items: [{ title: "Unrelated", model: "B1" }] } }))).found).toBe(false);
+  });
+});
+
+describe("photo reading with two models", () => {
+  it("keeps the more certain reading and offers the other", async () => {
+    const replies: Record<string, string> = {
+      "@cf/meta/llama-4-scout-17b-16e-instruct": '{"name":"Food product can","confidence":"low"}',
+      "@cf/mistralai/mistral-small-3.1-24b-instruct": '{"name":"Glade automatic spray refill Wild Berries 175 g","brand":"Glade","category":"Cleaning","confidence":"high"}',
+    };
+    const ai = { run: async (m: string) => ({ response: replies[m] ?? "" }) };
+    const f = await identifyPhoto(ai, new Uint8Array([1]));
+    expect(f).toMatchObject({ found: true, name: "Glade automatic spray refill Wild Berries 175 g", brand: "Glade", model_used: "@cf/mistralai/mistral-small-3.1-24b-instruct" });
+    expect(f.alts?.[0].name).toBe("Food product can");
+  });
+  it("tries the third model only when both fail", async () => {
+    const used: string[] = [];
+    const ai = { run: async (m: string) => { used.push(m); if (m.includes("gemma")) return { response: '{"name":"Door hinge"}' }; throw new Error("busy"); } };
+    expect(await identifyPhoto(ai, new Uint8Array([1]))).toMatchObject({ found: true, name: "Door hinge" });
+    expect(used.length).toBe(3);
+  });
+});
+
+describe("readers that disagree", () => {
+  it("marks the answer unsure when the two models name different products", async () => {
+    const replies: Record<string, string> = {
+      "@cf/meta/llama-4-scout-17b-16e-instruct": '{"name":"Food product","confidence":"low"}',
+      "@cf/mistralai/mistral-small-3.1-24b-instruct": '{"name":"Coffee","brand":"Tchibo","confidence":"high"}',
+    };
+    const f = await identifyPhoto({ run: async (m: string) => ({ response: replies[m] }) }, new Uint8Array([1]));
+    expect(f).toMatchObject({ name: "Coffee", confidence: "low" });
+    const same: Record<string, string> = { ...replies, "@cf/meta/llama-4-scout-17b-16e-instruct": '{"name":"Tchibo coffee beans","brand":"Tchibo","confidence":"medium"}' };
+    expect((await identifyPhoto({ run: async (m: string) => ({ response: same[m] }) }, new Uint8Array([1]))).confidence).toBe("high");
   });
 });

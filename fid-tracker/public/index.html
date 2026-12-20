@@ -945,7 +945,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   <div class="pagebody">
     <div class="hello sr-hero">
       <div class="htext"><h2>Store inventory</h2>
-        <p>Spare parts and materials in our store. Press − when parts are taken (with the FID they are for), + when stock arrives, or press 📷 Scan and point the camera at the item's barcode. New product: scan its barcode or QR code and the details are filled in, or take a photo when it has none (with a Google Lens search). Items at or below their reorder level show as low stock.</p></div>
+        <p>Spare parts and materials in our store. Press − when parts are taken (with the FID they are for), + when stock arrives, or press 📷 Scan and point the camera at the item's barcode. New product: scan its barcode or QR code and the details are filled in, or take a photo when it has none: the product is recognised and only its details are shown. Items at or below their reorder level show as low stock.</p></div>
       <div class="sr-steps" id="stStats"></div>
     </div>
     <div class="srgrid stgrid">
@@ -960,7 +960,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       <div>
         <section><h2 class="sh2"><i class="ichip" style="--c:#12b76a">➕</i>Add an item</h2>
           <div class="addvia"><button class="ghost" onclick="scOpen('new')" title="Scan the product's barcode or QR code: its details are looked up and filled in">📷 Scan barcode / QR</button>
-            <button class="ghost" onclick="stPhoto()" title="No barcode? Take a photo: the product is identified and can be searched in Google Lens">📸 Photo (no barcode)</button></div>
+            <button class="ghost" onclick="stPhoto()" title="No barcode? Take a photo of the front: the product is recognised and its details are filled in">📸 Photo (no barcode)</button></div>
           <input id="stPhotoIn" type="file" accept="image/*" capture="environment" hidden onchange="stPhotoGot(this)">
           <div id="stFound"></div>
           <label class="fl">Item name<input id="stName" maxlength="120" placeholder="e.g. LED tube 4ft 18W"></label>
@@ -1565,9 +1565,9 @@ async function scLinkSave(code) {
   const id = +$("#scLink").value;
   await saving(async () => { const r = await apiBody(`/api/store/${id}`, {code}); if (!r.ok) throw new Error(r.data.detail); await loadStore(); stMove(id, "OUT", code); }, "✓ Code saved on the item");
 }
-// ---- New product details: barcode / QR lookup, photo + Google Lens (owner 2026-12-20) ----
+// ---- New product details: barcode / QR lookup, photo recognition (owner 2026-12-20) ----
 // A scanned code is looked up online (/api/store/lookup: product databases for barcodes, the linked page for QR links,
-// "Model: …" lines for QR text). No code: a photo is read by AI (/api/store/identify) and can be opened in Google Lens.
+// "Model: …" lines for QR text). No code: a photo is read by AI in the background (/api/store/identify); only the details are shown.
 // Found details only fill the Add form: nothing is saved until Add to store is pressed.
 let ST_FOUND = null;
 const stSrcLine = f => [f.brand, f.model, f.details].filter(Boolean).join(" · ");
@@ -1623,14 +1623,15 @@ async function stPhotoGot(input) {
   let f; try { const r = await fetch("/api/store/identify", {method: "POST", headers: {"Content-Type": blob.type || "image/jpeg", ...nameHeader()}, body: blob});
     f = await r.json().catch(() => ({found: false, error: r.statusText})); if (!r.ok) f = {found: false, error: f.detail || r.statusText}; } catch (e) { f = {found: false, error: e.message}; }
   let code = ST_PHOTO_CODE || seen || f.barcode || "";
-  if (code && !f.found) { const r = await fetch("/api/store/lookup?code=" + encodeURIComponent(code), {headers: nameHeader()}).then(r => r.json()).catch(() => null); if (r?.found) f = {...r, lens: f.lens}; }
+  if (code && !f.found) { const r = await fetch("/api/store/lookup?code=" + encodeURIComponent(code), {headers: nameHeader()}).then(r => r.json()).catch(() => null); if (r?.found) f = r; }
   ST_FOUND = {code, f};
-  const lens = f.lens ? `<a class="ghost btnlink" target="_blank" rel="noopener" href="${esc(f.lens)}">🔎 Search in Google Lens</a>` : "";
+  const alts = (f.alts || []).slice(0, 2);
   $("#phInfo").innerHTML = (seen ? `<span class="scanhit">📷 Barcode in the photo: ${esc(seen)}</span>` : "") +
-    (f.found && f.confidence === "low" ? `<p class="muted" style="color:var(--due)">⚠️ Not sure about this one. Take the photo of the <b>front</b> of the product (the side with the brand and product name), or use Google Lens.</p>` : "") +
-(f.found ? stFoundCard(f, code) : `<div class="pfound miss"><div><b>Could not identify it from the photo.</b><span class="muted">${esc(f.error || "")} Try Google Lens, or take a closer photo of the label.</span></div></div>`) +
-    `<div class="row-actions">${f.found ? `<button onclick='dlg.close();stFill(ST_FOUND.f, ST_FOUND.code)'>✓ Use these details</button>` : ""}${lens}<button class="ghost" onclick="stPhoto(ST_FOUND.code)">📸 Retake</button></div>
-    <p class="muted">Google Lens searches the web for this photo. Copy the name you find into the form. The photo link is deleted after a day.</p>`;
+    (f.found && f.confidence === "low" ? `<p class="muted" style="color:var(--due)">⚠️ Not sure about this one. Take the photo of the <b>front</b> of the product (the side with the brand and product name).</p>` : "") +
+(f.found ? stFoundCard(f, code) : `<div class="pfound miss"><div><b>Could not identify it from the photo.</b><span class="muted">${esc(f.error || "")} Take a closer photo of the front label, or type the details.</span></div></div>`) +
+    `<div class="row-actions">${f.found ? `<button onclick='dlg.close();stFill(ST_FOUND.f, ST_FOUND.code)'>✓ Use these details</button>` : ""}<button class="ghost" onclick="stPhoto(ST_FOUND.code)">📸 Retake</button></div>
+    ${alts.length ? `<p class="muted" style="margin:10px 0 4px">Or did you mean:</p><div class="scpick">${alts.map((a, i) =>
+      `<button class="ghost" onclick='dlg.close();stFill({...ST_FOUND.f, ...ST_FOUND.f.alts[${i}], source: ST_FOUND.f.source}, ST_FOUND.code)'><b>${esc(a.name)}</b>${a.brand ? " · " + esc(a.brand) : ""}${a.details ? ` <span class="muted">${esc(a.details)}</span>` : ""}</button>`).join("")}</div>` : ""}`;
 }
 // ---- Bulk import from Excel / CSV (owner 2026-12-20) ----
 // The file is read on this device (.xlsx with /export.js, CSV here). Columns are matched by their header names; the server

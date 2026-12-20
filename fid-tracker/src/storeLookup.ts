@@ -2,8 +2,8 @@
 // If no bar code or QR code, use Google Lens to scan the product to get the details").
 //  - a barcode (EAN/UPC/GTIN) is looked up in free product databases (UPCitemdb trial, Open Products/Food Facts);
 //  - a QR code with a link: the linked page's title/description; a QR code with text: its "Model: …" style lines;
-//  - a photo: Cloudflare Workers AI reads the label and names the product; the same photo can be opened in Google Lens
-//    (lens.google.com/uploadbyurl) for a full web search. Nothing is added to the store until the user presses Add.
+//  - a photo: Cloudflare Workers AI reads the label in the background (two vision models, the more certain reading wins) and
+//    only the details are shown (owner 2026-12-20: no Google Lens in the system; Lens has no API and can't run in the background).
 
 export type Found = {
   found: boolean; name?: string; brand?: string; model?: string; category?: string; unit?: string; details?: string;
@@ -176,7 +176,8 @@ Reply with ONLY one JSON object, no other text:
 {"name": "short inventory name, e.g. LED tube 4ft 18W T8 daylight", "brand": "", "model": "model or part number exactly as printed, or empty",
  "category": "one of: ${CATEGORIES.join(", ")}", "unit": "one of: ${UNITS.join(", ")}", "details": "one line: size, ratings, colour, pack size",
  "text_seen": "the printed text you can read", "barcode": "barcode digits if printed under a barcode, else empty", "confidence": "high, medium or low"}
-Never invent a brand or model number you cannot read; leave it empty. If the product is unclear, give your best general name with low confidence.`;
+Never invent a brand or model number you cannot read; leave it empty. If the product is unclear, give your best general name with low confidence.
+If you can see only a barcode, numbers or small print and no brand name or product name, confidence must be low.`;
 
 export function normaliseAi(j: Record<string, any> | null): Found {
   if (!j || !cut(j.name, 120)) return { found: false };
@@ -189,20 +190,46 @@ export function normaliseAi(j: Record<string, any> | null): Found {
 
 const b64 = (bytes: Uint8Array) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
 
-/** name the product in a photo with Cloudflare Workers AI (vision models, tried in turn) */
-export async function identifyPhoto(ai: any, bytes: Uint8Array, mime = "image/jpeg"): Promise<Found & { model_used?: string; error?: string }> {
+export const VISION_MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/google/gemma-3-12b-it"];
+/** how much to trust a reading: its own confidence, plus a brand and a model number it could read */
+export const scoreReading = (f: Found) => (({ high: 3, medium: 2, low: 1 } as Record<string, number>)[f.confidence ?? ""] ?? 1) + (f.brand ? 1 : 0) + (f.model ? 1 : 0)
+  + (f.name && !/^(product|item|food product|bottle|can|box|container)\b/i.test(f.name) ? 0.5 : 0);
+
+/** name the product in a photo with Cloudflare Workers AI: two vision models read it at once, the more certain reading wins
+ *  (the third model is tried only when both fail). Other readings come back as alts for the user to pick. */
+export async function identifyPhoto(ai: any, bytes: Uint8Array, mime = "image/jpeg"): Promise<Found & { model_used?: string; error?: string; alts?: Found[] }> {
   if (!ai) return { found: false, error: "Photo reading is not switched on for this site." };
   const url = `data:${mime};base64,${b64(bytes)}`;
   const messages = [{ role: "user", content: [{ type: "text", text: PROMPT }, { type: "image_url", image_url: { url } }] }];
   let lastErr = "";
-  for (const model of ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-3-12b-it", "@cf/mistralai/mistral-small-3.1-24b-instruct"]) {
+  const read = async (model: string): Promise<(Found & { model_used: string }) | null> => {
     try {
       const r: any = await ai.run(model, { messages, max_tokens: 500, temperature: 0.1 });
       const out = typeof r?.response === "string" ? r.response : JSON.stringify(r?.response ?? r);
       const f = normaliseAi(typeof r?.response === "object" && r.response ? r.response : parseAiJson(out));
       if (f.found) return { ...f, model_used: model };
-      lastErr = `no product in the reply`;
+      lastErr = "no product in the reply";
     } catch (e) { lastErr = (e as Error).message; }
-  }
-  return { found: false, error: lastErr };
+    return null;
+  };
+  let got = (await Promise.all(VISION_MODELS.slice(0, 2).map(read))).filter(Boolean) as (Found & { model_used: string })[];
+  if (!got.length) got = [await read(VISION_MODELS[2])].filter(Boolean) as (Found & { model_used: string })[];
+  if (!got.length) return { found: false, error: lastErr };
+  got.sort((x, y) => scoreReading(y) - scoreReading(x));
+  const [best, ...rest] = got;
+  // two readings that name different products: neither is trusted (a confident wrong guess is worse than "not sure")
+  const disagree = rest.some((o) => !sameProduct(best, o));
+  const fill = { ...best }; // fill gaps from the other reading when it agrees on the brand (or the best has none)
+  for (const o of rest) if (!best.brand || !o.brand || o.brand.toLowerCase() === best.brand.toLowerCase())
+    for (const k of ["brand", "model", "details", "barcode", "category", "unit"] as const) if (!fill[k] && o[k]) (fill as any)[k] = o[k];
+  const alts = rest.filter((o) => o.name && o.name.toLowerCase() !== best.name?.toLowerCase()).map(({ name, brand, model, category, unit, details, confidence }) => ({ found: true, name, brand, model, category, unit, details, confidence }));
+  if (disagree) fill.confidence = "low";
+  return alts.length ? { ...fill, alts } : fill;
+}
+
+const words = (f: Found) => new Set(`${f.brand ?? ""} ${f.name ?? ""}`.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !/^(product|item|pack|with|from|food|spray|bottle|refill)$/.test(w)));
+/** do two readings name the same product? same brand, or a shared meaningful word in brand + name */
+export function sameProduct(a: Found, b: Found) {
+  if (a.brand && b.brand) return a.brand.toLowerCase() === b.brand.toLowerCase() || [...words(a)].some((w) => words(b).has(w));
+  const wb = words(b); return [...words(a)].some((w) => wb.has(w));
 }

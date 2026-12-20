@@ -420,10 +420,11 @@ In **Store → Add an item**:
   (EAN/UPC) are checked in free product lists (UPCitemdb trial, Open Products / Food Facts). A QR code with a link reads the
   linked page; a QR code with text reads its "Brand: / Model: / Description:" lines. Scanning an unknown code from the
   📷 Scan button does the same lookup in its "New code" window.
-- **📸 Photo (no barcode)**: take a photo of the product. If a barcode is visible in the photo it is used; otherwise Cloudflare
-  Workers AI reads the label and names the product (`[ai]` binding, no API key). **🔎 Search in Google Lens** opens the same
-  photo in Google Lens for a full web search. The photo gets a private random link (`/lens/<id>.jpg`, needed so Lens can
-  fetch it) and is deleted after one day.
+- **📸 Photo (no barcode)**: take a photo of the front of the product. If a barcode is visible in the photo it is used; otherwise
+  Cloudflare Workers AI reads the label in the background (`[ai]` binding, no API key): two vision models read it at once,
+  the more certain reading fills the form and the other is offered as "Or did you mean". Only the details are shown; the
+  photo is not stored. (Owner 2026-12-20: no Google Lens inside the system. Google Lens has no API, and driving it
+  automatically from the server would mean scraping Google, which it blocks and its terms forbid, so it is not used.)
 - Found details only fill the form. Nothing is saved until **Add to store** is pressed. Electrical and building spare parts
   are often missing from public barcode lists: then use the photo, or type the details.
 - Code: `src/storeLookup.ts` (`GET /api/store/lookup?code=`, `POST /api/store/identify`), tests in `test/storeLookup.test.ts`.
