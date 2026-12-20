@@ -433,6 +433,13 @@
   #page-store .pagebody { max-width:1240px; }
   .strow { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .strow input { flex:1 1 150px; min-width:0; } .strow input[type=checkbox] { flex:none; } .strow select { flex:0 1 200px; }
   #page-reminders .pagebody { max-width:1240px; }
+  /* counts on the Reminders buttons (owner 2026-12-20): due within 2 days (amber), overdue (red) */
+  #sideRem { position:relative; }
+  .rmbs { position:absolute; top:3px; right:4px; display:flex; flex-direction:column; align-items:flex-end; gap:2px; pointer-events:none; }
+  .rmb { min-width:18px; height:18px; padding:0 5px; border-radius:9px; font-size:10px; font-weight:800; line-height:18px; text-align:center; color:#fff; font-style:normal; }
+  .rmb.due { background:#e8a317; } .rmb.late { background:#d92d4b; }
+  .hbtn .rmb, .menu-pop .rmb { display:inline-block; margin-left:5px; vertical-align:1px; }
+  #rmHomeBtn { white-space:nowrap; } #rmHomeBtn .rmb { margin-left:3px; padding:0 4px; }
   .rmitem { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:10px 8px; border-bottom:1px solid var(--line); cursor:pointer; }
   .rmitem:hover { background:color-mix(in srgb, var(--blue) 5%, transparent); }
   .rmitem .rn { min-width:0; } .rmitem .rn b { overflow-wrap:anywhere; } .rmitem .rn .sub { display:block; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
@@ -606,7 +613,7 @@
   <div class="logo">TCP</div>
   <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
   <button id="sideStore" onclick="goPage('#store')"><span>📦</span>Store</button>
-  <button id="sideRem" onclick="goPage('#reminders')"><span>⏰</span>Reminders</button>
+  <button id="sideRem" onclick="goPage('#reminders')"><span>⏰</span>Reminders<i class="rmbs" id="rmbSide"></i></button>
   <button id="sideOverview" onclick="goPage('#overview')"><span>📊</span>Overview</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
   <button id="sideClose" onclick="goPage('#close')"><span>✅</span>Close FID</button>
@@ -625,7 +632,7 @@
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
         <button class="ghost" onclick="closeMenu();goPage('#store')">📦 Store inventory</button>
-        <button class="ghost" onclick="closeMenu();goPage('#reminders')">⏰ Deadline reminders</button>
+        <button class="ghost" id="rmMenuBtn" onclick="closeMenu();goPage('#reminders')">⏰ Deadline reminders<i id="rmbMenu"></i></button>
         <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
@@ -644,7 +651,7 @@
       <button class="hbtn" onclick="goPage('#close')">✅ Close FID</button>
       <button class="hbtn" onclick="goPage('#overview')">📊 Overview</button>
       <button class="hbtn" onclick="goPage('#store')">📦 Store</button>
-      <button class="hbtn" onclick="goPage('#reminders')">⏰ Reminders</button>
+      <button class="hbtn" id="rmHomeBtn" onclick="goPage('#reminders')">⏰ Reminders<i id="rmbHome"></i></button>
     </div>
   </div>
   <div class="search" role="search">
@@ -1261,7 +1268,18 @@ if (ALERT_CON === "ATS") ALERT_CON = "ESS";
 const alertsUrl = () => "/api/notifications" + (ALERT_CON ? "?contractor=" + encodeURIComponent(ALERT_CON) : "");
 async function setAlertCon(v) { ALERT_CON = v; localStorage.setItem("fid-alert-con", v); renderAlerts(await api(alertsUrl())); }
 // home side panels (owner 2026-12-18: the right column was empty beside the long list); built from data already loaded
+/** Counts on the Reminders buttons: open FIDs due within 2 days and overdue, the same as the Reminders page tabs. */
+function rmBadges() {
+  const drift = (Date.now() - FETCHED_AT) / 1000, live = FAULTS.filter(f => f.closure_status !== "CLOSED" && f.closure_status !== "UNTRACKED");
+  const due = live.filter(f => f.seconds_left - drift > 0 && f.seconds_left - drift <= 172800).length, late = live.filter(f => f.seconds_left - drift <= 0).length;
+  const tip = `${due} due within 2 days · ${late} overdue`;
+  const b = (n, c, t) => n ? `<i class="rmb ${c}" title="${t}">${n > 99 ? "99+" : n}</i>` : "";
+  const html = b(due, "due", `${due} due within 2 days`) + b(late, "late", `${late} overdue`);
+  for (const id of ["#rmbSide", "#rmbMenu", "#rmbHome"]) { const el = $(id); if (el) el.innerHTML = html; }
+  for (const id of ["#sideRem", "#rmMenuBtn", "#rmHomeBtn"]) { const el = $(id); if (el) { el.title = `Reminders: ${tip}`; el.setAttribute("aria-label", `Reminders, ${tip}`); } }
+}
 function renderWidgets() {
+  rmBadges();
   const drift = Math.floor((Date.now() - FETCHED_AT) / 1000), open = FAULTS.filter(f => f.closure_status !== "CLOSED" && conMatch(f));
   const row = (f, right, cls) => `<div class="wrow" role="button" tabindex="0" onpointerdown="preFault(${f.id})" onclick="openFault(${f.id})"><b>${esc(splitRef(f)[0])}</b>
     <span class="wl" title="${esc(f.location_remarks || f.location || "")}">${f.contractor ? esc(f.contractor) + " · " : ""}${esc(f.location_remarks || f.location || "")}</span><span class="pill ${cls}">${right}</span></div>`;
