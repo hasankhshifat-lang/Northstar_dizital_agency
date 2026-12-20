@@ -125,12 +125,13 @@ function pdf(spec, filename) { // spec: {title, lines[], blocks:[{heading, colum
     autoTable(doc, {
       startY: y + 4, margin: { left: M, right: M, top: 36, bottom: 30 }, theme: "grid",
       head: [b.columns.map((c) => latin(c.h))],
-      body: b.rows.map((r) => r.map((v) => latin(v && typeof v === "object" ? v.v : v))),
+      // a picture row gets its height from 4 blank lines in the picture cell (not minCellHeight), so it is never split across two pages
+      body: b.rows.map((r) => r.map((v, ci) => (b.pics && ci === (b.picCol ?? 0) ? "\n\n\n" : latin(v && typeof v === "object" ? v.v : v)))),
       columnStyles: Object.fromEntries(b.columns.map((c, i) => [i, c.pw ? { cellWidth: c.pw } : {}])),
       styles: { fontSize: 7.5, cellPadding: 3, lineColor: [232, 230, 244], lineWidth: 0.5, textColor: [31, 29, 61], overflow: "linebreak", valign: "top" },
       headStyles: { fillColor: [43, 38, 113], textColor: 255, fontStyle: "bold", fontSize: 8 },
       alternateRowStyles: { fillColor: [247, 246, 253] },
-      ...(b.pics ? { bodyStyles: { minCellHeight: 40 }, didDrawCell: (d) => { if (d.section !== "body" || d.column.index !== (b.picCol ?? 0)) return;
+      ...(b.pics ? { rowPageBreak: "avoid", didDrawCell: (d) => { if (d.section !== "body" || d.column.index !== (b.picCol ?? 0)) return;
         const pic = b.pics[d.row.index]; if (!pic) return;
         const box = Math.min(d.cell.width, 40) - 4, [w, h] = fitPic(pic, box);
         try { doc.addImage(pic.data, "JPEG", d.cell.x + (d.cell.width - w) / 2, d.cell.y + 2, w, h); } catch { /* a broken picture is left out */ } } } : {}),

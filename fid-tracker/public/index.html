@@ -2425,16 +2425,21 @@ function exStockSpec(d, pics) {
   const sum = k => n(d.items.reduce((a, x) => a + x[k], 0));
   const kpis = [["Items", d.items.length], ["Movements listed", d.moves.length], ["Total in", sum("in"), "green"], ["Total out", sum("out"), "red"],
     ["Count adjustments", sum("count_adj"), "amber"], ["Low or out of stock now", d.items.filter(x => !x.archived && low(x)).length, "red"]];
-  const byFid = {}; d.moves.filter(m => m.kind === "OUT" && m.fid).forEach(m => { (byFid[m.fid] ??= []).push(`${n(-m.delta)} ${m.unit} ${m.name}`); });
-  const frows = Object.entries(byFid).sort((a, b) => a[0].localeCompare(b[0])).map(([f, l]) => [f, l.join(", ")]);
+  // parts used per FID: one row per FID and part (the same part taken more than once for one FID is added up), so each part can show its picture
+  const byFid = new Map(); d.moves.filter(m => m.kind === "OUT" && m.fid).forEach(m => { const k = `${m.fid}\u0000${m.item_id}`;
+    const v = byFid.get(k) ?? byFid.set(k, {fid: m.fid, item_id: m.item_id, name: m.name, code: m.code, unit: m.unit, qty: 0}).get(k); v.qty += -m.delta; });
+  const fparts = [...byFid.values()].sort((a, b) => a.fid.localeCompare(b.fid) || a.name.localeCompare(b.name)), nFid = new Set(fparts.map(x => x.fid)).size;
+  const fcols = [{h: "FID", w: 14, pw: 80}, ...(pics ? [{h: "Picture", w: 10, pw: 46}] : []), {h: "Part", w: 34}, {h: "Code", w: 12, pw: 60}, {h: "Qty taken out", w: 12, pw: 56}, {h: "Unit", w: 8, pw: 40}];
+  const frows = fparts.map(x => [x.fid, ...(pics ? [""] : []), x.name, x.code || "", {v: n(x.qty), tone: "red"}, x.unit]);
+  const fp = pics ? {pics: fparts.map(x => pics[x.item_id] || null), picCol: 1} : {};
   const pp = pics ? {pics: d.items.map(x => pics[x.id] || null), picCol: 0} : {}, mp = pics ? {pics: d.moves.map(m => pics[m.item_id] || null), picCol: 1} : {};
   const blocks = [{heading: "Summary", kpis}, {heading: `Stock per item (${d.items.length})`, columns: icols, rows: irows, ...pp,
       note: "Opening = stock at the start of the period (items added during the period start from their first quantity). Closing = stock at the end of the period."}];
-  if (frows.length) blocks.push({heading: `Parts used per FID (${frows.length})`, columns: [{h: "FID", w: 14, pw: 80}, {h: "Parts taken out", w: 80}], rows: frows});
+  if (frows.length) blocks.push({heading: `Parts used per FID (${nFid} FIDs, ${frows.length} parts)`, columns: fcols, rows: frows, ...fp});
   blocks.push({heading: `Movements (${d.moves.length})`, columns: mcols, rows: mrows, ...mp});
   const sheets = [{name: "Stock per item", title, lines: [...lines, "Opening = stock at the start of the period; Closing = stock at the end of the period."], columns: icols, rows: irows, ...pp},
     {name: "Movements", title: `Movements (${d.moves.length})`, lines: [`Period: ${exPeriod(d.filters)}`], columns: mcols, rows: mrows, ...mp}];
-  if (frows.length) sheets.push({name: "Used per FID", title: "Parts used per FID", lines: [`Period: ${exPeriod(d.filters)}`], columns: [{h: "FID", w: 14}, {h: "Parts taken out", w: 80}], rows: frows});
+  if (frows.length) sheets.push({name: "Used per FID", title: `Parts used per FID (${nFid} FIDs)`, lines: [`Period: ${exPeriod(d.filters)}`], columns: fcols, rows: frows, ...fp});
   return {file: `TCP-store-stock-${d.filters.from || "start"}-to-${d.filters.to || today}`, sheets, pdf: {title, lines, blocks}};
 }
 // ---- Full inventory list (owner 2026-12-20) ----
