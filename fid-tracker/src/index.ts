@@ -17,6 +17,7 @@ import LOGIN from "../public/login.html";
 import SHARE from "../public/share.html";
 // @ts-ignore
 import SW from "../public/sw.txt";
+import { planImport, IMPORT_MAX_ROWS, type ImportMode, type StoreItem } from "./storeImport";
 // @ts-ignore
 import SCAN_JS from "../public/scan.txt"; // barcode decoder for the Store scanner, built from web/scan.js (npm run build:scan)
 // @ts-ignore
@@ -761,6 +762,39 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const id = Number(res.meta.last_row_id);
     await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)", id, qty, qty, "NEW", "Added to the store list", at, user);
     return json({ id });
+  }
+  if (p === "/api/store/import" && m === "POST") { // bulk import from Excel/CSV: {rows, mode, commit}; without commit it only previews
+    const b = await req.json<any>().catch(() => ({}));
+    const rows = Array.isArray(b.rows) ? b.rows : null, mode = ["count", "receive", "details"].includes(b.mode) ? b.mode as ImportMode : null;
+    if (!rows || !mode) return err("Send rows and a mode.");
+    if (rows.length > IMPORT_MAX_ROWS) return err(`At most ${IMPORT_MAX_ROWS} rows at a time; split the file.`);
+    const existing = await all<StoreItem>(db, "SELECT id, name, code, category, unit, qty, min_qty, location, note FROM store_items WHERE archived=0");
+    const plan = planImport(rows, existing, mode);
+    const count = (a: string) => plan.filter(x => x.action === a).length;
+    const totals = { add: count("add"), update: count("update"), same: count("same"), error: count("error"), skip: count("skip") };
+    if (!b.commit) return json({ plan, totals });
+    const todo = plan.filter(x => x.action === "add" || x.action === "update"), at = nowIso();
+    if (!todo.length) return json({ plan, totals, written: 0 });
+    const note = clean(b.file, 80) ? `Import from ${clean(b.file, 80)}` : "Import";
+    const st: D1PreparedStatement[] = [];
+    for (const x of todo) {
+      const v = x.set!;
+      if (x.action === "add") {
+        st.push(db.prepare("INSERT INTO store_items (name, code, category, unit, qty, min_qty, location, note, created_at, created_by, updated_at, updated_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+          .bind(v.name, v.code, v.category, v.unit, x.qty, v.min_qty, v.location, v.note, at, user, at, user));
+        st.push(db.prepare("INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (last_insert_rowid(),?,?,?,?,?,?)").bind(x.qty, x.qty, "NEW", note, at, user));
+      } else {
+        st.push(db.prepare("UPDATE store_items SET name=?, code=?, category=?, unit=?, min_qty=?, location=?, note=?, qty=?, updated_at=?, updated_by=? WHERE id=?")
+          .bind(v.name, v.code, v.category, v.unit, v.min_qty, v.location, v.note, x.qty, at, user, x.id));
+        if (x.kind && x.delta) st.push(db.prepare("INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)").bind(x.id, x.delta, x.qty, x.kind, note, at, user));
+        if (x.changes.some(c => !c.startsWith("stock "))) st.push(db.prepare("INSERT INTO store_moves (item_id, delta, qty_after, kind, note, at, by) VALUES (?,?,?,?,?,?,?)")
+          .bind(x.id, 0, x.qty, "EDIT", `${note}: ${x.changes.filter(c => !c.startsWith("stock ")).join(", ")}`.slice(0, 300), at, user));
+      }
+    }
+    // one batch = one transaction: the import is written whole or not at all
+    await db.batch(st);
+    await S.notify(db, `Store import by ${user}: ${totals.add} added, ${totals.update} updated${totals.error ? `, ${totals.error} rows skipped with problems` : ""}.`, "INFO", null);
+    return json({ plan, totals, written: todo.length });
   }
   if ((r = p.match(/^\/api\/store\/(\d+)(\/move)?$/)) && m === "POST") {
     const x = await one<any>(db, "SELECT * FROM store_items WHERE id=? AND archived=0", +r[1]);

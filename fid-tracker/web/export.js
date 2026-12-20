@@ -2,6 +2,7 @@
 // Built into public/export.txt with `npm run build:export` and served at /export.js; nothing leaves the device.
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { unzipSync, strFromU8 } from "fflate";
 
 // ---------- tiny .xlsx writer (zip "store" + SpreadsheetML) ----------
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -124,4 +125,33 @@ function save(blob, filename) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
-window.FidExport = { xlsx, pdf };
+// ---------- tiny .xlsx reader for the Store import (owner 2026-12-20) ----------
+// Returns [{name, rows}] with rows as arrays of cell values (strings or numbers), in sheet order. Formulas give their saved result.
+function readXlsx(buf) {
+  let files;
+  try { files = unzipSync(new Uint8Array(buf)); } catch { throw new Error("This is not an Excel .xlsx file (old .xls files: open in Excel and Save As .xlsx or CSV)."); }
+  const xml = (name) => files[name] ? new DOMParser().parseFromString(strFromU8(files[name]), "application/xml") : null;
+  const tags = (node, tag) => node ? Array.from(node.getElementsByTagNameNS("*", tag)) : [];
+  const wb = xml("xl/workbook.xml"); if (!wb) throw new Error("No workbook found in this file.");
+  const shared = tags(xml("xl/sharedStrings.xml"), "si").map(si => tags(si, "t").map(t => t.textContent).join(""));
+  const rels = {}; for (const r of tags(xml("xl/_rels/workbook.xml.rels"), "Relationship")) rels[r.getAttribute("Id")] = r.getAttribute("Target");
+  const colNum = (ref) => { let n = 0; for (const ch of ref.replace(/\d+$/, "")) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  return tags(wb, "sheet").map(sh => {
+    const rid = sh.getAttribute("r:id") || sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+    let target = (rels[rid] || "").replace(/^\//, ""); if (!target.startsWith("xl/")) target = "xl/" + target;
+    const doc = xml(target), rows = [];
+    for (const row of tags(doc, "row")) {
+      const r = (+row.getAttribute("r") || rows.length + 1) - 1, cells = [];
+      tags(row, "c").forEach((c, i) => {
+        const t = c.getAttribute("t"), v = tags(c, "v")[0]?.textContent ?? "", ref = c.getAttribute("r");
+        let val = t === "s" ? shared[+v] ?? "" : t === "inlineStr" ? tags(c, "t").map(x => x.textContent).join("") : t === "b" ? (v === "1" ? "TRUE" : "FALSE")
+          : t === "str" || t === "e" ? v : v === "" ? "" : Number(v);
+        if (typeof val === "number" && !Number.isFinite(val)) val = v;
+        cells[ref ? colNum(ref) : i] = val;
+      });
+      rows[r] = Array.from(cells, x => x ?? "");
+    }
+    return { name: sh.getAttribute("name") || "Sheet", rows: Array.from(rows, x => x ?? []) };
+  });
+}
+window.FidExport = { xlsx, pdf, readXlsx };

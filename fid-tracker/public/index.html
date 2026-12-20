@@ -462,6 +462,12 @@
   .lbitems label { display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); font-size:14px; } .lbitems label:last-child { border:0; }
   .lbitems label span { flex:1; min-width:0; overflow-wrap:anywhere; } .lbitems label em { font-style:normal; color:var(--muted); font-size:12px; }
   .lbopts { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px 12px; }
+  .imtab { width:100%; border-collapse:collapse; font-size:13px; } .imtab th, .imtab td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .imtab th { font-size:12px; color:var(--muted); position:sticky; top:0; background:var(--card); } .imtab td.n { color:var(--muted); font-variant-numeric:tabular-nums; width:44px; }
+  .imwrap { max-height:38vh; overflow:auto; border:1px solid var(--line); border-radius:12px; margin:8px 0; }
+  .immap { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:6px 10px; } .immap label.fl { margin:0; }
+  .immode { display:grid; gap:6px; margin:6px 0; } .immode label { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border:1px solid var(--line); border-radius:10px; cursor:pointer; }
+  .immode label.on { border-color:var(--blue); background:color-mix(in srgb, var(--blue) 8%, transparent); } .immode label span { font-size:13px; } .immode label b { display:block; font-size:14px; }
   .scpick { display:flex; flex-direction:column; gap:6px; margin:8px 0; } .scpick button { text-align:left; margin:0; }
   @media (max-width:520px) { .stitem { grid-template-columns:minmax(0,1fr) auto; } .stitem .sb { grid-column:1 / -1; justify-content:flex-end; } }
   .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt em b { font-size:inherit; display:inline; line-height:inherit; margin:0; } .ovt.ovlink { cursor:pointer; } .ovt.ovlink:hover { transform:translateY(-2px); } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
@@ -869,7 +875,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
     </div>
     <div class="srgrid stgrid">
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#0ba5ec">📦</i>Inventory list
-          <button class="ghost small" style="margin:0 0 0 auto" onclick="lbOpen()">🏷️ Labels</button><button class="ghost small" style="margin:0" onclick="stCsv()">⬇️ CSV</button></h2>
+          <button class="ghost small" style="margin:0 0 0 auto" onclick="imOpen()">📥 Import</button><button class="ghost small" style="margin:0" onclick="lbOpen()">🏷️ Labels</button><button class="ghost small" style="margin:0" onclick="stCsv()">⬇️ CSV</button></h2>
         <div class="strow"><button class="scanbtn" onclick="scOpen()" title="Scan a barcode or QR code with the camera">📷 Scan</button>
           <input id="stQ" type="search" placeholder="🔍 Search item, code, shelf…" title="A handheld barcode scanner works here too: scan, and the item opens" oninput="stRender()" onkeydown="if(event.key==='Enter'){event.preventDefault();scFromSearch()}">
           <select id="stCat" onchange="stRender()" aria-label="Category"></select></div>
@@ -1285,7 +1291,7 @@ async function stMoveSave(id, kind, next) {
 // loaded on first use; iPhone Safari). A handheld USB/Bluetooth scanner types into the search box and presses Enter.
 let SC = {stream: null, timer: 0, target: "", det: null, run: 0}, SC_LIB = null;
 const scNorm = c => String(c || "").trim().toLowerCase();
-function scLib() { return SC_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/scan.js";
+function scLib() { return SC_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/scan.js?v=" + LIB_V;
   sc.onload = () => window.FidScan ? ok(window.FidScan) : bad(new Error("Scanner did not load.")); sc.onerror = () => { SC_LIB = null; bad(new Error("Could not load the scanner (offline?).")); };
   document.head.appendChild(sc); }); }
 function scStop() { SC.run++; clearTimeout(SC.timer); SC.stream?.getTracks().forEach(t => t.stop()); SC.stream = null; }
@@ -1359,6 +1365,134 @@ function scNewItem(code) { dlg.close(); $("#stCode").value = code; const n = $("
 async function scLinkSave(code) {
   const id = +$("#scLink").value;
   await saving(async () => { const r = await apiBody(`/api/store/${id}`, {code}); if (!r.ok) throw new Error(r.data.detail); await loadStore(); stMove(id, "OUT", code); }, "✓ Code saved on the item");
+}
+// ---- Bulk import from Excel / CSV (owner 2026-12-20) ----
+// The file is read on this device (.xlsx with /export.js, CSV here). Columns are matched by their header names; the server
+// plans every row (new / update / unchanged / problem) and shows it before anything is written. Writing is one transaction.
+const IM_FIELDS = {name: "Item name", code: "Code / barcode", category: "Category", unit: "Unit", qty: "Quantity", min_qty: "Reorder level", location: "Shelf / location", note: "Note"};
+const IM_ALIAS = {
+  name: ["name", "item", "itemname", "items", "description", "itemdescription", "material", "materialdescription", "materialname", "part", "partname", "product", "productname", "sparepart", "spareparts"],
+  code: ["code", "partno", "partnumber", "itemcode", "itemno", "barcode", "sku", "materialcode", "materialno", "materialnumber", "pn", "storecode", "codebarcode"],
+  category: ["category", "type", "group", "trade", "itemcategory"],
+  unit: ["unit", "uom", "units", "unitofmeasure", "unitofmeasurement"],
+  qty: ["qty", "quantity", "stock", "onhand", "qtyonhand", "balance", "instock", "closing", "closingstock", "available", "stockqty", "qtynow", "quantitynow", "stocknow", "currentstock", "soh", "stockonhand", "balanceqty"],
+  min_qty: ["reorderlevel", "reorder", "min", "minqty", "minimum", "minstock", "reorderqty", "reorderpoint", "minlevel", "minimumstock"],
+  location: ["location", "shelf", "bin", "rack", "shelflocation", "storelocation", "binlocation", "shelfbin"],
+  note: ["note", "notes", "remark", "remarks", "comment", "comments"],
+};
+const IM_MODES = {
+  count: ["Stock take: the file shows what is on the shelf now", "Existing items are set to the quantity in the file (logged as a stock count)."],
+  receive: ["Stock received: add the file's quantities", "The quantity in the file is added to what is in the store (logged as stock in)."],
+  details: ["Details only: don't change quantities", "Names, codes, shelves and reorder levels are updated; quantities of existing items stay."],
+};
+let IM = {file: "", sheets: [], si: 0, head: 0, map: {}, mode: localStorage.imMode || "count", res: null, tab: "error", busy: 0, seq: 0};
+const imKey = h => String(h ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function imCsv(text) { // RFC-4180-ish; delimiter , ; or tab, whichever the first line uses most
+  text = text.replace(/^\ufeff/, ""); const first = text.split(/\r?\n/, 1)[0] || "";
+  const d = [",", ";", "\t"].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) { const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === d) { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c; }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+function imDetect() { // header row = first of the top 20 rows naming at least two known columns, one of them the item name or code
+  const rows = IM.sheets[IM.si]?.rows || [];
+  for (let r = 0; r < Math.min(20, rows.length); r++) {
+    const map = {}; (rows[r] || []).forEach((h, c) => { const k = imKey(h); for (const [f, al] of Object.entries(IM_ALIAS)) if (map[f] === undefined && al.includes(k)) map[f] = c; });
+    if (Object.keys(map).length >= 2 && (map.name !== undefined || map.code !== undefined)) { IM.head = r; IM.map = map; return true; }
+  }
+  IM.head = 0; IM.map = {}; return false;
+}
+function imOpen() {
+  IM = {...IM, file: "", sheets: [], si: 0, head: 0, map: {}, res: null, tab: "error"};
+  $("#dlgBody").innerHTML = closeBar("📥 Import stock from Excel") +
+    `<p>Pick an Excel (.xlsx) or CSV file with one item per row. Columns are found by their header names (Item name, Code, Category, Unit, Quantity, Reorder level, Shelf, Note); only the item name or code is needed. Nothing is saved until you check the preview and press Import.</p>
+    <div class="row-actions" style="margin:8px 0"><input type="file" id="imFile" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onchange="imRead(this.files[0]);this.value=''" hidden><button onclick="$('#imFile').click()">📂 Choose file</button>
+      <button class="ghost" onclick="imTemplate(0)">⬇️ Empty template</button><button class="ghost" onclick="imTemplate(1)" ${ST.items.length ? "" : "disabled"}>⬇️ Current list to edit (${ST.items.length})</button></div>
+    <p class="muted">Stock take tip: download the current list, type the counted quantities in Excel, then import it with "Stock take". Old .xls files: open in Excel and Save As .xlsx or CSV.</p>
+    <div id="imBody"></div>`;
+  if (!dlg.open) dlg.showModal();
+}
+async function imTemplate(cur) {
+  const cols = [{h: "Item name", w: 34}, {h: "Code", w: 16}, {h: "Category", w: 16}, {h: "Unit", w: 8}, {h: "Quantity", w: 10}, {h: "Reorder level", w: 13}, {h: "Shelf / location", w: 16}, {h: "Note", w: 30}];
+  const rows = cur ? ST.items.slice().sort((a, b) => (a.category || "").localeCompare(b.category || "") || a.name.localeCompare(b.name))
+    .map(x => [x.name, x.code || "", x.category || "", x.unit, x.qty, x.min_qty, x.location || "", x.note || ""]) : [];
+  const help = {name: "How to fill", columns: [{h: "Column", w: 18}, {h: "What to type", w: 70}, {h: "Example", w: 24}], rows: [
+    ["Item name", "Needed for new items. Each item on one row.", "LED tube 4ft 18W"], ["Code", "Part number or barcode (optional, one code per item). Rows are matched to the store list by code first, then by name.", "TCP-00012"],
+    ["Category", "Optional group", "Electrical"], ["Unit", "pcs, box, set, roll, m, litre, kg, pack… (pcs if empty)", "pcs"],
+    ["Quantity", "How many. Stock take: what is on the shelf. Stock received: how many arrived.", "12"], ["Reorder level", "Low-stock warning at or below this (optional)", "3"],
+    ["Shelf / location", "Optional", "Rack B2"], ["Note", "Optional", "Supplier ABC"], ["", "Empty cells leave the item's current value as it is. The first sheet is imported.", ""]]};
+  try { const lib = await exLib(); lib.xlsx([{name: "Store items", columns: cols, rows}, help], cur ? `TCP-store-list-${sgToday()}.xlsx` : "TCP-store-import-template.xlsx"); }
+  catch (e) { toast("✗ " + e.message, false); }
+}
+async function imRead(file) {
+  if (!file) return; IM.file = file.name; $("#imBody").innerHTML = '<p class="muted">Reading the file…</p>';
+  try {
+    if (file.size > 8e6) throw new Error("The file is over 8 MB. Save only the store items sheet and try again.");
+    if (/\.xlsx$/i.test(file.name) || file.type.includes("spreadsheetml")) IM.sheets = (await exLib()).readXlsx(await file.arrayBuffer());
+    else if (/\.xls$/i.test(file.name)) throw new Error("Old .xls files can't be read. Open it in Excel and Save As .xlsx or CSV.");
+    else IM.sheets = [{name: file.name, rows: imCsv(await file.text())}];
+    IM.si = IM.sheets.findIndex((_, i) => { IM.si = i; return imDetect(); }); // first sheet with recognisable column names
+    if (IM.si < 0) { IM.si = Math.max(0, IM.sheets.findIndex(s => s.rows.some(r => r.some(v => String(v).trim())))); imDetect(); }
+    imDraw(); imPreview();
+  } catch (e) { $("#imBody").innerHTML = `<p style="color:var(--late)">✗ ${esc(e.message)}</p>`; }
+}
+function imRows() { // the sheet's rows as objects for the server, with their row numbers in the sheet
+  const rows = IM.sheets[IM.si]?.rows || [], out = [];
+  for (let r = IM.head + 1; r < rows.length; r++) { const o = {line: r + 1}; for (const [f, c] of Object.entries(IM.map)) if (c !== undefined && c !== "") o[f] = rows[r]?.[c] ?? ""; out.push(o); }
+  while (out.length && Object.keys(out.at(-1)).every(k => k === "line" || String(out.at(-1)[k]).trim() === "")) out.pop();
+  return out;
+}
+function imDraw() {
+  const sh = IM.sheets[IM.si], heads = sh?.rows[IM.head] || [], found = IM.map.name !== undefined || IM.map.code !== undefined;
+  $("#imBody").innerHTML = `<h3 style="margin:14px 0 6px;font-size:15px">📄 ${esc(IM.file)}</h3>
+    ${IM.sheets.length > 1 ? `<label class="fl">Sheet<select onchange="IM.si=+this.value;imDetect();imDraw();imPreview()">${IM.sheets.map((s, i) => `<option value="${i}" ${i === IM.si ? "selected" : ""}>${esc(s.name)} (${s.rows.length} rows)</option>`).join("")}</select></label>` : ""}
+    <label class="fl">Header row (column names)<select onchange="IM.head=+this.value;IM.map={};imAuto();imDraw();imPreview()">${(sh?.rows || []).slice(0, 20).map((r, i) => `<option value="${i}" ${i === IM.head ? "selected" : ""}>Row ${i + 1}: ${esc(r.filter(v => String(v).trim()).slice(0, 5).join(" · ").slice(0, 70) || "(empty)")}</option>`).join("")}</select></label>
+    ${found ? "" : `<p style="color:var(--late)">Pick which column holds the item name or the code.</p>`}
+    <div class="immap">${Object.entries(IM_FIELDS).map(([f, l]) => `<label class="fl">${l}<select onchange="IM.map.${f}=this.value===''?undefined:+this.value;imPreview()">
+      <option value="">— not in file —</option>${heads.map((h, c) => `<option value="${c}" ${IM.map[f] === c ? "selected" : ""}>${esc(String(h).trim() || "Column " + (c + 1))}</option>`).join("")}</select></label>`).join("")}</div>
+    <h3 style="margin:14px 0 6px;font-size:15px">What do the quantities mean?</h3>
+    <div class="immode">${Object.entries(IM_MODES).map(([k, [t, d]]) => `<label class="${k === IM.mode ? "on" : ""}"><input type="radio" name="imMode" value="${k}" ${k === IM.mode ? "checked" : ""} onchange="IM.mode=localStorage.imMode=this.value;imDraw();imPreview()"><span><b>${t}</b>${d}</span></label>`).join("")}</div>
+    <p class="muted">New items are added with the quantity in the file in every mode.</p>
+    <div id="imPrev"><p class="muted">Checking…</p></div>`;
+}
+function imAuto() { const r = (IM.sheets[IM.si]?.rows || [])[IM.head] || []; r.forEach((h, c) => { const k = imKey(h); for (const [f, al] of Object.entries(IM_ALIAS)) if (IM.map[f] === undefined && al.includes(k)) IM.map[f] = c; }); }
+async function imPreview() {
+  const seq = ++IM.seq, box = () => $("#imPrev"); if (!box()) return;
+  if (IM.map.name === undefined && IM.map.code === undefined) { box().innerHTML = ""; IM.res = null; return; }
+  const rows = imRows(); if (!rows.length) { box().innerHTML = '<p class="muted">No rows under the header row.</p>'; return; }
+  box().innerHTML = `<p class="muted">Checking ${rows.length} rows…</p>`;
+  const r = await apiBody("/api/store/import", {rows, mode: IM.mode}); if (seq !== IM.seq || !box()) return;
+  if (!r.ok) { box().innerHTML = `<p style="color:var(--late)">✗ ${esc(r.data.detail || "Could not check the file.")}</p>`; IM.res = null; return; }
+  IM.res = r.data; if (!IM.res.totals[IM.tab] && IM.tab !== "all") IM.tab = ["error", "add", "update"].find(k => IM.res.totals[k]) || "all";
+  imPrevDraw();
+}
+function imPrevDraw() {
+  const {plan, totals} = IM.res, todo = totals.add + totals.update;
+  const tabs = {error: `⚠️ Problems (${totals.error})`, add: `New (${totals.add})`, update: `Updated (${totals.update})`, same: `No change (${totals.same})`, all: "All"};
+  const list = plan.filter(x => x.action !== "skip" && (IM.tab === "all" || x.action === IM.tab)).slice(0, 400);
+  const tone = {add: "ok", update: "", same: "muted", error: "late"};
+  $("#imPrev").innerHTML = `<h3 style="margin:14px 0 6px;font-size:15px">Preview</h3>
+    <div class="tabs">${Object.entries(tabs).map(([k, l]) => `<button class="ghost ${k === IM.tab ? "on" : ""}" style="${k === IM.tab ? "color:#fff;background:var(--blue)" : ""}" onclick="IM.tab='${k}';imPrevDraw()">${l}</button>`).join("")}</div>
+    <div class="imwrap"><table class="imtab"><thead><tr><th>Row</th><th>Item</th><th>${IM.tab === "error" ? "Problem" : "What happens"}</th></tr></thead><tbody>
+      ${list.map(x => `<tr><td class="n">${x.line}</td><td><b>${esc(x.name || "—")}</b>${x.code ? `<br><span class="muted">${esc(x.code)}</span>` : ""}</td>
+        <td style="${x.action === "error" ? "color:var(--late)" : x.action === "add" ? "color:var(--ok)" : x.action === "same" ? "color:var(--muted)" : ""}">${x.action === "error" ? esc(x.error) : x.action === "same" ? "No change" : esc(x.changes.join(" · "))}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">Nothing here.</td></tr>`}
+    </tbody></table></div>
+    ${totals.error ? `<p style="color:var(--late)">${totals.error} row${totals.error > 1 ? "s have" : " has"} a problem and will be skipped. Fix ${totals.error > 1 ? "them" : "it"} in the file and import again, or import the rest now.</p>` : ""}
+    <div class="row-actions"><button id="imGo" ${todo ? "" : "disabled"} onclick="imCommit()">📥 Import ${todo} item${todo === 1 ? "" : "s"} (${totals.add} new, ${totals.update} updated)</button></div>`;
+}
+async function imCommit() {
+  const rows = imRows(), n = IM.res.totals.add + IM.res.totals.update;
+  if (IM.mode === "count" && IM.res.plan.some(x => x.kind === "COUNT") && !confirm(`Stock take: set the quantities of ${IM.res.plan.filter(x => x.kind === "COUNT").length} items to the numbers in the file?`)) return;
+  await saving(async () => { const r = await apiBody("/api/store/import", {rows, mode: IM.mode, commit: true, file: IM.file}); if (!r.ok) throw new Error(r.data.detail);
+    const t = r.data.totals; await loadStore();
+    $("#dlgBody").innerHTML = closeBar("📥 Import done") + `<div class="sr-steps" style="margin:10px 0"><span><b>${t.add}</b>Added</span><span><b>${t.update}</b>Updated</span><span><b>${t.same}</b>No change</span><span><b>${t.error}</b>Skipped</span></div>
+      <p>${esc(IM.file)} was imported. Every change is in Recent movements and in the stock in/out report.</p>${t.error ? `<p class="muted">${t.error} row${t.error > 1 ? "s were" : " was"} skipped because of problems (rows ${r.data.plan.filter(x => x.action === "error").map(x => x.line).slice(0, 30).join(", ")}${t.error > 30 ? "…" : ""}).</p>` : ""}
+      <div class="row-actions"><button onclick="dlg.close()">Done</button><button class="ghost" onclick="imOpen()">Import another file</button></div>`; }, `✓ Imported ${n} item${n === 1 ? "" : "s"}`);
 }
 // ---- Printable barcode labels (owner 2026-12-20) ----
 // Code 128 is drawn here (no library); QR comes from /scan.js. Sheets are laid out in mm and printed with the browser's
@@ -1980,7 +2114,8 @@ async function exPreview() {
   } catch (e) { $("#exCount").textContent = e.message; }
 }
 let EX_LIB = null;
-function exLib() { return EX_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/export.js";
+const LIB_V = "20261220c"; // bump when /export.js or /scan.js change: they are cached by browsers for a day
+function exLib() { return EX_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/export.js?v=" + LIB_V;
   sc.onload = () => window.FidExport ? ok(window.FidExport) : bad(new Error("Export tool did not load.")); sc.onerror = () => { EX_LIB = null; bad(new Error("Could not load the export tool (offline?).")); };
   document.head.appendChild(sc); }); }
 function exSpec(d, report) {

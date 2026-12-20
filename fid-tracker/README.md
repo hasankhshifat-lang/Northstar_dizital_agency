@@ -332,3 +332,21 @@ Store page → **🏷️ Labels** (or **🏷️ Label** in an item's edit window
 - Items with no code get a store code `TCP-<id, 5 digits>` (e.g. TCP-00012), saved on the item before printing, so every label scans back to its item.
 - Printing uses the browser's print window (choose Actual size / 100%; Save as PDF works). Page size is set per paper with `@page`.
 - Checked: labels on every paper size were rendered to PDF at 300 dpi and each one decoded back to its code with the scanner's reader.
+
+## Bulk import of stock from Excel (2026-12-20)
+
+Store page → **📥 Import**.
+- **File:** an Excel .xlsx or a CSV file (comma, semicolon or tab), up to 2,000 rows. It is read on the device: .xlsx by a small reader in `/export.js`
+  (`readXlsx`, using fflate), CSV in the page. Old .xls files must be saved as .xlsx or CSV first. Formulas import the value Excel saved.
+- **Columns** are found by their header names, also when the header is not on row 1 (title rows above it are fine) or the workbook has other sheets:
+  e.g. Item / Material Description, Code / Part No / Barcode / SKU, Category, Unit / UOM, Qty / Quantity / Qty On Hand / Balance / Closing,
+  Reorder level / Min, Shelf / Bin / Rack / Location, Note / Remarks. Every column can be re-picked by hand; only the item name or code is needed.
+- **What the quantities mean:** *Stock take* (set existing items to the file's quantity, logged as a stock count), *Stock received* (add it,
+  logged as stock in) or *Details only* (leave quantities alone). New items are added with the file's quantity in every mode.
+- **Matching:** by code first, then by name (case ignored). Empty cells keep the item's current value. A name differing only in upper/lower case keeps the list's spelling.
+- **Preview before saving:** the server plans every row (`POST /api/store/import` without `commit`) into New / Updated / No change / Problems with the
+  row number and reason (bad quantity, same item or code twice, code already on another item, two items with the same name and no code…).
+  Rows with problems are skipped; the rest is written in one D1 batch (one transaction) with a movement per change ("Import from <file>").
+- **Templates:** an empty template (with a "How to fill" sheet) and **Current list to edit**: download it, type counted quantities, import with Stock take.
+- Planning logic: `src/storeImport.ts` (unit tests `test/storeImport.test.ts`).
+- `/export.js` and `/scan.js` are now loaded with `?v=<LIB_V>` (bump `LIB_V` in index.html when they change; browsers cache them for a day).
