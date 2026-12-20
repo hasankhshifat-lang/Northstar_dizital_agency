@@ -1560,8 +1560,6 @@ function stFoundCard(f, code, inDlg) {
     ${code && !/^https?:/i.test(code) ? `<a class="ghost small btnlink" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(code)}">🔎 Search Google for ${esc(code)}</a>` : ""}${f.link ? ` <a class="ghost small btnlink" target="_blank" rel="noopener" href="${esc(f.link)}">Open the link ↗</a>` : ""}</div></div></div>`;
   return `<div class="pfound">${f.image ? `<img src="${esc(f.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><b>${esc(f.name)}</b>
     ${stSrcLine(f) ? `<span class="muted">${esc(stSrcLine(f))}</span><br>` : ""}<span class="muted">From ${esc(f.source || "lookup")}${f.category ? " · " + esc(f.category) : ""}${f.confidence ? " · " + esc(f.confidence) + " confidence" : ""}${f.link ? ` · <a target="_blank" rel="noopener" href="${esc(f.link)}">page ↗</a>` : ""}</span>
-    ${f.sources?.length ? `<span class="muted">Google results: ${f.sources.map(x => `<a target="_blank" rel="noopener" href="${esc(x.uri)}">${esc(x.title)}</a>`).join(" · ")}</span>` : ""}
-    ${f.gemini_error ? `<span class="muted">Google Search was not available (${esc(f.gemini_error.slice(0, 120))}), so the basic photo reader was used.</span>` : ""}
     ${inDlg ? `<div class="row-actions" style="margin-top:6px"><button class="small" onclick='dlg.close();stFill(ST_FOUND.f, ${esc(JSON.stringify(code || ""))})'>✓ Use these details</button></div>` : ""}</div></div>`;
 }
 async function stLookup(code, intoForm) {

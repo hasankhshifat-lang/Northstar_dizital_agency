@@ -794,7 +794,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   if (p === "/api/store/lookup" && m === "GET") { // details for a scanned barcode / QR code (new product)
     const code = (url.searchParams.get("code") ?? "").trim();
     if (!code) return err("No code.");
-    return json(await lookupCode(code, fetch, { key: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }));
+    return json(await lookupCode(code));
   }
   if (p === "/api/store/identify" && m === "POST") { // photo of a product without a code: AI reads it; the photo gets a short-lived link for Google Lens
     const type = (req.headers.get("content-type") ?? "").split(";")[0];
@@ -804,8 +804,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const id = crypto.randomUUID(), ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
     await env.MEDIA.put(`lens/${id}.${ext}`, bytes, { httpMetadata: { contentType: type } });
     const photo = `${url.origin}/lens/${id}.${ext}`;
-    const f = await identifyPhoto(env.AI, bytes, type, { key: env.GEMINI_API_KEY, model: env.GEMINI_MODEL });
-    if (f.gemini_error) console.error("gemini", f.gemini_error);
+    const f = await identifyPhoto(env.AI, bytes, type);
     return json({ ...f, photo, lens: `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(photo)}` });
   }
   if (p === "/api/store/import" && m === "POST") { // bulk import from Excel/CSV: {rows, mode, commit}; without commit it only previews
