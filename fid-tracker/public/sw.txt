@@ -23,11 +23,11 @@ self.addEventListener("push", (event) => {
       if (!fresh.length) return;
       await setLastId(fresh[fresh.length - 1].id);
       // deadline reminders always show (owner 2026-12-20); with many at once, reminders and ALERTs first
-      const isRem = (n) => n.kind === "REMINDER" || n.kind === "OVERDUE" || n.kind === "DIGEST";
+      const isRem = (n) => n.kind === "REMINDER" || n.kind === "OVERDUE" || n.kind === "DIGEST" || n.kind === "LOW_STOCK";
       const show = fresh.length > 4 ? fresh.filter((n) => isRem(n) || n.level === "ALERT").slice(-4) : fresh;
-      const TITLE = { REMINDER: "⏰ FID reminder", OVERDUE: "🚨 FID overdue", DIGEST: "🗓️ Deadline summary" };
+      const TITLE = { REMINDER: "⏰ FID reminder", OVERDUE: "🚨 FID overdue", DIGEST: "🗓️ Deadline summary", LOW_STOCK: "📦 Low stock" };
       for (const n of show) {
-        await self.registration.showNotification(TITLE[n.kind] || (n.level === "ALERT" ? "TCP FID ALERT" : n.level === "WARN" ? "TCP FID reminder" : "TCP FID Tracker"), {
+        await self.registration.showNotification((n.kind === "LOW_STOCK" && n.level === "ALERT" ? "📦 Out of stock" : TITLE[n.kind]) || (n.level === "ALERT" ? "TCP FID ALERT" : n.level === "WARN" ? "TCP FID reminder" : "TCP FID Tracker"), {
           body: n.message, tag: "fid-" + n.id, icon: "/icon-192.png", badge: "/icon-192.png",
           requireInteraction: n.level === "ALERT" || isRem(n), vibrate: n.level === "ALERT" || isRem(n) ? [300, 100, 300, 100, 300] : [200],
           data: { faultId: n.fault_id, kind: n.kind || null },
@@ -44,7 +44,7 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const d = event.notification.data || {};
-  const url = d.faultId ? `/?fault=${d.faultId}` : d.kind === "DIGEST" ? "/#reminders" : "/"; // a reminder opens its FID
+  const url = d.faultId ? `/?fault=${d.faultId}` : d.kind === "DIGEST" ? "/#reminders" : d.kind === "LOW_STOCK" ? "/#store-low" : "/"; // a reminder opens its FID
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const w of wins) { if ("focus" in w) { w.navigate(url); return w.focus(); } }

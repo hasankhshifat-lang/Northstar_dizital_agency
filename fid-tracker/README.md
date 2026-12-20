@@ -293,6 +293,19 @@ Completed FIDs are not deleted: they move to the **✅ Completed** tab on the Pe
 - API: `GET /api/store`, `POST /api/store` (add), `POST /api/store/:id` (edit, or `{archive:true}`),
   `POST /api/store/:id/move` (`{kind: IN|OUT|COUNT, qty, fid, note}`).
 
+## Low stock alerts and live counts (owner 2026-12-20)
+
+- **Alert:** when a stock movement (−, + or a stock count) makes an item low (at or below its reorder level) or runs it out,
+  an alert is saved: "Store: … is low (3 pcs left, reorder level 10)" (WARN) or "… is OUT OF STOCK" (ALERT),
+  `notifications.kind = LOW_STOCK`. Bulk import does not send these alerts.
+- **Pop-up on Home** (with the deadline reminders): "📦 Low stock" / "📦 Out of stock"; tap it to open the Store on its
+  Low stock tab; tap anywhere else to close.
+- **Push** on phones and laptops with 🔔 Alerts on: titled "📦 Low stock" or "📦 Out of stock"; tapping opens the Store's
+  Low stock tab (`/#store-low`).
+- **Live counts** on the Store buttons (side bar, home button, ⋮ menu): amber = low stock (as the Low stock tab, out of
+  stock included), red = out of stock. The Store page tabs show their counts as badges. The stock list refreshes every
+  minute on any page.
+
 ## Stock in/out report on Export (2026-12-20)
 
 Export page → **📦 Stock in/out**.

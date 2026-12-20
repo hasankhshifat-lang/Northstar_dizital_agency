@@ -451,7 +451,9 @@
   @keyframes rmpFade { from { opacity:0; } } @keyframes rmpIn { from { transform:translateY(-14px); opacity:0; } }
   @media (max-width:640px) { .rmpop { padding-top:64px; } }
   /* counts on the Reminders buttons (owner 2026-12-20): due within 2 days (amber), overdue (red) */
-  #sideRem { position:relative; }
+  #sideRem, #sideStore { position:relative; }
+  #stHomeBtn { white-space:nowrap; } #stHomeBtn .rmb { margin-left:3px; padding:0 4px; }
+  .tabs .rmb { display:inline-block; margin-left:6px; vertical-align:1px; }
   .rmbs { position:absolute; top:3px; right:4px; display:flex; flex-direction:column; align-items:flex-end; gap:2px; pointer-events:none; }
   .rmb { min-width:18px; height:18px; padding:0 5px; border-radius:9px; font-size:10px; font-weight:800; line-height:18px; text-align:center; color:#fff; font-style:normal; }
   .rmb.due { background:#e8a317; } .rmb.late { background:#d92d4b; }
@@ -629,7 +631,7 @@
 <nav class="side" aria-label="Main">
   <div class="logo">TCP</div>
   <button id="sideHome" class="on" onclick="sideHome()"><span>🏠</span>Home</button>
-  <button id="sideStore" onclick="goPage('#store')"><span>📦</span>Store</button>
+  <button id="sideStore" onclick="goPage('#store')"><span>📦</span>Store<i class="rmbs" id="stbSide"></i></button>
   <button id="sideRem" onclick="goPage('#reminders')"><span>⏰</span>Reminders<i class="rmbs" id="rmbSide"></i></button>
   <button id="sideOverview" onclick="goPage('#overview')"><span>📊</span>Overview</button>
   <button id="sideShift" onclick="goShiftReport()"><span>📝</span>Shift tech</button>
@@ -648,7 +650,7 @@
     <button class="ghost iconbtn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh" title="Refresh"><span>⟳</span></button>
     <div class="menu"><button class="ghost dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="More" aria-haspopup="true" aria-expanded="false">⋮</button>
       <div class="menu-pop" id="menuPop" hidden>
-        <button class="ghost" onclick="closeMenu();goPage('#store')">📦 Store inventory</button>
+        <button class="ghost" id="stMenuBtn" onclick="closeMenu();goPage('#store')">📦 Store inventory<i id="stbMenu"></i></button>
         <button class="ghost" id="rmMenuBtn" onclick="closeMenu();goPage('#reminders')">⏰ Deadline reminders<i id="rmbMenu"></i></button>
         <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
@@ -667,7 +669,7 @@
       <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
       <button class="hbtn" onclick="goPage('#close')">✅ Close FID</button>
       <button class="hbtn" onclick="goPage('#overview')">📊 Overview</button>
-      <button class="hbtn" onclick="goPage('#store')">📦 Store</button>
+      <button class="hbtn" id="stHomeBtn" onclick="goPage('#store')">📦 Store<i id="stbHome"></i></button>
       <button class="hbtn" id="rmHomeBtn" onclick="goPage('#reminders')">⏰ Reminders<i id="rmbHome"></i></button>
     </div>
   </div>
@@ -954,7 +956,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   <div class="rmpcard" role="alertdialog" aria-labelledby="rmpTitle">
     <div class="rmphead"><span id="rmpTitle">⏰ New reminder</span><button class="x" aria-label="Close" onclick="rmpClose()">✕</button></div>
     <div id="rmpRows"></div>
-    <div class="rmpfoot"><span>Tap outside to close</span><button class="ghost" onclick="event.stopPropagation();rmpClose();goPage('#reminders')">All reminders ›</button></div>
+    <div class="rmpfoot"><span>Tap outside to close</span><button class="ghost" id="rmpAll" onclick="event.stopPropagation();rmpAllGo()">All reminders ›</button></div>
   </div>
 </div>
 <div class="page" id="page-reminders" hidden>
@@ -1324,7 +1326,7 @@ function renderWidgets() {
   H("#wStore").innerHTML = sl.slice(0, 6).map(x => `<div class="wrow" role="button" tabindex="0" onclick="goPage('#store')"><b>${esc(x.name)}</b>
     <span class="wl">${esc(x.location || x.category || "")}</span><span class="pill ${x.qty <= 0 ? "OVERDUE" : "DUE_SOON"}">${x.qty <= 0 ? "Out" : stNum(x.qty) + " " + esc(x.unit)}</span></div>`).join("")
     || `<p class="muted">${!ST_OK ? "Checking inventory…" : ST.items.length ? "Nothing low. All items are above their reorder level." : "No items in the store list yet."}</p>`;
-  if (Date.now() - ST_AT > 120e3) { ST_AT = Date.now(); QUIET.loadStore().catch(() => { ST_AT = 0; }); } // home widget: no pop-up
+  if (Date.now() - ST_AT > 60e3) { ST_AT = Date.now(); QUIET.loadStore().catch(() => { ST_AT = 0; }); } // home widget + Store counts, live (every minute): no pop-up
   const eot = open.filter(f => f.eot_status && f.eot_status !== "NONE").sort((a, b) => a.seconds_left - b.seconds_left).slice(0, 6);
   H("#wEot").innerHTML = eot.map(f => row(f, "EOT " + esc(pretty(f.eot_status)), "EOT")).join("")
     + (eot.length && open.filter(f => f.eot_status && f.eot_status !== "NONE").length > 6 ? `<button class="ghost small" onclick="cardClick('EOT')">All EOT faults ›</button>` : "")
@@ -1334,14 +1336,23 @@ function renderWidgets() {
 let ST = {items: [], moves: []}, ST_OK = false, ST_AT = 0, ST_TAB = "ALL";
 const stNum = n => (Math.round(n * 100) / 100).toString();
 const stLow = x => x.qty <= x.min_qty && (x.min_qty > 0 || x.qty <= 0);
-async function loadStore(quiet) { ST = await api("/api/store"); ST_OK = true; ST_AT = Date.now(); if (!$("#page-store").hidden) stRender(); renderWidgets(); }
+async function loadStore(quiet) { ST = await api("/api/store"); ST_OK = true; ST_AT = Date.now(); if (!$("#page-store").hidden) stRender(); renderWidgets(); stBadges(); }
+/** Live counts on the Store buttons (owner 2026-12-20): amber = low stock (at or below the reorder level, as the Low stock tab), red = out of stock. */
+function stBadges() {
+  if (!ST_OK) return;
+  const out = ST.items.filter(x => x.qty <= 0).length, low = ST.items.filter(stLow).length; // low = the Low stock tab (out of stock included)
+  const b = (n, c, t) => n ? `<i class="rmb ${c}" title="${t}">${n > 99 ? "99+" : n}</i>` : "";
+  const html = b(low, "due", `${low} low stock`) + b(out, "late", `${out} out of stock`), tip = `${low} low stock${out ? ` (${out} out of stock)` : ""}`;
+  for (const id of ["#stbSide", "#stbMenu", "#stbHome"]) { const el = $(id); if (el) el.innerHTML = html; }
+  for (const id of ["#sideStore", "#stMenuBtn", "#stHomeBtn"]) { const el = $(id); if (el) { el.title = `Store: ${tip}`; el.setAttribute("aria-label", `Store, ${tip}`); } }
+}
 function stRender() {
   const cats = [...new Set(ST.items.map(x => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)), cur = $("#stCat").value;
   $("#stCat").innerHTML = `<option value="">All categories (${ST.items.length})</option>` + cats.map(c => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("");
   $("#stCats").innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join("");
   const low = ST.items.filter(stLow), out = ST.items.filter(x => x.qty <= 0);
   $("#stStats").innerHTML = `<span><b>${ST.items.length}</b>Items</span><span><b>${low.length}</b>Low stock</span><span><b>${out.length}</b>Out of stock</span>`;
-  const tabs = {ALL: "All", LOW: `Low stock (${low.length})`, OUT: `Out of stock (${out.length})`};
+  const tabs = {ALL: `All <i class="rmb" style="background:var(--muted)">${ST.items.length}</i>`, LOW: `Low stock${low.length ? ` <i class="rmb due">${low.length}</i>` : " (0)"}`, OUT: `Out of stock${out.length ? ` <i class="rmb late">${out.length}</i>` : " (0)"}`};
   H("#stTabs").innerHTML = Object.entries(tabs).map(([k, l]) => `<button class="ghost ${k === ST_TAB ? "on" : ""}" style="${k === ST_TAB ? "color:#fff;background:var(--blue)" : ""}" onclick="ST_TAB='${k}';stRender()">${l}</button>`).join("")
     + (low.length && ST_TAB !== "ALL" ? `<button class="ghost" style="margin-left:auto" onclick="exOpenLow()">⬇️ Low stock report</button>` : "");
   const q = $("#stQ").value.trim().toLowerCase(), cat = $("#stCat").value;
@@ -2536,14 +2547,14 @@ async function saveApproval(id) {
   const r = await apiBody(`/api/approvals/${id}`, {stage: $("#apNew").value, contractor: $("#apNewCon").value, item: $("#apNewItem").value, note: $("#apNewNote").value});
   if (r.ok) { toast("✓ Saved"); await loadApprovals(); openApproval(`m${id}`); } else { $("#apSaveMsg").textContent = r.data.detail || "Could not save."; toast("✗ Not saved", false); }
 }
-const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close", "#store": "page-store", "#reminders": "page-reminders"};
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close", "#store": "page-store", "#reminders": "page-reminders", "#store-low": "page-store"};
 let HOME_Y = 0, FROM_HOME = false;
 function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
   $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals"); $("#sideStore").classList.toggle("on", id === "page-store"); $("#sideRem").classList.toggle("on", id === "page-reminders");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") loadStore(); if (id === "page-reminders") loadReminders(); }
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") { if (location.hash === "#store-low") { ST_TAB = "LOW"; history.replaceState(null, "", "#store"); } loadStore(); } if (id === "page-reminders") loadReminders(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); setTimeout(rmpShow, 300); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }
@@ -2780,7 +2791,7 @@ function beep(times) {
 }
 // ---- reminder pop-up (owner 2026-12-20): new deadline reminders pop up on the home tab. Tap one to open its FID; tap
 // anywhere else (or ✕ / Esc) to close. Reminders that come while another page is open wait until Home is shown again.
-const RMP_KINDS = {REMINDER: "⏰", OVERDUE: "🚨", DIGEST: "🗓️"};
+const RMP_KINDS = {REMINDER: "⏰", OVERDUE: "🚨", DIGEST: "🗓️", LOW_STOCK: "📦"};
 let RMP_Q = [], RMP_SHOWN = [];
 function rmpQueue(list) {
   const day = Date.now() - 24 * 3600e3;
@@ -2791,15 +2802,20 @@ function rmpShow() {
   if (!RMP_Q.length || PAGES[location.hash] || dlg.open || !$("#rmPop").hidden) return; // home tab only, nothing else open
   RMP_SHOWN = RMP_Q.sort((a, b) => b.id - a.id); RMP_Q = [];
   const top = RMP_SHOWN.slice(0, 4), more = RMP_SHOWN.length - top.length;
-  $("#rmpTitle").textContent = RMP_SHOWN.length > 1 ? `⏰ ${RMP_SHOWN.length} new reminders` : RMP_SHOWN[0].kind === "OVERDUE" ? "🚨 FID overdue" : RMP_SHOWN[0].kind === "DIGEST" ? "🗓️ Deadline summary" : "⏰ New reminder";
+  const stock = RMP_SHOWN.filter(n => n.kind === "LOW_STOCK").length, k0 = RMP_SHOWN[0];
+  $("#rmpTitle").textContent = RMP_SHOWN.length > 1 ? (stock === RMP_SHOWN.length ? `📦 ${stock} low stock alerts` : stock ? `🔔 ${RMP_SHOWN.length} new alerts` : `⏰ ${RMP_SHOWN.length} new reminders`)
+    : k0.kind === "OVERDUE" ? "🚨 FID overdue" : k0.kind === "DIGEST" ? "🗓️ Deadline summary" : k0.kind === "LOW_STOCK" ? (k0.level === "ALERT" ? "📦 Out of stock" : "📦 Low stock") : "⏰ New reminder";
   H("#rmpRows").innerHTML = top.map((n, i) => `<button class="rmprow ${n.kind === "OVERDUE" ? "overdue" : ""}" onclick="event.stopPropagation();rmpOpen(${i})">
       <span class="ic">${RMP_KINDS[n.kind]}</span><span class="tx">${esc(n.message)}<small>${esc(fmtTime(n.at))}</small></span>
-      <span class="go">${n.fault_id ? "Open FID ›" : "Open ›"}</span></button>`).join("")
+      <span class="go">${n.fault_id ? "Open FID ›" : n.kind === "LOW_STOCK" ? "Open store ›" : "Open ›"}</span></button>`).join("")
     + (more > 0 ? `<button class="rmprow" onclick="event.stopPropagation();rmpClose();goPage('#reminders')"><span class="ic">➕</span><span class="tx">${more} more reminder${more === 1 ? "" : "s"}</span><span class="go">See all ›</span></button>` : "");
+  $("#rmpAll").textContent = stock === RMP_SHOWN.length ? "Low stock list ›" : "All reminders ›";
   $("#rmPop").hidden = false;
 }
+function rmpAllGo() { const stockOnly = RMP_SHOWN.length && RMP_SHOWN.every(n => n.kind === "LOW_STOCK"); rmpClose(); stockOnly ? stOpenLow() : goPage("#reminders"); }
 function rmpClose() { $("#rmPop").hidden = true; RMP_SHOWN = []; }
-function rmpOpen(i) { const n = RMP_SHOWN[i]; rmpClose(); if (!n) return; if (n.fault_id) openFault(n.fault_id); else goPage("#reminders"); }
+function rmpOpen(i) { const n = RMP_SHOWN[i]; rmpClose(); if (!n) return; if (n.fault_id) openFault(n.fault_id); else if (n.kind === "LOW_STOCK") stOpenLow(); else goPage("#reminders"); }
+function stOpenLow() { ST_TAB = "LOW"; goPage("#store"); } // the Store page on its Low stock tab
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#rmPop").hidden) rmpClose(); });
 function alertNew(notes) {
   const fresh = notes.filter(n => n.id > LAST_SEEN);

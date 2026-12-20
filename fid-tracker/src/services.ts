@@ -18,7 +18,7 @@ export async function event(db: D1Database, faultId: number, source: string, kin
   actor: string | null = null, data: unknown = null, at: string | null = null) {
   await insert(db, "fault_events", { fault_id: faultId, at: at ?? nowIso(), source, kind, text, actor, data: data ? JSON.stringify(data) : null });
 }
-export type NoteKind = "REMINDER" | "OVERDUE" | "DIGEST";
+export type NoteKind = "REMINDER" | "OVERDUE" | "DIGEST" | "LOW_STOCK";
 export async function notify(db: D1Database, message: string, level: "INFO" | "WARN" | "ALERT", faultId: number | null, kind: NoteKind | null = null) {
   // Phase 1: dashboard. WhatsApp templates / email plug in here. kind marks reminder alerts (home pop-up, push title).
   await insert(db, "notifications", kind ? { fault_id: faultId, at: nowIso(), level, message, kind } : { fault_id: faultId, at: nowIso(), level, message });

@@ -823,7 +823,10 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       const fid = clean(b.fid, 30) ? (manualFid(b.fid) ?? clean(b.fid, 30)) : null;
       await run(db, "UPDATE store_items SET qty=?, updated_at=?, updated_by=? WHERE id=?", after, at, user, x.id);
       await run(db, "INSERT INTO store_moves (item_id, delta, qty_after, kind, fid, note, at, by) VALUES (?,?,?,?,?,?,?,?)", x.id, Math.round((after - x.qty) * 100) / 100, after, kind, fid, clean(b.note, 300), at, user);
-      if (after <= x.min_qty && x.qty > x.min_qty) await S.notify(db, `Store: ${x.name} is low (${after} ${x.unit} left, reorder level ${x.min_qty}).`, "WARN", null);
+      // owner 2026-12-20: low stock alert (pop-up on Home + push) when an item becomes low or runs out
+      const isLow = (q: number) => q <= x.min_qty && (x.min_qty > 0 || q <= 0);
+      if (after <= 0 && x.qty > 0) await S.notify(db, `Store: ${x.name} is OUT OF STOCK (0 ${x.unit} left${x.min_qty > 0 ? `, reorder level ${x.min_qty}` : ""}).`, "ALERT", null, "LOW_STOCK");
+      else if (isLow(after) && !isLow(x.qty)) await S.notify(db, `Store: ${x.name} is low (${after} ${x.unit} left, reorder level ${x.min_qty}).`, "WARN", null, "LOW_STOCK");
       return json({ ok: true, qty: after });
     }
     if (b.archive === true) { await run(db, "UPDATE store_items SET archived=1, updated_at=?, updated_by=? WHERE id=?", at, user, x.id);
