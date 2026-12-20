@@ -25,11 +25,12 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   at once. Duplicates are ignored.
 - **Deadlines** from the ISMM created date, Singapore time: `Priority 1/2 ... Urgent` -> 4 h, `Priority 3/4 ... Normal`
   -> 48 h. Unknown priority -> treated as urgent and flagged. Timers never pause.
-- **Reminders** (stored, so nothing is lost; owner 2026-12-20): only normal FIDs and FIDs with an approved EOT are
-  reminded. EOT deadlines 2 days, 1 day, 12 h and 6 h before; normal FIDs 1 day, 12 h and 6 h before; one OVERDUE alert
-  when the deadline passes. Urgent FIDs without an EOT get no reminders and no overdue alert (the "New URGENT fault"
-  alert when the ISMM update adds one stays). Checked every minute; only the newest due reminder per fault is sent. A
-  **deadline summary** every 12 h (08:10 and 20:10 Singapore) for normal and EOT FIDs. ISMM is read every hour (at :02
+- **Reminders** (stored, so nothing is lost; owner 2026-12-20/21): EOT deadlines 2 days, 1 day, 12 h and 6 h before;
+  normal FIDs 1 day, 12 h and 6 h before, one OVERDUE alert when those deadlines pass. **Urgent FIDs without an approved
+  EOT** (4 h deadline): every hour, 3 h, 2 h, 1 h and the last at 30 min left ("URGENT FID…: 1h 00m left, NO EOT yet" or
+  "EOT requested, NOT approved yet"), no overdue alert after; once the EOT is approved they follow the EOT times. A time
+  that passed before the FID was tracked (ISMM is read hourly) is skipped. Checked every minute; only the newest due reminder per fault is sent. A
+  **deadline summary** every 12 h (08:10 and 20:10 Singapore). ISMM is read every hour (at :02
   past each hour, ISMM_SYNC_EVERY_MIN=60): new FIDs, status changes, EOTs. See "Reminders tab" below.
 - **Shift report** (owner 2026-12-08): before each shift ends the technician pastes the end-of-shift report (Completed
   FID, Follow up FID, contractor lists, Others) into "Shift report". The tracker reads ISMM's last 7 days live
@@ -328,17 +329,18 @@ Side bar → **⏰ Reminders** (next to Store; also on the home buttons and the 
   "⏰ FID reminder", "🚨 FID overdue" or "🗓️ Deadline summary"; they stay on screen until tapped, and tapping opens the
   FID. Each phone/laptop has to turn alerts on once (iPhone: from the Home Screen app). Alerts are marked by
   `notifications.kind` (migration 0013).
-- **Counts on the Reminders buttons** (side bar, home button, ⋮ menu): amber = normal FIDs and FIDs in EOT due within
-  2 days (the ones that get reminders); red = every overdue FID, urgent ones included. The page's tiles and tabs count
+- **Counts on the Reminders buttons** (side bar, home button, ⋮ menu): amber = FIDs due within 2 days; red = every
+  overdue FID. The page's tiles and tabs count
   the same way. Updated every 30 s.
 - **Open FIDs by deadline:** time left (counts down), the deadline, work and ISMM status, and the reminder times as chips:
   ✓ sent, ⏰ next (with how long until it), planned, or struck through when its time passed before the FID was tracked.
-  Urgent FIDs without an EOT show "🔕 No reminders". Tabs: *Due in 2 days*, *Overdue* (most recently passed first),
+  Urgent FIDs without an EOT show "⚡ Urgent, no EOT: hourly". Tabs: *Due in 2 days*, *Overdue* (most recently passed first),
   *In EOT*, *Urgent*, *All open*; search by FID, contractor or place. Tap a FID to open it.
 - **When alerts go out:** FIDs in EOT 2 days, 1 day, 12 h, 6 h before; normal FIDs 1 day, 12 h, 6 h before (a normal FID
-  only has 48 h); urgent FIDs none unless they get an EOT. One overdue alert, after which the FID is listed in the 12-hour
+  only has 48 h); urgent FIDs without an approved EOT 3 h, 2 h, 1 h,
+  30 min before (the last one). One overdue alert (normal and EOT), after which the FID is listed in the 12-hour
   summary (no repeats: on 2026-12-20, 59 of 61 open FIDs were overdue).
-- **12-hour deadline summary** at 08:10 and 20:10: one alert for normal and EOT FIDs, e.g. "Deadline check 20:10: 59
+- **12-hour deadline summary** at 08:10 and 20:10: one alert for all open FIDs, e.g. "Deadline check 20:10: 59
   overdue, 0 due within 12 h, 1 more within 2 days. Ending soonest: …". The last one is shown on the tab.
 - **ISMM updates:** every hour (at :02) the normal ISMM update reads new FIDs, status changes and EOTs; the tab
   shows the last and next update. The separate 2-hourly urgent-FID scan was stopped (owner 2026-12-20).

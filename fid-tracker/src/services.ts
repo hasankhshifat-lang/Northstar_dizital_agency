@@ -399,12 +399,20 @@ export async function processDueEvents(env: Env, now = nowIso()) {
     await run(db, "UPDATE sla_events SET processed_at=? WHERE id=?", now, ev.id);
     const f = (await getFault(db, ev.fault_id))!;
     if (!isLive(f) || newest.get(f.id) !== ev.id) continue;
-    if (ev.deadline_kind !== "EOT" && f.priority === "URGENT") continue; // owner 2026-12-20: urgent FIDs are not reminded (only once in EOT)
+    const urgent = ev.deadline_kind !== "EOT" && f.priority === "URGENT"; // owner 2026-12-21: urgent FIDs without an approved EOT, hourly + 30 min
+    if (urgent && (ev.kind !== "REMINDER" || f.eot_status === "APPROVED")) continue;
     const what = ev.deadline_kind === "EOT" ? "EOT deadline" : `${f.priority} deadline`;
     const dueAt = fmtLocal(f.active_deadline);
     if (ev.kind === "REMINDER") {
       const left = fmtLeft(minutesBetween(now, f.active_deadline));
       let msg: string;
+      if (urgent) {
+        const eot = f.eot_status === "REQUESTED" ? "EOT requested, NOT approved yet" : "NO EOT yet";
+        msg = `URGENT ${label(f)}: ${left} left (due ${dueAt}), ${eot}. ` + (f.closure_status === "READY" ? "Job done - CLOSE IT IN ISMM now."
+          : `Work status: ${f.work_status}. ${ev.minutes_before <= 30 ? "LAST REMINDER - close it or get the EOT approved now." : "Close it or get an EOT."}`);
+        await notify(db, msg, "ALERT", f.id, "REMINDER");
+        continue;
+      }
       if (f.closure_status === "READY") msg = `${label(f)}: ${left} left on ${what} (${dueAt}). Job done - CLOSE IT IN ISMM now.`;
       else if (f.work_status === "NEW") msg = `${label(f)}: ${left} left on ${what} (${dueAt}) and NO technician update yet.${f.eot_status === "NONE" ? " Consider requesting EOT." : ""}`;
       else msg = `${label(f)}: ${left} left on ${what} (${dueAt}). Work status: ${f.work_status}.`;
@@ -418,7 +426,7 @@ export async function processDueEvents(env: Env, now = nowIso()) {
 
 /** Owner 2026-12-20: new reminder times. Once, re-plans the reminders still to come for every open FID (overdue ones keep
  * their one OVERDUE alert already sent; they appear in the 12-hourly summary). */
-export const REMINDER_PLAN = "2026-12-20b"; // b: urgent FIDs no longer reminded, normal from 1 day, EOT from 2 days
+export const REMINDER_PLAN = "2026-12-21"; // urgent FIDs without an approved EOT: 3 h, 2 h, 1 h, 30 min before (2026-12-20b: normal from 1 day, EOT from 2 days)
 export async function replanReminders(env: Env, now = nowIso()) {
   const db = env.DB;
   if ((await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='reminder_plan'"))?.value === REMINDER_PLAN) return 0;

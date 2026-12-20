@@ -60,7 +60,7 @@ describe("deadlines", () => {
   it("reminders skip the past; overdue now if already late", () => {
     const d = fromLocal(2026, 12, 7, 16, 33);
     expect(planEvents(d, "NORMAL", fromLocal(2026, 12, 7, 3, 0)).map((e) => e.minutes_before)).toEqual([720, 360, 0]);
-    expect(planEvents(d, "URGENT", fromLocal(2026, 12, 7, 15, 0))).toEqual([]); // urgent FIDs: not reminded
+    expect(planEvents(d, "URGENT", fromLocal(2026, 12, 7, 15, 0)).map((e) => e.minutes_before)).toEqual([60, 30]); // urgent: 1 h + 30 min left, no overdue
     const late = planEvents(d, "NORMAL", fromLocal(2026, 12, 7, 18, 0));
     expect(late).toHaveLength(1);
     expect(late[0].scheduled_at).toBe(fromLocal(2026, 12, 7, 18, 0));

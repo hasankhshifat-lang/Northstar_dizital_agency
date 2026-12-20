@@ -3,11 +3,16 @@ import { bucketOf, digestMessage, fmtDur, isRunMinute, nextRun, offsetLabel, rem
 import { planEvents, REMINDER_OFFSETS } from "../src/sla";
 
 describe("reminder times (owner 2026-12-20)", () => {
-  it("EOT from 2 days before; normal 1 day, 12 h, 6 h; urgent not reminded", () => {
+  it("EOT from 2 days before; normal 1 day, 12 h, 6 h; urgent (no EOT) 3 h, 2 h, 1 h, 30 min", () => {
     expect(REMINDER_OFFSETS.EOT).toEqual([2880, 1440, 720, 360]);
     expect(REMINDER_OFFSETS.NORMAL).toEqual([1440, 720, 360]);
     expect(REMINDER_OFFSETS.EOT.map(offsetLabel)).toEqual(["2 days before", "1 day before", "12 h before", "6 h before"]);
-    expect(planEvents("2026-12-21T04:00:00.000Z", "URGENT", "2026-12-21T01:30:00.000Z")).toEqual([]); // no reminder, no overdue alert
+    expect(REMINDER_OFFSETS.URGENT).toEqual([180, 120, 60, 30]);
+    expect(REMINDER_OFFSETS.URGENT.map(offsetLabel)).toEqual(["3 h before", "2 h before", "1 h before", "30 min before"]);
+    // 2.5 h left: the 3 h point has passed, so 2 h, 1 h and 30 min; no overdue alert after the last one
+    expect(planEvents("2026-12-21T04:00:00.000Z", "URGENT", "2026-12-21T01:30:00.000Z").map((e) => [e.kind, e.minutes_before, e.scheduled_at]))
+      .toEqual([["REMINDER", 120, "2026-12-21T02:00:00.000Z"], ["REMINDER", 60, "2026-12-21T03:00:00.000Z"], ["REMINDER", 30, "2026-12-21T03:30:00.000Z"]]);
+    expect(planEvents("2026-12-21T04:00:00.000Z", "URGENT", "2026-12-21T05:00:00.000Z")).toEqual([]); // already late: nothing
   });
   it("plans only future reminders, then the overdue moment", () => {
     const ev = planEvents("2026-12-25T04:00:00.000Z", "EOT", "2026-12-22T00:00:00.000Z"); // 3 days 4 h left
@@ -45,7 +50,7 @@ describe("tab helpers", () => {
     expect(reminderSteps(deadline, "EOT", evs, now).map((s) => s.state)).toEqual(["missed", "next", "planned", "planned"]);
     evs[0].processed_at = now as any; // 1 day before was sent
     expect(reminderSteps(deadline, "EOT", evs, "2026-12-21T12:05:00.000Z").map((s) => s.state)).toEqual(["missed", "sent", "next", "planned"]);
-    expect(reminderSteps(deadline, "URGENT", evs, now)).toEqual([]);
+    expect(reminderSteps(deadline, "URGENT", evs, now).map((s) => s.label)).toEqual(["3 h before", "2 h before", "1 h before", "30 min before"]);
   });
   it("summary message", () => {
     const msg = digestMessage([

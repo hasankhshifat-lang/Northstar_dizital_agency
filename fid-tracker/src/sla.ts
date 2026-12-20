@@ -1,15 +1,18 @@
 import { addHours, addMinutes, minutesBetween } from "./time";
 
 export const SLA_HOURS = { URGENT: 4, NORMAL: 48 } as const;
-// Owner 2026-12-20 (second change): remind only normal FIDs and FIDs with an approved EOT (urgent ones too once in EOT).
-// EOT deadlines from 2 days before; normal FIDs (48 h deadline) 1 day, 12 h and 6 h before. Urgent FIDs: no reminders.
+// Owner 2026-12-20: EOT deadlines from 2 days before; normal FIDs (48 h deadline) 1 day, 12 h and 6 h before.
+// Owner 2026-12-21: urgent FIDs without an approved EOT (4 h deadline) every hour, the last at 30 min left: 3 h, 2 h, 1 h, 30 min.
+// Once an urgent FID's EOT is approved it follows the EOT times.
 export const REMINDER_OFFSETS: Record<string, number[]> = {
-  URGENT: [],
+  URGENT: [180, 120, 60, 30],
   NORMAL: [1440, 720, 360],
   EOT: [2880, 1440, 720, 360],
 };
-/** Which deadlines get reminders and the overdue alert: "NORMAL" (normal FID) and "EOT" (any FID with an approved EOT). */
-export const remindsFor = (key: string) => key === "NORMAL" || key === "EOT";
+/** Which deadlines get reminders: all of them ("URGENT" = urgent FID without an approved EOT, "NORMAL", "EOT"). */
+export const remindsFor = (key: string) => key === "URGENT" || key === "NORMAL" || key === "EOT";
+/** Which get the one overdue alert: normal FIDs and FIDs in EOT (urgent ones end with the 30-minute reminder, as asked). */
+export const overdueAlertFor = (key: string) => key === "NORMAL" || key === "EOT";
 // One OVERDUE alert when a deadline passes; after that, overdue FIDs are listed in the 12-hourly deadline summary
 // (no repeats: 59 of 61 open FIDs were overdue on 2026-12-20, and repeats every minute-check would flood the alerts).
 
@@ -20,12 +23,12 @@ export type PlannedEvent = { kind: "REMINDER" | "OVERDUE"; minutes_before: numbe
 /** Reminders still in the future, plus the overdue moment (now, if the deadline already passed). */
 export function planEvents(deadline: string, key: string, now: string): PlannedEvent[] {
   const out: PlannedEvent[] = [];
-  if (!remindsFor(key)) return out; // urgent FIDs without an EOT: no reminders
+  if (!remindsFor(key)) return out;
   for (const m of REMINDER_OFFSETS[key]) {
     const at = addMinutes(deadline, -m);
     if (at > now) out.push({ kind: "REMINDER", minutes_before: m, scheduled_at: at });
   }
-  out.push({ kind: "OVERDUE", minutes_before: 0, scheduled_at: deadline > now ? deadline : now });
+  if (overdueAlertFor(key)) out.push({ kind: "OVERDUE", minutes_before: 0, scheduled_at: deadline > now ? deadline : now });
   return out;
 }
 
