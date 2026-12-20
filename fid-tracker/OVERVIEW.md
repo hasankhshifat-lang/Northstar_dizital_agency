@@ -22,7 +22,7 @@ a clear picture.
 | Shift report check | Paste the end-of-shift report: every FID is checked against ISMM and mismatches are shown before handover |
 | Pending approval | Replacement items waiting for approval, with days waiting and sort options |
 | Close FID | Action taken + all photos: the tracker does RA Conducted, Work Started, uploads every photo and Work Completed in ISMM, checking each step (PIN protected) |
-| Store inventory | Spare parts list with quantity, shelf and reorder level; take out against a FID, receive stock, stock counts; low-stock alerts and CSV; every movement logged |
+| Store inventory | Spare parts list with quantity, shelf and reorder level; take out against a FID, receive stock, stock counts; low-stock alerts and CSV; every movement logged; stock in/out report (PDF/Excel) on the Export page |
 | Overview | Open/overdue per contractor, completion on time, growth points and daily trend |
 | Export | Excel and PDF reports for any date range |
 | Scope rules | Lift, CCTV, door access, panic alarm and mobile crash barrier FIDs are not tracked (other contractors) |

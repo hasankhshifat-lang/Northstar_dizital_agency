@@ -717,6 +717,31 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const moves = await all<any>(db, "SELECT mv.*, it.name, it.unit FROM store_moves mv JOIN store_items it ON it.id = mv.item_id ORDER BY mv.id DESC LIMIT 40");
     return json({ items, moves });
   }
+  // stock in/out report for the Export page (owner 2026-12-20): opening, in, out, counts, closing per item + every movement
+  if (p === "/api/store/report" && m === "GET") {
+    const day = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+    const from = day(url.searchParams.get("from")), to = day(url.searchParams.get("to"));
+    const a = from ? new Date(`${from}T00:00:00+08:00`).toISOString() : "0000";
+    const z = to ? new Date(new Date(`${to}T00:00:00+08:00`).getTime() + 86400e3).toISOString() : "9999";
+    if (a >= z) return err("The 'from' date is after the 'to' date.");
+    const kinds = (url.searchParams.get("kinds") ?? "IN,OUT,COUNT").split(",").filter((k) => ["IN", "OUT", "COUNT", "NEW"].includes(k));
+    const cat = url.searchParams.get("category") || null;
+    const items = await all<any>(db, `SELECT * FROM store_items WHERE (archived=0 OR id IN (SELECT item_id FROM store_moves WHERE at>=? AND at<?)) ${cat ? "AND category=?" : ""} ORDER BY category, name`, a, z, ...(cat ? [cat] : []));
+    const rows: any[] = [];
+    for (const it of items) {
+      const before = await one<any>(db, "SELECT qty_after FROM store_moves WHERE item_id=? AND at<? ORDER BY id DESC LIMIT 1", it.id, a);
+      const end = await one<any>(db, "SELECT qty_after FROM store_moves WHERE item_id=? AND at<? ORDER BY id DESC LIMIT 1", it.id, z);
+      const sums = await one<any>(db, `SELECT SUM(CASE WHEN kind='IN' THEN delta ELSE 0 END) i, SUM(CASE WHEN kind='OUT' THEN -delta ELSE 0 END) o,
+        SUM(CASE WHEN kind='COUNT' THEN delta ELSE 0 END) c, SUM(CASE WHEN kind='NEW' THEN delta ELSE 0 END) n, COUNT(*) k FROM store_moves WHERE item_id=? AND at>=? AND at<?`, it.id, a, z);
+      if (it.archived && !sums?.k) continue;
+      rows.push({ id: it.id, name: it.name, code: it.code, category: it.category, unit: it.unit, location: it.location, min_qty: it.min_qty, archived: !!it.archived,
+        opening: before?.qty_after ?? 0, added: sums?.n ?? 0, in: sums?.i ?? 0, out: sums?.o ?? 0, count_adj: sums?.c ?? 0, closing: end?.qty_after ?? 0, now: it.qty });
+    }
+    const ids = rows.map((r) => r.id);
+    const moves = ids.length && kinds.length ? await all<any>(db, `SELECT mv.*, it.name, it.code, it.category, it.unit FROM store_moves mv JOIN store_items it ON it.id=mv.item_id
+      WHERE mv.at>=? AND mv.at<? AND mv.kind IN (${kinds.map(() => "?").join(",")}) AND mv.item_id IN (${ids.map(() => "?").join(",")}) ORDER BY mv.at, mv.id`, a, z, ...kinds, ...ids) : [];
+    return json({ generated: nowIso(), filters: { from, to, kinds, category: cat }, items: rows, moves });
+  }
   const num = (v: unknown) => { const n = typeof v === "number" ? v : parseFloat(String(v ?? "")); return Number.isFinite(n) ? Math.round(n * 100) / 100 : null; };
   if (p === "/api/store" && m === "POST") {
     const b = await req.json<any>().catch(() => ({}));

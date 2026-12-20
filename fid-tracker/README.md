@@ -296,3 +296,14 @@ Completed FIDs are not deleted: they move to the **✅ Completed** tab on the Pe
 - Home right column: "Store: low stock" panel (refreshed at most every 2 minutes).
 - API: `GET /api/store`, `POST /api/store` (add), `POST /api/store/:id` (edit, or `{archive:true}`),
   `POST /api/store/:id/move` (`{kind: IN|OUT|COUNT, qty, fid, note}`).
+
+## Stock in/out report on Export (2026-12-20)
+
+Export page → **📦 Stock in/out**.
+- **Choose what goes in:** a period (Today, Last 7 days, This month, Last month, All time, or your own From/To dates, counted in Singapore days), a category, and the movement types to list (stock in, stock out and stock counts are on by default; new items added is off).
+- **Preview:** the number of movements, the in, out and count-adjustment totals, and the latest movements.
+- **PDF and Excel:**
+  - *Stock per item:* opening, in, out, count adjustment, closing, reorder level and status now. An item added during the period starts from its first quantity. Archived items appear only if they moved in the period.
+  - *Parts used per FID*.
+  - *Every movement*, with the date, quantity, stock after, FID, note and who made it.
+- **Server:** `GET /api/store/report?from=YYYY-MM-DD&to=YYYY-MM-DD&kinds=IN,OUT,COUNT&category=`.
