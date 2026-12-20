@@ -17,6 +17,7 @@ import LOGIN from "../public/login.html";
 import SHARE from "../public/share.html";
 // @ts-ignore
 import SW from "../public/sw.txt";
+import { lowReport, type LowScope, type LowItem, type LowUse } from "./storeLow";
 import { planImport, IMPORT_MAX_ROWS, type ImportMode, type StoreItem } from "./storeImport";
 // @ts-ignore
 import SCAN_JS from "../public/scan.txt"; // barcode decoder for the Store scanner, built from web/scan.js (npm run build:scan)
@@ -722,6 +723,16 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     return json({ items, moves });
   }
   // stock in/out report for the Export page (owner 2026-12-20): opening, in, out, counts, closing per item + every movement
+  if (p === "/api/store/low" && m === "GET") { // low stock report: ?scope=low|out|soon&days=30&category=
+    const scope = (["low", "out", "soon"].includes(url.searchParams.get("scope") ?? "") ? url.searchParams.get("scope") : "low") as LowScope;
+    const days = [7, 14, 30, 60, 90].includes(+(url.searchParams.get("days") ?? "")) ? +url.searchParams.get("days")! : 30;
+    const cat = url.searchParams.get("category") || null, since = new Date(Date.now() - days * 86400e3).toISOString();
+    const items = await all<LowItem>(db, `SELECT id, name, code, category, unit, qty, min_qty, location FROM store_items WHERE archived=0 ${cat ? "AND category=?" : ""}`, ...(cat ? [cat] : []));
+    const use = await all<LowUse>(db, `SELECT item_id, -SUM(CASE WHEN kind='OUT' AND at>=? THEN delta ELSE 0 END) AS used,
+        MAX(CASE WHEN kind='OUT' THEN at END) AS last_out, MAX(CASE WHEN kind='IN' THEN at END) AS last_in FROM store_moves GROUP BY item_id`, since);
+    const rows = lowReport(items, use, scope, days);
+    return json({ generated: nowIso(), filters: { scope, days, category: cat }, total_items: items.length, rows });
+  }
   if (p === "/api/store/report" && m === "GET") {
     const day = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
     const from = day(url.searchParams.get("from")), to = day(url.searchParams.get("to"));

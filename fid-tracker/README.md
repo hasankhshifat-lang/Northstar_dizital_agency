@@ -302,6 +302,17 @@ Export page → **📦 Stock in/out**.
   - *Every movement*, with the date, quantity, stock after, FID, note and who made it.
 - **Server:** `GET /api/store/report?from=YYYY-MM-DD&to=YYYY-MM-DD&kinds=IN,OUT,COUNT&category=`.
 
+## Low stock report on Export (2026-12-20)
+
+Export page → **⚠️ Low stock** (or Store page → Low/Out tab → **⬇️ Low stock report**).
+- **Show:** *Out of stock and low* (default), *Out of stock only*, or *Also running low soon* (stock under 1.25 × the reorder level).
+- **Usage period:** 7, 14, 30 (default), 60 or 90 days of stock taken out, used for the daily rate. **Category** filter.
+- **Columns:** item, code, category, shelf, unit, in store, reorder level, short by, used in the period, days left (stock ÷ average daily use; blank when nothing was taken out), last taken out, suggested order and status.
+- **Suggested order** = enough to reach twice the reorder level, or the reorder level plus the usage in the period, whichever is more. Items without a reorder level appear only when out of stock (suggested order 0: set a reorder level).
+- **Sorted** out of stock first, then low, then soon; within each, fewest days left first.
+- **PDF and Excel:** summary tiles, the items to order, and a By category sheet (items, out of stock, to order).
+- **Server:** `GET /api/store/low?scope=low|out|soon&days=30&category=` (logic in `src/storeLow.ts`, tests in `test/storeLow.test.ts`).
+
 ## Barcode scanner on the Store page (2026-12-20)
 
 - **📷 Scan** (next to the search box) opens the phone or laptop camera; hold the barcode or QR code in the box and it reads by itself.

@@ -114,7 +114,7 @@ function pdf(spec, filename) { // spec: {title, lines[], blocks:[{heading, colum
         if (v && typeof v === "object" && RGB[v.tone]) { d.cell.styles.textColor = RGB[v.tone]; d.cell.styles.fontStyle = "bold"; } },
     });
     y = doc.lastAutoTable.finalY + 22;
-    if (b.note) { doc.setFontSize(8); doc.setTextColor(107, 106, 138); doc.text(latin(b.note), M, y - 10); y += 6; }
+    if (b.note) { doc.setFontSize(8); doc.setTextColor(107, 106, 138); const nl = doc.splitTextToSize(latin(b.note), W - 2 * M); doc.text(nl, M, y - 10); y += 12 + (nl.length - 1) * 10; }
   }
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150, 150, 170);
