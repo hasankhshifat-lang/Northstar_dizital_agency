@@ -154,17 +154,11 @@ The **⬇️ Export** page (sidebar, ⋮ menu or the Overview page) downloads a 
 - The Excel/PDF maker is `web/export.js` (jsPDF + a small built-in xlsx writer). After changing it, run
   `npm run build:export` (writes `public/export.txt`, served at `/export.js`), then deploy.
 
-## "Open in ISMM": app on a phone, website on a computer
+## "Open in ISMM web" (owner 2026-12-20)
 
-Every **Open in ISMM** link (a fault's pop-up, its closing package, and a searched FID that isn't tracked) works like this:
-
-- **Computer:** opens the ISMM website at that fault in a new tab.
-- **Phone:** on Android the link opens the **ISMM app if it is installed, otherwise the ISMM website** (Chrome `intent:` link with a website fallback). It copies the FID (e.g. `FID14527`) so it can be pasted in the app's
-  search, and opens the **iSMM** app (Pangaea Interactive): on Android through an `intent://` link to the app package,
-  falling back to the website if the app doesn't open; on iPhone through the iSMM App Store page, which shows **Open**
-  when the app is installed. A note at the bottom also offers "Open the website instead".
-- The app details live in `ISMM_APP` in `public/index.html` (Android package `com.tribestudios.ismm`, the iOS app's
-  bundle ID; the Android listing isn't public, so change it if your phone's Play Store link shows another `id=`).
+Every **Open in ISMM web ↗** link (a fault's pop-up, its closing package, and a searched FID that isn't tracked) opens the
+ISMM website at that fault in a new tab, on phones and computers alike. (Until 2026-12-20 phones tried the iSMM app first;
+that was removed at the owner's request.)
 
 ## Pending approval for replacement
 

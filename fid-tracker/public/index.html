@@ -526,10 +526,6 @@
   html.dark .xpill.amber { color:var(--due); }
   .xpill.green { background:color-mix(in srgb, var(--ok) 15%, transparent); color:var(--ok); }
   @media (max-width:640px) { .exkind, .exrow { grid-template-columns:1fr; } .exprow { grid-template-columns:auto 1fr; } .exprow .muted { grid-column:1 / -1; } }
-  #ismmToast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:9999; width:min(440px, calc(100% - 24px)); background:var(--brand); color:#fff;
-    border-radius:14px; padding:12px 14px; box-shadow:0 12px 30px rgba(20,16,70,.35); display:flex; flex-direction:column; gap:6px; font-size:14px; }
-  #ismmToast[hidden] { display:none; }
-  #ismmToast a { color:#ffd2bd; font-weight:700; }
   #page-approvals .pagebody { max-width:1240px; }
   .apsrc { margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--soft); font-size:13px; line-height:1.45; }
   .apsrcpill { background:var(--soft); color:var(--brand); }
@@ -2198,40 +2194,11 @@ async function exMake(type) {
   btn.disabled = false;
 }
 
-// ---- Open in ISMM (owner 2026-12-08): the ISMM app on a phone, the ISMM website on a computer ----
-// The app is "iSMM" (Pangaea Interactive). It can't be opened at one fault, so the FID is copied to paste in the app's search.
-const ISMM_APP = {android: "com.tribestudios.ismm", ios: "https://apps.apple.com/sg/app/ismm/id1503277875"};
-const IS_ANDROID = /Android/i.test(navigator.userAgent);
-const shortFid = v => { const m = String(v || "").match(/FID\s*-?\s*(\d+)/i); return m ? `FID${m[1]}` : String(v || ""); };
-function ismmLink(url, fid, label = "Open in ISMM") {
+// ---- Open in ISMM web (owner 2026-12-20; replaces the 2026-12-08 "app on a phone" link) ----
+// Always the ISMM website, in a new tab, on phones and computers alike.
+function ismmLink(url, fid, label = "Open in ISMM web") {
   if (!url) return "";
-  return `<a href="${esc(url)}" target="_blank" rel="noopener" data-fid="${esc(shortFid(fid))}" onclick="return openIsmm(event, this)">${label}${IS_IOS ? " app" : ""}</a>`;
-}
-function openIsmm(ev, a) {
-  if (!IS_ANDROID && !IS_IOS) return true; // computer: the ISMM website in a new tab
-  ev.preventDefault();
-  const url = a.href, fid = a.dataset.fid;
-  try { navigator.clipboard && navigator.clipboard.writeText(fid).catch(() => {}); } catch (e) {}
-  ismmToast(IS_ANDROID ? `<b>${esc(fid)} copied</b> · opening ISMM: the app if it's on this phone, otherwise the website.`
-    : `<b>${esc(fid)} copied</b> · opening the ISMM app. Paste it in the app's search.`, url);
-  if (IS_ANDROID) {
-    // opens the ISMM app when it's installed and takes the link; otherwise Chrome falls back to the ISMM website
-    let left = false; const seen = () => { if (document.hidden) left = true; };
-    document.addEventListener("visibilitychange", seen); window.addEventListener("pagehide", seen);
-    location.href = `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=${ISMM_APP.android};S.browser_fallback_url=${encodeURIComponent(url)};end`;
-    // still here after 1.6 s = the app didn't open and the browser didn't fall back: open the website ourselves
-    setTimeout(() => { document.removeEventListener("visibilitychange", seen);
-      if (left || document.hidden) return;
-      const w = window.open(url, "_blank"); if (w) w.opener = null; else location.href = url; }, 1600);
-  } else location.href = ISMM_APP.ios; // App Store page of iSMM, which shows "Open" when the app is installed
-  return false;
-}
-let ISMM_T = null;
-function ismmToast(html, url) {
-  let t = $("#ismmToast"); if (!t) { t = document.createElement("div"); t.id = "ismmToast"; }
-  (dlg.open ? dlg : document.body).appendChild(t); // above the open pop-up
-  t.innerHTML = `<span>${html}</span><a href="${esc(url)}" target="_blank" rel="noopener">Open the website instead</a>`;
-  t.hidden = false; clearTimeout(ISMM_T); ISMM_T = setTimeout(() => t.hidden = true, 9000);
+  return `<a href="${esc(url)}" target="_blank" rel="noopener" title="Opens ${esc(fid || "the fault")} on the ISMM website">${label} ↗</a>`;
 }
 
 // ---- Pending approval for replacement (owner 2026-12-11) ----
