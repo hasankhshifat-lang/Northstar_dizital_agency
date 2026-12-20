@@ -8,6 +8,7 @@
 export type Found = {
   found: boolean; name?: string; brand?: string; model?: string; category?: string; unit?: string; details?: string;
   image?: string; source?: string; link?: string; text_seen?: string; barcode?: string; confidence?: string;
+  tried?: string[]; kind?: string;
 };
 export const CATEGORIES = ["Electrical", "Lighting", "Plumbing", "ACMV", "Building / civil", "Doors & hardware", "Cleaning", "Safety", "Tools", "Consumables", "IT / CCTV", "Others"];
 export const UNITS = ["pcs", "box", "set", "roll", "m", "litre", "kg", "pack"];
@@ -111,25 +112,57 @@ export async function lookupCode(code: string, fetcher: typeof fetch = fetch): P
     } catch { return { found: false, link: u.href, source: "QR link" }; }
   }
   if (kind === "text") return parseQrText(c);
-  if (kind !== "gtin") return { found: false };
-  // 1) UPCitemdb free trial (broad retail coverage, ~100 lookups a day)
-  try {
-    const j = await getJson(fetcher, `https://api.upcitemdb.com/prod/trial/lookup?upc=${c}`), it = j?.items?.[0];
-    if (it?.title) return { found: true, name: cut(it.title, 120), brand: cut(it.brand, 60), model: cut(it.model, 60), details: cut(it.description, 300),
-      image: it.images?.[0], source: "UPCitemdb", category: guessCategory(`${it.title} ${it.category ?? ""}`) };
-  } catch { /* next */ }
-  // 2) Open Products Facts (non-food), 3) Open Food Facts (food, drinks, cleaning products)
-  for (const [host, src] of [["world.openproductsfacts.org", "Open Products Facts"], ["world.openfoodfacts.org", "Open Food Facts"], ["world.openbeautyfacts.org", "Open Beauty Facts"]]) {
-    try {
-      const j = await getJson(fetcher, `https://${host}/api/v2/product/${c}.json?fields=product_name,generic_name,brands,categories,quantity,image_front_url,image_url`);
-      const p = j?.status === 1 ? j.product : null;
-      if (p?.product_name) return { found: true, name: cut([p.product_name, p.quantity].filter(Boolean).join(" "), 120), brand: cut(String(p.brands ?? "").split(",")[0], 60),
-        details: cut(p.generic_name || p.categories, 300), image: p.image_front_url || p.image_url, source: src, category: guessCategory(`${p.product_name} ${p.categories ?? ""}`) };
-    } catch { /* next */ }
+  const tried: string[] = [];
+  if (kind === "code") { // a part number or store code (Code 128 / 39 labels): search by text, keep only results that carry the code
+    if (!/^[A-Za-z0-9][A-Za-z0-9 ./_-]{3,39}$/.test(c)) return { found: false, tried };
+    const hit = await upcSearch(fetcher, c, tried);
+    return hit ?? { found: false, tried, kind: "part" } as Found;
   }
-  return { found: false };
+  // GTIN: the same product can be written as UPC-A (12), EAN-13 with a leading 0, or GTIN-14 with leading zeros
+  const core = c.replace(/^0+(?=\d{12}$)/, ""), alt = core.length === 12 ? "0" + core : core.startsWith("0") ? core.slice(1) : null;
+  // 1) UPCitemdb free trial (broad retail coverage, ~100 lookups a day; one retry when it says "slow down")
+  for (let i = 0; i < 2; i++) {
+    try {
+      const j = await getJson(fetcher, `https://api.upcitemdb.com/prod/trial/lookup?upc=${core}`), it = j?.items?.[0];
+      if (it?.title) return { found: true, name: cut(it.title, 120), brand: cut(it.brand, 60), model: cut(it.model, 60), details: cut(it.description, 300),
+        image: it.images?.[0], source: "UPCitemdb", category: guessCategory(`${it.title} ${it.category ?? ""}`) };
+      if (j?.code === "TOO_FAST" && i === 0) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+      tried.push(j?.code === "EXCEED_LIMIT" ? "UPCitemdb (daily limit reached)" : "UPCitemdb");
+    } catch { tried.push("UPCitemdb (no answer)"); }
+    break;
+  }
+  // 2) Open Products Facts (non-food), 3) Open Food Facts (food, drinks, cleaning products), 4) Open Beauty Facts
+  for (const [host, src] of [["world.openproductsfacts.org", "Open Products Facts"], ["world.openfoodfacts.org", "Open Food Facts"], ["world.openbeautyfacts.org", "Open Beauty Facts"]]) {
+    for (const g of alt ? [core, alt] : [core]) {
+      try {
+        const j = await getJson(fetcher, `https://${host}/api/v2/product/${g}.json?fields=product_name,generic_name,brands,categories,quantity,image_front_url,image_url`);
+        const p = j?.status === 1 ? j.product : null;
+        if (p?.product_name) return { found: true, name: cut([p.product_name, p.quantity].filter(Boolean).join(" "), 120), brand: cut(String(p.brands ?? "").split(",")[0], 60),
+          details: cut(p.generic_name || p.categories, 300), image: p.image_front_url || p.image_url, source: src, category: guessCategory(`${p.product_name} ${p.categories ?? ""}`) };
+      } catch { /* next */ }
+    }
+    tried.push(src);
+  }
+  return { found: false, tried };
 }
 
+const squash = (s: unknown) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+/** UPCitemdb text search for a part number; a result counts only if its title, model or codes contain the part number */
+async function upcSearch(fetcher: typeof fetch, q: string, tried: string[]): Promise<Found | null> {
+  const want = squash(q);
+  for (let i = 0; i < 2; i++) {
+    try {
+      const j = await getJson(fetcher, `https://api.upcitemdb.com/prod/trial/search?s=${encodeURIComponent(q)}&match_mode=0&type=product`);
+      if (j?.code === "TOO_FAST" && i === 0) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+      const it = (j?.items ?? []).find((x: any) => [x.title, x.model, x.mpn, x.ean, x.upc, x.description].some((v) => want.length >= 4 && squash(v).includes(want)));
+      if (it?.title) return { found: true, name: cut(it.title, 120), brand: cut(it.brand, 60), model: cut(it.model, 60) ?? q, details: cut(it.description, 300),
+        image: it.images?.[0], source: "UPCitemdb search", category: guessCategory(`${it.title} ${it.category ?? ""}`) };
+      tried.push(j?.code === "EXCEED_LIMIT" ? "UPCitemdb search (daily limit reached)" : "UPCitemdb search");
+    } catch { tried.push("UPCitemdb search (no answer)"); }
+    return null;
+  }
+  return null;
+}
 /** pull the first {...} JSON object out of a model reply */
 export function parseAiJson(text: string): Record<string, any> | null {
   const s = text.indexOf("{"), e = text.lastIndexOf("}");

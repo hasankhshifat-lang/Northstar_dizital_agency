@@ -43,3 +43,29 @@ describe("store product lookup", () => {
     expect(normaliseAi(parseAiJson("no idea")).found).toBe(false);
   });
 });
+
+describe("lookup coverage", () => {
+  it("retries UPCitemdb once when it says slow down", async () => {
+    let n = 0;
+    const f = await lookupCode("4006381333931", (async (u: string) => {
+      if (String(u).includes("upcitemdb")) return new Response(JSON.stringify(n++ ? { items: [{ title: "Stabilo pens", brand: "Stabilo" }] } : { code: "TOO_FAST" }));
+      return new Response("{}", { status: 404 });
+    }) as unknown as typeof fetch);
+    expect(f).toMatchObject({ found: true, name: "Stabilo pens", source: "UPCitemdb" }); expect(n).toBe(2);
+  });
+  it("tries the other form of a UPC/EAN and lists what was checked", async () => {
+    const seen: string[] = [];
+    const f = await lookupCode("036000291452", (async (u: string) => { seen.push(String(u));
+      if (String(u).includes("openfoodfacts") && String(u).includes("/0036000291452.json")) return new Response(JSON.stringify({ status: 1, product: { product_name: "Tissue" } }));
+      return new Response(JSON.stringify(String(u).includes("upcitemdb") ? { code: "EXCEED_LIMIT" } : { status: 0 }));
+    }) as unknown as typeof fetch);
+    expect(f).toMatchObject({ found: true, name: "Tissue", source: "Open Food Facts" });
+    const miss = await lookupCode("036000291452", fake({ "upcitemdb": { code: "EXCEED_LIMIT" }, "facts": { status: 0 } }));
+    expect(miss.tried).toEqual(["UPCitemdb (daily limit reached)", "Open Products Facts", "Open Food Facts", "Open Beauty Facts"]);
+  });
+  it("searches part numbers and keeps only results that carry the number", async () => {
+    const items = { items: [{ title: "Some other breaker", model: "XYZ" }, { title: "Schneider Acti9 iC60N MCB 2P 16A", brand: "Schneider", model: "A9F74216" }] };
+    expect(await lookupCode("A9F74216", fake({ "upcitemdb.com/prod/trial/search": items }))).toMatchObject({ found: true, name: "Schneider Acti9 iC60N MCB 2P 16A", model: "A9F74216", source: "UPCitemdb search" });
+    expect((await lookupCode("A9F74216", fake({ "upcitemdb.com/prod/trial/search": { items: [{ title: "Unrelated", model: "B1" }] } }))).found).toBe(false);
+  });
+});

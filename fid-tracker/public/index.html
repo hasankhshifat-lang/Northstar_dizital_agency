@@ -1572,10 +1572,11 @@ async function scLinkSave(code) {
 let ST_FOUND = null;
 const stSrcLine = f => [f.brand, f.model, f.details].filter(Boolean).join(" · ");
 function stFoundCard(f, code, inDlg) {
-  if (!f.found) return `<div class="pfound miss"><div><b>No details found online${code ? " for " + esc(code) : ""}.</b>
-    <span class="muted">Many spare parts are not in public barcode lists. Take a photo to identify it, or type the details.</span>
+  if (!f.found) { const q = code && !/^https?:/i.test(code) ? encodeURIComponent(code) : "";
+    return `<div class="pfound miss"><div><b>No details found online${code ? " for " + esc(code) : ""}.</b>
+    <span class="muted">${f.tried?.length ? `Checked: ${esc(f.tried.join(", "))}. ` : ""}Free barcode lists mostly hold shop products; electrical and building spare parts are often missing. ${q ? "Search the web for the number, or take" : "Take"} a photo to identify it, or type the details.</span>
     <div class="row-actions" style="margin-top:6px"><button class="ghost small" onclick="stPhoto(${code ? esc(JSON.stringify(code)) : ""})">📸 Identify by photo</button>
-    ${code && !/^https?:/i.test(code) ? `<a class="ghost small btnlink" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(code)}">🔎 Search Google for ${esc(code)}</a>` : ""}${f.link ? ` <a class="ghost small btnlink" target="_blank" rel="noopener" href="${esc(f.link)}">Open the link ↗</a>` : ""}</div></div></div>`;
+    ${q ? `<a class="ghost small btnlink" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}">🔎 Google</a><a class="ghost small btnlink" target="_blank" rel="noopener" href="https://www.bing.com/search?q=${q}">🔎 Bing</a>` : ""}${f.link ? ` <a class="ghost small btnlink" target="_blank" rel="noopener" href="${esc(f.link)}">Open the link ↗</a>` : ""}</div></div></div>`; }
   return `<div class="pfound">${f.image ? `<img src="${esc(f.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><b>${esc(f.name)}</b>
     ${stSrcLine(f) ? `<span class="muted">${esc(stSrcLine(f))}</span><br>` : ""}<span class="muted">From ${esc(f.source || "lookup")}${f.category ? " · " + esc(f.category) : ""}${f.confidence ? " · " + esc(f.confidence) + " confidence" : ""}${f.link ? ` · <a target="_blank" rel="noopener" href="${esc(f.link)}">page ↗</a>` : ""}</span>
     ${inDlg ? `<div class="row-actions" style="margin-top:6px"><button class="small" onclick='dlg.close();stFill(ST_FOUND.f, ${esc(JSON.stringify(code || ""))})'>✓ Use these details</button></div>` : ""}</div></div>`;
