@@ -6,6 +6,8 @@ import DecodeHintType from "@zxing/library/esm/core/DecodeHintType.js";
 import RGBLuminanceSource from "@zxing/library/esm/core/RGBLuminanceSource.js";
 import BinaryBitmap from "@zxing/library/esm/core/BinaryBitmap.js";
 import HybridBinarizer from "@zxing/library/esm/core/common/HybridBinarizer.js";
+import QRCodeWriter from "@zxing/library/esm/core/qrcode/QRCodeWriter.js";
+import EncodeHintType from "@zxing/library/esm/core/EncodeHintType.js";
 
 const reader = new MultiFormatReader();
 const hints = new Map();
@@ -21,4 +23,10 @@ function decode(ctx, w, h) {
   try { return reader.decodeWithState(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(lum, w, h)))).getText(); }
   catch { return null; } finally { reader.reset(); }
 }
-window.FidScan = { decode };
+// QR code for printed labels: returns {n, on(x, y)} at one module per unit, with a 2-module quiet zone.
+function qr(text) {
+  const h = new Map(); h.set(EncodeHintType.MARGIN, 2); h.set(EncodeHintType.ERROR_CORRECTION, "M");
+  const m = new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, h);
+  return { n: m.getWidth(), on: (x, y) => m.get(x, y) };
+}
+window.FidScan = { decode, qr };

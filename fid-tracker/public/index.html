@@ -431,7 +431,7 @@
     .hgrid > div:last-child { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; scrollbar-width:thin; padding-right:2px; } }
   #page-close .pagebody { max-width:1240px; }
   #page-store .pagebody { max-width:1240px; }
-  .strow { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .strow input { flex:1 1 150px; min-width:0; } .strow select { flex:0 1 200px; }
+  .strow { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .strow input { flex:1 1 150px; min-width:0; } .strow input[type=checkbox] { flex:none; } .strow select { flex:0 1 200px; }
   .stitem { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px 12px; align-items:center; padding:10px 6px; border-bottom:1px solid var(--line); }
   .stitem .sn { cursor:pointer; min-width:0; } .stitem .sn b { display:block; overflow-wrap:anywhere; } .stitem .sn span { font-size:12px; color:var(--muted); }
   .stitem .sq { text-align:right; font-variant-numeric:tabular-nums; min-width:76px; } .stitem .sq b { font-size:20px; } .stitem .sq span { display:block; font-size:11px; color:var(--muted); }
@@ -446,6 +446,22 @@
   @keyframes scanl { from { transform:translateY(-34px); } to { transform:translateY(34px); } }
   .scanbox .torch { position:absolute; right:10px; bottom:10px; margin:0; }
   .scanhit { display:inline-block; margin:4px 0 8px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; background:color-mix(in srgb, var(--ok) 16%, transparent); color:var(--ok); }
+  #printArea { display:none; }
+  @media print { body.printing > :not(#printArea) { display:none !important; } body.printing { background:#fff !important; } body.printing #printArea { display:block; } }
+  .lbsheet { box-sizing:border-box; position:relative; overflow:hidden; background:#fff; color:#000; break-after:page; page-break-after:always; }
+  .lbsheet:last-child { break-after:auto; page-break-after:auto; }
+  .lbl { position:absolute; box-sizing:border-box; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; font-family:Arial, Helvetica, sans-serif; color:#000; }
+  .lbl.cut { outline:0.2mm dashed #999; outline-offset:-0.1mm; }
+  .lbl .ln { font-weight:700; line-height:1.1; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; width:100%; overflow-wrap:anywhere; }
+  .lbl .lc { font-family:"Courier New", monospace; font-weight:700; letter-spacing:.04em; line-height:1.1; }
+  .lbl .ls { line-height:1.1; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .lbl svg { display:block; flex:none; } .lbl > div { flex:none; } .lbl.q { flex-direction:row; gap:4%; text-align:left; } .lbl.q .lt { flex:1; min-width:0; display:flex; flex-direction:column; gap:3%; }
+  .lbprev { background:#d0d5dd; border-radius:12px; padding:12px; overflow:auto; max-height:46vh; display:flex; justify-content:center; }
+  .lbprev .lbsheet { box-shadow:0 2px 10px rgba(0,0,0,.25); flex:none; transform-origin:top left; }
+  .lbitems { max-height:30vh; overflow:auto; border:1px solid var(--line); border-radius:12px; padding:4px 10px; margin:6px 0; }
+  .lbitems label { display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); font-size:14px; } .lbitems label:last-child { border:0; }
+  .lbitems label span { flex:1; min-width:0; overflow-wrap:anywhere; } .lbitems label em { font-style:normal; color:var(--muted); font-size:12px; }
+  .lbopts { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px 12px; }
   .scpick { display:flex; flex-direction:column; gap:6px; margin:8px 0; } .scpick button { text-align:left; margin:0; }
   @media (max-width:520px) { .stitem { grid-template-columns:minmax(0,1fr) auto; } .stitem .sb { grid-column:1 / -1; justify-content:flex-end; } }
   .ovt { cursor:default; } .ovt:hover { transform:none; } .ovt em b { font-size:inherit; display:inline; line-height:inherit; margin:0; } .ovt.ovlink { cursor:pointer; } .ovt.ovlink:hover { transform:translateY(-2px); } .ovt em { display:block; font-style:normal; font-size:11px; color:var(--muted); margin-top:2px; }
@@ -853,7 +869,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
     </div>
     <div class="srgrid stgrid">
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#0ba5ec">📦</i>Inventory list
-          <button class="ghost small" style="margin:0 0 0 auto" onclick="stCsv()">⬇️ CSV</button></h2>
+          <button class="ghost small" style="margin:0 0 0 auto" onclick="lbOpen()">🏷️ Labels</button><button class="ghost small" style="margin:0" onclick="stCsv()">⬇️ CSV</button></h2>
         <div class="strow"><button class="scanbtn" onclick="scOpen()" title="Scan a barcode or QR code with the camera">📷 Scan</button>
           <input id="stQ" type="search" placeholder="🔍 Search item, code, shelf…" title="A handheld barcode scanner works here too: scan, and the item opens" oninput="stRender()" onkeydown="if(event.key==='Enter'){event.preventDefault();scFromSearch()}">
           <select id="stCat" onchange="stRender()" aria-label="Category"></select></div>
@@ -927,6 +943,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
 </div>
 
 <dialog id="dlg"><div class="body" id="dlgBody"></div></dialog>
+<div id="printArea" aria-hidden="true"></div><style id="printPage"></style>
 <div id="netBar" class="netbar" hidden role="alert"></div>
 <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <div id="loader" popover="manual" role="status" aria-live="polite"><div class="ldbox"><i class="ldspin" aria-hidden="true"></i><b id="ldMsg">Fetching FIDs…</b><span>Please wait</span></div></div>
@@ -1343,6 +1360,130 @@ async function scLinkSave(code) {
   const id = +$("#scLink").value;
   await saving(async () => { const r = await apiBody(`/api/store/${id}`, {code}); if (!r.ok) throw new Error(r.data.detail); await loadStore(); stMove(id, "OUT", code); }, "✓ Code saved on the item");
 }
+// ---- Printable barcode labels (owner 2026-12-20) ----
+// Code 128 is drawn here (no library); QR comes from /scan.js. Sheets are laid out in mm and printed with the browser's
+// print dialog (Save as PDF works too). Each label: item name, barcode, code, shelf.
+const C128 = "212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232".split(" ");
+function c128Widths(text) { // Code C for all-digit even-length codes (shorter), else Code B (printable ASCII)
+  const t = String(text); let vals;
+  if (/^(\d\d){2,}$/.test(t)) { vals = [105]; for (let i = 0; i < t.length; i += 2) vals.push(+t.slice(i, i + 2)); }
+  else { if (/[^\x20-\x7e]/.test(t)) throw new Error("Code has letters a barcode can't hold: use plain letters, digits and - . / only."); vals = [104, ...[...t].map(c => c.charCodeAt(0) - 32)]; }
+  vals.push(vals.reduce((a, v, i) => a + v * (i || 1), 0) % 103);
+  return vals.map(v => C128[v]).join("") + "2331112";
+}
+function c128Svg(text, hMm, wMm) { // bars only; quiet zone of 10 modules each side
+  const w = c128Widths(text), mods = [...w].reduce((a, d) => a + +d, 0) + 20; let x = 10, r = "";
+  [...w].forEach((d, i) => { if (i % 2 === 0) r += `M${x} 0h${d}v1h-${d}z`; x += +d; });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${mods} 1" preserveAspectRatio="none" style="width:${wMm}mm;height:${hMm}mm" shape-rendering="crispEdges"><path d="${r}" fill="#000"/></svg>`;
+}
+function qrSvg(text, mm) {
+  const q = window.FidScan.qr(text); let r = "";
+  for (let y = 0; y < q.n; y++) for (let x = 0; x < q.n; x++) if (q.on(x, y)) r += `M${x} ${y}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${q.n} ${q.n}" style="width:${mm}mm;height:${mm}mm;flex:none" shape-rendering="crispEdges"><path d="${r}" fill="#000"/></svg>`;
+}
+// Sheets: page size, label size, columns x rows, top/left margin, gaps (mm). Names give the common label stock that fits.
+const LB_SHEETS = {
+  a4_24: {name: "A4 sheet · 24 labels 63.5 × 33.9 mm (3 × 8, e.g. Avery L7159)", pw: 210, ph: 297, w: 63.5, h: 33.9, c: 3, r: 8, t: 12.9, l: 7.2, gx: 2.5, gy: 0},
+  a4_14: {name: "A4 sheet · 14 labels 99.1 × 38.1 mm (2 × 7, e.g. Avery L7163)", pw: 210, ph: 297, w: 99.1, h: 38.1, c: 2, r: 7, t: 15.1, l: 4.7, gx: 2.5, gy: 0},
+  a4_40: {name: "A4 sheet · 40 small labels 48.5 × 25.4 mm (4 × 10, e.g. Avery L4778-ish)", pw: 210, ph: 297, w: 48.5, h: 25.4, c: 4, r: 10, t: 21.5, l: 8, gx: 0, gy: 0},
+  roll50: {name: "Label printer · 50 × 25 mm, one per label", pw: 50, ph: 25, w: 50, h: 25, c: 1, r: 1, t: 0, l: 0, gx: 0, gy: 0},
+  roll62: {name: "Label printer · 62 × 29 mm (e.g. Brother QL)", pw: 62, ph: 29, w: 62, h: 29, c: 1, r: 1, t: 0, l: 0, gx: 0, gy: 0},
+};
+let LB = {sel: new Set(), sheet: localStorage.lbSheet || "a4_24", type: localStorage.lbType || "bar", copies: 1, cut: localStorage.lbCut !== "0", shelf: true, skip: 0, autocode: true};
+const lbAutoCode = x => `TCP-${String(x.id).padStart(5, "0")}`;
+async function lbOpen(ids) {
+  if (!ST_OK) await loadStore().catch(() => {});
+  if (!ST.items.length) { toast("✗ No items in the store list yet.", false); return; }
+  LB.sel = new Set(ids || ST.items.map(x => x.id)); LB.copies = 1; LB.skip = 0;
+  if (LB.type === "qr") await scLib().catch(() => { LB.type = "bar"; });
+  lbDraw();
+}
+function lbDraw() {
+  const shown = ST.items, noCode = shown.filter(x => LB.sel.has(x.id) && !x.code).length;
+  $("#dlgBody").innerHTML = closeBar("🏷️ Print barcode labels") +
+    `<p class="muted">Tick the items, pick the label paper, then press Print. In the print window choose <b>Actual size / 100%</b> (not "Fit to page"). "Save as PDF" also works.</p>
+    <div class="strow" style="margin:0"><button class="ghost small" style="margin:0" onclick="lbPick('all')">All (${ST.items.length})</button><button class="ghost small" style="margin:0" onclick="lbPick('none')">None</button>
+      <button class="ghost small" style="margin:0" onclick="lbPick('nocode')">No code yet</button><button class="ghost small" style="margin:0" onclick="lbPick('list')">As filtered in the list</button></div>
+    <div class="lbitems">${shown.map(x => `<label><input type="checkbox" ${LB.sel.has(x.id) ? "checked" : ""} onchange="lbTick(${x.id},this.checked)"><span>${esc(x.name)} <em>${x.code ? esc(x.code) : "no code"}${x.location ? " · 📍 " + esc(x.location) : ""}</em></span></label>`).join("")}</div>
+    <div class="lbopts">
+      <label class="fl" style="grid-column:1 / -1">Label paper<select onchange="LB.sheet=localStorage.lbSheet=this.value;lbDraw()">${Object.entries(LB_SHEETS).map(([k, v]) => `<option value="${k}" ${k === LB.sheet ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></label>
+      <label class="fl">Code type<select onchange="lbType(this.value)"><option value="bar" ${LB.type === "bar" ? "selected" : ""}>Barcode (Code 128)</option><option value="qr" ${LB.type === "qr" ? "selected" : ""}>QR code</option></select></label>
+      <label class="fl">Copies of each<input type="number" min="1" max="50" value="${LB.copies}" onchange="LB.copies=Math.max(1,Math.min(50,+this.value||1));lbDraw()"></label>
+      ${LB_SHEETS[LB.sheet].c * LB_SHEETS[LB.sheet].r > 1 ? `<label class="fl">Skip used labels on the first sheet<input type="number" min="0" max="${LB_SHEETS[LB.sheet].c * LB_SHEETS[LB.sheet].r - 1}" value="${LB.skip}" onchange="LB.skip=Math.max(0,+this.value||0);lbDraw()"></label>` : ""}
+    </div>
+    <div class="strow" style="margin:8px 0;gap:16px">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${LB.shelf ? "checked" : ""} onchange="LB.shelf=this.checked;lbDraw()"> Show shelf</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${LB.cut ? "checked" : ""} onchange="LB.cut=this.checked;localStorage.lbCut=this.checked?1:0;lbDraw()"> Dashed cut lines (plain paper)</label>
+    </div>
+    ${noCode ? `<label style="display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:10px;background:color-mix(in srgb, var(--due) 12%, transparent);margin:6px 0">
+      <input type="checkbox" ${LB.autocode ? "checked" : ""} onchange="LB.autocode=this.checked;lbDraw()" style="margin-top:3px">
+      <span><b>${noCode} ticked item${noCode > 1 ? "s have" : " has"} no code.</b> Give ${noCode > 1 ? "them" : "it"} a store code (like TCP-00012) and save it, so the label scans back to the item. Untick to leave ${noCode > 1 ? "them" : "it"} out.</span></label>` : ""}
+    <div class="lbprev" id="lbPrev"></div>
+    <p class="muted" id="lbInfo"></p>
+    <div class="row-actions"><button onclick="lbPrint()">🖨️ Print labels</button></div>`;
+  if (!dlg.open) dlg.showModal();
+  lbPreview();
+}
+function lbTick(id, on) { on ? LB.sel.add(id) : LB.sel.delete(id); lbDraw(); }
+function lbPick(k) {
+  if (k === "all") LB.sel = new Set(ST.items.map(x => x.id)); else if (k === "none") LB.sel = new Set();
+  else if (k === "nocode") LB.sel = new Set(ST.items.filter(x => !x.code).map(x => x.id));
+  else { const q = $("#stQ").value.trim().toLowerCase(), cat = $("#stCat").value;
+    LB.sel = new Set(ST.items.filter(x => (!cat || x.category === cat) && (ST_TAB === "ALL" || (ST_TAB === "LOW" ? stLow(x) : x.qty <= 0))
+      && (!q || [x.name, x.code, x.category, x.location, x.note].filter(Boolean).join(" ").toLowerCase().includes(q))).map(x => x.id)); }
+  lbDraw();
+}
+async function lbType(v) { if (v === "qr") { try { await scLib(); } catch (e) { toast("✗ " + e.message, false); v = "bar"; } } LB.type = localStorage.lbType = v; lbDraw(); }
+function lbList() { // labels in print order, with the code each will carry
+  const out = []; for (const x of ST.items) { if (!LB.sel.has(x.id)) continue; const code = x.code || (LB.autocode ? lbAutoCode(x) : ""); if (!code) continue;
+    for (let i = 0; i < LB.copies; i++) out.push({...x, code}); }
+  return out;
+}
+function lbLabel(x, S) { // one label's inner HTML, sized from the label height
+  const pad = Math.min(2.5, S.h * .08), H = S.h - pad * 2, W = S.w - pad * 2, f = Math.max(2.3, Math.min(3.8, H * .11)); // f = name font in mm; parts are sized so they fit the label height
+  const shelf = LB.shelf && x.location ? `<div class="ls" style="font-size:${(f * .8).toFixed(2)}mm">📍 ${esc(x.location)}</div>` : "";
+  if (LB.type === "qr") { const q = Math.min(H, W * .42);
+    return `<div class="lbl q ${LB.cut ? "cut" : ""}" style="padding:${pad}mm">${qrSvg(x.code, q)}<div class="lt"><div class="ln" style="font-size:${f.toFixed(2)}mm">${esc(x.name)}</div>
+      <div class="lc" style="font-size:${(f * .95).toFixed(2)}mm">${esc(x.code)}</div>${shelf}</div></div>`; }
+  const bh = H * (shelf ? .38 : .45);
+  return `<div class="lbl ${LB.cut ? "cut" : ""}" style="padding:${pad}mm;gap:${(H * .03).toFixed(2)}mm"><div class="ln" style="font-size:${f.toFixed(2)}mm">${esc(x.name)}</div>
+    ${c128Svg(x.code, bh, W)}<div class="lc" style="font-size:${(f * .95).toFixed(2)}mm;margin-top:${(f * .3).toFixed(2)}mm">${esc(x.code)}</div>${shelf}</div>`;
+}
+function lbSheets(list, extra = "") { // array of sheet HTML strings
+  const S = LB_SHEETS[LB.sheet], per = S.c * S.r, skip = per > 1 ? Math.min(LB.skip, per - 1) : 0, sheets = [];
+  const slots = [...Array(skip).fill(null), ...list];
+  for (let p = 0; p < slots.length; p += per) {
+    sheets.push(`<div class="lbsheet" style="width:${S.pw}mm;height:${S.ph}mm;${extra}">` + slots.slice(p, p + per).map((x, i) => {
+      if (!x) return ""; const c = i % S.c, r = Math.floor(i / S.c);
+      return lbLabel(x, S).replace('class="lbl', `style="left:${S.l + c * (S.w + S.gx)}mm;top:${S.t + r * (S.h + S.gy)}mm;width:${S.w}mm;height:${S.h}mm" class="lbl`);
+    }).join("") + "</div>");
+  }
+  return sheets;
+}
+function lbPreview() {
+  const S = LB_SHEETS[LB.sheet], box = $("#lbPrev"), pxPerMm = 96 / 25.4, scale = Math.min(S.c * S.r > 1 ? 0.62 : 2, (box.clientWidth - 24) / (S.pw * pxPerMm));
+  let list, sheets; try { list = lbList(); sheets = lbSheets(list, `transform:scale(${scale.toFixed(3)})`); } catch (e) { $("#lbPrev").innerHTML = `<p style="color:var(--late)">✗ ${esc(e.message)}</p>`; return; }
+  if (!list.length) { $("#lbPrev").innerHTML = '<p class="muted" style="margin:20px">Tick at least one item.</p>'; $("#lbInfo").textContent = ""; return; }
+  box.innerHTML = `<div style="width:${S.pw * pxPerMm * scale}px;height:${S.ph * pxPerMm * scale}px;flex:none">${sheets[0]}</div>`;
+  $("#lbInfo").textContent = S.c * S.r > 1 ? `${list.length} label${list.length > 1 ? "s" : ""} on ${sheets.length} sheet${sheets.length > 1 ? "s" : ""}. Preview shows the first sheet.`
+    : `${list.length} label${list.length > 1 ? "s" : ""}, one per label. Preview shows the first one.`;
+}
+async function lbPrint() {
+  let list; try { list = lbList(); lbSheets(list); } catch (e) { toast("✗ " + e.message, false); return; }
+  if (!list.length) { toast("✗ Tick at least one item.", false); return; }
+  const need = ST.items.filter(x => LB.sel.has(x.id) && !x.code && LB.autocode);
+  if (need.length) { // save the new codes first, so every printed label scans back to its item
+    const ok = await saving(async () => { for (const x of need) { const r = await apiBody(`/api/store/${x.id}`, {code: lbAutoCode(x)}); if (!r.ok) throw new Error(`${x.name}: ${r.data.detail}`); } await loadStore(); return true; },
+      `✓ Codes saved on ${need.length} item${need.length > 1 ? "s" : ""}`);
+    if (!ok) return; list = lbList();
+  }
+  const S = LB_SHEETS[LB.sheet];
+  $("#printPage").textContent = `@media print { @page { size: ${S.pw}mm ${S.ph}mm; margin: 0; } html, body { margin:0 !important; padding:0 !important; } }`;
+  $("#printArea").innerHTML = lbSheets(list).join("");
+  dlg.close(); document.body.classList.add("printing");
+  const done = () => { document.body.classList.remove("printing"); $("#printArea").innerHTML = ""; $("#printPage").textContent = ""; window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done); setTimeout(() => window.print(), 60);
+}
 function scFromSearch() { // handheld scanners type the code and press Enter
   const q = $("#stQ").value.trim(); if (!q) return; const hits = ST.items.filter(x => scNorm(x.code) === scNorm(q));
   if (hits.length) { $("#stQ").value = ""; stRender(); scGot(q); }
@@ -1355,7 +1496,7 @@ function stEdit(id) {
     <div class="fgrid">${f("unit", "Unit", x.unit, 'list="stUnits" maxlength="20"')}${f("min_qty", "Reorder level", stNum(x.min_qty), 'type="number" min="0" step="any"')}</div>
     ${f("location", "Shelf / location", x.location, 'maxlength="60"')}${f("note", "Note", x.note, 'maxlength="300"')}
     <p class="muted">The quantity changes only with − / + or a stock count, so every change is logged.</p>
-    <div class="row-actions"><button onclick="stEditSave(${id})">Save</button><button class="ghost" onclick="stMove(${id},'COUNT')">Stock count</button>
+    <div class="row-actions"><button onclick="stEditSave(${id})">Save</button><button class="ghost" onclick="stMove(${id},'COUNT')">Stock count</button><button class="ghost" onclick="lbOpen([${id}])">🏷️ Label</button>
       <button class="ghost" style="margin-left:auto;color:var(--late)" onclick="stArchive(${id})">Remove from list</button></div>`;
   if (!dlg.open) dlg.showModal();
 }

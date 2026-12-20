@@ -321,3 +321,14 @@ Export page → **📦 Stock in/out**.
 - How it reads: the browser's own BarcodeDetector where there is one (Android Chrome); otherwise `/scan.js`, a ZXing decoder
   bundled from `web/scan.js` (`npm run build:scan`, ~300 KB, loaded only when the scanner first opens; iPhone Safari). The camera stops
   when the window closes. The page needs HTTPS for the camera (the live site has it); `permissions-policy` allows `camera=(self)`.
+
+## Printable barcode labels (2026-12-20)
+
+Store page → **🏷️ Labels** (or **🏷️ Label** in an item's edit window for just that item).
+- Tick items (All / None / No code yet / As filtered in the list), pick the paper, code type and copies; the preview shows the first sheet.
+- **Paper:** A4 24-up 63.5 × 33.9 mm (Avery L7159 type), A4 14-up 99.1 × 38.1 mm (L7163 type), A4 40-up 48.5 × 25.4 mm,
+  or label printers 50 × 25 mm and 62 × 29 mm (Brother QL type), one label per page. "Skip used labels" starts a part-used sheet further on.
+- **Code type:** Code 128 barcode (drawn in the page, no library) or QR code (writer in `/scan.js`). Each label: item name, code, shelf (optional).
+- Items with no code get a store code `TCP-<id, 5 digits>` (e.g. TCP-00012), saved on the item before printing, so every label scans back to its item.
+- Printing uses the browser's print window (choose Actual size / 100%; Save as PDF works). Page size is set per paper with `@page`.
+- Checked: labels on every paper size were rendered to PDF at 300 dpi and each one decoded back to its code with the scanner's reader.
