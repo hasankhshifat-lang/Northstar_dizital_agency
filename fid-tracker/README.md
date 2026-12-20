@@ -447,3 +447,10 @@ picture. The phone shrinks each picture to a full one (≤1280 px) and a small o
 under `store/<item id>/`, and a replaced picture is deleted. The inventory list shows the small picture; tapping it opens the full one.
 The inventory export, the low stock report and the stock in/out report (stock per item, parts used per FID — one row per FID and part — and movements) in Excel and PDF have a Picture column (in Excel each picture is stored once, however many rows show it) ("Include item pictures", on by default); the CSV has a link to each picture.
 Migration `0014_store_item_photo.sql` adds `photo_key` and `photo_at` to `store_items`.
+
+### Excel files are written with ExcelJS (2026-12-21)
+
+The owner's iPhone Excel offered to "recover" a downloaded report, so the hand-made .xlsx writer was replaced with
+**ExcelJS 4.4.0** (MIT, `public/exceljs.txt`, copied from `node_modules/exceljs/dist/exceljs.min.js` by `npm run build:export`).
+It is served at `/xlsxw.js` and loaded only when an Excel file is made. Same sheets, colours, frozen header, filters and
+pictures (two-cell anchors with exact offsets, each picture stored once). PDF making and the Store import reader are unchanged.

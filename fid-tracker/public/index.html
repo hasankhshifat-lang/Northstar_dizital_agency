@@ -1751,7 +1751,7 @@ async function imTemplate(cur) {
     ["Category", "Optional group", "Electrical"], ["Unit", "pcs, box, set, roll, m, litre, kg, pack… (pcs if empty)", "pcs"],
     ["Quantity", "How many. Stock take: what is on the shelf. Stock received: how many arrived.", "12"], ["Reorder level", "Low-stock warning at or below this (optional)", "3"],
     ["Shelf / location", "Optional", "Rack B2"], ["Note", "Optional", "Supplier ABC"], ["", "Empty cells leave the item's current value as it is. The first sheet is imported.", ""]]};
-  try { const lib = await exLib(); lib.xlsx([{name: "Store items", columns: cols, rows}, help], cur ? `TCP-store-list-${sgToday()}.xlsx` : "TCP-store-import-template.xlsx"); }
+  try { const lib = await exLib(); await lib.xlsx([{name: "Store items", columns: cols, rows}, help], cur ? `TCP-store-list-${sgToday()}.xlsx` : "TCP-store-import-template.xlsx"); }
   catch (e) { toast("✗ " + e.message, false); }
 }
 async function imRead(file) {
@@ -2579,7 +2579,7 @@ async function exPreview() {
   } catch (e) { $("#exCount").textContent = e.message; }
 }
 let EX_LIB = null;
-const LIB_V = APP_VERSION; // /export.js and /scan.js are cached for a day: the site version in the link loads new copies after a deploy
+const LIB_V = window.LIB_V = APP_VERSION; // /export.js and /scan.js are cached for a day: the site version in the link loads new copies after a deploy
 function exLib() { return EX_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/export.js?v=" + LIB_V;
   sc.onload = () => window.FidExport ? ok(window.FidExport) : bad(new Error("Export tool did not load.")); sc.onerror = () => { EX_LIB = null; bad(new Error("Could not load the export tool (offline?).")); };
   document.head.appendChild(sc); }); }
@@ -2655,21 +2655,21 @@ async function exMake(type) {
     if (exKind() === "inv") { const [lib] = await Promise.all([exLib(), loadStore()]);
       if ($("#exIPics").checked) $("#exMsg").textContent = "Adding the pictures…";
       const sp = exInvSpec($("#exIPics").checked ? await exInvPics(exInvRows().rows) : null);
-      if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
+      if (type === "xlsx") await lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
       $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${sp.n} items).`; btn.disabled = false; return; }
     if (exKind() === "low") { const [lib, d] = await Promise.all([exLib(), api(`/api/store/low?${exLowParams()}`)]);
       if ($("#exLPics").checked) $("#exMsg").textContent = "Adding the pictures…";
       const sp = exLowSpec(d, $("#exLPics").checked ? await exInvPics(d.rows) : null);
-      if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
+      if (type === "xlsx") await lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
       $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.rows.length} items).`; btn.disabled = false; return; }
     if (exKind() === "stock") { const [lib, d] = await Promise.all([exLib(), api(`/api/store/report?${exStockParams()}`)]);
       if ($("#exSPics").checked) $("#exMsg").textContent = "Adding the pictures…";
       const sp = exStockSpec(d, $("#exSPics").checked ? await exInvPics(d.items) : null);
-      if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
+      if (type === "xlsx") await lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
       $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.items.length} items, ${d.moves.length} movements).`; btn.disabled = false; return; }
     const [lib, d] = await Promise.all([exLib(), api(`/api/export?${exParams(report)}`)]);
     const sp = exSpec(d, report);
-    if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
+    if (type === "xlsx") await lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
     $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.faults.length + d.manual.length + d.approvals.length} FIDs).`;
   } catch (e) { $("#exMsg").textContent = e.message; }
   btn.disabled = false;

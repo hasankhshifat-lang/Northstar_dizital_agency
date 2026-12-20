@@ -27,6 +27,8 @@ import SCAN_JS from "../public/scan.txt"; // barcode decoder for the Store scann
 // @ts-ignore
 import EXPORT_JS from "../public/export.txt"; // Excel + PDF maker, built from web/export.js (npm run build:export) // service worker source, bundled as text (a .js import would be bundled as code)
 // @ts-ignore
+import EXCELJS from "../public/exceljs.txt"; // ExcelJS 4.4.0 (MIT) browser build, loaded by /export.js only when an Excel file is made
+// @ts-ignore
 import MANIFEST from "../public/manifest.webmanifest";
 // @ts-ignore
 import ICON192 from "../public/icon-192.png";
@@ -61,6 +63,7 @@ async function sessionUser(req: Request, env: Env): Promise<string | null> {
 const PUBLIC_FILES: Record<string, [unknown, string]> = {
   "/sw.js": [SW, "text/javascript"],
   "/export.js": [EXPORT_JS, "text/javascript"],
+  "/xlsxw.js": [EXCELJS, "text/javascript"],
   "/scan.js": [SCAN_JS, "text/javascript"],
   "/manifest.webmanifest": [MANIFEST, "application/manifest+json"],
   "/icon-192.png": [ICON192, "image/png"],
