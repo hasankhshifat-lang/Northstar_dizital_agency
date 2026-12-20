@@ -891,6 +891,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
             <label class="fl">Usage over the last<select id="exLDays" onchange="exChanged()"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></label>
             <label class="fl">Category<select id="exLCat" onchange="exChanged()"><option value="">All categories</option></select></label>
           </div>
+          <div class="exchips"><label class="exchk"><input type="checkbox" id="exLPics" checked onchange="exChanged()"><span>Include item pictures</span></label></div>
           <p class="muted" style="margin:4px 0 0">Suggested order = enough to reach twice the reorder level, or the reorder level plus the usage in that period, whichever is more. Days left = stock ÷ daily use.</p>
         </div>
         <div id="exStockOpts" hidden>
@@ -2514,15 +2515,15 @@ async function exLowPreview() {
       : `<p class="muted">${d.total_items ? "Nothing to order: every item is above its reorder level. 👍" : "No items in the store list yet."}</p>`;
   } catch (e) { $("#exCount").textContent = e.message; }
 }
-function exLowSpec(d) {
+function exLowSpec(d, pics) {
   const today = sgToday(), title = "TCP Store - Low stock report", f = d.filters;
   const scopeTxt = {low: "Out of stock and at/below the reorder level", out: "Out of stock only", soon: "Low, out of stock and less than 25% above the reorder level"}[f.scope];
   const lines = [`Generated ${fmtTime(d.generated)} by ${localStorage.getItem("fid-name") || "this device"}`, `Items: ${scopeTxt}`, `Category: ${f.category || "All"}`, `Usage period: last ${f.days} days`];
   const day = v => v ? fmtTime(v) : "";
-  const cols = [{h: "Item", w: 30}, {h: "Code", w: 12, pw: 46}, {h: "Category", w: 13, pw: 52}, {h: "Shelf", w: 11, pw: 44}, {h: "Unit", w: 7, pw: 26},
+  const cols = [...(pics ? [{h: "Picture", w: 10, pw: 46}] : []), {h: "Item", w: 30}, {h: "Code", w: 12, pw: 46}, {h: "Category", w: 13, pw: 52}, {h: "Shelf", w: 11, pw: 44}, {h: "Unit", w: 7, pw: 26},
     {h: "In store", w: 9, pw: 36}, {h: "Reorder level", w: 10, pw: 40}, {h: "Short by", w: 9, pw: 36}, {h: `Used (${f.days} d)`, w: 10, pw: 40},
     {h: "Days left", w: 12, pw: 46}, {h: "Last taken out", w: 15, pw: 58}, {h: "Suggested order", w: 11, pw: 54}, {h: "Status", w: 15, pw: 58}];
-  const rows = d.rows.map(r => [r.name, r.code || "", r.category || "", r.location || "", r.unit, {v: r.qty, tone: r.qty <= 0 ? "red" : "amber"}, r.min_qty,
+  const rows = d.rows.map(r => [...(pics ? [""] : []), r.name, r.code || "", r.category || "", r.location || "", r.unit, {v: r.qty, tone: r.qty <= 0 ? "red" : "amber"}, r.min_qty,
     r.short ? {v: r.short, tone: "red"} : 0, r.used, exDaysLeft(r), day(r.last_out), r.order ? {v: r.order, tone: "green"} : "—", {v: EX_LOW[r.status][0], tone: EX_LOW[r.status][1]}]);
   const c = s => d.rows.filter(r => r.status === s).length;
   const kpis = [["Out of stock", c("out"), "red"], ["Low stock", c("low"), "amber"], ...(f.scope === "soon" ? [["Near reorder level", c("soon"), "amber"]] : []),
@@ -2532,9 +2533,10 @@ function exLowSpec(d) {
   const crow = Object.entries(byCat).sort((a, b) => b[1][0] - a[1][0] || a[0].localeCompare(b[0])).map(([k, v]) => [k, v[0], v[1] ? {v: v[1], tone: "red"} : 0, v[2]]);
   const ccols = [{h: "Category", w: 24, pw: 140}, {h: "Items", w: 10, pw: 60}, {h: "Out of stock", w: 12, pw: 70}, {h: "To order", w: 10}];
   const note = "Suggested order = enough to reach twice the reorder level, or the reorder level plus the usage in the period, whichever is more. Days left = stock ÷ average daily use in the period. Items without a reorder level are listed only when out of stock; set a reorder level to get a suggestion.";
-  const blocks = [{heading: "Summary", kpis}, {heading: `Items to order (${d.rows.length})`, columns: cols, rows, note}];
+  const pp = pics ? {pics: d.rows.map(r => pics[r.id] || null), picCol: 0} : {};
+  const blocks = [{heading: "Summary", kpis}, {heading: `Items to order (${d.rows.length})`, columns: cols, rows, note, ...pp}];
   if (crow.length > 1) blocks.push({heading: "By category", columns: ccols, rows: crow});
-  const sheets = [{name: "Low stock", title, lines: [...lines, note], columns: cols, rows}];
+  const sheets = [{name: "Low stock", title, lines: [...lines, note], columns: cols, rows, ...pp}];
   if (crow.length > 1) sheets.push({name: "By category", title: "Low stock by category", lines: [`Usage period: last ${f.days} days`], columns: ccols, rows: crow});
   return {file: `TCP-store-low-stock-${today}`, sheets, pdf: {title, lines, blocks}};
 }
@@ -2643,7 +2645,9 @@ async function exMake(type) {
       const sp = exInvSpec($("#exIPics").checked ? await exInvPics(exInvRows().rows) : null);
       if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
       $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${sp.n} items).`; btn.disabled = false; return; }
-    if (exKind() === "low") { const [lib, d] = await Promise.all([exLib(), api(`/api/store/low?${exLowParams()}`)]), sp = exLowSpec(d);
+    if (exKind() === "low") { const [lib, d] = await Promise.all([exLib(), api(`/api/store/low?${exLowParams()}`)]);
+      if ($("#exLPics").checked) $("#exMsg").textContent = "Adding the pictures…";
+      const sp = exLowSpec(d, $("#exLPics").checked ? await exInvPics(d.rows) : null);
       if (type === "xlsx") lib.xlsx(sp.sheets, `${sp.file}.xlsx`); else lib.pdf(sp.pdf, `${sp.file}.pdf`);
       $("#exMsg").textContent = `✓ ${sp.file}.${type} downloaded (${d.rows.length} items).`; btn.disabled = false; return; }
     if (exKind() === "stock") { const [lib, d] = await Promise.all([exLib(), api(`/api/store/report?${exStockParams()}`)]), sp = exStockSpec(d);

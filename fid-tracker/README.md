@@ -445,5 +445,5 @@ Every store item can have a picture. Add it in the **Add an item** form ("📷 T
 beside any item in the list, or in **Edit item** (Change / Remove). When a new product is identified by photo, that photo becomes its
 picture. The phone shrinks each picture to a full one (≤1280 px) and a small one (≤240 px) before sending; both are kept in R2
 under `store/<item id>/`, and a replaced picture is deleted. The inventory list shows the small picture; tapping it opens the full one.
-The inventory export (Excel and PDF) has a Picture column ("Include item pictures", on by default); the CSV has a link to each picture.
+The inventory export and the low stock report (Excel and PDF) have a Picture column ("Include item pictures", on by default); the CSV has a link to each picture.
 Migration `0014_store_item_photo.sql` adds `photo_key` and `photo_at` to `store_items`.

@@ -754,7 +754,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const scope = (["low", "out", "soon"].includes(url.searchParams.get("scope") ?? "") ? url.searchParams.get("scope") : "low") as LowScope;
     const days = [7, 14, 30, 60, 90].includes(+(url.searchParams.get("days") ?? "")) ? +url.searchParams.get("days")! : 30;
     const cat = url.searchParams.get("category") || null, since = new Date(Date.now() - days * 86400e3).toISOString();
-    const items = await all<LowItem>(db, `SELECT id, name, code, category, unit, qty, min_qty, location FROM store_items WHERE archived=0 ${cat ? "AND category=?" : ""}`, ...(cat ? [cat] : []));
+    const items = await all<LowItem>(db, `SELECT id, name, code, category, unit, qty, min_qty, location, photo_at FROM store_items WHERE archived=0 ${cat ? "AND category=?" : ""}`, ...(cat ? [cat] : []));
     const use = await all<LowUse>(db, `SELECT item_id, -SUM(CASE WHEN kind='OUT' AND at>=? THEN delta ELSE 0 END) AS used,
         MAX(CASE WHEN kind='OUT' THEN at END) AS last_out, MAX(CASE WHEN kind='IN' THEN at END) AS last_in FROM store_moves GROUP BY item_id`, since);
     const rows = lowReport(items, use, scope, days);

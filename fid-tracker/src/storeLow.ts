@@ -5,7 +5,7 @@ export type LowScope = "low" | "out" | "soon";
 // low:  out of stock, or at/below the reorder level (the Store page's "Low stock")
 // out:  out of stock only
 // soon: low, plus items less than 25% above their reorder level
-export interface LowItem { id: number; name: string; code: string | null; category: string | null; unit: string; qty: number; min_qty: number; location: string | null }
+export interface LowItem { id: number; name: string; code: string | null; category: string | null; unit: string; qty: number; min_qty: number; location: string | null; photo_at?: string | null }
 export interface LowUse { item_id: number; used: number; last_out: string | null; last_in: string | null }
 export interface LowRow extends LowItem {
   status: "out" | "low" | "soon"; short: number; used: number; per_day: number; days_left: number | null; last_out: string | null; last_in: string | null; order: number;
