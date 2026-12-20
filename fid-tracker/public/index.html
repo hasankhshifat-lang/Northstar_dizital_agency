@@ -652,7 +652,7 @@
       <div class="menu-pop" id="menuPop" hidden>
         <button class="ghost" id="stMenuBtn" onclick="closeMenu();goPage('#store')">📦 Store inventory<i id="stbMenu"></i></button>
         <button class="ghost" id="rmMenuBtn" onclick="closeMenu();goPage('#reminders')">⏰ Deadline reminders<i id="rmbMenu"></i></button>
-        <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list</button>
+        <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list / stock</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
         <button class="ghost" id="themeBtn" onclick="cycleTheme()">🌓 Dark mode: Auto</button>
@@ -844,7 +844,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Export <span>(report, FID list or stock)</span></h1></div>
   <div class="pagebody">
     <div class="hello sr-hero">
-      <div class="htext"><h2 id="exHead">Export report / FID list</h2>
+      <div class="htext"><h2 id="exHead">Export report / FID list / stock</h2>
         <p id="exSub">Pick the job statuses, then download an Excel (.xlsx) or PDF file. The file is made on this device.</p></div>
       <div class="sr-steps" id="exStats"></div>
     </div>
@@ -2292,7 +2292,7 @@ function exLowSpec(d) {
 async function exPreview() {
   const k = exKind(), stock = k === "stock", lowk = k === "low";
   $("#exStockOpts").hidden = !stock; $("#exLowOpts").hidden = !lowk; $("#exFidOpts").hidden = stock || lowk;
-  $("#exHead").textContent = stock ? "Export store stock in/out" : lowk ? "Export low stock report" : "Export report / FID list";
+  $("#exHead").textContent = stock ? "Export store stock in/out" : lowk ? "Export low stock report" : "Export report / FID list / stock";
   $("#exSub").textContent = (stock ? "Pick the period and the movements" : lowk ? "Pick which items and the usage period" : "Pick the job statuses") + ", then download an Excel (.xlsx) or PDF file. The file is made on this device.";
   if (lowk) return exLowPreview();
   if (stock) { if (!$("#exSFrom").value && !$("#exSTo").value && !exPreview.__p) { exPreview.__p = 1; $("#exSFrom").value = `${sgToday().slice(0, 8)}01`; $("#exSTo").value = sgToday(); } return exStockPreview(); }
