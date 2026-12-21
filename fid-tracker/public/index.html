@@ -121,6 +121,9 @@
   .nw { white-space:nowrap; }
   img, video { max-width:100%; height:auto; }
   input, select, textarea { max-width:100%; }
+  .txbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; margin:0 0 6px; font-size:13px; color:var(--muted); }
+  .txbar:empty { display:none; } .txbar .txl { margin-right:auto; min-width:0; } .txbar .txl b { color:var(--text, inherit); }
+  .txbar button { margin:0; padding:5px 12px; font-size:13px; } .txbar .txmsg { flex-basis:100%; text-align:right; font-size:12px; }
   .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:6px; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
   .tabs button { flex:0 0 auto; }
   .tabs button.on { background:var(--blue); }
@@ -706,6 +709,7 @@
     <div>
       <section>
         <h2><span id="listTitle">Open faults</span> <span class="muted" id="listSort">(sorted by time left)</span></h2>
+        <div class="txbar" id="txHome"></div>
         <div class="tabs" id="tabs"></div>
         <div class="tabs" id="conFilterIn"><select id="conFilter" onchange="setCon(this.value)" aria-label="Contractor filter"></select></div>
         <table class="ftable">
@@ -964,6 +968,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <div class="strow"><button class="scanbtn" onclick="scOpen()" title="Scan a barcode or QR code with the camera">📷 Scan</button><button class="scanbtn addjump" onclick="stGoAdd()" title="Add a new item to the inventory">➕ Add an item</button>
           <input id="stQ" type="search" placeholder="🔍 Search item, code, shelf…" title="A handheld barcode scanner works here too: scan, and the item opens" oninput="stRender()" onkeydown="if(event.key==='Enter'){event.preventDefault();scFromSearch()}">
           <select id="stCat" onchange="stRender()" aria-label="Category"></select></div>
+        <div class="txbar" id="txSt"></div>
         <div class="tabs" id="stTabs"></div>
         <div id="stList"><p class="muted">Checking inventory…</p></div>
       </section>
@@ -1011,6 +1016,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
     <div class="srgrid stgrid">
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#f04438">⏰</i>Open FIDs by deadline</h2>
         <div class="strow"><input id="rmQ" type="search" placeholder="🔍 Search FID, contractor, place…" oninput="rmRender()"></div>
+        <div class="txbar" id="txRm"></div>
         <div class="tabs" id="rmTabs"></div>
         <div id="rmList"><p class="muted">Checking deadlines…</p></div>
       </section>
@@ -1053,6 +1059,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
             <option value="con">Contractor</option>
           </select></label>
         </div>
+        <div class="txbar" id="txAp"></div>
         <div class="tabs" id="apTabs"></div>
         <div id="apList"><p class="muted">Loading…</p></div>
       </section>
@@ -1414,6 +1421,7 @@ function stRender() {
   const q = $("#stQ").value.trim().toLowerCase(), cat = $("#stCat").value;
   const rows = ST.items.filter(x => (!cat || x.category === cat) && (ST_TAB === "ALL" || (ST_TAB === "LOW" ? stLow(x) : x.qty <= 0))
     && (!q || [x.name, x.code, x.category, x.location, x.note].filter(Boolean).join(" ").toLowerCase().includes(q)));
+  ST_VIEW = {list: rows, q, cat}; txBar("st");
   H("#stList").innerHTML = rows.map(x => `<div class="stitem ${stLow(x) ? "low" : ""} ${x.qty <= 0 ? "out" : ""}">
       ${x.photo_at ? `<button class="stpic" onclick="stPicView(${x.id})" title="Picture"><img src="${stPicUrl(x, true)}" alt="" loading="lazy"></button>`
         : `<button class="stpic none" onclick="stPicPick(${x.id})" title="Add a picture">📷</button>`}
@@ -1451,7 +1459,7 @@ async function stMoveSave(id, kind, next) {
     if (!r.ok) throw new Error(r.data.detail); if (next) scOpen(); else dlg.close(); await loadStore(); }, "✓ Stock updated");
 }
 // ---- Reminders tab (owner 2026-12-20): open FIDs by deadline, reminder times, 12-hour summary, urgent ISMM check ----
-let RM = null, RM_TAB = "SOON", RM_AT = 0, RM_TIMER = 0;
+let RM_VIEW = null, RM = null, RM_TAB = "SOON", RM_AT = 0, RM_TIMER = 0;
 async function loadReminders() {
   try { RM = await api("/api/reminders"); RM_AT = Date.now(); rmRender(); }
   catch (e) { H("#rmList").innerHTML = `<p class="muted">Could not load the deadlines: ${esc(e.message || e)}</p>`; }
@@ -1474,6 +1482,7 @@ function rmRender() {
   let list = rows.filter(r => RM_TAB === "ALL" || (RM_TAB === "SOON" ? r.reminded && r.left > 0 && r.left <= 2880 : RM_TAB === "OVERDUE" ? r.b === "overdue" : RM_TAB === "EOT" ? r.key === "EOT" : r.priority === "URGENT"))
     .filter(r => !q || [r.fid, r.contractor, r.where, r.what, r.work_status, r.ismm_status].filter(Boolean).join(" ").toLowerCase().includes(q));
   list = RM_TAB === "OVERDUE" ? list.sort((a, b) => b.left - a.left) : list.sort((a, b) => a.left - b.left); // overdue: most recently passed first
+  RM_VIEW = {list, label: tabs[RM_TAB].replace(/ \(\d+\)$/, ""), q}; txBar("rm");
   const kind = r => r.key === "EOT" ? `<span class="pill NORMAL">EOT</span>` : `<span class="pill ${r.priority}">${r.priority === "URGENT" ? "Urgent" : "Normal"}</span>`;
   H("#rmList").innerHTML = list.map(r => `<div class="rmitem ${r.b}" role="button" tabindex="0" onpointerdown="preFault(${r.id})" onclick="openFault(${r.id})">
       <div class="rn"><b>${esc(r.fid)}</b> ${kind(r)}${r.contractor ? ` <span class="pill NORMAL">${esc(r.contractor)}</span>` : ""}${r.ready ? ` <span class="pill DUE_SOON">Done – close in ISMM</span>` : ""}
@@ -2021,7 +2030,7 @@ function renderFaults() {
     const secs = [...html.matchAll(/ data-sec="(-?\d+)"/g)].map(m => m[1]);
     el.querySelectorAll("[data-sec]").forEach((x, i) => { x.dataset.sec = secs[i]; });
   } else { el.innerHTML = html; el.__k = key; }
-  tickFaults(); el.__raw = el.innerHTML;
+  tickFaults(); el.__raw = el.innerHTML; txBar("home");
 }
 function tickFaults() { // the time-left pills count down in place, every second
   const drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
@@ -2580,6 +2589,82 @@ async function exPreview() {
 }
 let EX_LIB = null;
 const LIB_V = window.LIB_V = APP_VERSION; // /export.js and /scan.js are cached for a day: the site version in the link loads new copies after a deploy
+// ---- Export on every filter tab (owner 2026-12-21): a bar above each tab row downloads exactly what the tab shows
+// (tab + contractor / search / category filters), as Excel or PDF, made on this device by /export.js.
+var AP_VIEW = null, ST_VIEW = null; // var: the lists can render before this part of the script has run
+const TX_BY = () => `Generated ${fmtTime(new Date().toISOString())} by ${localStorage.getItem("fid-name") || "this device"}`;
+const txSlug = s => s.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+var TX = {
+  home() { // the FID list on the home page
+    const list = listSrc().filter(f => FILTERS[FILTER](f) && conMatch(f)), label = FILTER_TITLE[FILTER] || "Open faults", drift = Math.floor((Date.now() - FETCHED_AT) / 1000);
+    const cols = [{h: "FID", w: 12, pw: 54}, {h: "Site", w: 11, pw: 46}, {h: "Priority", w: 9, pw: 40}, {h: "Trade", w: 13, pw: 50}, {h: "Fault type", w: 16, pw: 60},
+      {h: "Location", w: 30}, {h: "Description", w: 36, pw: 110}, {h: "Contractor", w: 12, pw: 50}, {h: "Work status", w: 15, pw: 56}, {h: "ISMM status", w: 18, pw: 60},
+      {h: "Raised", w: 15, pw: 50}, {h: "Deadline", w: 15, pw: 50}, {h: "Time left", w: 14, pw: 50}, {h: "EOT", w: 11, pw: 40}, {h: "Handover note", w: 30, pw: 80}];
+    const rows = list.map(f => { const [fid, site] = splitRef(f), left = f.seconds_left - drift;
+      return [fid, site, {v: f.priority, tone: f.priority === "URGENT" ? "red" : undefined}, f.trade || "", f.fault_type || "", f.location_remarks || f.location || "", f.description || "",
+        f.contractor || "", wsLabel(f.work_status) + (f.closure_status === "READY" ? " (close in ISMM)" : ""), f.ismm_status || "", fmtTime(f.created_at), fmtTime(f.active_deadline),
+        f.closure_status === "CLOSED" ? {v: "Closed", tone: "green"} : {v: fmtLeft(left), tone: left <= 0 ? "red" : f.sla_status === "DUE_SOON" ? "amber" : undefined},
+        f.eot_status !== "NONE" ? pretty(f.eot_status) : "", f.handover_note || ""]; });
+    const lines = [TX_BY(), `Tab: ${label}`, `Contractor: ${!CON ? "All" : CON === "-" ? "No contractor" : CON}`];
+    // PDF (A4 landscape): fewer, narrower columns so Location and Description stay readable; the Excel file has them all
+    const pdf = {0: 56, 2: 44, 3: 48, 5: 0, 6: 130, 7: 48, 8: 58, 9: 62, 11: 52, 12: 54, 13: 40};
+    return {label, n: list.length, unit: "FIDs", title: `TCP FID Tracker - ${label}`, file: `TCP-FID-${txSlug(label)}`, lines, columns: cols, rows, pdf};
+  },
+  rm() { // Reminders page
+    if (!RM_VIEW) return null; const {list, label, q} = RM_VIEW;
+    const cols = [{h: "FID", w: 20, pw: 90}, {h: "Type", w: 9, pw: 40}, {h: "Contractor", w: 12, pw: 50}, {h: "Fault", w: 30}, {h: "Location", w: 30, pw: 120},
+      {h: "Deadline", w: 16, pw: 60}, {h: "Time left", w: 14, pw: 56}, {h: "Work status", w: 15, pw: 60}, {h: "ISMM status", w: 18, pw: 66}, {h: "Next reminder", w: 22, pw: 80}, {h: "Reminders sent", w: 22, pw: 80}];
+    const rows = list.map(r => { const nx = r.steps.find(s => s.state === "next"), sent = r.steps.filter(s => s.state === "sent").map(s => s.label);
+      return [r.fid, r.key === "EOT" ? "EOT" : r.priority === "URGENT" ? {v: "Urgent", tone: "red"} : "Normal", r.contractor || "", r.what || "", r.where || "", r.deadline_local || "",
+        {v: r.left > 0 ? rmDur(r.left) + " left" : rmDur(r.left) + " overdue", tone: r.left <= 0 ? "red" : r.left <= 720 ? "amber" : undefined},
+        wsLabel(r.work_status || "NEW") + (r.ready ? " (close in ISMM)" : ""), r.ismm_status || "", nx ? `${nx.label} (${fmtTime(nx.at)})` : r.reminded ? "" : "No reminders",
+        [...sent, ...(r.overdue_alert_at ? ["Overdue alert"] : [])].join(", ")]; });
+    const lines = [TX_BY(), `Tab: ${label}`, ...(q ? [`Search: ${q}`] : [])];
+    return {label, n: list.length, unit: "FIDs", title: `TCP FID Tracker - Reminders: ${label}`, file: `TCP-reminders-${txSlug(label)}`, lines, columns: cols, rows};
+  },
+  ap() { // Pending approval page
+    if (!AP_VIEW) return null; const {list, label, q} = AP_VIEW;
+    const cols = [{h: "FID", w: 14, pw: 60}, {h: "Stage", w: 22, pw: 84}, {h: "To replace", w: 24, pw: 90}, {h: "Contractor", w: 12, pw: 50}, {h: "Note / report line", w: 46},
+      {h: "Waiting days", w: 11, pw: 44}, {h: "Waiting", w: 30, pw: 100}, {h: "ISMM status", w: 18, pw: 66}, {h: "Source", w: 26, pw: 90}, {h: "Completed", w: 24, pw: 80}];
+    const rows = list.map(x => [x.fid, {v: x.stage, tone: x.stage === "Need replacement" ? "red" : /Approved|Replaced/.test(x.stage) ? "green" : EX_AP_OPEN.includes(x.stage) ? "amber" : undefined},
+      x.item || "", x.contractor || "", [x.note, x.report_note].filter(Boolean).join(" | "),
+      x.waiting_days === null || x.waiting_days === undefined ? "" : {v: x.waiting_days, tone: x.waiting_days > 30 ? "red" : "amber"},
+      x.waiting_days === null || x.waiting_days === undefined ? "" : apWaitText(x), x.ismm?.status || "Not in ISMM list", apFrom(x).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&"), x.completed_reason || ""]);
+    const lines = [TX_BY(), `Tab: ${label}`, `Sorted by: ${$("#apSort").selectedOptions[0]?.textContent || "Newest first"}`, ...(q ? [`Search: ${q}`] : [])];
+    return {label, n: list.length, unit: "FIDs", title: `TCP Pending approval - ${label}`, file: `TCP-approval-${txSlug(label)}`, lines, columns: cols, rows};
+  },
+  st() { // Store inventory list
+    if (!ST_VIEW) return null; const {list, q, cat} = ST_VIEW, label = {ALL: "All items", LOW: "Low stock", OUT: "Out of stock"}[ST_TAB];
+    const cols = [{h: "#", w: 5, pw: 20}, {h: "Picture", w: 10, pw: 46}, {h: "Item", w: 30}, {h: "Code", w: 12, pw: 50}, {h: "Category", w: 13, pw: 56}, {h: "Shelf", w: 11, pw: 46},
+      {h: "Unit", w: 8, pw: 34}, {h: "In store", w: 9, pw: 38}, {h: "Reorder level", w: 10, pw: 42}, {h: "Status", w: 13, pw: 52}, {h: "Note", w: 24, pw: 80}, {h: "Last updated", w: 18, pw: 70}];
+    const rows = list.map((x, i) => { const [t, tone] = stStatus(x); return [i + 1, "", x.name, x.code || "", x.category || "", x.location || "", x.unit,
+      tone === "green" ? x.qty : {v: x.qty, tone}, x.min_qty, {v: t, tone}, x.note || "", x.updated_at ? fmtTime(x.updated_at) + (x.updated_by ? ` · ${x.updated_by}` : "") : ""]; });
+    const lines = [TX_BY(), `Tab: ${label}`, `Category: ${cat || "All"}`, ...(q ? [`Search: ${q}`] : []), "Low stock = at or below the reorder level. Out of stock = nothing left."];
+    return {label: label + (cat ? ` · ${cat}` : ""), n: list.length, unit: "items", title: `TCP Store - ${label}`, file: `TCP-store-${txSlug(label + (cat ? "-" + cat : ""))}`,
+      lines, columns: cols, rows, picItems: list, picCol: 1};
+  }};
+var TX_EL = {home: "#txHome", rm: "#txRm", ap: "#txAp", st: "#txSt"};
+function txBar(k) {
+  if (!window.TX) return; const el = $(TX_EL[k]); if (!el) return; let sp; try { sp = TX[k](); } catch (e) { console.warn("export bar", e); return; } if (!sp) return;
+  H(el).innerHTML = `<span class="txl">⬇️ Export <b>${esc(sp.label)}</b> · ${sp.n} ${sp.unit}</span>`
+    + `<button class="ghost" ${sp.n ? "" : "disabled"} onclick="txMake('${k}','xlsx',this)" title="Download this tab as an Excel file">📗 Excel</button>`
+    + `<button class="ghost" ${sp.n ? "" : "disabled"} onclick="txMake('${k}','pdf',this)" title="Download this tab as a PDF">📄 PDF</button>`;
+}
+async function txMake(k, type, btn) {
+  const sp = TX[k](); if (!sp || !sp.n) return;
+  const txt = btn.textContent; btn.disabled = true; btn.textContent = "Making…";
+  try {
+    const lib = await exLib(); let pp = {};
+    if (sp.picItems) { btn.textContent = "Adding pictures…"; const pics = await exInvPics(sp.picItems); pp = {pics: sp.picItems.map(x => pics[x.id] || null), picCol: sp.picCol}; }
+    const file = `${sp.file}-${sgToday()}.${type}`;
+    if (type === "xlsx") await lib.xlsx([{name: sp.label.slice(0, 31).replace(/[\\/?*[\]:]/g, " "), title: sp.title, lines: sp.lines, columns: sp.columns, rows: sp.rows, ...pp}], file);
+    else { const keep = sp.pdf ? Object.keys(sp.pdf).map(Number) : null, pick = a => keep ? keep.map(i => a[i]) : a;
+      const cols = keep ? keep.map(i => ({...sp.columns[i], pw: sp.pdf[i] || undefined})) : sp.columns;
+      lib.pdf({title: sp.title, lines: sp.lines, blocks: [{heading: `${sp.label} (${sp.n} ${sp.unit})`, columns: cols, rows: sp.rows.map(pick), ...pp}]}, file); }
+    toast(`✓ ${file} downloaded (${sp.n} ${sp.unit}).`, true);
+  } catch (e) { toast("✗ Export failed: " + e.message, false); }
+  if (btn.isConnected) { btn.disabled = false; btn.textContent = txt; }
+}
 function exLib() { return EX_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/export.js?v=" + LIB_V;
   sc.onload = () => window.FidExport ? ok(window.FidExport) : bad(new Error("Export tool did not load.")); sc.onerror = () => { EX_LIB = null; bad(new Error("Could not load the export tool (offline?).")); };
   document.head.appendChild(sc); }); }
@@ -2741,6 +2826,7 @@ function renderApprovals() {
   const view = (AP_TAB === "PENDING" ? pend : AP_TAB === "APPROVED" ? appr : AP_TAB === "COMPLETED" ? comp : AP_TAB === "DONE" ? done : rows)
     .filter(x => !q || [x.fid, x.contractor, x.item, x.note, x.report_note, x.ismm?.location].join(" ").toLowerCase().includes(q))
     .sort(AP_SORTS[$("#apSort").value] || AP_SORTS.new); // chosen sort; default newest first (owner 2026-12-12)
+  AP_VIEW = {list: view, label: (tabs.find(t => t[0] === AP_TAB) || ["", "All"])[1].replace(/^✅ /, ""), q}; txBar("ap");
   $("#apList").innerHTML = view.map(x => { const [ic, col] = AP_STYLE[x.stage] || ["•", "#667085"], w = apWarn(x);
     return `<div class="sr-item mf-item" role="button" tabindex="0" onclick="openApproval('${apKey(x)}')" onkeydown="if(event.key==='Enter')openApproval('${apKey(x)}')">
       <i class="ichip" style="--c:${col}">${ic}</i>
