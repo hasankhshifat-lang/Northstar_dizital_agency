@@ -22,3 +22,10 @@ with barcode lookup and photo identification, low stock with pictures, pictures 
 
 ## Sound
 Original soft bed (build/music.py), ducked under the voice; no whooshes; −14 LUFS.
+
+## Bangla version
+`tcp-fid-tracker-explainer-bangla.mp4` uses the same recordings and timing with a Bangla voiceover (ElevenLabs eleven_v4,
+voice Tazim), Bangla captions, chapter labels and cards in Hind Siliguri, and `subtitles_bn.srt`. App button names
+(Overdue, Close FID, Add an item, Export...) stay in English so staff find them on screen.
+Build: `python3 vo_bn/prep_bn.py` (places each take at its chapter start, writes narration.wav and words.json), then
+`FILM_LANG=bn` for composite.py (all chapters), mix.sh, srt.py and assemble.sh.

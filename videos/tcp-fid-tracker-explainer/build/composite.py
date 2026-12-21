@@ -23,11 +23,18 @@ K = 2                                                     # bake scale
 END_HOLD = 3.2
 ACCENT = (245, 124, 46)
 
-FONT = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
-FONT_B = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
-FONT_R = '/usr/share/fonts/opentype/inter/Inter-Medium.otf'
+# FILM_LANG=bn builds the Bangla version: film_bn.json, vo_bn/words.json, Hind Siliguri, build/seg_bn/
+LANG = os.environ.get('FILM_LANG', 'en')
+SFX = '' if LANG == 'en' else '_' + LANG
+VO = 'vo' if LANG == 'en' else 'vo_' + LANG
+if LANG == 'bn':
+    FONT = J('fonts', 'HindSiliguri-SemiBold.ttf'); FONT_B = J('fonts', 'HindSiliguri-Bold.ttf'); FONT_R = FONT
+else:
+    FONT = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
+    FONT_B = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
+    FONT_R = '/usr/share/fonts/opentype/inter/Inter-Medium.otf'
 
-FILM = json.load(open(J('film.json')))
+FILM = json.load(open(J(f'film{SFX}.json')))
 CHAPTERS = FILM['chapters']
 
 
@@ -178,7 +185,7 @@ def captions(words):
     for w in words:
         cur.append(w)
         txt = ' '.join(x['word'] for x in cur)
-        end = w['word'][-1] in '.,?!:'
+        end = w['word'][-1] in '.,?!:।'
         if (end and len(cur) >= 3) or len(cur) >= 8 or len(txt) > 48:
             phrases.append(cur); cur = []
     if cur:
@@ -188,7 +195,7 @@ def captions(words):
         s, e = p[0]['start'], p[-1]['end']
         nxt = phrases[i + 1][0]['start'] if i + 1 < len(phrases) else e + 1.0
         e2 = max(e + 0.35, s + 1.4)
-        out.append((s - 0.08, min(e2, nxt - 0.02), ' '.join(x['word'] for x in p).rstrip(',')))
+        out.append((s - 0.08, min(e2, nxt - 0.02), ' '.join(x['word'] for x in p).rstrip(',').rstrip(':')))
     return out
 
 
@@ -199,7 +206,7 @@ class Overlays:
         self.fn = ImageFont.truetype(FONT_B, 21)
         self.ft = ImageFont.truetype(FONT_B, 64)
         self.fs = ImageFont.truetype(FONT_R, 30)
-        self.caps = captions(json.load(open(J('vo', 'words.json')))['words'])
+        self.caps = captions(json.load(open(J(VO, 'words.json')))['words'])
 
     def caption(self, frame, t):
         for s, e, txt in self.caps:
@@ -297,8 +304,8 @@ def main():
     src_start = sync + (f0 / FPS - starts[c])
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{max(0, src_start):.3f}', '-i', J('rec', f'ch{c:02d}.mp4'),
                             '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, bufsize=SRC_W * SRC_H * 3)
-    os.makedirs(J('build', 'seg'), exist_ok=True)
-    out = J('build', 'seg', f'ch{c:02d}.mp4')
+    os.makedirs(J('build', 'seg' + SFX), exist_ok=True)
+    out = J('build', 'seg' + SFX, f'ch{c:02d}.mp4')
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                             '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p',
                             '-r', str(FPS), out], stdin=subprocess.PIPE)

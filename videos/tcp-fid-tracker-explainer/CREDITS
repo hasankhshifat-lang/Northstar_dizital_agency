@@ -12,12 +12,15 @@ Picture
 Voice
 - Narration: ElevenLabs text to speech, voice "Becky – British Professional Narrator", model eleven_multilingual_v2.
   Script written for this film (vo/script.txt).
+- Bangla version: ElevenLabs text to speech, voice "Tazim - Natural Bangla & Banglish", model eleven_v4, one take per
+  chapter (vo_bn/script_bn.txt, vo_bn/chapters_bn.json). Button names stay in English as they appear in the app.
 
 Music
 - Original soft piano/pad bed synthesised in code (build/music.py). No samples, no third-party music.
 
 Fonts
 - Inter, by Rasmus Andersson — SIL Open Font License 1.1.
+- Hind Siliguri, by Indian Type Foundry — SIL Open Font License 1.1 (fonts/OFL.txt), Bangla version.
 
 Tools
 - FFmpeg, Pillow, NumPy, Playwright, Groq Whisper (word timings and take check only).

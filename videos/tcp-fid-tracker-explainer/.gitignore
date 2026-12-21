@@ -9,3 +9,8 @@ rec/*.png
 vo/n.mp3
 build/render.log
 vo/narration-raw.wav
+poster_bn.jpg
+build/seg_bn/
+build/render_bn.log
+vo_bn/*.mp3
+fonts/__pycache__/
