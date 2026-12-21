@@ -1,0 +1,2805 @@
+{
+"words": [
+{
+"word": "Welcome",
+"start": 0.86,
+"end": 1.1
+},
+{
+"word": "to",
+"start": 1.1,
+"end": 1.56
+},
+{
+"word": "the",
+"start": 1.56,
+"end": 1.8
+},
+{
+"word": "TCP",
+"start": 1.8,
+"end": 2.8
+},
+{
+"word": "FID",
+"start": 2.8,
+"end": 3.26
+},
+{
+"word": "Tracker,",
+"start": 3.26,
+"end": 4.1
+},
+{
+"word": "our",
+"start": 4.1,
+"end": 4.14
+},
+{
+"word": "maintenance",
+"start": 4.14,
+"end": 4.72
+},
+{
+"word": "fault",
+"start": 4.72,
+"end": 4.98
+},
+{
+"word": "tracker",
+"start": 4.98,
+"end": 5.38
+},
+{
+"word": "for",
+"start": 5.38,
+"end": 5.7
+},
+{
+"word": "Tuas",
+"start": 5.7,
+"end": 6.08
+},
+{
+"word": "Checkpoint.",
+"start": 6.08,
+"end": 7.14
+},
+{
+"word": "In",
+"start": 7.44,
+"end": 7.52
+},
+{
+"word": "the",
+"start": 7.52,
+"end": 7.66
+},
+{
+"word": "next",
+"start": 7.66,
+"end": 7.92
+},
+{
+"word": "few",
+"start": 7.92,
+"end": 8.14
+},
+{
+"word": "minutes,",
+"start": 8.14,
+"end": 8.86
+},
+{
+"word": "you'll",
+"start": 8.86,
+"end": 9.02
+},
+{
+"word": "learn",
+"start": 9.02,
+"end": 9.24
+},
+{
+"word": "how",
+"start": 9.24,
+"end": 9.44
+},
+{
+"word": "to",
+"start": 9.44,
+"end": 9.62
+},
+{
+"word": "use",
+"start": 9.62,
+"end": 9.86
+},
+{
+"word": "it",
+"start": 9.86,
+"end": 9.98
+},
+{
+"word": "on",
+"start": 9.98,
+"end": 10.16
+},
+{
+"word": "every",
+"start": 10.16,
+"end": 10.62
+},
+{
+"word": "shift.",
+"start": 10.62,
+"end": 11
+},
+{
+"word": "The",
+"start": 11.82,
+"end": 11.92
+},
+{
+"word": "tracker",
+"start": 11.92,
+"end": 12.24
+},
+{
+"word": "follows",
+"start": 12.24,
+"end": 12.7
+},
+{
+"word": "every",
+"start": 12.7,
+"end": 13.2
+},
+{
+"word": "fault",
+"start": 13.2,
+"end": 13.5
+},
+{
+"word": "from",
+"start": 13.5,
+"end": 13.88
+},
+{
+"word": "ISMM,",
+"start": 13.88,
+"end": 15.02
+},
+{
+"word": "from",
+"start": 15.02,
+"end": 15.92
+},
+{
+"word": "the",
+"start": 15.92,
+"end": 16.1
+},
+{
+"word": "moment",
+"start": 16.1,
+"end": 16.42
+},
+{
+"word": "it",
+"start": 16.42,
+"end": 16.64
+},
+{
+"word": "is",
+"start": 16.64,
+"end": 16.86
+},
+{
+"word": "reported,",
+"start": 16.86,
+"end": 17.36
+},
+{
+"word": "until",
+"start": 17.36,
+"end": 18.2
+},
+{
+"word": "the",
+"start": 18.2,
+"end": 18.4
+},
+{
+"word": "work",
+"start": 18.4,
+"end": 18.62
+},
+{
+"word": "is",
+"start": 18.62,
+"end": 18.78
+},
+{
+"word": "done",
+"start": 18.78,
+"end": 19
+},
+{
+"word": "and",
+"start": 19,
+"end": 19.2
+},
+{
+"word": "closed.",
+"start": 19.2,
+"end": 20.06
+},
+{
+"word": "It",
+"start": 20.26,
+"end": 20.38
+},
+{
+"word": "opens",
+"start": 20.38,
+"end": 20.72
+},
+{
+"word": "in",
+"start": 20.72,
+"end": 20.88
+},
+{
+"word": "the",
+"start": 20.88,
+"end": 21
+},
+{
+"word": "browser,",
+"start": 21,
+"end": 21.4
+},
+{
+"word": "on",
+"start": 21.4,
+"end": 21.74
+},
+{
+"word": "any",
+"start": 21.74,
+"end": 22.04
+},
+{
+"word": "phone",
+"start": 22.04,
+"end": 22.34
+},
+{
+"word": "or",
+"start": 22.34,
+"end": 22.6
+},
+{
+"word": "laptop.",
+"start": 22.6,
+"end": 23.38
+},
+{
+"word": "This",
+"start": 23.38,
+"end": 23.48
+},
+{
+"word": "is",
+"start": 23.48,
+"end": 23.68
+},
+{
+"word": "the",
+"start": 23.68,
+"end": 23.88
+},
+{
+"word": "home",
+"start": 23.88,
+"end": 24.12
+},
+{
+"word": "screen.",
+"start": 24.12,
+"end": 24.42
+},
+{
+"word": "At",
+"start": 25.22,
+"end": 25.3
+},
+{
+"word": "the",
+"start": 25.3,
+"end": 25.5
+},
+{
+"word": "top,",
+"start": 25.5,
+"end": 25.74
+},
+{
+"word": "you",
+"start": 25.74,
+"end": 25.88
+},
+{
+"word": "can",
+"start": 25.88,
+"end": 26.04
+},
+{
+"word": "see",
+"start": 26.04,
+"end": 26.24
+},
+{
+"word": "the",
+"start": 26.24,
+"end": 26.42
+},
+{
+"word": "current",
+"start": 26.42,
+"end": 26.7
+},
+{
+"word": "shift,",
+"start": 26.7,
+"end": 27.1
+},
+{
+"word": "and",
+"start": 27.1,
+"end": 27.46
+},
+{
+"word": "when",
+"start": 27.46,
+"end": 27.72
+},
+{
+"word": "ISMM",
+"start": 27.72,
+"end": 28.8
+},
+{
+"word": "was",
+"start": 28.8,
+"end": 29.66
+},
+{
+"word": "last",
+"start": 29.66,
+"end": 30.02
+},
+{
+"word": "checked.",
+"start": 30.02,
+"end": 30.86
+},
+{
+"word": "The",
+"start": 31.16,
+"end": 31.28
+},
+{
+"word": "tracker",
+"start": 31.28,
+"end": 31.58
+},
+{
+"word": "reads",
+"start": 31.58,
+"end": 31.98
+},
+{
+"word": "ISMM",
+"start": 31.98,
+"end": 33.28
+},
+{
+"word": "every",
+"start": 33.28,
+"end": 33.82
+},
+{
+"word": "hour,",
+"start": 33.82,
+"end": 34.82
+},
+{
+"word": "so",
+"start": 34.82,
+"end": 34.88
+},
+{
+"word": "new",
+"start": 34.88,
+"end": 35.22
+},
+{
+"word": "faults",
+"start": 35.22,
+"end": 35.5
+},
+{
+"word": "appear",
+"start": 35.5,
+"end": 35.84
+},
+{
+"word": "on",
+"start": 35.84,
+"end": 36.04
+},
+{
+"word": "their",
+"start": 36.04,
+"end": 36.22
+},
+{
+"word": "own.",
+"start": 36.22,
+"end": 36.76
+},
+{
+"word": "Each",
+"start": 36.78,
+"end": 36.98
+},
+{
+"word": "tile",
+"start": 36.98,
+"end": 37.38
+},
+{
+"word": "is",
+"start": 37.38,
+"end": 37.74
+},
+{
+"word": "a",
+"start": 37.74,
+"end": 37.94
+},
+{
+"word": "filter.",
+"start": 37.94,
+"end": 38.78
+},
+{
+"word": "Click",
+"start": 39.06,
+"end": 39.28
+},
+{
+"word": "Overdue,",
+"start": 39.28,
+"end": 39.92
+},
+{
+"word": "and",
+"start": 39.92,
+"end": 40.32
+},
+{
+"word": "only",
+"start": 40.32,
+"end": 40.7
+},
+{
+"word": "the",
+"start": 40.7,
+"end": 40.88
+},
+{
+"word": "overdue",
+"start": 40.88,
+"end": 41.44
+},
+{
+"word": "FIDs",
+"start": 41.44,
+"end": 42.9
+},
+{
+"word": "are",
+"start": 42.9,
+"end": 43.1
+},
+{
+"word": "listed.",
+"start": 43.1,
+"end": 43.46
+},
+{
+"word": "Click",
+"start": 44.08,
+"end": 44.26
+},
+{
+"word": "Open",
+"start": 44.26,
+"end": 44.56
+},
+{
+"word": "again,",
+"start": 44.56,
+"end": 44.9
+},
+{
+"word": "to",
+"start": 44.9,
+"end": 45.42
+},
+{
+"word": "see",
+"start": 45.42,
+"end": 45.62
+},
+{
+"word": "everything.",
+"start": 45.62,
+"end": 46.52
+},
+{
+"word": "To",
+"start": 46.68,
+"end": 46.78
+},
+{
+"word": "find",
+"start": 46.78,
+"end": 47.1
+},
+{
+"word": "one",
+"start": 47.1,
+"end": 47.34
+},
+{
+"word": "fault,",
+"start": 47.34,
+"end": 48.1
+},
+{
+"word": "type",
+"start": 48.1,
+"end": 48.3
+},
+{
+"word": "its",
+"start": 48.3,
+"end": 48.48
+},
+{
+"word": "number",
+"start": 48.48,
+"end": 48.78
+},
+{
+"word": "in",
+"start": 48.78,
+"end": 48.98
+},
+{
+"word": "the",
+"start": 48.98,
+"end": 49.1
+},
+{
+"word": "search",
+"start": 49.1,
+"end": 49.44
+},
+{
+"word": "box.",
+"start": 49.44,
+"end": 50.2
+},
+{
+"word": "Click",
+"start": 50.24,
+"end": 50.42
+},
+{
+"word": "any",
+"start": 50.42,
+"end": 50.76
+},
+{
+"word": "fault",
+"start": 50.76,
+"end": 51
+},
+{
+"word": "to",
+"start": 51,
+"end": 51.2
+},
+{
+"word": "open",
+"start": 51.2,
+"end": 51.5
+},
+{
+"word": "its",
+"start": 51.5,
+"end": 51.7
+},
+{
+"word": "details.",
+"start": 51.7,
+"end": 52.12
+},
+{
+"word": "You",
+"start": 52.22,
+"end": 52.94
+},
+{
+"word": "will",
+"start": 52.94,
+"end": 53.12
+},
+{
+"word": "see",
+"start": 53.12,
+"end": 53.4
+},
+{
+"word": "the",
+"start": 53.4,
+"end": 53.56
+},
+{
+"word": "deadline,",
+"start": 53.56,
+"end": 54.2
+},
+{
+"word": "the",
+"start": 54.2,
+"end": 54.28
+},
+{
+"word": "time",
+"start": 54.28,
+"end": 54.68
+},
+{
+"word": "left,",
+"start": 54.68,
+"end": 55.08
+},
+{
+"word": "the",
+"start": 55.08,
+"end": 55.16
+},
+{
+"word": "contractor,",
+"start": 55.16,
+"end": 55.76
+},
+{
+"word": "and",
+"start": 55.76,
+"end": 56.06
+},
+{
+"word": "the",
+"start": 56.06,
+"end": 56.2
+},
+{
+"word": "latest",
+"start": 56.2,
+"end": 56.7
+},
+{
+"word": "status",
+"start": 56.7,
+"end": 57.14
+},
+{
+"word": "from",
+"start": 57.14,
+"end": 57.46
+},
+{
+"word": "ISMM.",
+"start": 57.46,
+"end": 59.04
+},
+{
+"word": "From",
+"start": 59.64,
+"end": 59.8
+},
+{
+"word": "here,",
+"start": 59.8,
+"end": 60.12
+},
+{
+"word": "you",
+"start": 60.12,
+"end": 60.28
+},
+{
+"word": "can",
+"start": 60.28,
+"end": 60.46
+},
+{
+"word": "update",
+"start": 60.46,
+"end": 60.8
+},
+{
+"word": "the",
+"start": 60.8,
+"end": 60.98
+},
+{
+"word": "work",
+"start": 60.98,
+"end": 61.2
+},
+{
+"word": "status,",
+"start": 61.2,
+"end": 62.42
+},
+{
+"word": "request",
+"start": 62.42,
+"end": 62.64
+},
+{
+"word": "an",
+"start": 62.64,
+"end": 62.86
+},
+{
+"word": "extension",
+"start": 62.86,
+"end": 63.34
+},
+{
+"word": "of",
+"start": 63.34,
+"end": 63.56
+},
+{
+"word": "time,",
+"start": 63.56,
+"end": 63.92
+},
+{
+"word": "called",
+"start": 63.92,
+"end": 64.26
+},
+{
+"word": "an",
+"start": 64.26,
+"end": 64.52
+},
+{
+"word": "EOT,",
+"start": 64.52,
+"end": 64.92
+},
+{
+"word": "or",
+"start": 64.92,
+"end": 65.68
+},
+{
+"word": "open",
+"start": 65.68,
+"end": 66.66
+},
+{
+"word": "the",
+"start": 66.66,
+"end": 66.92
+},
+{
+"word": "fault",
+"start": 66.92,
+"end": 67.22
+},
+{
+"word": "in",
+"start": 67.22,
+"end": 67.52
+},
+{
+"word": "ISMM",
+"start": 67.52,
+"end": 68.9
+},
+{
+"word": "web.",
+"start": 68.9,
+"end": 69.76
+},
+{
+"word": "The",
+"start": 70.38,
+"end": 70.5
+},
+{
+"word": "Reminders",
+"start": 70.5,
+"end": 70.96
+},
+{
+"word": "tab",
+"start": 70.96,
+"end": 71.36
+},
+{
+"word": "lists",
+"start": 71.36,
+"end": 71.78
+},
+{
+"word": "every",
+"start": 71.78,
+"end": 72.38
+},
+{
+"word": "open",
+"start": 72.38,
+"end": 72.78
+},
+{
+"word": "fault",
+"start": 72.78,
+"end": 73.06
+},
+{
+"word": "by",
+"start": 73.06,
+"end": 73.26
+},
+{
+"word": "deadline.",
+"start": 73.26,
+"end": 74.28
+},
+{
+"word": "Urgent",
+"start": 74.52,
+"end": 74.74
+},
+{
+"word": "faults",
+"start": 74.74,
+"end": 75.08
+},
+{
+"word": "without",
+"start": 75.08,
+"end": 75.5
+},
+{
+"word": "an",
+"start": 75.5,
+"end": 75.76
+},
+{
+"word": "approved",
+"start": 75.76,
+"end": 76.22
+},
+{
+"word": "EOT",
+"start": 76.22,
+"end": 76.76
+},
+{
+"word": "are",
+"start": 76.76,
+"end": 77.28
+},
+{
+"word": "reminded",
+"start": 77.28,
+"end": 77.86
+},
+{
+"word": "every",
+"start": 77.86,
+"end": 78.3
+},
+{
+"word": "hour:",
+"start": 78.3,
+"end": 79.14
+},
+{
+"word": "three",
+"start": 79.16,
+"end": 79.32
+},
+{
+"word": "hours,",
+"start": 79.32,
+"end": 79.88
+},
+{
+"word": "two",
+"start": 79.88,
+"end": 79.98
+},
+{
+"word": "hours,",
+"start": 79.98,
+"end": 80.34
+},
+{
+"word": "and",
+"start": 80.34,
+"end": 80.5
+},
+{
+"word": "one",
+"start": 80.5,
+"end": 80.76
+},
+{
+"word": "hour",
+"start": 80.76,
+"end": 81.06
+},
+{
+"word": "before",
+"start": 81.06,
+"end": 81.38
+},
+{
+"word": "the",
+"start": 81.38,
+"end": 81.6
+},
+{
+"word": "deadline,",
+"start": 81.6,
+"end": 81.98
+},
+{
+"word": "with",
+"start": 81.98,
+"end": 82.58
+},
+{
+"word": "a",
+"start": 82.58,
+"end": 82.72
+},
+{
+"word": "last",
+"start": 82.72,
+"end": 83.04
+},
+{
+"word": "reminder",
+"start": 83.04,
+"end": 83.48
+},
+{
+"word": "at",
+"start": 83.48,
+"end": 83.8
+},
+{
+"word": "thirty",
+"start": 83.8,
+"end": 84.22
+},
+{
+"word": "minutes.",
+"start": 84.22,
+"end": 84.6
+},
+{
+"word": "Normal",
+"start": 85.44,
+"end": 85.74
+},
+{
+"word": "faults",
+"start": 85.74,
+"end": 86.04
+},
+{
+"word": "are",
+"start": 86.04,
+"end": 86.22
+},
+{
+"word": "reminded",
+"start": 86.22,
+"end": 86.66
+},
+{
+"word": "one",
+"start": 86.66,
+"end": 86.92
+},
+{
+"word": "day,",
+"start": 86.92,
+"end": 87.2
+},
+{
+"word": "twelve",
+"start": 87.2,
+"end": 87.42
+},
+{
+"word": "hours,",
+"start": 87.42,
+"end": 87.78
+},
+{
+"word": "and",
+"start": 87.78,
+"end": 88.02
+},
+{
+"word": "six",
+"start": 88.02,
+"end": 88.34
+},
+{
+"word": "hours",
+"start": 88.34,
+"end": 88.66
+},
+{
+"word": "before.",
+"start": 88.66,
+"end": 89.14
+},
+{
+"word": "Faults",
+"start": 89.14,
+"end": 90.14
+},
+{
+"word": "in",
+"start": 90.14,
+"end": 90.34
+},
+{
+"word": "EOT,",
+"start": 90.34,
+"end": 90.88
+},
+{
+"word": "from",
+"start": 90.88,
+"end": 91.38
+},
+{
+"word": "two",
+"start": 91.38,
+"end": 91.66
+},
+{
+"word": "days",
+"start": 91.66,
+"end": 91.98
+},
+{
+"word": "before.",
+"start": 91.52,
+"end": 93.2
+},
+{
+"word": "A",
+"start": 93.2,
+"end": 93.3
+},
+{
+"word": "summary",
+"start": 93.3,
+"end": 93.68
+},
+{
+"word": "arrives",
+"start": 93.68,
+"end": 94.22
+},
+{
+"word": "every",
+"start": 94.22,
+"end": 94.58
+},
+{
+"word": "twelve",
+"start": 94.58,
+"end": 94.9
+},
+{
+"word": "hours,",
+"start": 94.9,
+"end": 95.34
+},
+{
+"word": "and",
+"start": 95.34,
+"end": 95.56
+},
+{
+"word": "every",
+"start": 95.56,
+"end": 96.02
+},
+{
+"word": "reminder",
+"start": 96.02,
+"end": 96.6
+},
+{
+"word": "pops",
+"start": 96.6,
+"end": 96.98
+},
+{
+"word": "up",
+"start": 96.98,
+"end": 97.22
+},
+{
+"word": "on",
+"start": 97.22,
+"end": 97.38
+},
+{
+"word": "screen,",
+"start": 97.38,
+"end": 97.72
+},
+{
+"word": "and",
+"start": 97.72,
+"end": 98.6
+},
+{
+"word": "as",
+"start": 98.6,
+"end": 98.82
+},
+{
+"word": "a",
+"start": 98.82,
+"end": 98.94
+},
+{
+"word": "push",
+"start": 98.94,
+"end": 99.14
+},
+{
+"word": "alert",
+"start": 99.14,
+"end": 99.36
+},
+{
+"word": "on",
+"start": 99.36,
+"end": 99.66
+},
+{
+"word": "your",
+"start": 99.36,
+"end": 99.88
+},
+{
+"word": "phone.",
+"start": 99.88,
+"end": 100.76
+},
+{
+"word": "At",
+"start": 100.76,
+"end": 100.84
+},
+{
+"word": "the",
+"start": 100.84,
+"end": 101
+},
+{
+"word": "end",
+"start": 101,
+"end": 101.22
+},
+{
+"word": "of",
+"start": 101.22,
+"end": 101.34
+},
+{
+"word": "each",
+"start": 101.34,
+"end": 101.58
+},
+{
+"word": "shift,",
+"start": 101.58,
+"end": 102.06
+},
+{
+"word": "open",
+"start": 102.06,
+"end": 102.42
+},
+{
+"word": "Shift",
+"start": 102.42,
+"end": 102.66
+},
+{
+"word": "tech",
+"start": 102.66,
+"end": 103
+},
+{
+"word": "report.",
+"start": 103,
+"end": 104.3
+},
+{
+"word": "Paste",
+"start": 104.3,
+"end": 104.44
+},
+{
+"word": "your",
+"start": 104.44,
+"end": 104.62
+},
+{
+"word": "report",
+"start": 104.62,
+"end": 105.04
+},
+{
+"word": "here,",
+"start": 105.04,
+"end": 105.34
+},
+{
+"word": "then",
+"start": 105.34,
+"end": 105.5
+},
+{
+"word": "press",
+"start": 105.5,
+"end": 105.84
+},
+{
+"word": "Submit",
+"start": 105.88,
+"end": 106.16
+},
+{
+"word": "and",
+"start": 106.16,
+"end": 106.44
+},
+{
+"word": "check",
+"start": 106.44,
+"end": 106.72
+},
+{
+"word": "with",
+"start": 106.72,
+"end": 106.94
+},
+{
+"word": "ISMM.",
+"start": 106.94,
+"end": 107.8
+},
+{
+"word": "The",
+"start": 107.8,
+"end": 108.62
+},
+{
+"word": "tracker",
+"start": 108.62,
+"end": 108.92
+},
+{
+"word": "checks",
+"start": 108.92,
+"end": 109.3
+},
+{
+"word": "every",
+"start": 109.3,
+"end": 109.8
+},
+{
+"word": "FID",
+"start": 109.8,
+"end": 110.54
+},
+{
+"word": "in",
+"start": 110.54,
+"end": 110.88
+},
+{
+"word": "the",
+"start": 110.88,
+"end": 111.02
+},
+{
+"word": "report",
+"start": 111.02,
+"end": 111.38
+},
+{
+"word": "against",
+"start": 111.38,
+"end": 111.86
+},
+{
+"word": "ISMM,",
+"start": 111.54,
+"end": 112.8
+},
+{
+"word": "and",
+"start": 112.8,
+"end": 113.64
+},
+{
+"word": "shows",
+"start": 113.607,
+"end": 114.007
+},
+{
+"word": "any",
+"start": 114.007,
+"end": 114.427
+},
+{
+"word": "mismatch",
+"start": 114.427,
+"end": 114.947
+},
+{
+"word": "before",
+"start": 114.947,
+"end": 115.227
+},
+{
+"word": "you",
+"start": 115.227,
+"end": 115.487
+},
+{
+"word": "hand",
+"start": 115.487,
+"end": 115.767
+},
+{
+"word": "over.",
+"start": 115.767,
+"end": 116.447
+},
+{
+"word": "Replacement",
+"start": 117.027,
+"end": 117.467
+},
+{
+"word": "items",
+"start": 117.467,
+"end": 117.987
+},
+{
+"word": "waiting",
+"start": 117.987,
+"end": 118.387
+},
+{
+"word": "for",
+"start": 118.387,
+"end": 118.647
+},
+{
+"word": "a",
+"start": 118.647,
+"end": 118.807
+},
+{
+"word": "quotation,",
+"start": 118.807,
+"end": 119.587
+},
+{
+"word": "a",
+"start": 119.587,
+"end": 119.807
+},
+{
+"word": "PO,",
+"start": 119.807,
+"end": 120.207
+},
+{
+"word": "or",
+"start": 120.207,
+"end": 120.647
+},
+{
+"word": "approval,",
+"start": 120.647,
+"end": 121.347
+},
+{
+"word": "are",
+"start": 121.347,
+"end": 122.087
+},
+{
+"word": "listed",
+"start": 122.087,
+"end": 122.427
+},
+{
+"word": "under",
+"start": 122.427,
+"end": 122.867
+},
+{
+"word": "Pending",
+"start": 122.867,
+"end": 123.227
+},
+{
+"word": "approval.",
+"start": 123.227,
+"end": 123.867
+},
+{
+"word": "They",
+"start": 124.827,
+"end": 124.947
+},
+{
+"word": "are",
+"start": 124.947,
+"end": 125.107
+},
+{
+"word": "read",
+"start": 125.107,
+"end": 125.327
+},
+{
+"word": "from",
+"start": 125.327,
+"end": 125.507
+},
+{
+"word": "the",
+"start": 125.507,
+"end": 125.687
+},
+{
+"word": "shift",
+"start": 125.687,
+"end": 125.927
+},
+{
+"word": "reports",
+"start": 125.927,
+"end": 126.467
+},
+{
+"word": "automatically,",
+"start": 126.467,
+"end": 127.307
+},
+{
+"word": "and",
+"start": 127.307,
+"end": 127.707
+},
+{
+"word": "you",
+"start": 127.707,
+"end": 127.887
+},
+{
+"word": "can",
+"start": 127.887,
+"end": 128.127
+},
+{
+"word": "sort",
+"start": 128.127,
+"end": 128.367
+},
+{
+"word": "them",
+"start": 128.367,
+"end": 128.547
+},
+{
+"word": "by",
+"start": 128.547,
+"end": 128.747
+},
+{
+"word": "the",
+"start": 128.747,
+"end": 128.887
+},
+{
+"word": "longest",
+"start": 128.887,
+"end": 129.387
+},
+{
+"word": "waiting.",
+"start": 129.387,
+"end": 130.307
+},
+{
+"word": "When",
+"start": 130.627,
+"end": 130.727
+},
+{
+"word": "a",
+"start": 130.727,
+"end": 130.907
+},
+{
+"word": "job",
+"start": 130.907,
+"end": 131.067
+},
+{
+"word": "is",
+"start": 131.067,
+"end": 131.267
+},
+{
+"word": "finished,",
+"start": 131.267,
+"end": 131.987
+},
+{
+"word": "use",
+"start": 131.987,
+"end": 132.127
+},
+{
+"word": "Close",
+"start": 132.127,
+"end": 132.507
+},
+{
+"word": "FID.",
+"start": 132.507,
+"end": 134.147
+},
+{
+"word": "Enter",
+"start": 134.567,
+"end": 134.747
+},
+{
+"word": "the",
+"start": 134.747,
+"end": 134.967
+},
+{
+"word": "FID",
+"start": 134.967,
+"end": 135.847
+},
+{
+"word": "number,",
+"start": 135.847,
+"end": 136.547
+},
+{
+"word": "the",
+"start": 136.547,
+"end": 136.567
+},
+{
+"word": "action",
+"start": 136.567,
+"end": 136.927
+},
+{
+"word": "taken,",
+"start": 136.927,
+"end": 137.727
+},
+{
+"word": "and",
+"start": 137.727,
+"end": 137.767
+},
+{
+"word": "choose",
+"start": 137.767,
+"end": 138.227
+},
+{
+"word": "all",
+"start": 138.227,
+"end": 138.567
+},
+{
+"word": "the",
+"start": 138.567,
+"end": 138.727
+},
+{
+"word": "photos.",
+"start": 138.727,
+"end": 139.127
+},
+{
+"word": "With",
+"start": 140.187,
+"end": 140.327
+},
+{
+"word": "the",
+"start": 140.327,
+"end": 140.507
+},
+{
+"word": "PIN,",
+"start": 140.507,
+"end": 140.907
+},
+{
+"word": "the",
+"start": 140.907,
+"end": 141.067
+},
+{
+"word": "tracker",
+"start": 141.067,
+"end": 141.387
+},
+{
+"word": "completes",
+"start": 141.387,
+"end": 141.907
+},
+{
+"word": "every",
+"start": 141.907,
+"end": 142.267
+},
+{
+"word": "step",
+"start": 142.267,
+"end": 142.627
+},
+{
+"word": "in",
+"start": 142.627,
+"end": 142.847
+},
+{
+"word": "ISMM",
+"start": 142.847,
+"end": 144.307
+},
+{
+"word": "for",
+"start": 144.307,
+"end": 144.727
+},
+{
+"word": "you,",
+"start": 144.727,
+"end": 144.967
+},
+{
+"word": "and",
+"start": 144.967,
+"end": 145.527
+},
+{
+"word": "checks",
+"start": 145.527,
+"end": 145.847
+},
+{
+"word": "each",
+"start": 145.847,
+"end": 146.127
+},
+{
+"word": "one.",
+"start": 146.127,
+"end": 146.347
+},
+{
+"word": "The",
+"start": 147.287,
+"end": 147.407
+},
+{
+"word": "Store",
+"start": 147.407,
+"end": 147.687
+},
+{
+"word": "keeps",
+"start": 147.687,
+"end": 148.047
+},
+{
+"word": "our",
+"start": 148.047,
+"end": 148.307
+},
+{
+"word": "spare",
+"start": 148.307,
+"end": 148.567
+},
+{
+"word": "parts,",
+"start": 148.567,
+"end": 149.067
+},
+{
+"word": "each",
+"start": 149.067,
+"end": 149.467
+},
+{
+"word": "with",
+"start": 149.467,
+"end": 149.687
+},
+{
+"word": "its",
+"start": 149.687,
+"end": 149.867
+},
+{
+"word": "picture,",
+"start": 149.867,
+"end": 150.387
+},
+{
+"word": "so",
+"start": 150.387,
+"end": 150.467
+},
+{
+"word": "you",
+"start": 150.467,
+"end": 150.667
+},
+{
+"word": "know",
+"start": 150.667,
+"end": 150.827
+},
+{
+"word": "exactly",
+"start": 150.827,
+"end": 151.407
+},
+{
+"word": "what",
+"start": 151.407,
+"end": 151.647
+},
+{
+"word": "to",
+"start": 151.647,
+"end": 151.807
+},
+{
+"word": "take.",
+"start": 151.807,
+"end": 152.687
+},
+{
+"word": "Search",
+"start": 152.767,
+"end": 153.007
+},
+{
+"word": "for",
+"start": 153.007,
+"end": 153.187
+},
+{
+"word": "an",
+"start": 153.187,
+"end": 153.327
+},
+{
+"word": "item,",
+"start": 153.327,
+"end": 153.747
+},
+{
+"word": "or",
+"start": 153.747,
+"end": 154.187
+},
+{
+"word": "press",
+"start": 154.187,
+"end": 154.547
+},
+{
+"word": "Scan",
+"start": 154.547,
+"end": 154.867
+},
+{
+"word": "to",
+"start": 154.867,
+"end": 155.107
+},
+{
+"word": "read",
+"start": 155.107,
+"end": 155.347
+},
+{
+"word": "its",
+"start": 155.347,
+"end": 155.527
+},
+{
+"word": "barcode.",
+"start": 155.527,
+"end": 156.567
+},
+{
+"word": "Press",
+"start": 156.687,
+"end": 156.887
+},
+{
+"word": "minus",
+"start": 156.887,
+"end": 157.307
+},
+{
+"word": "when",
+"start": 157.307,
+"end": 157.847
+},
+{
+"word": "you",
+"start": 157.847,
+"end": 158.027
+},
+{
+"word": "take",
+"start": 158.027,
+"end": 158.267
+},
+{
+"word": "parts",
+"start": 158.267,
+"end": 158.607
+},
+{
+"word": "out",
+"start": 158.607,
+"end": 158.787
+},
+{
+"word": "for",
+"start": 158.787,
+"end": 158.967
+},
+{
+"word": "a",
+"start": 158.967,
+"end": 159.067
+},
+{
+"word": "job,",
+"start": 159.067,
+"end": 159.367
+},
+{
+"word": "and",
+"start": 159.367,
+"end": 159.667
+},
+{
+"word": "plus",
+"start": 159.667,
+"end": 160.007
+},
+{
+"word": "when",
+"start": 160.007,
+"end": 160.287
+},
+{
+"word": "new",
+"start": 160.287,
+"end": 160.527
+},
+{
+"word": "stock",
+"start": 160.527,
+"end": 160.807
+},
+{
+"word": "arrives.",
+"start": 160.807,
+"end": 161.247
+},
+{
+"word": "To",
+"start": 161.247,
+"end": 161.927
+},
+{
+"word": "add",
+"start": 161.927,
+"end": 162.127
+},
+{
+"word": "a",
+"start": 162.127,
+"end": 162.247
+},
+{
+"word": "new",
+"start": 162.247,
+"end": 162.387
+},
+{
+"word": "product,",
+"start": 162.387,
+"end": 162.727
+},
+{
+"word": "press",
+"start": 162.627,
+"end": 163.307
+},
+{
+"word": "Add",
+"start": 163.307,
+"end": 163.667
+},
+{
+"word": "an",
+"start": 163.667,
+"end": 163.827
+},
+{
+"word": "item.",
+"start": 163.827,
+"end": 164.387
+},
+{
+"word": "Scan",
+"start": 164.387,
+"end": 165.027
+},
+{
+"word": "its",
+"start": 165.027,
+"end": 165.267
+},
+{
+"word": "barcode,",
+"start": 165.267,
+"end": 165.787
+},
+{
+"word": "and",
+"start": 165.787,
+"end": 166.067
+},
+{
+"word": "the",
+"start": 166.067,
+"end": 166.187
+},
+{
+"word": "details",
+"start": 166.187,
+"end": 166.727
+},
+{
+"word": "are",
+"start": 166.727,
+"end": 166.887
+},
+{
+"word": "looked",
+"start": 166.887,
+"end": 167.067
+},
+{
+"word": "up",
+"start": 167.067,
+"end": 167.327
+},
+{
+"word": "and",
+"start": 167.327,
+"end": 167.587
+},
+{
+"word": "filled",
+"start": 167.587,
+"end": 167.867
+},
+{
+"word": "in",
+"start": 167.867,
+"end": 168.107
+},
+{
+"word": "for",
+"start": 168.107,
+"end": 168.287
+},
+{
+"word": "you.",
+"start": 168.287,
+"end": 168.427
+},
+{
+"word": "No",
+"start": 168.967,
+"end": 169.267
+},
+{
+"word": "barcode?",
+"start": 169.267,
+"end": 169.827
+},
+{
+"word": "Take",
+"start": 169.827,
+"end": 170.727
+},
+{
+"word": "a",
+"start": 170.727,
+"end": 170.867
+},
+{
+"word": "photo,",
+"start": 170.867,
+"end": 171.307
+},
+{
+"word": "and",
+"start": 171.307,
+"end": 171.587
+},
+{
+"word": "the",
+"start": 171.587,
+"end": 171.707
+},
+{
+"word": "product",
+"start": 171.707,
+"end": 172.027
+},
+{
+"word": "is",
+"start": 172.027,
+"end": 172.247
+},
+{
+"word": "recognised.",
+"start": 172.247,
+"end": 172.727
+},
+{
+"word": "Then",
+"start": 172.727,
+"end": 173.267
+},
+{
+"word": "add",
+"start": 173.267,
+"end": 173.467
+},
+{
+"word": "a",
+"start": 173.467,
+"end": 173.567
+},
+{
+"word": "picture,",
+"start": 173.567,
+"end": 173.887
+},
+{
+"word": "the",
+"start": 173.887,
+"end": 174.547
+},
+{
+"word": "quantity,",
+"start": 174.547,
+"end": 175.007
+},
+{
+"word": "and",
+"start": 174.527,
+"end": 175.507
+},
+{
+"word": "the",
+"start": 175.507,
+"end": 175.647
+},
+{
+"word": "reorder",
+"start": 175.647,
+"end": 176.067
+},
+{
+"word": "level,",
+"start": 176.067,
+"end": 176.487
+},
+{
+"word": "and",
+"start": 176.487,
+"end": 177.147
+},
+{
+"word": "press",
+"start": 177.147,
+"end": 177.487
+},
+{
+"word": "Add",
+"start": 177.487,
+"end": 177.847
+},
+{
+"word": "to",
+"start": 177.847,
+"end": 178.067
+},
+{
+"word": "inventory.",
+"start": 178.067,
+"end": 178.707
+},
+{
+"word": "Items",
+"start": 178.707,
+"end": 179.987
+},
+{
+"word": "at",
+"start": 179.987,
+"end": 180.327
+},
+{
+"word": "or",
+"start": 180.327,
+"end": 180.487
+},
+{
+"word": "below",
+"start": 180.487,
+"end": 180.767
+},
+{
+"word": "their",
+"start": 180.767,
+"end": 180.987
+},
+{
+"word": "reorder",
+"start": 180.987,
+"end": 181.387
+},
+{
+"word": "level",
+"start": 181.387,
+"end": 181.787
+},
+{
+"word": "are",
+"start": 181.787,
+"end": 181.987
+},
+{
+"word": "listed",
+"start": 181.987,
+"end": 182.307
+},
+{
+"word": "under",
+"start": 182.347,
+"end": 182.827
+},
+{
+"word": "Low",
+"start": 182.827,
+"end": 183.307
+},
+{
+"word": "stock,",
+"start": 183.307,
+"end": 183.587
+},
+{
+"word": "with",
+"start": 183.587,
+"end": 183.887
+},
+{
+"word": "their",
+"start": 183.887,
+"end": 184.087
+},
+{
+"word": "pictures,",
+"start": 184.087,
+"end": 184.447
+},
+{
+"word": "and",
+"start": 184.447,
+"end": 184.847
+},
+{
+"word": "everyone",
+"start": 184.847,
+"end": 185.347
+},
+{
+"word": "gets",
+"start": 185.347,
+"end": 185.667
+},
+{
+"word": "an",
+"start": 185.667,
+"end": 185.867
+},
+{
+"word": "alert.",
+"start": 185.867,
+"end": 186.967
+},
+{
+"word": "On",
+"start": 186.967,
+"end": 187.047
+},
+{
+"word": "the",
+"start": 187.047,
+"end": 187.187
+},
+{
+"word": "Export",
+"start": 187.187,
+"end": 187.567
+},
+{
+"word": "page,",
+"start": 187.567,
+"end": 188.027
+},
+{
+"word": "choose",
+"start": 188.027,
+"end": 188.287
+},
+{
+"word": "a",
+"start": 188.287,
+"end": 188.487
+},
+{
+"word": "report:",
+"start": 188.487,
+"end": 188.887
+},
+{
+"word": "the",
+"start": 189.527,
+"end": 189.687
+},
+{
+"word": "FID",
+"start": 189.687,
+"end": 190.527
+},
+{
+"word": "report,",
+"start": 190.527,
+"end": 191.067
+},
+{
+"word": "the",
+"start": 191.067,
+"end": 191.247
+},
+{
+"word": "FID",
+"start": 191.247,
+"end": 192.047
+},
+{
+"word": "list,",
+"start": 192.047,
+"end": 192.627
+},
+{
+"word": "stock",
+"start": 192.627,
+"end": 193.527
+},
+{
+"word": "in",
+"start": 193.527,
+"end": 193.867
+},
+{
+"word": "and",
+"start": 193.867,
+"end": 194.047
+},
+{
+"word": "out,",
+"start": 194.047,
+"end": 194.287
+},
+{
+"word": "the",
+"start": 194.287,
+"end": 194.567
+},
+{
+"word": "inventory",
+"start": 194.567,
+"end": 195.047
+},
+{
+"word": "list,",
+"start": 195.047,
+"end": 195.407
+},
+{
+"word": "or",
+"start": 195.407,
+"end": 195.647
+},
+{
+"word": "low",
+"start": 195.647,
+"end": 195.867
+},
+{
+"word": "stock.",
+"start": 195.867,
+"end": 197.387
+},
+{
+"word": "Item",
+"start": 197.387,
+"end": 197.407
+},
+{
+"word": "pictures",
+"start": 197.407,
+"end": 197.787
+},
+{
+"word": "are",
+"start": 197.787,
+"end": 198.047
+},
+{
+"word": "included.",
+"start": 197.907,
+"end": 198.987
+},
+{
+"word": "Check",
+"start": 198.987,
+"end": 199.807
+},
+{
+"word": "the",
+"start": 199.807,
+"end": 199.967
+},
+{
+"word": "preview,",
+"start": 199.967,
+"end": 200.467
+},
+{
+"word": "then",
+"start": 200.467,
+"end": 200.767
+},
+{
+"word": "download",
+"start": 200.767,
+"end": 201.327
+},
+{
+"word": "it",
+"start": 201.327,
+"end": 201.547
+},
+{
+"word": "as",
+"start": 201.547,
+"end": 201.927
+},
+{
+"word": "Excel,",
+"start": 201.927,
+"end": 202.427
+},
+{
+"word": "or",
+"start": 202.427,
+"end": 202.827
+},
+{
+"word": "as",
+"start": 202.827,
+"end": 202.987
+},
+{
+"word": "a",
+"start": 202.987,
+"end": 203.127
+},
+{
+"word": "PDF.",
+"start": 203.127,
+"end": 204.667
+},
+{
+"word": "Supervisors",
+"start": 204.667,
+"end": 205.087
+},
+{
+"word": "can",
+"start": 205.087,
+"end": 205.287
+},
+{
+"word": "open",
+"start": 205.287,
+"end": 205.627
+},
+{
+"word": "Overview,",
+"start": 205.627,
+"end": 206.187
+},
+{
+"word": "to",
+"start": 206.107,
+"end": 206.607
+},
+{
+"word": "see",
+"start": 206.607,
+"end": 206.787
+},
+{
+"word": "the",
+"start": 206.787,
+"end": 206.967
+},
+{
+"word": "growth",
+"start": 206.967,
+"end": 207.247
+},
+{
+"word": "points,",
+"start": 207.247,
+"end": 207.687
+},
+{
+"word": "the",
+"start": 207.687,
+"end": 208.187
+},
+{
+"word": "open",
+"start": 208.187,
+"end": 208.587
+},
+{
+"word": "and",
+"start": 208.587,
+"end": 208.747
+},
+{
+"word": "overdue",
+"start": 208.747,
+"end": 209.227
+},
+{
+"word": "jobs",
+"start": 209.227,
+"end": 209.647
+},
+{
+"word": "for",
+"start": 209.647,
+"end": 209.827
+},
+{
+"word": "each",
+"start": 209.827,
+"end": 210.047
+},
+{
+"word": "contractor,",
+"start": 210.047,
+"end": 210.627
+},
+{
+"word": "and",
+"start": 210.627,
+"end": 211.247
+},
+{
+"word": "how",
+"start": 211.247,
+"end": 211.447
+},
+{
+"word": "many",
+"start": 211.447,
+"end": 211.647
+},
+{
+"word": "jobs",
+"start": 211.647,
+"end": 212.027
+},
+{
+"word": "were",
+"start": 212.027,
+"end": 212.187
+},
+{
+"word": "completed",
+"start": 212.207,
+"end": 212.707
+},
+{
+"word": "on",
+"start": 212.707,
+"end": 212.967
+},
+{
+"word": "time.",
+"start": 212.967,
+"end": 214.087
+},
+{
+"word": "Finally,",
+"start": 214.087,
+"end": 214.487
+},
+{
+"word": "click",
+"start": 214.487,
+"end": 214.887
+},
+{
+"word": "the",
+"start": 214.887,
+"end": 215.067
+},
+{
+"word": "refresh",
+"start": 215.067,
+"end": 215.447
+},
+{
+"word": "button",
+"start": 215.447,
+"end": 215.847
+},
+{
+"word": "for",
+"start": 215.847,
+"end": 216.087
+},
+{
+"word": "the",
+"start": 216.087,
+"end": 216.227
+},
+{
+"word": "latest",
+"start": 216.227,
+"end": 216.567
+},
+{
+"word": "updates,",
+"start": 216.567,
+"end": 217.167
+},
+{
+"word": "and",
+"start": 217.167,
+"end": 217.447
+},
+{
+"word": "turn",
+"start": 217.447,
+"end": 217.747
+},
+{
+"word": "on",
+"start": 217.747,
+"end": 217.947
+},
+{
+"word": "alerts",
+"start": 217.947,
+"end": 218.267
+},
+{
+"word": "from",
+"start": 217.867,
+"end": 218.647
+},
+{
+"word": "the",
+"start": 218.647,
+"end": 218.787
+},
+{
+"word": "menu,",
+"start": 218.787,
+"end": 219.147
+},
+{
+"word": "so",
+"start": 219.147,
+"end": 219.427
+},
+{
+"word": "you",
+"start": 219.427,
+"end": 219.567
+},
+{
+"word": "never",
+"start": 219.567,
+"end": 219.927
+},
+{
+"word": "miss",
+"start": 219.927,
+"end": 220.147
+},
+{
+"word": "a",
+"start": 220.147,
+"end": 220.267
+},
+{
+"word": "deadline.",
+"start": 220.267,
+"end": 221.427
+},
+{
+"word": "That's",
+"start": 221.427,
+"end": 221.667
+},
+{
+"word": "the",
+"start": 221.667,
+"end": 221.867
+},
+{
+"word": "TCP",
+"start": 221.867,
+"end": 222.987
+},
+{
+"word": "FID",
+"start": 222.987,
+"end": 224.027
+},
+{
+"word": "Tracker.",
+"start": 224.027,
+"end": 225.387
+},
+{
+"word": "Thank",
+"start": 225.387,
+"end": 225.567
+},
+{
+"word": "you,",
+"start": 225.567,
+"end": 225.827
+},
+{
+"word": "and",
+"start": 225.827,
+"end": 226.107
+},
+{
+"word": "have",
+"start": 226.107,
+"end": 226.307
+},
+{
+"word": "a",
+"start": 226.307,
+"end": 226.427
+},
+{
+"word": "good",
+"start": 226.427,
+"end": 226.587
+},
+{
+"word": "shift.",
+"start": 226.587,
+"end": 226.927
+}
+],
+"text": "Welcome to the TCP FID Tracker, our maintenance fault tracker for Tuas Checkpoint. In the next few minutes, you'll learn how to use it on every shift. The tracker follows every fault from ISMM, from the moment it is reported, until the work is done and closed. It opens in the browser, on any phone or laptop. This is the home screen. At the top, you can see the current shift, and when ISMM was last checked. The tracker reads ISMM every hour, so new faults appear on their own. Each tile is a filter. Click Overdue, and only the overdue FIDs are listed. Click Open again, to see everything. To find one fault, type its number in the search box. Click any fault to open its details. You will see the deadline, the time left, the contractor, and the latest status from ISMM. From here, you can update the work status, request an extension of time, called an EOT, or open the fault in ISMM web. The Reminders tab lists every open fault by deadline. Urgent faults without an approved EOT are reminded every hour: three hours, two hours, and one hour before the deadline, with a last reminder at thirty minutes. Normal faults are reminded one day, twelve hours, and six hours before. Faults in EOT, from two days before. A summary arrives every twelve hours, and every reminder pops up on screen, and as a push alert on your phone. At the end of each shift, open Shift tech report. Paste your report here, then press Submit and check with ISMM. The tracker checks every FID in the report against ISMM, and shows any mismatch before you hand over. Replacement items waiting for a quotation, a PO, or approval, are listed under Pending approval. They are read from the shift reports automatically, and you can sort them by the longest waiting. When a job is finished, use Close FID. Enter the FID number, the action taken, and choose all the photos. With the PIN, the tracker completes every step in ISMM for you, and checks each one. The Store keeps our spare parts, each with its picture, so you know exactly what to take. Search for an item, or press Scan to read its barcode. Press minus when you take parts out for a job, and plus when new stock arrives. To add a new product, press Add an item. Scan its barcode, and the details are looked up and filled in for you. No barcode? Take a photo, and the product is recognised. Then add a picture, the quantity, and the reorder level, and press Add to inventory. Items at or below their reorder level are listed under Low stock, with their pictures, and everyone gets an alert. On the Export page, choose a report: the FID report, the FID list, stock in and out, the inventory list, or low stock. Item pictures are included. Check the preview, then download it as Excel, or as a PDF. Supervisors can open Overview, to see the growth points, the open and overdue jobs for each contractor, and how many jobs were completed on time. Finally, click the refresh button for the latest updates, and turn on alerts from the menu, so you never miss a deadline. That's the TCP FID Tracker. Thank you, and have a good shift."
+}

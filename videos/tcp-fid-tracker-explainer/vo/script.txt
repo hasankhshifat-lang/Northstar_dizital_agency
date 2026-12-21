@@ -1,0 +1,25 @@
+Welcome to the TCP F-I-D Tracker, our maintenance fault tracker for Tuas Checkpoint. In the next few minutes, you'll learn how to use it on every shift. The tracker follows every fault from I-S-M-M, from the moment it is reported, until the work is done and closed. It opens in the browser, on any phone or laptop.
+
+This is the home screen. At the top, you can see the current shift, and when I-S-M-M was last checked. The tracker reads I-S-M-M every hour, so new faults appear on their own. Each tile is a filter. Click Overdue, and only the overdue F-I-Ds are listed. Click Open again, to see everything. To find one fault, type its number in the search box.
+
+Click any fault to open its details. You will see the deadline, the time left, the contractor, and the latest status from I-S-M-M. From here, you can update the work status, request an extension of time, called an E-O-T, or open the fault in I-S-M-M web.
+
+The Reminders tab lists every open fault by deadline. Urgent faults without an approved E-O-T are reminded every hour: three hours, two hours, and one hour before the deadline, with a last reminder at thirty minutes. Normal faults are reminded one day, twelve hours, and six hours before. Faults in E-O-T, from two days before. A summary arrives every twelve hours, and every reminder pops up on screen, and as a push alert on your phone.
+
+At the end of each shift, open Shift tech report. Paste your report here, then press Submit and check with I-S-M-M. The tracker checks every F-I-D in the report against I-S-M-M, and shows any mismatch before you hand over.
+
+Replacement items waiting for a quotation, a P-O, or approval, are listed under Pending approval. They are read from the shift reports automatically, and you can sort them by the longest waiting.
+
+When a job is finished, use Close F-I-D. Enter the F-I-D number, the action taken, and choose all the photos. With the PIN, the tracker completes every step in I-S-M-M for you, and checks each one.
+
+The Store keeps our spare parts, each with its picture, so you know exactly what to take. Search for an item, or press Scan to read its barcode. Press minus when you take parts out for a job, and plus when new stock arrives.
+
+To add a new product, press Add an item. Scan its barcode, and the details are looked up and filled in for you. No barcode? Take a photo, and the product is recognised. Then add a picture, the quantity, and the reorder level, and press Add to inventory.
+
+Items at or below their reorder level are listed under Low stock, with their pictures, and everyone gets an alert.
+
+On the Export page, choose a report: the F-I-D report, the F-I-D list, stock in and out, the inventory list, or low stock. Item pictures are included. Check the preview, then download it as Excel, or as a P-D-F.
+
+Supervisors can open Overview, to see the growth points, the open and overdue jobs for each contractor, and how many jobs were completed on time.
+
+Finally, click the refresh button for the latest updates, and turn on alerts from the menu, so you never miss a deadline. That's the TCP F-I-D Tracker. Thank you, and have a good shift.

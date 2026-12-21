@@ -1,0 +1,23 @@
+TCP FID Tracker film — credits and licences
+
+Picture
+- Screen recordings of the live TCP FID Tracker site (tcp.mysamplewebsites.com), the owner's own software, recorded in
+  Chromium (Playwright). Reporter names, contact numbers, fault photos and timeline names are blurred. Nothing was saved
+  on the live site while recording (every write request was blocked).
+- Sample item pictures in the Store (rec/itempics): generated for this film in Figma (gpt-image-2.5-flare), shown only
+  in the recording browser.
+- Wallpaper, browser frame, chapter pills, captions and cards: drawn in code (build/composite.py).
+- Camera grammar after the Lemo-Opuscar "Mascot Screencast" style, adapted: real site, no mascot.
+
+Voice
+- Narration: ElevenLabs text to speech, voice "Becky – British Professional Narrator", model eleven_multilingual_v2.
+  Script written for this film (vo/script.txt).
+
+Music
+- Original soft piano/pad bed synthesised in code (build/music.py). No samples, no third-party music.
+
+Fonts
+- Inter, by Rasmus Andersson — SIL Open Font License 1.1.
+
+Tools
+- FFmpeg, Pillow, NumPy, Playwright, Groq Whisper (word timings and take check only).

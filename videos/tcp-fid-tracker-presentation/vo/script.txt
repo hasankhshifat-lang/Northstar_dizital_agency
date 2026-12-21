@@ -1,0 +1,11 @@
+Every maintenance fault at Tuas Checkpoint, in one place. This is the TCP F-I-D Tracker. It reads I-S-M-M every hour, and shows every open fault, with its deadline, and the time left.
+
+Nothing slips. Urgent faults without an E-O-T are reminded every hour, down to the last thirty minutes, with push alerts on every phone.
+
+At handover, the shift report is checked against I-S-M-M in one click, and finished jobs are closed in I-S-M-M, step by step.
+
+The Store tracks every spare part, with pictures, barcode scanning, and low stock alerts.
+
+Reports export to Excel and P-D-F, and the Overview shows the open, overdue, and on-time jobs for each contractor.
+
+One tracker. Every fault. On time. The TCP F-I-D Tracker.

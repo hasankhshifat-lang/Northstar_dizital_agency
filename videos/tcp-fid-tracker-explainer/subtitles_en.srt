@@ -1,0 +1,408 @@
+1
+00:00:00,780 --> 00:00:03,980
+Welcome to the TCP FID Tracker
+
+2
+00:00:04,020 --> 00:00:07,320
+our maintenance fault tracker for Tuas Checkpoint.
+
+3
+00:00:07,360 --> 00:00:08,740
+In the next few minutes
+
+4
+00:00:08,780 --> 00:00:10,500
+you'll learn how to use it on every
+
+5
+00:00:10,540 --> 00:00:14,900
+shift. The tracker follows every fault from ISMM
+
+6
+00:00:14,940 --> 00:00:17,240
+from the moment it is reported
+
+7
+00:00:17,280 --> 00:00:20,140
+until the work is done and closed.
+
+8
+00:00:20,180 --> 00:00:21,280
+It opens in the browser
+
+9
+00:00:21,320 --> 00:00:23,260
+on any phone or laptop.
+
+10
+00:00:23,300 --> 00:00:24,780
+This is the home screen.
+
+11
+00:00:25,140 --> 00:00:25,620
+At the top
+
+12
+00:00:25,660 --> 00:00:26,980
+you can see the current shift
+
+13
+00:00:27,020 --> 00:00:31,040
+and when ISMM was last checked.
+
+14
+00:00:31,080 --> 00:00:34,700
+The tracker reads ISMM every hour
+
+15
+00:00:34,740 --> 00:00:36,660
+so new faults appear on their own.
+
+16
+00:00:36,700 --> 00:00:38,940
+Each tile is a filter.
+
+17
+00:00:38,980 --> 00:00:42,980
+Click Overdue, and only the overdue FIDs are
+
+18
+00:00:43,020 --> 00:00:44,780
+listed. Click Open again
+
+19
+00:00:44,820 --> 00:00:46,560
+to see everything.
+
+20
+00:00:46,600 --> 00:00:47,980
+To find one fault
+
+21
+00:00:48,020 --> 00:00:50,120
+type its number in the search box.
+
+22
+00:00:50,160 --> 00:00:52,100
+Click any fault to open its details.
+
+23
+00:00:52,140 --> 00:00:54,080
+You will see the deadline
+
+24
+00:00:54,120 --> 00:00:54,960
+the time left
+
+25
+00:00:55,000 --> 00:00:59,390
+the contractor, and the latest status from ISMM.
+
+26
+00:00:59,560 --> 00:01:02,300
+From here, you can update the work status
+
+27
+00:01:02,340 --> 00:01:03,800
+request an extension of time
+
+28
+00:01:03,840 --> 00:01:04,800
+called an EOT
+
+29
+00:01:04,840 --> 00:01:10,110
+or open the fault in ISMM web.
+
+30
+00:01:10,300 --> 00:01:13,140
+The Reminders tab lists every open fault by
+
+31
+00:01:13,180 --> 00:01:17,160
+deadline. Urgent faults without an approved EOT are
+
+32
+00:01:17,200 --> 00:01:19,040
+reminded every hour:
+
+33
+00:01:19,080 --> 00:01:20,220
+three hours, two hours
+
+34
+00:01:20,260 --> 00:01:21,860
+and one hour before the deadline
+
+35
+00:01:21,900 --> 00:01:24,950
+with a last reminder at thirty minutes.
+
+36
+00:01:25,360 --> 00:01:27,080
+Normal faults are reminded one day
+
+37
+00:01:27,120 --> 00:01:29,020
+twelve hours, and six hours before.
+
+38
+00:01:29,060 --> 00:01:30,760
+Faults in EOT
+
+39
+00:01:30,800 --> 00:01:33,080
+from two days before.
+
+40
+00:01:33,120 --> 00:01:35,220
+A summary arrives every twelve hours
+
+41
+00:01:35,260 --> 00:01:37,600
+and every reminder pops up on screen
+
+42
+00:01:37,640 --> 00:01:40,640
+and as a push alert on your phone.
+
+43
+00:01:40,680 --> 00:01:41,940
+At the end of each shift
+
+44
+00:01:41,980 --> 00:01:44,180
+open Shift tech report.
+
+45
+00:01:44,220 --> 00:01:45,220
+Paste your report here
+
+46
+00:01:45,260 --> 00:01:47,680
+then press Submit and check with ISMM.
+
+47
+00:01:47,720 --> 00:01:51,260
+The tracker checks every FID in the report
+
+48
+00:01:51,300 --> 00:01:55,367
+against ISMM, and shows any mismatch before you
+
+49
+00:01:55,407 --> 00:01:59,467
+hand over. Replacement items waiting for a quotation
+
+50
+00:01:59,507 --> 00:02:01,227
+a PO, or approval
+
+51
+00:02:01,267 --> 00:02:04,217
+are listed under Pending approval.
+
+52
+00:02:04,747 --> 00:02:07,187
+They are read from the shift reports automatically
+
+53
+00:02:07,227 --> 00:02:09,267
+and you can sort them by the longest
+
+54
+00:02:09,307 --> 00:02:11,867
+waiting. When a job is finished
+
+55
+00:02:11,907 --> 00:02:14,447
+use Close FID.
+
+56
+00:02:14,487 --> 00:02:16,427
+Enter the FID number
+
+57
+00:02:16,467 --> 00:02:17,607
+the action taken
+
+58
+00:02:17,647 --> 00:02:19,477
+and choose all the photos.
+
+59
+00:02:20,107 --> 00:02:20,787
+With the PIN
+
+60
+00:02:20,827 --> 00:02:24,607
+the tracker completes every step in ISMM for
+
+61
+00:02:24,647 --> 00:02:26,697
+you, and checks each one.
+
+62
+00:02:27,207 --> 00:02:28,947
+The Store keeps our spare parts
+
+63
+00:02:28,987 --> 00:02:30,267
+each with its picture
+
+64
+00:02:30,307 --> 00:02:32,647
+so you know exactly what to take.
+
+65
+00:02:32,687 --> 00:02:33,627
+Search for an item
+
+66
+00:02:33,667 --> 00:02:36,567
+or press Scan to read its barcode.
+
+67
+00:02:36,607 --> 00:02:38,847
+Press minus when you take parts out for
+
+68
+00:02:38,887 --> 00:02:41,127
+a job, and plus when new stock arrives.
+
+69
+00:02:41,167 --> 00:02:42,507
+To add a new product
+
+70
+00:02:42,547 --> 00:02:44,267
+press Add an item.
+
+71
+00:02:44,307 --> 00:02:45,667
+Scan its barcode
+
+72
+00:02:45,707 --> 00:02:47,747
+and the details are looked up and filled
+
+73
+00:02:47,787 --> 00:02:48,847
+in for you.
+
+74
+00:02:48,887 --> 00:02:51,187
+No barcode? Take a photo
+
+75
+00:02:51,227 --> 00:02:52,607
+and the product is recognised.
+
+76
+00:02:52,647 --> 00:02:53,767
+Then add a picture
+
+77
+00:02:53,807 --> 00:02:56,367
+the quantity, and the reorder level
+
+78
+00:02:56,407 --> 00:02:58,587
+and press Add to inventory.
+
+79
+00:02:58,627 --> 00:03:01,867
+Items at or below their reorder level are
+
+80
+00:03:01,907 --> 00:03:03,467
+listed under Low stock
+
+81
+00:03:03,507 --> 00:03:04,327
+with their pictures
+
+82
+00:03:04,367 --> 00:03:06,847
+and everyone gets an alert.
+
+83
+00:03:06,887 --> 00:03:07,907
+On the Export page
+
+84
+00:03:07,947 --> 00:03:09,407
+choose a report:
+
+85
+00:03:09,447 --> 00:03:10,947
+the FID report
+
+86
+00:03:10,987 --> 00:03:12,507
+the FID list
+
+87
+00:03:12,547 --> 00:03:14,167
+stock in and out
+
+88
+00:03:14,207 --> 00:03:15,287
+the inventory list
+
+89
+00:03:15,327 --> 00:03:17,267
+or low stock.
+
+90
+00:03:17,307 --> 00:03:18,867
+Item pictures are included.
+
+91
+00:03:18,907 --> 00:03:20,347
+Check the preview
+
+92
+00:03:20,387 --> 00:03:22,307
+then download it as Excel
+
+93
+00:03:22,347 --> 00:03:24,547
+or as a PDF.
+
+94
+00:03:24,587 --> 00:03:25,987
+Supervisors can open Overview
+
+95
+00:03:26,027 --> 00:03:27,567
+to see the growth points
+
+96
+00:03:27,607 --> 00:03:30,507
+the open and overdue jobs for each contractor
+
+97
+00:03:30,547 --> 00:03:33,967
+and how many jobs were completed on time.
+
+98
+00:03:34,007 --> 00:03:36,447
+Finally, click the refresh button for the latest
+
+99
+00:03:36,487 --> 00:03:39,027
+updates, and turn on alerts from the menu
+
+100
+00:03:39,067 --> 00:03:41,307
+so you never miss a deadline.
+
+101
+00:03:41,347 --> 00:03:45,267
+That's the TCP FID Tracker.
+
+102
+00:03:45,307 --> 00:03:47,277
+Thank you, and have a good shift.
+

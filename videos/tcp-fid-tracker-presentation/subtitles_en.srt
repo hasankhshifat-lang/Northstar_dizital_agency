@@ -1,0 +1,92 @@
+1
+00:00:00,700 --> 00:00:03,120
+Every maintenance fault at Tuas Checkpoint
+
+2
+00:00:03,160 --> 00:00:04,720
+in one place.
+
+3
+00:00:04,760 --> 00:00:07,860
+This is the TCP FID Tracker.
+
+4
+00:00:07,900 --> 00:00:10,180
+It reads ISMM every hour
+
+5
+00:00:10,220 --> 00:00:12,000
+and shows every open fault
+
+6
+00:00:12,040 --> 00:00:12,800
+with its deadline
+
+7
+00:00:12,840 --> 00:00:14,620
+and the time left.
+
+8
+00:00:14,660 --> 00:00:18,120
+Nothing slips. Urgent faults without an EOT are
+
+9
+00:00:18,160 --> 00:00:19,360
+reminded every hour
+
+10
+00:00:19,400 --> 00:00:20,900
+down to the last thirty minutes
+
+11
+00:00:20,940 --> 00:00:23,580
+with push alerts on every phone.
+
+12
+00:00:23,620 --> 00:00:26,140
+At handover, the shift report is checked against
+
+13
+00:00:26,180 --> 00:00:28,220
+ISMM in one click
+
+14
+00:00:28,260 --> 00:00:31,480
+and finished jobs are closed in ISMM
+
+15
+00:00:31,520 --> 00:00:33,440
+step by step.
+
+16
+00:00:33,480 --> 00:00:35,240
+The Store tracks every spare part
+
+17
+00:00:35,280 --> 00:00:37,060
+with pictures, barcode scanning
+
+18
+00:00:37,100 --> 00:00:38,770
+and low stock alerts.
+
+19
+00:00:39,140 --> 00:00:41,180
+Reports export to Excel and PDF
+
+20
+00:00:41,220 --> 00:00:44,020
+and the Overview shows the open
+
+21
+00:00:44,060 --> 00:00:47,850
+overdue, and on-time jobs for each contractor.
+
+22
+00:00:48,320 --> 00:00:51,220
+One tracker. Every fault.
+
+23
+00:00:51,260 --> 00:00:55,770
+On time. The TCP FID Tracker.
+

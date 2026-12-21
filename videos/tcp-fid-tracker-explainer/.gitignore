@@ -1,0 +1,11 @@
+# film, poster and recordings show live FID data: kept out of git
+*.mp4
+poster.jpg
+build/seg/
+build/*.png
+build/*.wav
+rec/*.jpg
+rec/*.png
+vo/n.mp3
+build/render.log
+vo/narration-raw.wav
