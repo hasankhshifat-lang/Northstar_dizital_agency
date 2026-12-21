@@ -121,9 +121,18 @@
   .nw { white-space:nowrap; }
   img, video { max-width:100%; height:auto; }
   input, select, textarea { max-width:100%; }
-  .txbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; margin:0 0 6px; font-size:13px; color:var(--muted); }
-  .txbar:empty { display:none; } .txbar .txl { margin-right:auto; min-width:0; } .txbar .txl b { color:var(--text, inherit); }
-  .txbar button { margin:0; padding:5px 12px; font-size:13px; } .txbar .txmsg { flex-basis:100%; text-align:right; font-size:12px; }
+  .txbar { display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:13px; color:var(--muted); }
+  .txbar:empty { display:none; } .txbar .txl { margin-right:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .txbar .txl b { color:var(--text, inherit); }
+  .txbar .txb { display:inline-flex; align-items:center; justify-content:center; gap:6px; margin:0; padding:6px 12px; font-size:13px; font-weight:600;
+    border-radius:10px; white-space:nowrap; color:#fff; min-height:0; }
+  .txbar .txb svg { width:15px; height:15px; flex:0 0 auto; }
+  .txbar .txb.xl { background:#107c41; } .txbar .txb.pdf { background:#d92d20; }
+  .txbar .txb:disabled { opacity:.45; cursor:default; }
+  @media (max-width:720px) { /* phone: label on its own line, the two buttons side by side, full width */
+    .txbar { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:14px; }
+    .txbar .txl { grid-column:1 / -1; white-space:normal; }
+    .txbar .txb { width:100%; padding:10px 8px; font-size:15px; } .txbar .txb svg { width:17px; height:17px; } }
   .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:6px; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
   .tabs button { flex:0 0 auto; }
   .tabs button.on { background:var(--blue); }
@@ -2643,19 +2652,20 @@ var TX = {
     return {label: label + (cat ? ` · ${cat}` : ""), n: list.length, unit: "items", title: `TCP Store - ${label}`, file: `TCP-store-${txSlug(label + (cat ? "-" + cat : ""))}`,
       lines, columns: cols, rows, picItems: list, picCol: 1};
   }};
+var TX_DL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>`; // download icon
 var TX_EL = {home: "#txHome", rm: "#txRm", ap: "#txAp", st: "#txSt"};
 function txBar(k) {
   if (!window.TX) return; const el = $(TX_EL[k]); if (!el) return; let sp; try { sp = TX[k](); } catch (e) { console.warn("export bar", e); return; } if (!sp) return;
-  H(el).innerHTML = `<span class="txl">⬇️ Export <b>${esc(sp.label)}</b> · ${sp.n} ${sp.unit}</span>`
-    + `<button class="ghost" ${sp.n ? "" : "disabled"} onclick="txMake('${k}','xlsx',this)" title="Download this tab as an Excel file">📗 Excel</button>`
-    + `<button class="ghost" ${sp.n ? "" : "disabled"} onclick="txMake('${k}','pdf',this)" title="Download this tab as a PDF">📄 PDF</button>`;
+  H(el).innerHTML = `<span class="txl">Export <b>${esc(sp.label)}</b> · ${sp.n} ${sp.unit}</span>`
+    + `<button class="txb xl" ${sp.n ? "" : "disabled"} onclick="txMake('${k}','xlsx',this)" title="Download this tab as an Excel file" aria-label="Download ${esc(sp.label)} as Excel">${TX_DL}<span>Excel</span></button>`
+    + `<button class="txb pdf" ${sp.n ? "" : "disabled"} onclick="txMake('${k}','pdf',this)" title="Download this tab as a PDF" aria-label="Download ${esc(sp.label)} as PDF">${TX_DL}<span>PDF</span></button>`;
 }
 async function txMake(k, type, btn) {
   const sp = TX[k](); if (!sp || !sp.n) return;
-  const txt = btn.textContent; btn.disabled = true; btn.textContent = "Making…";
+  const lab = btn.querySelector("span"), txt = lab.textContent; btn.disabled = true; lab.textContent = "Making…";
   try {
     const lib = await exLib(); let pp = {};
-    if (sp.picItems) { btn.textContent = "Adding pictures…"; const pics = await exInvPics(sp.picItems); pp = {pics: sp.picItems.map(x => pics[x.id] || null), picCol: sp.picCol}; }
+    if (sp.picItems) { lab.textContent = "Pictures…"; const pics = await exInvPics(sp.picItems); pp = {pics: sp.picItems.map(x => pics[x.id] || null), picCol: sp.picCol}; }
     const file = `${sp.file}-${sgToday()}.${type}`;
     if (type === "xlsx") await lib.xlsx([{name: sp.label.slice(0, 31).replace(/[\\/?*[\]:]/g, " "), title: sp.title, lines: sp.lines, columns: sp.columns, rows: sp.rows, ...pp}], file);
     else { const keep = sp.pdf ? Object.keys(sp.pdf).map(Number) : null, pick = a => keep ? keep.map(i => a[i]) : a;
@@ -2663,7 +2673,7 @@ async function txMake(k, type, btn) {
       lib.pdf({title: sp.title, lines: sp.lines, blocks: [{heading: `${sp.label} (${sp.n} ${sp.unit})`, columns: cols, rows: sp.rows.map(pick), ...pp}]}, file); }
     toast(`✓ ${file} downloaded (${sp.n} ${sp.unit}).`, true);
   } catch (e) { toast("✗ Export failed: " + e.message, false); }
-  if (btn.isConnected) { btn.disabled = false; btn.textContent = txt; }
+  if (btn.isConnected) { btn.disabled = false; lab.textContent = txt; }
 }
 function exLib() { return EX_LIB ??= new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "/export.js?v=" + LIB_V;
   sc.onload = () => window.FidExport ? ok(window.FidExport) : bad(new Error("Export tool did not load.")); sc.onerror = () => { EX_LIB = null; bad(new Error("Could not load the export tool (offline?).")); };
