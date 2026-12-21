@@ -2657,7 +2657,7 @@ var TX_EL = {home: "#txHome", rm: "#txRm", ap: "#txAp", st: "#txSt"};
 function txBar(k) {
   if (!window.TX) return; const el = $(TX_EL[k]); if (!el) return; let sp; try { sp = TX[k](); } catch (e) { console.warn("export bar", e); return; } if (!sp) return;
   H(el).innerHTML = `<span class="txl">Export <b>${esc(sp.label)}</b> · ${sp.n} ${sp.unit}</span>`
-    + `<button class="txb xl" ${sp.n ? "" : "disabled"} onclick="txMake('${k}','xlsx',this)" title="Download this tab as an Excel file" aria-label="Download ${esc(sp.label)} as Excel">${TX_DL}<span>Excel</span></button>`
+    + `<button class="txb xl" ${sp.n ? "" : "disabled"} onclick="txMake('${k}','xlsx',this)" title="Download this tab as an Excel file" aria-label="Download ${esc(sp.label)} as Excel">${TX_DL}<span>.xlsx</span></button>`
     + `<button class="txb pdf" ${sp.n ? "" : "disabled"} onclick="txMake('${k}','pdf',this)" title="Download this tab as a PDF" aria-label="Download ${esc(sp.label)} as PDF">${TX_DL}<span>PDF</span></button>`;
 }
 async function txMake(k, type, btn) {
