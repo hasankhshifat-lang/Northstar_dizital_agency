@@ -353,7 +353,11 @@
   .sr-steps span { background:rgba(255,255,255,.12); border-radius:99px; padding:6px 12px 6px 6px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:7px; }
   .sr-steps b { width:22px; height:22px; border-radius:50%; background:#fff; color:#494d82; display:grid; place-items:center; font-size:12px; }
   .srgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; }
-  .srgrid > * { min-width:0; }
+  .srgrid > * { min-width:0; } .srgrid[hidden] { display:none; }
+  #srTabs { margin:0 0 12px; } #srAdjust h3 { font-size:14px; margin:16px 0 4px; }
+  .adjrow { display:flex; gap:12px; align-items:flex-start; padding:10px 4px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  .adjrow input { width:20px; height:20px; margin:1px 0 0; flex:none; accent-color:#5b5f97; } .adjrow .sub { display:block; font-size:12px; color:var(--muted); }
+  .adjnum { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .adjnum span { background:var(--soft); border-radius:12px; padding:10px; font-size:12px; color:var(--muted); } .adjnum b { display:block; font-size:22px; color:var(--ink); }
   .srtips { margin:0; padding-left:18px; font-size:13px; line-height:1.55; } .srtips li { margin-bottom:6px; }
   @media (max-width:900px) { .srgrid { grid-template-columns:minmax(0,1fr); } }
   #shiftSec label.fl { font-weight:600; margin:0 0 4px; } #shiftSec label.fl input { margin-top:2px; }
@@ -755,9 +759,13 @@
       <div class="hello sr-hero">
         <div class="htext"><h2>End-of-shift tech report</h2>
           <p>Paste the technician's report. The tracker checks every FID with ISMM and lists anything that doesn't match. Notes are saved on each FID.</p></div>
-        <div class="sr-steps"><span><b>1</b>Paste</span><span><b>2</b>Check with ISMM</span><span><b>3</b>Fix what's wrong</span></div>
+        <div class="sr-steps"><span><b>1</b>Paste</span><span><b>2</b>Check with ISMM</span><span><b>3</b>Fix what's wrong</span><span><b>4</b>Adjust tracking</span></div>
       </div>
-      <div class="srgrid">
+      <div class="tabs" id="srTabs" role="tablist">
+        <button class="ghost on" role="tab" aria-selected="true" data-t="report" onclick="srTab('report')">📝 Report</button>
+        <button class="ghost" role="tab" aria-selected="false" data-t="adjust" onclick="srTab('adjust')">🎯 Adjust tracking</button></div>
+      <section id="srAdjust" hidden><div id="adjBody"></div></section>
+      <div class="srgrid" id="srMain">
       <div>
       <section id="shiftSec"><h2 class="sh2"><i class="ichip" style="--c:#ffc145">📝</i>New report</h2>
         <label class="fl">Submitted by<input id="srBy" placeholder="Technician / team"></label>
@@ -2084,7 +2092,7 @@ async function submitShift() {
   $("#srBtn").disabled = false;
 }
 async function loadShiftReports() {
-  const list = await api("/api/shift-reports");
+  const list = await api("/api/shift-reports"); SR_NEWEST = list[0]?.id ?? null;
   H("#srList").innerHTML = list.map(r => { const c = r.counts || {};
     const n = (c.errors || 0) + (c.warnings || 0);
     const chips = n ? `<span class="sr-chip err">✗ ${n} to fix</span>` : `<span class="sr-chip ok">✓ All correct</span>`;
@@ -2093,6 +2101,55 @@ async function loadShiftReports() {
       <div class="sr-main"><b>${esc(srName(r))}</b><span class="muted">${esc(r.submitted_by || "-")} · ${fmtTime(r.submitted_at)} · ${c.fids ?? 0} FIDs${r.deep_pending ? " · checking older FIDs…" : ""}</span></div>${chips}</div>`;
   }).join("") || '<p class="muted">No reports yet.</p>';
 }
+// ---- Adjust tracking (owner 2026-12-22): track only the FIDs in the newest shift tech report ----
+let ADJ = null;
+function srTab(t) {
+  for (const b of $("#srTabs").children) { const on = b.dataset.t === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); }
+  $("#srMain").hidden = t === "adjust"; $("#srAdjust").hidden = t !== "adjust";
+  if (t === "adjust") loadAdjust();
+}
+async function loadAdjust(msg = "") {
+  if (!ADJ) $("#adjBody").innerHTML = `<p class="muted">Comparing the tracker with the newest report…</p>`;
+  try { ADJ = await api("/api/shift-reports/adjust"); } catch (e) { $("#adjBody").innerHTML = `<p style="color:var(--late)">✗ ${esc(e.message)}</p>`; return; }
+  const p = ADJ.plan, last = ADJ.last;
+  if (!p) { $("#adjBody").innerHTML = `<p class="muted">No shift tech report yet. Submit one in the Report tab first.</p>`; return; }
+  const item = (x, tick) => `<label class="adjrow">${tick ? `<input type="checkbox" checked value="${x.id}" onchange="adjCount()">` : ""}<span><b>${esc(x.fid)}</b>${x.urgent ? ` <span class="pill URGENT">Urgent</span>` : ""}${x.contractor ? ` <span class="pill NORMAL">${esc(x.contractor)}</span>` : ""}
+    <span class="sub">${esc(x.what || "-")}</span>${x.raised ? `<span class="sub">Raised ${esc(fmtTime(x.raised))}${x.deadline ? ` · Deadline ${esc(fmtTime(x.deadline))}` : ""}</span>` : ""}</span></label>`;
+  const many = p.stop.length > 10 && p.stop.length > p.keep, nothing = !p.stop.length && !p.start.length;
+  $("#adjBody").innerHTML = `${msg}
+    <h2 class="sh2"><i class="ichip" style="--c:#ffc145">🎯</i>Adjust tracking to the newest report</h2>
+    <p style="margin:0 0 10px"><b>${esc(srName(p.report))}</b> · ${esc(p.report.submitted_by || "-")} · ${fmtTime(p.report.submitted_at)} · ${p.report.fids} FIDs</p>
+    <div class="adjnum"><span><b>${p.keep}</b>In the report, stay</span><span><b>${p.start.length}</b>Start tracking</span><span><b>${p.stop.length}</b>Not in the report</span></div>
+    ${!p.report.open ? `<div class="clinfo bad"><b>This report has no open FIDs</b><br>Tracking can't be adjusted to it. Check the report text and submit it again.</div>`
+      : nothing ? `<div class="sbanner good"><b>✓ Tracking matches this report</b><span>Nothing to change.</span></div>` : `
+    ${many ? `<div class="clinfo bad"><b>This report is much shorter than the tracker.</b><br>Check that the whole report was pasted before you continue.</div>` : ""}
+    ${p.stop.length ? `<h3>Stop tracking (${p.stop.length})</h3><p class="muted" style="margin:0">Open in the tracker but not in the report. No more reminders for these. Untick one to keep it.</p>${p.stop.map(x => item(x, true)).join("")}` : ""}
+    ${p.start.length ? `<h3>Start tracking (${p.start.length})</h3><p class="muted" style="margin:0">In the report but not tracked now.</p>${p.start.map(x => item(x)).join("")}` : ""}
+    <div class="row-actions" style="margin-top:14px"><button class="srgo" id="adjBtn" onclick="adjApply()"></button></div>`}
+    ${p.newer.length ? `<h3>Raised after the report (${p.newer.length})</h3><p class="muted" style="margin:0">These could not be in the report, so they stay tracked.</p>${p.newer.map(x => item(x)).join("")}` : ""}
+    ${p.finished.length ? `<p class="muted"><b>In the report's open lists but already finished in ISMM (not tracked):</b> ${esc(p.finished.join(", "))}</p>` : ""}
+    ${p.unknown.length ? `<p class="muted"><b>Not found in ISMM, check the number:</b> ${esc(p.unknown.join(", "))}</p>` : ""}
+    ${last ? `<div class="clinfo" style="margin-top:14px"><b>Last adjustment</b> · ${fmtTime(last.at)}${last.by ? " · " + esc(last.by) : ""}<br>${esc(last.tag)}: stopped ${last.stopped.length}, started ${last.started.length}
+      ${last.stopped.length ? `<br><span class="muted">Stopped: ${esc(last.stopped.map(x => x.fid).join(", "))}</span>` : ""}
+      ${last.undone_at ? `<br><span class="muted">Undone ${fmtTime(last.undone_at)}</span>` : `<br><button class="ghost small" id="adjUndo" style="margin-top:8px" onclick="adjUndo()">↩ Undo this adjustment</button>`}</div>` : ""}`;
+  adjCount();
+}
+const adjTicked = () => [...document.querySelectorAll("#adjBody .adjrow input:checked")].map(x => +x.value);
+function adjCount() { const b = $("#adjBtn"); if (!b) return; const n = adjTicked().length, s = ADJ.plan.start.length;
+  b.textContent = n || s ? "🎯 Adjust tracking: " + [n ? `stop ${n}` : "", s ? `start ${s}` : ""].filter(Boolean).join(", ") : "Nothing selected"; b.disabled = !n && !s; }
+async function adjApply() {
+  const b = $("#adjBtn"), stop = adjTicked(); b.disabled = true; b.textContent = "Adjusting…";
+  const r = await apiBody("/api/shift-reports/adjust", {report_id: ADJ.plan.report.id, stop, by: myName()});
+  if (!r.ok) { toast("✗ Not changed", false); return loadAdjust(`<div class="clinfo bad"><b>✗ ${esc(r.data.detail || "Could not adjust tracking.")}</b></div>`); }
+  const d = r.data; toast("✓ Tracking adjusted"); load();
+  loadAdjust(`<div class="sbanner good"><b>✓ Tracking adjusted</b><span>Stopped ${d.stopped} · started ${d.started}</span></div>${d.more ? `<p class="muted">${d.more} more to add from ISMM: press the button again.</p>` : ""}${d.failed.length ? `<div class="clinfo bad"><b>Could not start:</b><br>${d.failed.map(esc).join("<br>")}</div>` : ""}`);
+}
+async function adjUndo() {
+  const b = $("#adjUndo"); b.disabled = true; b.textContent = "Undoing…";
+  const r = await apiBody("/api/shift-reports/adjust/undo", {by: myName()});
+  toast(r.ok ? "✓ Undone" : "✗ " + (r.data.detail || "Could not undo"), r.ok); load(); loadAdjust();
+}
+function srAdjustNow() { dlg.close(); if (location.hash === "#shift-report") { srTab("adjust"); window.scrollTo(0, 0); } else { SR_NEXT = "adjust"; goPage("#shift-report"); } }
 // Top button: jump to the Shift report form (owner 2026-12-08)
 // Refresh (top bar) and dark mode (menu), owner 2026-12-08
 // Site updates (owner 2026-12-20): ⟳ also loads a new version of the site when one was deployed.
@@ -2924,7 +2981,7 @@ function showPage() {
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
   $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals"); $("#sideStore").classList.toggle("on", id === "page-store"); $("#sideRem").classList.toggle("on", id === "page-reminders");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") loadShiftReports(); if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") { if (location.hash === "#store-low") { ST_TAB = "LOW"; history.replaceState(null, "", "#store"); } loadStore(); } if (id === "page-reminders") loadReminders(); }
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") { srTab(SR_NEXT); SR_NEXT = "report"; loadShiftReports(); } if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") { if (location.hash === "#store-low") { ST_TAB = "LOW"; history.replaceState(null, "", "#store"); } loadStore(); } if (id === "page-reminders") loadReminders(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); setTimeout(rmpShow, 300); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }
@@ -2932,6 +2989,7 @@ function goHome() { if (FROM_HOME) { FROM_HOME = false; history.back(); } else {
 window.addEventListener("hashchange", showPage);
 function goShiftReport() { goPage("#shift-report"); }
 let SR_TIMER = null;
+var SR_NEXT = "report", SR_NEWEST = null; // id of the newest shift tech report
 async function openShiftReport(id) {
   clearTimeout(SR_TIMER);
   const r = await api(`/api/shift-reports/${id}`), c = r.checked || {}, k = c.counts || {}, p = r.parsed || {};
@@ -2952,6 +3010,7 @@ async function openShiftReport(id) {
     ${probs.length
       ? `<div class="sbanner bad"><b>✗ ${probs.length} thing${probs.length === 1 ? "" : "s"} to fix</b><span>${k.fids ?? 0} FIDs checked with ISMM${wrong ? ` · ${wrong} wrong` : ""}${check ? ` · ${check} to check` : ""}</span></div>`
       : `<div class="sbanner good"><b>✓ All information is correct</b><span>${k.fids ?? 0} FIDs checked with ISMM</span></div>`}
+    ${id === SR_NEWEST ? `<p><button class="ghost" onclick="srAdjustNow()">🎯 Adjust tracking to this report</button></p>` : ""}
     ${r.deep_pending ? `<p class="muted">⏳ Still re-checking the older FIDs with ISMM; this updates by itself in a few minutes.</p>` : ""}
     ${probs.map(card).join("")}
     ${infos.length ? `<details class="sfold" open><summary>Other notes (${infos.length})</summary>${infos.map(card).join("")}</details>` : ""}

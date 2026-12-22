@@ -732,6 +732,18 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     await S.notify(db, `${SR.reportTag(res.parsed, nowIso())} submitted${by ? ` by ${by}` : ""}: ${c.fids} FIDs, ${n ? `${n} problem${n === 1 ? "" : "s"} found` : "all match ISMM"}.`, c.errors ? "WARN" : "INFO", null);
     return json({ id: res.id, live_error: live, deep_windows: queued, deep_faults: old.length });
   }
+  // adjust tracking to the newest report (owner 2026-12-22): GET = what would change, POST = do it, /undo = put it back
+  if (p === "/api/shift-reports/adjust" && m === "GET") return json({ plan: await SR.trackingPlan(env), last: await SR.lastAdjust(env) });
+  if ((p === "/api/shift-reports/adjust" || p === "/api/shift-reports/adjust/undo") && m === "POST") {
+    const b = await req.json<any>().catch(() => ({})), by = clean(b.by, 60) ?? user ?? null;
+    try {
+      if (p.endsWith("/undo")) return json(await SR.undoAdjust(env, by));
+      if (!Number.isInteger(b.report_id) || !Array.isArray(b.stop)) return err("report_id and stop are needed", 400);
+      const res = await SR.adjustTracking(env, b.report_id, b.stop.map(Number), by);
+      if (res.started) await reconcileFromIndex(env); // FIDs tracked again: bring their ISMM status up to date
+      return json(res);
+    } catch (e) { return err((e as Error).message, 409); }
+  }
   if ((r = p.match(/^\/api\/shift-reports\/(\d+)$/)) && m === "GET") {
     const x = await one<any>(db, "SELECT * FROM shift_reports WHERE id=?", +r[1]);
     if (!x) return err("Not found", 404);

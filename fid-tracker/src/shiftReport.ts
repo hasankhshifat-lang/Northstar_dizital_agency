@@ -2,7 +2,7 @@
 // ISMM index) and the tracker, save the latest notes, and list every mismatch with details.
 import { all, insert, one, run } from "./db";
 import * as S from "./services";
-import { ismmStage } from "./ismmSync";
+import { ismmStage, trackIsmmFault } from "./ismmSync";
 import { statusLabel } from "./ismmIndex";
 import { fmtLocal, nowIso, shiftFor } from "./time";
 
@@ -246,4 +246,113 @@ export async function recheckPending(env: S.Env) {
     if (after !== before) await S.notify(env.DB, `${reportTag(p, c.at)}: full ISMM check done, ${after} problem${after === 1 ? "" : "s"} (was ${before}). Open the report to see them.`, after ? "WARN" : "INFO", null);
   }
   return reps.length;
+}
+
+// ---------- adjust tracking to the newest report (owner 2026-12-22) ----------
+// "Track only the new reported fids list and don't track others": open tracker FIDs the report does not mention are taken off,
+// FIDs in its open lists that are not tracked are put on. A FID raised after the report was submitted could not be in it, so it stays.
+type AdjFault = { id: number; site_fault_number: string | null; fault_number: string; contractor: string | null; priority: string; location: string | null;
+  description: string | null; created_at: string; active_deadline: string; closure_status: string; eot_status: string; ismm_status: string | null };
+type AdjIndex = { fault_number: string; site_fault_number: string; status_code: string | null; cancel_flag: string | null; location: string | null; description: string | null };
+export type AdjRow = { n: string; fid: string; id: number | null; ismm_id: number | null; contractor: string | null; urgent: boolean; what: string; raised: string | null; deadline: string | null };
+export type AdjPlan = { stop: AdjRow[]; start: AdjRow[]; newer: AdjRow[]; keep: number; finished: string[]; unknown: string[] };
+const siteNum = (s: string) => String(Number(s.split("FID").pop()));
+
+export function planTracking(items: Item[], faults: AdjFault[], index: AdjIndex[], submittedAt: string): AdjPlan {
+  const out: AdjPlan = { stop: [], start: [], newer: [], keep: 0, finished: [], unknown: [] };
+  const inReport = new Set(items.map((i) => i.n));
+  const row = (n: string, f: AdjFault | undefined, x: AdjIndex | undefined): AdjRow => ({ n, fid: `FID${n}`, id: f?.id ?? null,
+    ismm_id: x ? Number(x.fault_number.replace(/\D/g, "")) : null, contractor: f?.contractor ?? items.find((i) => i.n === n && i.contractor)?.contractor ?? null,
+    urgent: f?.priority === "URGENT", what: [f?.description ?? x?.description, f?.location ?? x?.location].filter(Boolean).join(" · ").slice(0, 160),
+    raised: f?.created_at ?? null, deadline: f?.active_deadline ?? null });
+  const byN = new Map(faults.map((f) => [siteNum(f.site_fault_number || f.fault_number), f]));
+  const ixN = new Map(index.map((x) => [siteNum(x.site_fault_number), x]));
+  for (const [n, f] of byN) {
+    if (!S.isLive(f as any)) continue;
+    if (inReport.has(n)) out.keep++;
+    else (f.created_at > submittedAt ? out.newer : out.stop).push(row(n, f, undefined));
+  }
+  for (const n of new Set(items.filter((i) => i.list !== "completed").map((i) => i.n))) {
+    const f = byN.get(n), x = ixN.get(n);
+    if (f && S.isLive(f as any)) continue;
+    const stage = x ? ismmStage(x.status_code, x.cancel_flag) : f?.ismm_status ?? null;
+    if (!f && !x) out.unknown.push(`FID${n}`);
+    else if (f?.closure_status === "CLOSED" || stage === "Work Completed" || stage === "Cancelled") out.finished.push(`FID${n}`);
+    else out.start.push(row(n, f, x));
+  }
+  return out;
+}
+
+export async function trackingPlan(env: S.Env) {
+  const rep = await one<any>(env.DB, "SELECT id, shift_date, shift, submitted_at, submitted_by, parsed FROM shift_reports ORDER BY id DESC LIMIT 1");
+  if (!rep) return null;
+  const p: Parsed = JSON.parse(rep.parsed), nums = [...new Set(p.items.map((i) => i.n))];
+  const cols = "id, site_fault_number, fault_number, contractor, priority, location, description, created_at, active_deadline, closure_status, eot_status, ismm_status";
+  const faults = await all<AdjFault>(env.DB, `SELECT ${cols} FROM faults WHERE ${S.LIVE_SQL} ORDER BY created_at`), index: AdjIndex[] = [];
+  const have = new Set(faults.map((f) => f.id));
+  for (let i = 0; i < nums.length; i += 40) {
+    const part = nums.slice(i, i + 40), likes = part.map(() => "site_fault_number LIKE ?").join(" OR "), args = part.map((n) => `%-FID${n}`);
+    for (const f of await all<AdjFault>(env.DB, `SELECT ${cols} FROM faults WHERE ${likes}`, ...args)) if (!have.has(f.id)) { have.add(f.id); faults.push(f); }
+    index.push(...await all<AdjIndex>(env.DB, `SELECT fault_number, site_fault_number, status_code, cancel_flag, location, description FROM ismm_faults WHERE ${likes}`, ...args));
+  }
+  const open = new Set(p.items.filter((i) => i.list !== "completed").map((i) => i.n)).size;
+  return { report: { id: rep.id, shift_date: rep.shift_date, shift: rep.shift, submitted_at: rep.submitted_at, submitted_by: rep.submitted_by, fids: nums.length, open },
+    tag: reportTag(p, rep.submitted_at), ...planTracking(p.items, faults, index, rep.submitted_at) };
+}
+
+type LastAdjust = { report_id: number; tag: string; at: string; by: string | null; stopped: { id: number; fid: string }[]; started: { id: number; fid: string }[]; undone_at?: string };
+export async function lastAdjust(env: S.Env): Promise<LastAdjust | null> {
+  const v = await one<{ value: string }>(env.DB, "SELECT value FROM settings WHERE key='shift_adjust_last'");
+  return v ? JSON.parse(v.value) : null;
+}
+
+const START_PER_RUN = 15; // new FIDs are read from ISMM one by one (read only, gentle)
+/** Apply the plan. `stopIds` = the FIDs the user saw and confirmed; only those still in the plan are taken off. */
+export async function adjustTracking(env: S.Env, reportId: number, stopIds: number[], actor: string | null) {
+  const plan = await trackingPlan(env);
+  if (!plan) throw new Error("No shift tech report yet.");
+  if (plan.report.id !== reportId) throw new Error("A newer report was submitted. Look at the new list first.");
+  if (!plan.report.open) throw new Error("This report has no open FIDs, so tracking was not changed.");
+  const last: LastAdjust = { report_id: reportId, tag: plan.tag, at: nowIso(), by: actor, stopped: [], started: [] };
+  const prev = await lastAdjust(env);
+  const failed: string[] = []; let more = 0, fetched = 0;
+  for (const r of plan.start) {
+    try {
+      if (r.id) await S.retrack(env, (await S.getFault(env.DB, r.id))!, actor);
+      else {
+        if (fetched >= START_PER_RUN) { more++; continue; }
+        if (fetched++) await new Promise((res) => setTimeout(res, 400));
+        await trackIsmmFault(env, r.ismm_id!);
+      }
+      const f = r.id ? await S.getFault(env.DB, r.id) : await S.findFault(env.DB, `FID${r.ismm_id}`);
+      if (!f || f.closure_status === S.UNTRACKED) throw new Error("not added");
+      last.started.push({ id: f.id, fid: r.fid });
+    } catch (e) { failed.push(`${r.fid}: ${(e as Error).message.slice(0, 80)}`); }
+  }
+  const want = new Set(stopIds);
+  for (const r of plan.stop) if (want.has(r.id!)) {
+    await S.untrack(env, (await S.getFault(env.DB, r.id!))!, actor, `not in ${plan.tag}`);
+    last.stopped.push({ id: r.id!, fid: r.fid });
+  }
+  if (last.stopped.length || last.started.length) {
+    // a second press for the same report adds to the first one, so Undo puts all of it back
+    const same = prev && prev.report_id === reportId && !prev.undone_at ? prev : null;
+    const join = (o: { id: number; fid: string }[] = [], n: { id: number; fid: string }[], gone: { id: number }[]) =>
+      [...o.filter((x) => ![...n, ...gone].some((y) => y.id === x.id)), ...n];
+    await S.putSettingDb(env, "shift_adjust_last", JSON.stringify({ ...last, stopped: join(same?.stopped, last.stopped, last.started), started: join(same?.started, last.started, last.stopped) }));
+    const names = (l: { fid: string }[]) => l.length ? ` (${l.slice(0, 12).map((x) => x.fid).join(", ")}${l.length > 12 ? "…" : ""})` : "";
+    await S.notify(env.DB, `Tracking adjusted to ${plan.tag}${actor ? ` by ${actor}` : ""}: stopped ${last.stopped.length}${names(last.stopped)}, started ${last.started.length}${names(last.started)}.`, "INFO", null);
+  }
+  return { stopped: last.stopped.length, started: last.started.length, failed, more };
+}
+
+/** Put the last adjustment back: FIDs taken off are tracked again, FIDs it added are taken off. */
+export async function undoAdjust(env: S.Env, actor: string | null) {
+  const last = await lastAdjust(env);
+  if (!last || last.undone_at) throw new Error("Nothing to undo.");
+  for (const x of last.stopped) { const f = await S.getFault(env.DB, x.id); if (f) await S.retrack(env, f, actor); }
+  for (const x of last.started) { const f = await S.getFault(env.DB, x.id); if (f) await S.untrack(env, f, actor, "tracking adjustment undone"); }
+  await S.putSettingDb(env, "shift_adjust_last", JSON.stringify({ ...last, undone_at: nowIso() }));
+  await S.notify(env.DB, `Tracking adjustment undone${actor ? ` by ${actor}` : ""}: ${last.stopped.length} FIDs tracked again, ${last.started.length} taken off.`, "INFO", null);
+  return { restored: last.stopped.length, removed: last.started.length };
 }
