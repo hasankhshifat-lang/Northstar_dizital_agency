@@ -11,7 +11,7 @@ const loadExcel = () => XL ??= new Promise((ok, bad) => { if (window.ExcelJS) re
   const sc = document.createElement("script"); sc.src = "/xlsxw.js?v=" + (window.LIB_V || "");
   sc.onload = () => window.ExcelJS ? ok(window.ExcelJS) : bad(new Error("Excel tool did not load."));
   sc.onerror = () => { XL = null; bad(new Error("Could not load the Excel tool (offline?).")); }; document.head.appendChild(sc); });
-const ARGB = { red: "FFC01048", amber: "FFB54708", green: "FF067647", bold: "FF1F1D3D" };
+const ARGB = { red: "FFC01048", amber: "FFB54708", green: "FF067647", bold: "FF26284A" };
 // pictures in cells: each picture fits a PIC_PX square, anchored to its cell (moves and sorts with the row)
 const PIC_PX = 56, PIC_ROW_PT = 46;
 const fitPic = (p, box) => { const k = Math.min(box / p.w, box / p.h); return [Math.max(1, Math.round(p.w * k)), Math.max(1, Math.round(p.h * k))]; };
@@ -19,19 +19,19 @@ const cleanTxt = (v) => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u00
 async function xlsx(sheets, filename) { // sheets: [{name, title, lines[], columns:[{h,w}], rows:[[v|{v,tone}]], pics?:[{data,w,h}|null], picCol?, filter?}]
   const ExcelJS = await loadExcel(), wb = new ExcelJS.Workbook(), media = new Map(), used = new Set();
   wb.creator = "TCP FID Tracker"; wb.created = new Date();
-  const line = { style: "thin", color: { argb: "FFE8E6F4" } }, border = { top: line, left: line, bottom: line, right: line };
+  const line = { style: "thin", color: { argb: "FFE0E0EC" } }, border = { top: line, left: line, bottom: line, right: line };
   for (const [si, sh] of sheets.entries()) {
     let name = (sh.name || `Sheet${si + 1}`).replace(/[\\/?*[\]:]/g, " ").slice(0, 31).trim() || `Sheet${si + 1}`;
     while (used.has(name.toLowerCase())) name = `${name.slice(0, 28)} ${si + 1}`; used.add(name.toLowerCase());
     const ws = wb.addWorksheet(name), n = sh.columns.length;
     ws.columns = sh.columns.map((c) => ({ width: c.w ?? 14 }));
     let r = 0;
-    if (sh.title) { r++; const c = ws.getCell(r, 1); c.value = cleanTxt(sh.title); c.font = { bold: true, size: 14, color: { argb: "FF2B2671" } }; ws.getRow(r).height = 24; }
-    for (const l of sh.lines ?? []) { r++; const c = ws.getCell(r, 1); c.value = cleanTxt(l); c.font = { size: 9, color: { argb: "FF6B6A8A" } }; }
+    if (sh.title) { r++; const c = ws.getCell(r, 1); c.value = cleanTxt(sh.title); c.font = { bold: true, size: 14, color: { argb: "FF5B5F97" } }; ws.getRow(r).height = 24; }
+    for (const l of sh.lines ?? []) { r++; const c = ws.getCell(r, 1); c.value = cleanTxt(l); c.font = { size: 9, color: { argb: "FF64668A" } }; }
     if (sh.title || sh.lines?.length) r++;
     const head = ++r, hr = ws.getRow(head); hr.height = 20;
     sh.columns.forEach((col, i) => { const c = hr.getCell(i + 1); c.value = cleanTxt(col.h); c.font = { bold: true, color: { argb: "FFFFFFFF" } };
-      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF2B2671" } }; c.alignment = { vertical: "middle", wrapText: true }; c.border = border; });
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF5B5F97" } }; c.alignment = { vertical: "middle", wrapText: true }; c.border = border; });
     sh.rows.forEach((row, ri) => { r++; const xr = ws.getRow(r);
       row.forEach((v, i) => { let tone; if (v && typeof v === "object") { tone = v.tone; v = v.v; }
         const c = xr.getCell(i + 1);
@@ -54,7 +54,7 @@ async function xlsx(sheets, filename) { // sheets: [{name, title, lines[], colum
 
 // ---------- PDF (A4 landscape, tables) ----------
 const latin = (v) => String(v ?? "").replace(/[→➜]/g, "->").replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/·/g, "|").replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff]/g, "");
-const RGB = { red: [192, 16, 72], amber: [181, 71, 8], green: [6, 118, 71], bold: [31, 29, 61] };
+const RGB = { red: [192, 16, 72], amber: [181, 71, 8], green: [6, 118, 71], bold: [38, 40, 74] };
 function pdf(spec, filename) { // spec: {title, lines[], blocks:[{heading, columns:[{h,w}], rows, note}] | {heading, kpis:[[label,value,tone]]}}
   const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth(), M = 32;
@@ -89,9 +89,9 @@ function pdf(spec, filename) { // spec: {title, lines[], blocks:[{heading, colum
       // a picture row gets its height from 4 blank lines in the picture cell (not minCellHeight), so it is never split across two pages
       body: b.rows.map((r) => r.map((v, ci) => (b.pics && ci === (b.picCol ?? 0) ? "\n\n\n" : latin(v && typeof v === "object" ? v.v : v)))),
       columnStyles: Object.fromEntries(b.columns.map((c, i) => [i, c.pw ? { cellWidth: c.pw } : {}])),
-      styles: { fontSize: 7.5, cellPadding: 3, lineColor: [232, 230, 244], lineWidth: 0.5, textColor: [31, 29, 61], overflow: "linebreak", valign: "top" },
-      headStyles: { fillColor: [43, 38, 113], textColor: 255, fontStyle: "bold", fontSize: 8 },
-      alternateRowStyles: { fillColor: [247, 246, 253] },
+      styles: { fontSize: 7.5, cellPadding: 3, lineColor: [224, 224, 236], lineWidth: 0.5, textColor: [38, 40, 74], overflow: "linebreak", valign: "top" },
+      headStyles: { fillColor: [91, 95, 151], textColor: 255, fontStyle: "bold", fontSize: 8 },
+      alternateRowStyles: { fillColor: [246, 246, 250] },
       ...(b.pics ? { rowPageBreak: "avoid", didDrawCell: (d) => { if (d.section !== "body" || d.column.index !== (b.picCol ?? 0)) return;
         const pic = b.pics[d.row.index]; if (!pic) return;
         const box = Math.min(d.cell.width, 40) - 4, [w, h] = fitPic(pic, box);

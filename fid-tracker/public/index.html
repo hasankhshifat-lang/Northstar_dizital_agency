@@ -6,7 +6,7 @@
 <title>TCP FID Tracker</title>
 <link rel="icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#2b2671">
+<meta name="theme-color" content="#5b5f97">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="TCP FID">
 <meta name="application-name" content="TCP FID Tracker">
@@ -17,7 +17,7 @@
 </script>
 <style>
   :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec;
-          --green:#12805c; --amber:#b54708; --red:#c01048; --purple:#6941c6; --blue:#3b4a8c; }
+          --green:#12805c; --amber:#8a5a00; --red:#c4313f; --purple:#45487a; --blue:#5b5f97; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   header { background:var(--blue); color:#fff; padding:12px 18px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
@@ -36,7 +36,7 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; }
   .card b { display:block; font-size:24px; }
   .card span { color:var(--muted); font-size:12px; }
-  .card.on { outline:2px solid var(--blue); background:#eef0f6; } .card.red b { color:var(--red); } .card.amber b { color:var(--amber); } .card.purple b { color:var(--purple); }
+  .card.on { outline:2px solid var(--blue); background:#ebebf4; } .card.red b { color:var(--red); } .card.amber b { color:var(--amber); } .card.purple b { color:var(--purple); }
   .grid { display:grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap:16px; }
   .grid > * { min-width:0; }
   @media (max-width:900px) { .grid { grid-template-columns:minmax(0,1fr); } }
@@ -49,8 +49,8 @@
   .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:600; white-space:nowrap; }
   .ON_TRACK { background:#e7f6ef; color:var(--green); } .DUE_SOON { background:#fef0e6; color:var(--amber); }
   .OVERDUE { background:#fde7ee; color:var(--red); } .MET { background:#e7f6ef; color:var(--green); } .MISSED { background:#fde7ee; color:var(--red); }
-  .URGENT { background:#fde7ee; color:var(--red); } .NORMAL { background:#eef0f6; color:var(--blue); }
-  .EOT { background:#f1ecfb; color:var(--purple); } .READY { background:#fff6d6; color:#8a6100; }
+  .URGENT { background:#fde7ee; color:var(--red); } .NORMAL { background:#ebebf4; color:var(--blue); }
+  .EOT { background:#dcdce9; color:var(--purple); } .READY { background:#fff6d6; color:#8a6100; }
   .hcon { margin-top:3px; } .hcon .hnote { display:inline; }
   .fgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin:6px 0; }
   .fgrid > * { min-width:0; } .fgrid label, label.fl { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
@@ -71,12 +71,12 @@
   textarea { width:100%; min-height:110px; font:13px ui-monospace,monospace; padding:8px; border:1px solid var(--line); border-radius:8px; }
   input, select { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
   button { background:var(--blue); color:#fff; border:0; border-radius:6px; padding:7px 12px; font:inherit; cursor:pointer; }
-  button.ghost { background:#eef0f6; color:var(--blue); }
+  button.ghost { background:#ebebf4; color:var(--blue); }
   .muted { color:var(--muted); font-size:12px; }
   .notes { max-height:420px; overflow:auto; }
   .sbanner { border-radius:10px; padding:12px 14px; margin:6px 0 12px; display:flex; flex-direction:column; gap:2px; }
   .sbanner b { font-size:18px; } .sbanner span { font-size:13px; }
-  .sbanner.bad { background:#fdecec; color:#b42318; } .sbanner.good { background:#e7f6ef; color:#067647; } .sbanner.wait { background:#eef0f6; color:var(--blue); }
+  .sbanner.bad { background:#fdecec; color:#b42318; } .sbanner.good { background:#e7f6ef; color:#067647; } .sbanner.wait { background:#ebebf4; color:var(--blue); }
   .pcard { border:1px solid var(--line); border-left:5px solid #d92d20; border-radius:8px; padding:8px 10px; margin:8px 0; background:#fff; }
   .pcard.warn { border-left-color:#f79009; } .pcard.info { border-left-color:#98a2b3; }
   .phead { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; } .phead a, .phead span:first-child { font-weight:700; font-size:16px; }
@@ -111,7 +111,7 @@
   .sres .hit .main { flex:1; min-width:0; }
   .sres .hit .loc { font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sres .foot { padding:8px 12px; }
-  .pill.TRK { background:#eef0f6; color:var(--blue); } .pill.CLOSED { background:#e7f6ef; color:var(--green); } .pill.NOTRK { background:#f2f4f7; color:var(--muted); } .pill.CANCEL { background:#fdecec; color:#b42318; }
+  .pill.TRK { background:#ebebf4; color:var(--blue); } .pill.CLOSED { background:#e7f6ef; color:var(--green); } .pill.NOTRK { background:#f2f4f7; color:var(--muted); } .pill.CANCEL { background:#fdecec; color:#b42318; }
   .stages { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 10px; }
 
   /* ---------- responsive: every screen size ---------- */
@@ -209,21 +209,22 @@
   #refreshBtn, .menu .dots { width:46px; height:46px; padding:0; display:inline-grid; place-items:center; }
   #refreshBtn span { font-size:30px; line-height:1; font-weight:700; display:inline-block; transform-origin:50% 54%; }
   #refreshBtn { position:relative; }
-  #refreshBtn.upd::after { content:""; position:absolute; top:6px; right:6px; width:11px; height:11px; border-radius:50%; background:#f59e0b; box-shadow:0 0 0 2px #2b2a6e; }
+  #refreshBtn.upd::after { content:""; position:absolute; top:6px; right:6px; width:11px; height:11px; border-radius:50%; background:#f59e0b; box-shadow:0 0 0 2px #5b5f97; }
   .iconbtn.spin span { display:inline-block; animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
 
-  /* ================= theme (owner 2026-12-08): indigo + lavender + orange, after the reference dashboards ================= */
-  :root { --bg:#f3f2fb; --card:#fff; --ink:#1f1d3d; --muted:#6b6a8a; --line:#e8e6f4; --blue:#4b3fd1;
-    --brand:#2b2671; --brand2:#3d3591; --orange:#ff7a3d; --orange2:#ff9a52; --soft:#efedfb;
-    --shadow:0 1px 2px rgba(31,29,61,.05), 0 6px 18px rgba(43,38,113,.07); --bar:#6d5dfc;
-    --ok:#16a06a; --due:#e8a317; --late:#d92d4b; }
+  /* ================= theme (owner 2026-12-22): owner's palette b8b8d1 lavender, 5b5f97 indigo, ffc145 yellow, fffffb off-white, ff6b6c coral.
+     --late / --due are the darker shades for text; --lateF / --dueF are the palette colours for fills ================= */
+  :root { --bg:#f1f1f7; --card:#fffffb; --ink:#26284a; --muted:#64668a; --line:#e0e0ec; --blue:#5b5f97;
+    --brand:#5b5f97; --brand2:#494d82; --orange:#ffc145; --orange2:#ffd27a; --soft:#ebebf4;
+    --shadow:0 1px 2px rgba(38,40,74,.06), 0 6px 18px rgba(91,95,151,.10); --bar:#5b5f97;
+    --ok:#0f7049; --due:#8a5a00; --late:#c4313f; --okF:#2fae7c; --dueF:#ffc145; --lateF:#ff6b6c; }
   body { font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
   header { background:var(--brand); color:#fff; padding:12px 18px; justify-content:space-between; flex-wrap:nowrap; }
   .brand { display:flex; align-items:center; gap:10px; min-width:0; }
   .brand h1 { font-size:17px; margin:0; letter-spacing:.2px; white-space:nowrap; } .brand small { display:block; font-size:11px; opacity:.75; }
   .logo { flex:0 0 auto; width:36px; height:36px; border-radius:11px; display:grid; place-items:center; font-weight:800; font-size:11px; letter-spacing:.5px;
-    background:linear-gradient(135deg,var(--orange),#ff5f6d); color:#fff; box-shadow:0 4px 10px rgba(255,122,61,.35); }
+    background:#ffc145; color:#26284a; box-shadow:0 4px 10px rgba(38,40,74,.18); }
   .hact { display:flex; gap:8px; align-items:center; }
   header button.ghost { background:rgba(255,255,255,.14); color:#fff; }
   header .menu-pop button.ghost { background:var(--soft); color:var(--blue); }
@@ -242,18 +243,18 @@
 
   /* greeting banner (shift, team on duty, shift report) */
   .hello { position:relative; overflow:hidden; border-radius:20px; padding:18px 20px; margin-bottom:14px; color:#fff;
-    background:linear-gradient(120deg,var(--orange) 0%,var(--orange2) 60%,#ffb36b 100%); box-shadow:0 10px 24px rgba(255,122,61,.28);
+    background:linear-gradient(120deg,#494d82,#5b5f97 60%,#61659e); box-shadow:0 10px 24px rgba(91,95,151,.28);
     display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; justify-content:space-between; }
   .hello::after { content:""; position:absolute; right:-40px; top:-60px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,.13); pointer-events:none; }
   .hello::before { content:""; position:absolute; right:90px; bottom:-90px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,.10); pointer-events:none; }
   .ismmUp { display:inline-flex; align-items:center; gap:6px; margin:6px 12px 0 0; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600;
-    background:rgba(255,255,255,.2); color:inherit; text-decoration:none; } .ismmUp:hover { background:rgba(255,255,255,.3); }
+    background:rgba(255,255,255,.12); color:inherit; text-decoration:none; } .ismmUp:hover { background:rgba(255,255,255,.3); }
   .ismmUp i { width:8px; height:8px; border-radius:50%; background:#32d583; box-shadow:0 0 0 2px rgba(255,255,255,.35); flex:none; }
   .ismmUp.bad { background:#fff; color:#b42318; } .ismmUp.bad i { background:#f04438; } .ismmUp.late i { background:#fdb022; }
   .hello h2 { margin:0; font-size:22px; } .hello p { margin:4px 0 0; font-size:13px; opacity:.95; }
   .hello .hctl { position:relative; z-index:1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .hello select { border:0; background:rgba(255,255,255,.95); color:#1f1d3d; font-weight:600; }
-  .hello .hbtn { background:#fff; color:#d9531e; box-shadow:0 4px 12px rgba(0,0,0,.08); }
+  .hello select { border:0; background:rgba(255,255,255,.95); color:#26284a; font-weight:600; }
+  .hello .hbtn { background:#fffffb; color:#494d82; box-shadow:0 4px 12px rgba(0,0,0,.08); }
   .hello #who { color:#fff; font-size:12px; opacity:.9; }
   .htext { position:relative; z-index:1; min-width:0; }
 
@@ -261,11 +262,11 @@
   .cards { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
   @media (min-width:1100px) { .cards { grid-template-columns:repeat(9,minmax(0,1fr)); } .card span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; } }
   .card { border:0; border-radius:16px; padding:12px 14px; box-shadow:var(--shadow); transition:transform .12s, box-shadow .12s; }
-  .card:hover { transform:translateY(-2px); box-shadow:0 10px 22px rgba(43,38,113,.12); }
+  .card:hover { transform:translateY(-2px); box-shadow:0 10px 22px rgba(91,95,151,.12); }
   .card .chip { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:17px; font-style:normal; margin-bottom:8px;
     background:color-mix(in srgb, var(--c) 16%, transparent); }
   .card b { font-size:26px; line-height:1.1; } .card span { font-size:12px; font-weight:500; }
-  .card.on, html.dark .card.on { outline:0; background:linear-gradient(135deg,var(--orange),var(--orange2)); color:#fff; box-shadow:0 10px 22px rgba(255,122,61,.35); }
+  .card.on, html.dark .card.on { outline:0; background:#5b5f97; color:#fff; box-shadow:0 10px 22px rgba(91,95,151,.35); }
   .card.on b, .card.on span { color:#fff !important; } .card.on .chip { background:rgba(255,255,255,.25); }
 
   /* overview: open faults by contractor (bars) + time left (ring) */
@@ -290,7 +291,7 @@
     .side { display:flex; flex-direction:column; align-items:center; gap:6px; position:fixed; left:0; top:0; bottom:0; width:92px; z-index:30;
       background:linear-gradient(180deg,var(--brand),var(--brand2)); padding:16px 0; }
     .side .logo { margin-bottom:14px; width:44px; height:44px; font-size:13px; }
-    .side button { width:72px; background:transparent; color:#c9c5f2; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 0; font-size:11px; font-weight:600; border-radius:14px; }
+    .side button { width:72px; background:transparent; color:#e3e3ef; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 0; font-size:11px; font-weight:600; border-radius:14px; }
     .side button span { font-size:19px; } .side button:hover { background:rgba(255,255,255,.08); color:#fff; }
     .side button.on { background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 3px 0 0 var(--orange); }
     .side .grow { flex:1; }
@@ -310,34 +311,34 @@
   @media (max-width:380px) { .cards { grid-template-columns:repeat(2,1fr); } .ov { grid-template-columns:1fr; } }
 
   /* ---- dark mode: html.dark, set by the theme option (Auto follows the phone) ---- */
-  html.dark { color-scheme:dark; --bg:#0e0d1a; --card:#1a1930; --ink:#ecebf7; --muted:#a3a1c2; --line:#2d2b4a; --blue:#aaa3ff;
-    --brand:#17162e; --brand2:#1f1d3d; --soft:#24223f; --orange:#e8692e; --orange2:#f08845; --bar:#8d80ff;
-    --green:#47cd89; --amber:#fdb022; --red:#f97066; --purple:#b692f6;
+  html.dark { color-scheme:dark; --bg:#141527; --card:#1f2139; --ink:#f3f3f0; --muted:#b0b0cb; --line:#34375a; --blue:#b8b8d1;
+    --brand:#23253f; --brand2:#2c2f52; --soft:#2b2e4e; --orange:#ffc145; --orange2:#ffd27a; --bar:#8f93c9;
+    --green:#5fd3a0; --amber:#ffc145; --red:#ff8a8b; --purple:#b8b8d1;
     --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
-    --ok:#2c9d68; --due:#c4900f; --late:#e5484d; }
+    --ok:#5fd3a0; --due:#ffc145; --late:#ff8a8b; --okF:#2fae7c; --dueF:#ffc145; --lateF:#ff6b6c; }
   html.dark header { background:var(--brand2); }
   html.dark .pagebar { background:var(--brand2); }
   @media (min-width:1100px) { html.dark header, html.dark .pagebar { background:transparent; } }
-  html.dark button { background:#5b4fe0; color:#fff; }
-  html.dark .tabs button.on { background:#5b4fe0 !important; color:#fff !important; }
-  html.dark button.ghost, html.dark header .menu-pop button.ghost { background:var(--soft); color:#cfcaff; }
+  html.dark button { background:#5b5f97; color:#fff; }
+  html.dark .tabs button.on { background:#5b5f97 !important; color:#fff !important; }
+  html.dark button.ghost, html.dark header .menu-pop button.ghost { background:var(--soft); color:#d6d6e6; }
   html.dark header button.ghost { background:rgba(255,255,255,.08); color:#fff; }
-  html.dark .side button { background:transparent; color:#a9a5d6; } html.dark .side button.on { background:rgba(255,255,255,.1); color:#fff; }
-  html.dark .hello .hbtn { background:#fff; color:#c2491a; }
-  html.dark .hello select { background:rgba(255,255,255,.92); color:#1f1d3d; }
-  html.dark input, html.dark select, html.dark textarea { background:#13122a; color:var(--ink); border-color:var(--line); }
+  html.dark .side button { background:transparent; color:#b8b8d1; } html.dark .side button.on { background:rgba(255,255,255,.1); color:#fff; }
+  html.dark .hello .hbtn { background:#fffffb; color:#494d82; }
+  html.dark .hello select { background:rgba(255,255,255,.92); color:#26284a; }
+  html.dark input, html.dark select, html.dark textarea { background:#191b31; color:var(--ink); border-color:var(--line); }
   html.dark .search input { background:var(--card); }
   html.dark dialog { background:var(--card); color:var(--ink); }
   html.dark .sres, html.dark .menu-pop, html.dark .pcard { background:var(--card); }
-  html.dark .issue { background:#201e38; }
-  html.dark tr.row:hover, html.dark .sres .hit:hover, html.dark .sres .hit.sel { background:#22203d; }
+  html.dark .issue { background:#262845; }
+  html.dark tr.row:hover, html.dark .sres .hit:hover, html.dark .sres .hit.sel { background:#282a49; }
   html.dark .ON_TRACK, html.dark .MET, html.dark .pill.CLOSED, html.dark .sbanner.good, html.dark .sr-chip.ok { background:rgba(71,205,137,.15); color:#6ce9a6; }
   html.dark .DUE_SOON, html.dark .sr-chip.warn, html.dark .READY { background:rgba(253,176,34,.15); color:#fec84b; }
   html.dark .OVERDUE, html.dark .URGENT, html.dark .MISSED, html.dark .pill.CANCEL, html.dark .sbanner.bad, html.dark .sr-chip.err { background:rgba(249,112,102,.16); color:#fda29b; }
-  html.dark .NORMAL, html.dark .pill.TRK, html.dark .sbanner.wait { background:rgba(170,163,255,.15); color:#cfcaff; }
+  html.dark .NORMAL, html.dark .pill.TRK, html.dark .sbanner.wait { background:rgba(184,184,209,.16); color:#d6d6e6; }
   html.dark .EOT { background:rgba(182,146,246,.16); color:#d6bbfb; }
   html.dark .CON { background:rgba(46,144,250,.16); color:#84caff; }
-  html.dark .pill.NOTRK, html.dark .sr-chip { background:#24223f; color:var(--muted); }
+  html.dark .pill.NOTRK, html.dark .sr-chip { background:#2b2e4e; color:var(--muted); }
   html.dark .offbar { background:#3a1418; color:#fda29b; border-bottom-color:#f04438; }
   html.dark .ptitle { color:#fda29b; } html.dark .pcard.warn .ptitle { color:#fec84b; }
   html.dark a { color:var(--blue); } html.dark header a, html.dark .pagebar a, html.dark .hello a { color:#fff; }
@@ -349,8 +350,8 @@
   #page-shift .pagebody { max-width:1180px; }
   .sr-hero { margin-bottom:16px; } .sr-hero p { max-width:560px; }
   .sr-steps { position:relative; z-index:1; display:flex; gap:8px; flex-wrap:wrap; }
-  .sr-steps span { background:rgba(255,255,255,.2); border-radius:99px; padding:6px 12px 6px 6px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:7px; }
-  .sr-steps b { width:22px; height:22px; border-radius:50%; background:#fff; color:#d9531e; display:grid; place-items:center; font-size:12px; }
+  .sr-steps span { background:rgba(255,255,255,.12); border-radius:99px; padding:6px 12px 6px 6px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:7px; }
+  .sr-steps b { width:22px; height:22px; border-radius:50%; background:#fff; color:#494d82; display:grid; place-items:center; font-size:12px; }
   .srgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; }
   .srgrid > * { min-width:0; }
   .srtips { margin:0; padding-left:18px; font-size:13px; line-height:1.55; } .srtips li { margin-bottom:6px; }
@@ -358,7 +359,7 @@
   #shiftSec label.fl { font-weight:600; margin:0 0 4px; } #shiftSec label.fl input { margin-top:2px; }
   #shiftSec textarea { background:var(--soft); border:1px solid transparent; line-height:1.5; }
   #shiftSec textarea:focus, #shiftSec input:focus { outline:2px solid var(--bar); background:var(--card); }
-  .srgo { padding:11px 18px; font-size:15px; background:linear-gradient(135deg,var(--brand2),var(--blue)); box-shadow:0 6px 16px rgba(75,63,209,.3); }
+  .srgo { padding:11px 18px; font-size:15px; background:linear-gradient(135deg,var(--brand2),var(--blue)); box-shadow:0 6px 16px rgba(91,95,151,.3); }
   #srList { display:flex; flex-direction:column; gap:8px; max-height:none; }
   .sr-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:var(--soft); cursor:pointer; transition:transform .12s, box-shadow .12s; }
   .sr-item:hover { transform:translateY(-1px); box-shadow:var(--shadow); }
@@ -380,9 +381,9 @@
   .sbanner { border-radius:16px; padding:16px 18px; color:#fff; position:relative; overflow:hidden; }
   .sbanner::after { content:""; position:absolute; right:-30px; top:-50px; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.14); }
   .sbanner b { font-size:20px; } .sbanner span { opacity:.95; }
-  .sbanner.bad, html.dark .sbanner.bad { background:linear-gradient(120deg,#e5484d,#ff7a5c); color:#fff; box-shadow:0 8px 20px rgba(229,72,77,.28); }
+  .sbanner.bad, html.dark .sbanner.bad { background:linear-gradient(120deg,#c4313f,#e0525c); color:#fff; box-shadow:0 8px 20px rgba(229,72,77,.28); }
   .sbanner.good, html.dark .sbanner.good { background:linear-gradient(120deg,#0e9f6e,#3ccf91); color:#fff; box-shadow:0 8px 20px rgba(14,159,110,.28); }
-  .sbanner.wait, html.dark .sbanner.wait { background:linear-gradient(120deg,var(--brand2),#6d5dfc); color:#fff; }
+  .sbanner.wait, html.dark .sbanner.wait { background:linear-gradient(120deg,#494d82,#5b5f97); color:#fff; }
   .pcard { border:0; border-left:5px solid #e5484d; border-radius:14px; padding:10px 14px; background:var(--card); box-shadow:var(--shadow); }
   .pcard.warn { border-left-color:#f5a524; } .pcard.info { border-left-color:#98a2b3; }
   .pfix { color:var(--blue); }
@@ -393,7 +394,7 @@
 
   /* ---- manual fault tracker (owner 2026-12-08) ---- */
   #page-manual .pagebody { max-width:1180px; }
-  .mfpill { background:color-mix(in srgb, var(--c) 15%, transparent); color:color-mix(in srgb, var(--c) 80%, var(--ink)); white-space:nowrap; }
+  .mfpill { background:color-mix(in srgb, var(--c) 15%, transparent); color:color-mix(in srgb, var(--c) 40%, var(--ink)); white-space:nowrap; }
   #mfList { display:flex; flex-direction:column; gap:8px; }
   .mf-item .sr-main span { white-space:nowrap; }
   .mfhead { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:4px 0 12px; }
@@ -404,24 +405,24 @@
 
   /* ---- overview page (owner 2026-12-08) ---- */
   #page-overview .pagebody { max-width:1240px; }
-  .ptsCard { background:linear-gradient(135deg,var(--brand),#4b3fd1 70%,#6d5dfc); color:#fff; border-radius:22px; padding:20px 22px; box-shadow:0 14px 30px rgba(43,38,113,.3); }
-  html.dark .ptsCard { background:linear-gradient(135deg,#1f1d3d,#3a2f9e 70%,#5b4fe0); }
+  .ptsCard { background:linear-gradient(135deg,#494d82,#5b5f97 70%,#61659e); color:#fff; border-radius:22px; padding:20px 22px; box-shadow:0 14px 30px rgba(91,95,151,.3); }
+  html.dark .ptsCard { background:linear-gradient(135deg,#2c2f52,#494d82 70%,#5b5f97); }
   .ptsTop { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:flex-end; }
   .ptsLabel { font-size:13px; font-weight:600; opacity:.8; text-transform:uppercase; letter-spacing:.8px; }
   .ptsNum { font-size:64px; font-weight:800; line-height:1; } .ptsNum small { font-size:22px; opacity:.7; font-weight:600; margin-left:4px; }
   .ptsLvl { margin-top:4px; font-size:16px; font-weight:700; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .ptsDelta { font-size:12px; padding:3px 10px; border-radius:99px; background:rgba(255,255,255,.18); }
-  .ptsDelta.up { background:rgba(71,205,137,.3); } .ptsDelta.down { background:rgba(249,112,102,.35); }
+  .ptsDelta.up { background:rgba(22,133,90,.75); } .ptsDelta.down { background:rgba(249,112,102,.35); }
   .ptsSpark { width:min(320px,100%); } .spark { width:100%; height:56px; display:block; } .sgrid { stroke:rgba(255,255,255,.3); stroke-dasharray:3 4; }
   .sparkx { display:flex; justify-content:space-between; font-size:11px; opacity:.75; }
   .ptsBar { position:relative; display:flex; height:34px; border-radius:12px; overflow:hidden; margin:18px 0 4px; background:rgba(255,255,255,.12); gap:3px; }
-  .ptsFill { background:linear-gradient(90deg,#12b76a,#3ccf91); display:flex; align-items:center; padding-left:12px; min-width:6px; border-radius:12px 0 0 12px; transition:width .8s ease; }
-  .ptsRest { flex:1; background:linear-gradient(90deg,#f04438,#ff7a5c); display:flex; align-items:center; justify-content:flex-end; padding-right:12px; border-radius:0 12px 12px 0; }
+  .ptsFill { background:linear-gradient(90deg,#117a50,#1b8a5e); display:flex; align-items:center; padding-left:12px; min-width:6px; border-radius:12px 0 0 12px; transition:width .8s ease; }
+  .ptsRest { flex:1; background:linear-gradient(90deg,#c4313f,#d94a55); display:flex; align-items:center; justify-content:flex-end; padding-right:12px; border-radius:0 12px 12px 0; }
   .ptsFill span, .ptsRest span { font-weight:800; font-size:14px; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.25); }
   .ptsTick { position:absolute; top:0; bottom:0; width:2px; background:rgba(255,255,255,.45); }
   .ptsScale { display:flex; justify-content:space-between; font-size:11px; opacity:.75; }
   .ptsLeg { display:flex; gap:8px 22px; flex-wrap:wrap; margin-top:10px; font-size:14px; } .ptsLeg i { display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:6px; vertical-align:-1px; border:1.5px solid #fff; }
-  .ptsGoal { margin-top:12px; background:rgba(255,255,255,.14); border-radius:12px; padding:10px 14px; font-size:14px; }
+  .ptsGoal { margin-top:12px; background:rgba(255,255,255,.1); border-radius:12px; padding:10px 14px; font-size:14px; }
   .ptsHow { margin-top:10px; font-size:13px; } .ptsHow summary { cursor:pointer; opacity:.85; } .ptsHow p { opacity:.9; margin:6px 0 0; }
   .ovtiles { margin-top:16px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important; }
   @media (min-width:1100px) { .ovtiles { grid-template-columns:repeat(6,minmax(0,1fr)) !important; } }
@@ -465,7 +466,7 @@
   .rmprow.overdue .ic { color:var(--late); }
   .rmpfoot { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 16px 12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
   .rmpfoot button { margin:0; padding:6px 10px; font-size:12px; }
-  html.dark .rmpcard { background:#1b1934; }
+  html.dark .rmpcard { background:#1f2139; }
   @keyframes rmpFade { from { opacity:0; } } @keyframes rmpIn { from { transform:translateY(-14px); opacity:0; } }
   @media (max-width:640px) { .rmpop { padding-top:64px; } }
   /* counts on the Reminders buttons (owner 2026-12-20): due within 2 days (amber), overdue (red) */
@@ -474,7 +475,7 @@
   .tabs .rmb { display:inline-block; margin-left:6px; vertical-align:1px; }
   .rmbs { position:absolute; top:3px; right:4px; display:flex; flex-direction:column; align-items:flex-end; gap:2px; pointer-events:none; }
   .rmb { min-width:18px; height:18px; padding:0 5px; border-radius:9px; font-size:10px; font-weight:800; line-height:18px; text-align:center; color:#fff; font-style:normal; }
-  .rmb.due { background:#e8a317; } .rmb.late { background:#d92d4b; }
+  .rmb.due { background:#ffc145; color:#26284a !important; } .rmb.late { background:#d23f4c; }
   .hbtn .rmb, .menu-pop .rmb { display:inline-block; margin-left:5px; vertical-align:1px; }
   #rmHomeBtn { white-space:nowrap; } #rmHomeBtn .rmb { margin-left:3px; padding:0 4px; }
   .rmitem { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:10px 8px; border-bottom:1px solid var(--line); cursor:pointer; }
@@ -488,7 +489,7 @@
   .rmstep.sent { background:color-mix(in srgb, var(--ok) 15%, transparent); color:var(--ok); }
   .rmstep.next { background:color-mix(in srgb, var(--blue) 15%, transparent); color:var(--blue); }
   .rmstep.missed { text-decoration:line-through; opacity:.6; }
-  html.dark .rmstep { background:#24223f; }
+  html.dark .rmstep { background:#2b2e4e; }
   .rmrules { margin:0; padding-left:18px; font-size:13px; line-height:1.6; }
   .rmbox { font-size:13px; padding:8px 0; border-bottom:1px solid var(--line); } .rmbox:last-child { border-bottom:0; }
   .rmbox b { display:block; }
@@ -498,7 +499,7 @@
   .stitem.low .sq b { color:var(--late); } .stitem.out { background:color-mix(in srgb, var(--late) 7%, transparent); border-radius:10px; }
   .stitem .sb { display:flex; gap:6px; } .stitem .sb button { width:44px; height:40px; padding:0; font-size:20px; font-weight:700; margin:0; }
   .stmv { font-size:13px; padding:6px 0; border-bottom:1px solid var(--line); } .stmv .d { font-weight:700; font-variant-numeric:tabular-nums; } .stmv .d.in { color:var(--ok); } .stmv .d.out { color:var(--late); }
-  .scanbtn { margin:0; white-space:nowrap; } .addjump { background:#12b76a; }
+  .scanbtn { margin:0; white-space:nowrap; } .addjump { background:#16855a; }
   #stAddSec { scroll-margin-top:12px; } .incode { display:flex; gap:6px; } .incode input { flex:1; min-width:0; } .incode button { margin:0; padding:0 12px; }
   .scanbox { position:relative; margin:10px 0; border-radius:14px; overflow:hidden; background:#000; aspect-ratio:4 / 3; max-height:58vh; }
   .scanbox video { width:100%; height:100%; object-fit:cover; display:block; }
@@ -538,7 +539,7 @@
   .pphoto { width:100%; max-height:38vh; object-fit:contain; border-radius:12px; background:#000; margin:6px 0; }
   .scpick { display:flex; flex-direction:column; gap:6px; margin:8px 0; } .scpick button { text-align:left; margin:0; }
   @media (max-width:520px) { .stitem { grid-template-columns:52px minmax(0,1fr) auto; } .stitem .sb { grid-column:1 / -1; justify-content:flex-end; } }
-  .stpic { width:52px; height:52px; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:var(--soft, #f3f2fb); display:grid; place-items:center; padding:0; margin:0; cursor:pointer; font-size:20px; color:var(--muted); }
+  .stpic { width:52px; height:52px; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:var(--soft, #ebebf4); display:grid; place-items:center; padding:0; margin:0; cursor:pointer; font-size:20px; color:var(--muted); }
   .stpic img { width:100%; height:100%; object-fit:cover; display:block; } .stpic.none { border-style:dashed; background:transparent; }
   .stpicf { display:flex; gap:10px; align-items:center; margin:4px 0 10px; } .stpicf .stpic { width:72px; height:72px; flex:none; } .stpicf button { margin:0; }
   .stpicbig { width:100%; max-height:60vh; object-fit:contain; border-radius:12px; background:#000; margin:6px 0; }
@@ -550,13 +551,13 @@
   .dcol { flex:1; display:flex; flex-direction:column; min-width:0; } .dbars { flex:1; display:flex; gap:2px; align-items:flex-end; border-bottom:1px solid var(--line); }
   .db { flex:1; position:relative; border-radius:4px 4px 0 0; min-height:0; } .db b { position:absolute; top:-16px; left:0; right:0; text-align:center; font-size:10px; color:var(--ink); }
   .db.raised { background:var(--bar); } .db.stack { display:flex; flex-direction:column; overflow:visible; }
-  .db.stack span { display:block; min-height:0; } .db.stack .late { background:var(--due); border-radius:4px 4px 0 0; } .db.stack .met { background:var(--ok); }
+  .db.stack span { display:block; min-height:0; } .db.stack .late { background:var(--dueF); border-radius:4px 4px 0 0; } .db.stack .met { background:var(--okF); }
   .db.stack .late + .met { border-top:2px solid var(--card); }
   .dl { text-align:center; font-size:10px; color:var(--muted); margin-top:4px; }
   .ctable th, .ctable td { white-space:nowrap; } .ctable td.bad { color:var(--late); font-weight:700; } .cbar { width:40%; min-width:110px; }
   .sbar { display:flex; height:12px; border-radius:4px; overflow:hidden; gap:2px; background:var(--soft); } .sbar span { display:block; height:100%; }
   .ppill { display:inline-block; min-width:38px; text-align:center; padding:2px 8px; border-radius:99px; font-weight:700; font-size:12px; color:#fff;
-    background:color-mix(in srgb, #12b76a calc(var(--p) * 1%), #e5484d); }
+    background:color-mix(in srgb, #16855a calc(var(--p) * 1%), #c9404c); }
   .ovh3 { font-size:14px; margin:14px 0 8px; }
   .sparknote { margin:6px 0 0; font-size:12px; opacity:.85; color:#fff; }
   #ovBody .bv { white-space:nowrap; }
@@ -566,18 +567,18 @@
   .exkind { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
   .exkind label { cursor:pointer; }
   .exkind input { position:absolute; opacity:0; }
-  .exkind span { display:flex; flex-direction:column; gap:4px; padding:12px 14px; border-radius:14px; border:2px solid var(--line, #e8e6f4); background:var(--card, #fff); height:100%; }
-  .exkind small { color:var(--muted, #6b6a8a); font-size:12px; line-height:1.35; }
-  .exkind input:checked + span { border-color:var(--bar); background:var(--soft); box-shadow:0 6px 16px rgba(109,93,252,.15); }
+  .exkind span { display:flex; flex-direction:column; gap:4px; padding:12px 14px; border-radius:14px; border:2px solid var(--line, #e0e0ec); background:var(--card, #fff); height:100%; }
+  .exkind small { color:var(--muted, #64668a); font-size:12px; line-height:1.35; }
+  .exkind input:checked + span { border-color:var(--bar); background:var(--soft); box-shadow:0 6px 16px rgba(91,95,151,.18); }
   .exkind input:focus-visible + span, .exchk input:focus-visible + span { outline:2px solid var(--bar); outline-offset:2px; }
-  .exlabel { font-weight:700; font-size:13px; margin:12px 0 6px; color:var(--muted, #6b6a8a); }
+  .exlabel { font-weight:700; font-size:13px; margin:12px 0 6px; color:var(--muted, #64668a); }
   .expre { display:flex; flex-wrap:wrap; gap:6px; }
   .exchips { display:flex; flex-wrap:wrap; gap:6px; }
   .exchk { cursor:pointer; }
   .exchk input { position:absolute; opacity:0; }
-  .exchk span { display:inline-block; padding:7px 12px; border-radius:999px; border:1.5px solid var(--line, #e8e6f4); font-size:13px; font-weight:600; background:var(--card, #fff); }
+  .exchk span { display:inline-block; padding:7px 12px; border-radius:999px; border:1.5px solid var(--line, #e0e0ec); font-size:13px; font-weight:600; background:var(--card, #fff); }
   .exchk input:checked + span { background:var(--brand); border-color:var(--brand); color:#fff; }
-  html.dark .exchk input:checked + span { background:var(--bar); border-color:var(--bar); }
+  html.dark .exchk input:checked + span { background:#5b5f97; border-color:#8f93c9; }
   .exchk input:checked + span::before { content:"✓ "; }
   .exrow { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:12px; }
   .excount { font-size:15px; margin-bottom:10px; }
@@ -588,30 +589,30 @@
   .exbtns .srgo { flex:1 1 160px; }
   .exbtns .exPdf { background:linear-gradient(120deg, var(--brand), var(--brand2)); }
   .exbtns button:disabled { opacity:.45; cursor:not-allowed; }
-  .exprow { display:grid; grid-template-columns:auto auto 1fr auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line, #e8e6f4); font-size:13px; }
+  .exprow { display:grid; grid-template-columns:auto auto 1fr auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line, #e0e0ec); font-size:13px; }
   .exprow .xpill { justify-self:start; }
   .exprow .muted { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .xpill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; background:var(--soft); color:var(--brand); white-space:nowrap; }
-  html.dark .xpill { color:#d8d4ff; }
+  html.dark .xpill { color:#d6d6e6; }
   .xpill.red { background:color-mix(in srgb, var(--late) 15%, transparent); color:var(--late); }
-  .xpill.amber { background:color-mix(in srgb, var(--due) 18%, transparent); color:#a86f00; }
+  .xpill.amber { background:color-mix(in srgb, var(--due) 18%, transparent); color:#7d5200; }
   html.dark .xpill.amber { color:var(--due); }
   .xpill.green { background:color-mix(in srgb, var(--ok) 15%, transparent); color:var(--ok); }
   @media (max-width:1100px) and (min-width:641px) { .exkind { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:640px) { .exkind, .exrow { grid-template-columns:1fr; } .exprow { grid-template-columns:auto 1fr; } .exprow .muted { grid-column:1 / -1; } }
-  .exprow.pic { grid-template-columns:40px auto auto 1fr auto; } .exprow .xpic { width:40px; height:40px; border-radius:8px; overflow:hidden; border:1px solid var(--line, #e8e6f4); display:grid; place-items:center; font-size:15px; color:var(--muted); background:transparent; }
+  .exprow.pic { grid-template-columns:40px auto auto 1fr auto; } .exprow .xpic { width:40px; height:40px; border-radius:8px; overflow:hidden; border:1px solid var(--line, #e0e0ec); display:grid; place-items:center; font-size:15px; color:var(--muted); background:transparent; }
   .exprow .xpic img { width:100%; height:100%; object-fit:cover; display:block; } .exprow .xpic.none { border-style:dashed; }
   @media (max-width:640px) { .exprow.pic { grid-template-columns:40px minmax(0,1fr) auto; } .exprow.pic .muted { grid-column:2 / -1; } }
   #page-approvals .pagebody { max-width:1240px; }
   .apsrc { margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--soft); font-size:13px; line-height:1.45; }
   .apsrcpill { background:var(--soft); color:var(--brand); }
-  html.dark .apsrcpill { color:#d8d4ff; }
+  html.dark .apsrcpill { color:#d6d6e6; }
   .apitem { font-size:13px; }
   .apwait { color:var(--due); } .apwait.old { color:var(--late); }
   #apList .sr-main .apmeta, #apList .sr-main .apwarn { white-space:normal; overflow:visible; text-overflow:clip; }
   @media (max-width:640px) { #apList .sr-item { position:relative; } #apList .sr-item > .mfpill { position:absolute; top:10px; right:10px; font-size:11px; }
     #apList .sr-main > b:first-child { padding-right:118px; } }
-  .aptabw { font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; margin-left:4px; background:color-mix(in srgb, var(--due) 18%, transparent); color:#a86f00; white-space:nowrap; }
+  .aptabw { font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; margin-left:4px; background:color-mix(in srgb, var(--due) 18%, transparent); color:#7d5200; white-space:nowrap; }
   .aptabw.old { background:color-mix(in srgb, var(--late) 15%, transparent); color:var(--late); }
   .aptools { display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
   .aptools #apQ { flex:1 1 220px; min-width:0; }
@@ -631,15 +632,15 @@
     box-shadow:0 18px 50px rgba(16,24,40,.28); display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:8px; text-align:center; padding:14px; box-sizing:border-box; }
   .ldbox b { font-size:15px; line-height:1.25; } .ldbox span { font-size:12px; color:var(--muted,#667085); }
-  .ldspin { width:42px; height:42px; border-radius:50%; border:4px solid rgba(43,38,113,.15); border-top-color:#2b2671;
+  .ldspin { width:42px; height:42px; border-radius:50%; border:4px solid rgba(91,95,151,.15); border-top-color:#5b5f97;
     animation:ldspin .8s linear infinite; }
-  html.dark .ldspin { border-color:rgba(255,255,255,.15); border-top-color:#a5a0ff; }
+  html.dark .ldspin { border-color:rgba(255,255,255,.15); border-top-color:#b8b8d1; }
   @keyframes ldspin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .ldspin { animation-duration:2.4s; } }
   /* Close FID page (owner 2026-12-14) */
   .clrow { display:flex; gap:8px; } .clrow input { flex:1; min-width:0; }
   .clthumbs { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; margin:4px 0 10px; }
-  .clthumbs figure { margin:0; position:relative; border-radius:10px; overflow:hidden; background:var(--soft,#eef0f4); aspect-ratio:1; }
+  .clthumbs figure { margin:0; position:relative; border-radius:10px; overflow:hidden; background:var(--soft,#ebebf4); aspect-ratio:1; }
   .clthumbs img { width:100%; height:100%; object-fit:cover; display:block; }
   .clthumbs figcaption { position:absolute; left:0; right:0; bottom:0; font-size:11px; padding:2px 5px; background:rgba(16,24,40,.6); color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .clthumbs button { position:absolute; top:4px; right:4px; width:24px; height:24px; border-radius:50%; border:0; background:rgba(16,24,40,.7); color:#fff; cursor:pointer; padding:0; line-height:24px; }
@@ -647,7 +648,7 @@
   #clBtn:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
   .apdone { color:#067647; font-size:13px; font-weight:600; }
   .clsteps { margin:0; padding-left:0; list-style:none; display:grid; gap:6px; }
-  .clsteps li { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:10px; background:var(--soft,#eef0f4); font-size:14px; }
+  .clsteps li { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:10px; background:var(--soft,#ebebf4); font-size:14px; }
   .clsteps li i { font-style:normal; width:20px; text-align:center; flex:none; }
   .clsteps li.ok { background:rgba(18,183,106,.12); } .clsteps li.bad { background:rgba(229,72,77,.12); } .clsteps li.run { background:rgba(46,144,250,.12); }
   .clinfo { border:1px solid var(--line,#e4e7ec); border-radius:12px; padding:10px 12px; margin:6px 0 10px; font-size:14px; }
@@ -738,7 +739,7 @@
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#0ba5ec">📦</i>Store: low stock
         <button class="ghost small" style="margin:0 0 0 auto" onclick="goPage('#store')">Store ›</button></h2><div class="wlist" id="wStore"><p class="muted">Checking inventory…</p></div></section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#f79009">⏰</i>Next deadlines <span class="muted">(not overdue yet)</span></h2><div class="wlist" id="wNext"></div></section>
-      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🛠️</i>Work status <span class="muted">(open faults)</span></h2><div class="bars" id="wWork"></div></section>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">🛠️</i>Work status <span class="muted">(open faults)</span></h2><div class="bars" id="wWork"></div></section>
       <section><h2 class="sh2" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><i class="ichip" style="--c:#e8a317">⏳</i>Waiting longest for approval
         <button class="ghost small" style="margin:0 0 0 auto" onclick="goPage('#approvals')">All ›</button></h2><div class="wlist" id="wAppr"></div></section>
       <section><h2 class="sh2"><i class="ichip" style="--c:#9e77ed">📅</i>EOT faults</h2><div class="wlist" id="wEot"></div></section>
@@ -758,7 +759,7 @@
       </div>
       <div class="srgrid">
       <div>
-      <section id="shiftSec"><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">📝</i>New report</h2>
+      <section id="shiftSec"><h2 class="sh2"><i class="ichip" style="--c:#ffc145">📝</i>New report</h2>
         <label class="fl">Submitted by<input id="srBy" placeholder="Technician / team"></label>
         <label class="fl">Report text</label><textarea id="srText" style="min-height:260px" placeholder="07/12/2026 PM Shift
 
@@ -780,7 +781,7 @@ Others :
 1. Daily inspections."></textarea>
         <div class="row-actions"><button onclick="submitShift()" id="srBtn" class="srgo">🔎 Submit and check with ISMM</button><span id="srMsg" class="muted"></span></div>
       </section>
-      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">💡</i>What the check looks at</h2>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">💡</i>What the check looks at</h2>
         <ul class="srtips">
           <li><b>Completed FID</b>: each one should be Work Completed (or Closed) in ISMM. If not, it is listed to fix.</li>
           <li><b>Follow up FID</b>: each one should still be open in ISMM. The note after the number (pending materials, EOT, waiting approval) is saved on the FID.</li>
@@ -790,7 +791,7 @@ Others :
         </ul></section>
       </div>
       <div>
-        <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🗂️</i>Recent reports</h2>
+        <section><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">🗂️</i>Recent reports</h2>
           <div id="srList"><p class="muted">No reports yet.</p></div></section>
         <section>
         <details class="srold"><summary><i class="ichip" style="--c:#9e77ed">📷</i>Single FID update with photos <span class="muted">(old form)</span></summary>
@@ -832,7 +833,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <label class="fl">PIN<input id="clPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Close-FID PIN" oninput="clRender()"></label>
         <div class="row-actions"><button class="srgo" id="clBtn" onclick="clGo()" disabled>✅ Close the FID</button><span id="clMsg" class="muted"></span></div>
       </section>
-      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🧭</i>Steps in ISMM</h2>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">🧭</i>Steps in ISMM</h2>
         <ol id="clSteps" class="clsteps"></ol>
         <h2 class="sh2" style="margin-top:18px"><i class="ichip" style="--c:#f79009">📌</i>Done, waiting to be closed</h2>
         <p class="muted" style="margin:-6px 0 6px">Tap one to fill in the FID and check it.</p>
@@ -852,7 +853,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       <div class="sr-steps" id="mfStats"></div>
     </div>
     <div class="srgrid">
-      <section><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">➕</i>Add a fault</h2>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#ffc145">➕</i>Add a fault</h2>
         <label class="fl">Fault number<input id="mfFid" inputmode="numeric" autocomplete="off" placeholder="e.g. 14527 or MHA-ICA1-FID14527" onkeydown="if(event.key==='Enter')addManual()"></label>
         <div class="fgrid">
           <label>Status<select id="mfStatus"></select></label>
@@ -862,7 +863,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <p class="muted" style="margin:2px 0 8px">The FID is checked in ISMM first: a number that isn't in ISMM is not added, and a status that contradicts ISMM is shown before saving.</p>
         <div class="row-actions"><button class="srgo" id="mfBtn" onclick="addManual()">➕ Submit for tracking</button><span id="mfMsg" class="muted"></span></div>
       </section>
-      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🗂️</i>Added FIDs</h2>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">🗂️</i>Added FIDs</h2>
         <input id="mfQ" type="search" placeholder="🔍 Filter by FID, contractor or note" oninput="renderManual()" style="width:100%;margin-bottom:8px">
         <div class="tabs" id="mfTabs"></div>
         <div id="mfList"><p class="muted">Loading…</p></div>
@@ -883,7 +884,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       <div class="sr-steps" id="exStats"></div>
     </div>
     <div class="srgrid">
-      <section><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">⚙️</i>What to export</h2>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#ffc145">⚙️</i>What to export</h2>
         <div class="exkind">
           <label><input type="radio" name="exKind" value="report" checked onchange="exChanged()"><span><b>📊 Report</b><small>Summary (growth points, counts, contractors, overdue ages) + the FID list</small></span></label>
           <label><input type="radio" name="exKind" value="list" onchange="exChanged()"><span><b>📋 FID list only</b><small>Just the FIDs that match</small></span></label>
@@ -951,7 +952,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         </div>
         </div>
       </section>
-      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">👀</i>Preview</h2>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">👀</i>Preview</h2>
         <div id="exCount" class="excount">…</div>
         <div class="row-actions exbtns">
           <button class="srgo" id="exXlsx" onclick="exMake('xlsx')">⬇️ Excel (.xlsx)</button>
@@ -1030,7 +1031,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <div id="rmList"><p class="muted">Checking deadlines…</p></div>
       </section>
       <div>
-        <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🔔</i>When alerts go out</h2><div id="rmRules"></div></section>
+        <section><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">🔔</i>When alerts go out</h2><div id="rmRules"></div></section>
         <section><h2 class="sh2"><i class="ichip" style="--c:#0ba5ec">🗓️</i>12-hour deadline summary</h2><div id="rmDigest"></div></section>
         <section><h2 class="sh2"><i class="ichip" style="--c:#12b76a">🔄</i>ISMM updates</h2><div id="rmIsmm"></div></section>
       </div>
@@ -1046,7 +1047,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
       <div class="sr-steps" id="apStats"></div>
     </div>
     <div class="srgrid">
-      <section><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">➕</i>Add a FID</h2>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#ffc145">➕</i>Add a FID</h2>
         <label class="fl">Fault number<input id="apFid" inputmode="numeric" autocomplete="off" placeholder="e.g. 14527 or MHA-ICA1-FID14527" onkeydown="if(event.key==='Enter')addApproval()"></label>
         <div class="fgrid"><label>Stage<select id="apStage"></select></label><label>Contractor<select id="apCon"></select></label></div>
         <label class="fl">What is to be replaced<input id="apItem" autocomplete="off" placeholder="e.g. pipe jacketing, FCU motor, door closer"></label>
@@ -1056,7 +1057,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
         <p class="muted apsrc">📝 Lines in the latest shift tech reports that mention a replacement, quotation, PO or approval appear in the list by themselves
           (e.g. "need to replace…", "Pending for quotation", "Quotation submitted… Pending PO", "pending approval", "PO received").</p>
       </section>
-      <section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">⏳</i>The list</h2>
+      <section><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">⏳</i>The list</h2>
         <div class="aptools">
           <input id="apQ" type="search" placeholder="🔍 Filter by FID, contractor, item or note" oninput="renderApprovals()">
           <label class="apsortl">Sort <select id="apSort" onchange="localStorage.setItem('ap-sort',this.value);renderApprovals()" aria-label="Sort the pending list">
@@ -1325,7 +1326,7 @@ function todayScanText() {
   return ` · ✓ Last ISMM check ${fmtTime(r.at)}: ${bits.join(", ")}${r.next_at ? ` · next check from ${fmtTime(r.next_at)} (on click)` : ""}`;
 }
 // Card icons + chip colours (theme 2026-12-08)
-const CARD_ICON = {ALL: ["📋", "#6d5dfc"], URGENT: ["⚡", "#ff5f6d"], NORMAL: ["🔧", "#22b8cf"], OVERDUE: ["⏰", "#e5484d"], DUE_SOON: ["⏳", "#ff9a3d"],
+const CARD_ICON = {ALL: ["📋", "#5b5f97"], URGENT: ["⚡", "#ff6b6c"], NORMAL: ["🔧", "#22b8cf"], OVERDUE: ["⏰", "#e5484d"], DUE_SOON: ["⏳", "#ff9a3d"],
   READY: ["✅", "#12b76a"], EOT: ["📅", "#9e77ed"], NEW_TODAY: ["✨", "#2e90fa"], REVIEW: ["🔍", "#f5a524"], APPROVAL: ["🧾", "#f79009"]};
 // Overview: open faults per contractor (one hue; the filtered contractor in orange) and a time-left ring (status colours + labels)
 function renderOverview() {
@@ -1340,7 +1341,7 @@ function renderOverview() {
   const k = {ON_TRACK: 0, DUE_SOON: 0, OVERDUE: 0};
   for (const f of open) { const st = f.seconds_left - drift <= 0 ? "OVERDUE" : f.sla_status === "DUE_SOON" ? "DUE_SOON" : "ON_TRACK"; k[st]++; }
   const tot = open.length, css = getComputedStyle(document.documentElement);
-  const segs = [["ON_TRACK", "On track", css.getPropertyValue("--ok"), "ALL"], ["DUE_SOON", "Due soon", css.getPropertyValue("--due"), "DUE_SOON"], ["OVERDUE", "Overdue", css.getPropertyValue("--late"), "OVERDUE"]];
+  const segs = [["ON_TRACK", "On track", css.getPropertyValue("--okF"), "ALL"], ["DUE_SOON", "Due soon", css.getPropertyValue("--dueF"), "DUE_SOON"], ["OVERDUE", "Overdue", css.getPropertyValue("--lateF"), "OVERDUE"]];
   const R = 42, C = 2 * Math.PI * R, gap = tot > 1 ? 2 : 0; let off = 0;
   const arcs = segs.filter(([s]) => k[s]).map(([s, , col]) => { const len = k[s] / tot * C, d = Math.max(len - gap, 0.5);
     const a = `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${col}" stroke-width="13" stroke-dasharray="${d} ${C - d}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${k[s]} ${s.replace("_", " ").toLowerCase()}</title></circle>`;
@@ -1423,7 +1424,7 @@ function stRender() {
   $("#stCats").innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join("");
   const low = ST.items.filter(stLow), out = ST.items.filter(x => x.qty <= 0);
   $("#stStats").innerHTML = `<span><b>${ST.items.length}</b>Items</span><span><b>${low.length}</b>Low stock</span><span><b>${out.length}</b>Out of stock</span>`;
-  const tabs = {ALL: `All <i class="rmb" style="background:var(--muted)">${ST.items.length}</i>`, LOW: `Low stock${low.length ? ` <i class="rmb due">${low.length}</i>` : " (0)"}`, OUT: `Out of stock${out.length ? ` <i class="rmb late">${out.length}</i>` : " (0)"}`};
+  const tabs = {ALL: `All <i class="rmb" style="background:#494d82">${ST.items.length}</i>`, LOW: `Low stock${low.length ? ` <i class="rmb due">${low.length}</i>` : " (0)"}`, OUT: `Out of stock${out.length ? ` <i class="rmb late">${out.length}</i>` : " (0)"}`};
   H("#stTabs").innerHTML = Object.entries(tabs).map(([k, l]) => `<button class="ghost ${k === ST_TAB ? "on" : ""}" style="${k === ST_TAB ? "color:#fff;background:var(--blue)" : ""}" onclick="ST_TAB='${k}';stRender()">${l}</button>`).join("")
     + (low.length && ST_TAB !== "ALL" ? `<button class="ghost" style="margin-left:auto" onclick="exOpenLow()">⬇️ Low stock report</button>`
       : ST.items.length ? `<button class="ghost" style="margin-left:auto" onclick="exOpenInv()">⬇️ Inventory list</button>` : "");
@@ -2130,7 +2131,7 @@ function applyTheme() {
   const t = localStorage.getItem("fid-theme") || "auto";
   const dark = t === "dark" || (t === "auto" && darkMQ.matches);
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#1f1d3d" : "#2b2671");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#2c2f52" : "#5b5f97");
   if ($("#sideTheme")) $("#sideTheme").title = `Dark mode: ${THEMES[t]}`;
   if (FAULTS.length && $("#slaRing")) renderOverview(); // ring colours follow the theme
   const b = $("#themeBtn"); if (b) b.textContent = `${dark ? "🌙" : "☀️"} Dark mode: ${THEMES[t]}`;
@@ -2149,7 +2150,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(
 const MF_START = ["Pending", "EOT", "Done, not closed", "Needs review"];
 const MF_DONE = ["Work completed", "Cancelled", "Closed"];
 const MF_ALL = [...MF_START, "Work started", ...MF_DONE];
-const MF_STYLE = {"Pending": ["⏳", "#e8a317"], "EOT": ["📅", "#9e77ed"], "Done, not closed": ["✅", "#f79009"], "Needs review": ["🔍", "#ff5f6d"],
+const MF_STYLE = {"Pending": ["⏳", "#e8a317"], "EOT": ["📅", "#9e77ed"], "Done, not closed": ["✅", "#f79009"], "Needs review": ["🔍", "#ff6b6c"],
   "Work started": ["🔧", "#2e90fa"], "Work completed": ["✔️", "#12b76a"], "Cancelled": ["✗", "#e5484d"], "Closed": ["🔒", "#667085"]};
 let MANUAL = [], MF_TAB = "OPEN";
 const mfPill = st => `<span class="pill mfpill" style="--c:${(MF_STYLE[st] || ["", "#667085"])[1]}">${esc(st)}</span>`;
@@ -2230,7 +2231,7 @@ async function openManual(id) {
     ${i ? `<dl><dt>ISMM</dt><dd>${esc(i.site)} · ${esc(i.status)}</dd><dt>Location</dt><dd>${esc(i.location || "-")}</dd>
       <dt>Fault</dt><dd>${esc([i.trade, i.fault_type].filter(Boolean).join(" · ") || "-")}</dd><dt>Raised</dt><dd>${fmtTime(i.raised)}</dd></dl>`
       : `<p class="muted">Not in the ISMM list the tracker has read (yet).</p>`}
-    <section class="mfchange"><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">🔄</i>Change status</h2>
+    <section class="mfchange"><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">🔄</i>Change status</h2>
       <div class="fgrid"><label>Status<select id="mfNew">${MF_ALL.map(st => `<option ${st === x.status ? "selected" : ""}>${esc(st)}</option>`).join("")}</select></label>
         <label>Contractor<select id="mfNewCon">${conOptions(x.contractor, "None")}</select></label></div>
       <label class="fl">Note (optional)<textarea id="mfNewNote" style="min-height:70px;font:inherit" placeholder="What changed?"></textarea></label>
@@ -2285,8 +2286,8 @@ function ovRender(d) {
       <div class="ptsRest"><span>${100 - P.value >= 12 ? `⏰ ${P.overdue}` : ""}</span></div>
       ${[25, 50, 75].map(t => `<i class="ptsTick" style="left:${t}%"></i>`).join("")}</div>
     <div class="ptsScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
-    <div class="ptsLeg"><div><i style="background:var(--ok)"></i><b>${P.completed30}</b> jobs completed (last 30 days)</div>
-      <div><i style="background:var(--late)"></i><b>${P.overdue}</b> jobs overdue right now</div></div>
+    <div class="ptsLeg"><div><i style="background:var(--okF)"></i><b>${P.completed30}</b> jobs completed (last 30 days)</div>
+      <div><i style="background:var(--lateF)"></i><b>${P.overdue}</b> jobs overdue right now</div></div>
     ${nextGoal ? `<div class="ptsGoal">🎯 Next goal: <b>${nextGoal} points</b>: complete <b>${need(nextGoal)}</b> overdue job${need(nextGoal) === 1 ? "" : "s"}.</div>` : `<div class="ptsGoal">🏆 Full points: nothing overdue.</div>`}
     <details class="ptsHow"><summary>How the points work</summary>
       <p>Points = jobs completed in the last 30 days ÷ (those completed jobs + jobs overdue now) × 100. Every completed job moves the bar up; every job that goes overdue moves it down. Completing an overdue job counts twice: one more completed, one less overdue. Cancelled faults don't count (${c.cancelled30} cancelled in 30 days). The tracker started following faults on 07 Dec, so older completions are not in the count yet.</p></details>
@@ -2294,9 +2295,9 @@ function ovRender(d) {
   const tile = (icon, col, v, l, sub) => `<div class="card ovt" style="--c:${col}"><i class="chip">${icon}</i><b>${v}</b><span>${l}</span>${sub ? `<em>${sub}</em>` : ""}</div>`;
   const ontime = pct(c.month.met, c.month.n);
   const tiles = `<div class="cards ovtiles">
-    ${tile("📋", "#6d5dfc", o.total, "Open now")}${tile("⏰", "#e5484d", o.overdue, "Overdue", `${pct(o.overdue, o.total) ?? 0}% of open`)}
+    ${tile("📋", "#5b5f97", o.total, "Open now")}${tile("⏰", "#e5484d", o.overdue, "Overdue", `${pct(o.overdue, o.total) ?? 0}% of open`)}
     ${tile("⏳", "#ff9a3d", o.due_soon, "Due soon")}${tile("🟢", "#12b76a", o.on_track, "On track")}
-    ${tile("⚡", "#ff5f6d", o.urgent, "Urgent open")}${tile("📅", "#9e77ed", o.eot, "With EOT")}
+    ${tile("⚡", "#ff6b6c", o.urgent, "Urgent open")}${tile("📅", "#9e77ed", o.eot, "With EOT")}
     ${tile("✅", "#12b76a", c.today.n, "Completed today")}${tile("📆", "#22b8cf", c.week.n, "Completed 7 days")}
     ${tile("🗓️", "#2e90fa", c.month.n, "Completed 30 days", P.prev30 ? `${P.prev30} the 30 days before` : "")}
     ${tile("🎯", "#16a06a", ontime == null ? "-" : ontime + "%", "On time (30 days)", c.month.n ? `${c.month.met} of ${c.month.n} in SLA` : "no completions yet")}
@@ -2305,8 +2306,8 @@ function ovRender(d) {
       <i class="chip">⏳</i><b>${d.approvals.pending}</b><span>Pending approval</span><em>${d.approvals.oldest_quote_days !== null ? `Waiting up to <b class="apwait ${d.approvals.oldest_quote_days > 30 ? "old" : ""}">${dayS(d.approvals.oldest_quote_days)}</b> · avg ${dayS(d.approvals.avg_wait_days)}` : "No waiting time yet"}${d.approvals.quoted_over_30 ? ` · ${d.approvals.quoted_over_30} over 30 d` : ""} ›</em></div>` : ""}</div>`;
   // last 14 days: raised vs completed (on time + late)
   const mx = Math.max(1, ...d.daily.map(x => Math.max(x.raised, x.done_met + x.done_late)));
-  const daily = `<section><h2 class="sh2"><i class="ichip" style="--c:#6d5dfc">📊</i>Last 14 days: raised vs completed</h2>
-    <div class="lg"><span><i style="background:var(--bar)"></i>Raised</span><span><i style="background:var(--ok)"></i>Completed on time</span><span><i style="background:var(--due)"></i>Completed late</span></div>
+  const daily = `<section><h2 class="sh2"><i class="ichip" style="--c:#5b5f97">📊</i>Last 14 days: raised vs completed</h2>
+    <div class="lg"><span><i style="background:var(--bar)"></i>Raised</span><span><i style="background:var(--okF)"></i>Completed on time</span><span><i style="background:var(--dueF)"></i>Completed late</span></div>
     <div class="dchart">${d.daily.map(x => { const h = v => (v / mx * 100).toFixed(1) + "%";
       return `<div class="dcol" title="${sgDay(x.date)}: ${x.raised} raised, ${x.done_met} completed on time, ${x.done_late} late">
         <div class="dbars"><div class="db raised" style="height:${h(x.raised)}">${x.raised ? `<b>${x.raised}</b>` : ""}</div>
@@ -2318,16 +2319,16 @@ function ovRender(d) {
   // contractors
   const conRows = d.contractors.map(k => { const w = v => k.open ? (v / k.open * 100).toFixed(1) + "%" : "0";
     return `<tr class="row" onclick="ovCon(${esc(JSON.stringify(k.name))})"><td><b>${esc(k.name)}</b></td>
-      <td class="cbar">${k.open ? `<div class="sbar" title="${k.overdue} overdue, ${k.due_soon} due soon, ${k.on_track} on track"><span style="width:${w(k.overdue)};background:var(--late)"></span><span style="width:${w(k.due_soon)};background:var(--due)"></span><span style="width:${w(k.on_track)};background:var(--ok)"></span></div>` : '<span class="muted">none open</span>'}</td>
+      <td class="cbar">${k.open ? `<div class="sbar" title="${k.overdue} overdue, ${k.due_soon} due soon, ${k.on_track} on track"><span style="width:${w(k.overdue)};background:var(--lateF)"></span><span style="width:${w(k.due_soon)};background:var(--dueF)"></span><span style="width:${w(k.on_track)};background:var(--okF)"></span></div>` : '<span class="muted">none open</span>'}</td>
       <td>${k.open}</td><td class="${k.overdue ? "bad" : ""}">${k.overdue}</td><td>${k.eot}</td><td>${k.done30}</td><td>${k.done30 ? pct(k.met30, k.done30) + "%" : "-"}</td>
       <td><span class="ppill" style="--p:${k.points}">${k.points}</span></td></tr>`; }).join("");
-  const cons = `<section><h2 class="sh2"><i class="ichip" style="--c:#ff7a3d">🏢</i>Contractors</h2>
-    <div class="lg"><span><i style="background:var(--late)"></i>Overdue</span><span><i style="background:var(--due)"></i>Due soon</span><span><i style="background:var(--ok)"></i>On track</span></div>
+  const cons = `<section><h2 class="sh2"><i class="ichip" style="--c:#ffc145">🏢</i>Contractors</h2>
+    <div class="lg"><span><i style="background:var(--lateF)"></i>Overdue</span><span><i style="background:var(--dueF)"></i>Due soon</span><span><i style="background:var(--okF)"></i>On track</span></div>
     <div class="twrap"><table class="ctable"><thead><tr><th>Contractor</th><th>Open jobs</th><th>Open</th><th>Overdue</th><th>EOT</th><th>Done 30d</th><th>On time</th><th>Points</th></tr></thead><tbody>${conRows}</tbody></table></div>
     <p class="muted">Points per contractor use the same formula as the big bar. Tap a contractor to see its open faults.</p></section>`;
   const amx = Math.max(1, ...d.ages.map(a => a.n));
   const ages = `<section><h2 class="sh2"><i class="ichip" style="--c:#e5484d">⏰</i>Overdue jobs: how late</h2>
-    <div class="bars">${d.ages.map(a => `<div class="brow" style="cursor:default" title="${a.n} overdue ${esc(a.label.toLowerCase())}"><span class="bn">${esc(a.label)}</span><span class="bt"><span class="bf" style="display:block;background:var(--late);width:${(a.n / amx * 100).toFixed(1)}%"></span></span><span class="bv">${a.n}</span></div>`).join("")}</div>
+    <div class="bars">${d.ages.map(a => `<div class="brow" style="cursor:default" title="${a.n} overdue ${esc(a.label.toLowerCase())}"><span class="bn">${esc(a.label)}</span><span class="bt"><span class="bf" style="display:block;background:var(--lateF);width:${(a.n / amx * 100).toFixed(1)}%"></span></span><span class="bv">${a.n}</span></div>`).join("")}</div>
     <h3 class="ovh3">Oldest overdue</h3>
     ${d.oldest.map(f => `<div class="sr-item" role="button" tabindex="0" onclick="openFault(${f.id})"><i class="ichip" style="--c:#e5484d">⏰</i>
       <div class="sr-main"><b>${esc(String(f.fid).replace(/^MHA-ICA1-/, ""))} ${f.contractor ? `<span class="pill CON">${esc(f.contractor)}</span>` : ""}</b><span class="muted">${esc(f.location || "")}</span></div>
@@ -2351,7 +2352,7 @@ function ovRender(d) {
     ${sr ? `<div class="sr-item" style="margin-top:10px" role="button" tabindex="0" onclick="openShiftReport(${sr.id})"><i class="ichip" style="--c:${sr.problems ? "#e5484d" : "#12b76a"}">${sr.problems ? "✗" : "✓"}</i>
       <div class="sr-main"><b>${esc(srName({shift_date: sr.date, shift: sr.shift, submitted_at: sr.at}))} tech report</b><span class="muted">${esc(sr.by || "-")} · ${fmtTime(sr.at)} · ${sr.fids} FIDs</span></div>
       ${sr.problems ? `<span class="sr-chip err">✗ ${sr.problems} to fix</span>` : `<span class="sr-chip ok">✓ All correct</span>`}</div>` : ""}</section>`;
-  $("#ovBody").innerHTML = `${hero}${tiles}<div class="ovgrid"><div>${daily}${cons}</div><div>${ages}${list(d.priority, "By priority", "⚡", "#ff5f6d")}${list(d.trades, "By trade (open)", "🔧", "#22b8cf")}${extra}</div></div>
+  $("#ovBody").innerHTML = `${hero}${tiles}<div class="ovgrid"><div>${daily}${cons}</div><div>${ages}${list(d.priority, "By priority", "⚡", "#ff6b6c")}${list(d.trades, "By trade (open)", "🔧", "#22b8cf")}${extra}</div></div>
     <p class="muted" style="text-align:center">Updated ${fmtTime(d.now)} · refreshes every minute while this page is open</p>`;
 }
 function ovCon(name) { goHome(); setTimeout(() => setCon(name === "No contractor" ? "-" : name), 50); }
@@ -2778,7 +2779,7 @@ function ismmLink(url, fid, label = "Open in ISMM web") {
 }
 
 // ---- Pending approval for replacement (owner 2026-12-11) ----
-const AP_STYLE = {"Need replacement": ["🔧", "#ff5f6d"], "Pending quotation": ["📄", "#e8a317"], "Pending PO / approval": ["⏳", "#f79009"],
+const AP_STYLE = {"Need replacement": ["🔧", "#ff6b6c"], "Pending quotation": ["📄", "#e8a317"], "Pending PO / approval": ["⏳", "#f79009"],
   "Approved / PO received": ["👍", "#2e90fa"], "Replaced": ["✔️", "#12b76a"], "Rejected": ["✗", "#e5484d"], "Cancelled": ["🚫", "#667085"]};
 let AP = {rows: [], stages: {open: [], approved: "", done: []}}, AP_TAB = "PENDING", AP_OK = false; // AP_OK: real data loaded
 const apPill = st => `<span class="pill mfpill" style="--c:${(AP_STYLE[st] || ["", "#667085"])[1]}">${esc(st)}</span>`;
