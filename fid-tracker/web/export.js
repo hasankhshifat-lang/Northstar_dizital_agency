@@ -58,7 +58,7 @@ const RGB = { red: [192, 16, 72], amber: [181, 71, 8], green: [6, 118, 71], bold
 function pdf(spec, filename) { // spec: {title, lines[], blocks:[{heading, columns:[{h,w}], rows, note}] | {heading, kpis:[[label,value,tone]]}}
   const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth(), M = 32;
-  doc.setFillColor(43, 38, 113); doc.rect(0, 0, W, 58, "F");
+  doc.setFillColor(91, 95, 151); doc.rect(0, 0, W, 58, "F");
   doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text(latin(spec.title), M, 30);
   doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text(latin(spec.lines.join("   |   ")), M, 46, { maxWidth: W - 2 * M });
   let y = 76;
