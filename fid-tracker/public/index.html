@@ -7,13 +7,15 @@
 <link rel="icon" href="/icon-192.png?v=2">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#5b5f97">
+<meta name="color-scheme" content="only light"><!-- "only": Android browsers must not darken the page themselves; the theme code sets "dark" -->
 <link rel="apple-touch-icon" href="/icon-192.png?v=2">
 <meta name="apple-mobile-web-app-title" content="TCP FID">
 <meta name="application-name" content="TCP FID Tracker">
 <script>
   (function () { const t = localStorage.getItem("fid-theme") || "auto";
     const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.classList.toggle("dark", dark); })();
+    document.documentElement.classList.toggle("dark", dark);
+    document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "only light"; })();
 </script>
 <style>
   :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec;
@@ -215,7 +217,7 @@
 
   /* ================= theme (owner 2026-12-22): owner's palette b8b8d1 lavender, 5b5f97 indigo, ffc145 yellow, fffffb off-white, ff6b6c coral.
      --late / --due are the darker shades for text; --lateF / --dueF are the palette colours for fills ================= */
-  :root { --bg:#f1f1f7; --card:#fffffb; --ink:#26284a; --muted:#64668a; --line:#e0e0ec; --blue:#5b5f97;
+  :root { color-scheme:only light; --bg:#f1f1f7; --card:#fffffb; --ink:#26284a; --muted:#64668a; --line:#e0e0ec; --blue:#5b5f97;
     --brand:#5b5f97; --brand2:#494d82; --orange:#ffc145; --orange2:#ffd27a; --soft:#ebebf4;
     --shadow:0 1px 2px rgba(38,40,74,.06), 0 6px 18px rgba(91,95,151,.10); --bar:#5b5f97;
     --ok:#0f7049; --due:#8a5a00; --late:#c4313f; --okF:#2fae7c; --dueF:#ffc145; --lateF:#ff6b6c; }
@@ -2191,6 +2193,7 @@ function applyTheme() {
   const dark = t === "dark" || (t === "auto" && darkMQ.matches);
   document.documentElement.classList.toggle("dark", dark);
   document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#2c2f52" : "#5b5f97");
+  document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "only light";
   if ($("#sideTheme")) $("#sideTheme").title = `Dark mode: ${THEMES[t]}`;
   if (FAULTS.length && $("#slaRing")) renderOverview(); // ring colours follow the theme
   const b = $("#themeBtn"); if (b) b.textContent = `${dark ? "🌙" : "☀️"} Dark mode: ${THEMES[t]}`;
