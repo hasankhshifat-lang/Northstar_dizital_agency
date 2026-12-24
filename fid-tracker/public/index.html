@@ -355,6 +355,7 @@
   .srgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; }
   .srgrid > * { min-width:0; } .srgrid[hidden] { display:none; }
   #srTabs { margin:0 0 12px; } #srAdjust h3 { font-size:14px; margin:16px 0 4px; }
+  .sharebar { display:flex; gap:8px; margin:0 0 12px; } @media (max-width:720px) { .sharebar button { flex:1; min-height:44px; } }
   .adjrow { display:flex; gap:12px; align-items:flex-start; padding:10px 4px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
   .adjrow input { width:20px; height:20px; margin:1px 0 0; flex:none; accent-color:#5b5f97; } .adjrow .sub { display:block; font-size:12px; color:var(--muted); }
   .adjnum { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .adjnum span { background:var(--soft); border-radius:12px; padding:10px; font-size:12px; color:var(--muted); } .adjnum b { display:block; font-size:22px; color:var(--ink); }
@@ -1267,6 +1268,7 @@ async function openIsmmFault(ismmId) {
   const stage = (label, at) => `<span class="pill ${at ? "MET" : "NOTRK"}">${label}${at ? " · " + fmtTime(at) : ""}</span>`;
   $("#dlgBody").innerHTML = closeBar(x.site_fault_number || `FID${ismmId}`) + `
     <p class="muted">FID${ismmId} · ${ismmLink(((ME && ME.ismm_base) || "https://ismm-midland.sg/app/fault/") + ismmId, x.site_fault_number || `FID${ismmId}`)} · not tracked by the tracker</p>
+    ${r.text ? shareBtns(r.text) : ""}
     ${r.index ? `<dl>
       <dt>ISMM status</dt><dd><b>${esc(x.status)}</b></dd>
       <dt>Priority</dt><dd>${esc(x.priority || "-")}</dd>
@@ -3065,6 +3067,24 @@ async function resolve(id) { return saving(async () => { await api(`/api/review/
 let FPRE = {}; // id -> {at, p}: fetch started on press, reused by the click
 function preFault(id) { const x = FPRE[id]; if (x && Date.now() - x.at < 5000) return x.p;
   const p = api(`/api/faults/${id}`); p.catch(() => delete FPRE[id]); FPRE[id] = {at: Date.now(), p}; return p; }
+// ---- Share one FID (owner 2026-12-24): the full fault as text, in the same layout as ISMM's own fault text ----
+function fidText(f) {
+  const v = x => String(x ?? "").trim(), at = Date.parse(f.created_at);
+  const raised = isNaN(at) ? "-" : new Date(at + 8 * 3600e3).toISOString().slice(0, 19).replace("T", " "); // Singapore time, as ISMM writes it
+  return [["Fault Number", f.fault_number], ["Site Fault Number", f.site_fault_number], ["Trade", f.trade], ["Category", f.category], ["Type", f.fault_type || "-"], ["Impact", f.impact],
+    ["Description", f.description], ["Reported By", f.reported_by], ["Created Date", raised], ["Location", f.location], ["Location Remarks", f.location_remarks],
+    ["End User Name", f.end_user_name], ["End User Priority", f.priority_raw], ["End User Contact Number", f.end_user_contact]].map(([k, x]) => `${k} - ${v(x)}`).join("\n")
+    + `\n---------${f.ismm_url ? "\n" + f.ismm_url : ""}`;
+}
+let SHARE_TEXT = "";
+const shareBtns = text => { SHARE_TEXT = text; return `<div class="sharebar"><button onclick="shareFid()">📤 Share</button><button class="ghost" onclick="copyFid()">📋 Copy text</button></div>`; };
+async function copyFid() {
+  try { await navigator.clipboard.writeText(SHARE_TEXT); toast("✓ FID text copied"); } catch { toast("✗ Could not copy", false); }
+}
+async function shareFid() { // the phone's own share sheet (WhatsApp, Telegram, email…); copies where there is none
+  if (!navigator.share) return copyFid();
+  try { await navigator.share({text: SHARE_TEXT}); } catch (e) { if (e.name !== "AbortError") copyFid(); } // AbortError = closed without sharing
+}
 let OF_TOK = 0;
 async function openFault(id) {
   const tok = ++OF_TOK;
@@ -3078,6 +3098,7 @@ async function openFault(id) {
   $("#dlgBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(f.site_fault_number || f.fault_number)}</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
     <p class="muted">${esc(f.fault_number)} · ${ismmLink(f.ismm_url, f.site_fault_number || f.fault_number)}</p>
+    ${shareBtns(fidText(f))}
     <dl>
       <dt>Priority</dt><dd><span class="pill ${f.priority}">${f.priority}</span> ${esc(f.priority_raw)}</dd>
       <dt>Created</dt><dd>${fmtTime(f.created_at)} (${esc(f.shift_at_creation)}, team ${esc(f.team_at_creation || "?")})</dd>
