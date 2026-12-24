@@ -650,7 +650,8 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       b.shift_date, b.shift as Shift, b.team, user, nowIso());
     return json({ ok: true });
   }
-  if (p === "/api/me") return json({ user, login_required: env.LOGIN_REQUIRED !== "off", vapid_public_key: env.VAPID_PUBLIC_KEY ?? null });
+  if (p === "/api/me") return json({ user, login_required: env.LOGIN_REQUIRED !== "off", vapid_public_key: env.VAPID_PUBLIC_KEY ?? null,
+    call_centre_tel: (await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='call_centre_tel'"))?.value ?? null }); // kept in the database, not in git
   if (p === "/api/push/subscribe" && m === "POST") {
     const b = await req.json<any>();
     if (!b?.endpoint || !/^https:\/\//.test(b.endpoint)) return err("bad subscription", 422);

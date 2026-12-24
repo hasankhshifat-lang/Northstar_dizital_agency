@@ -357,6 +357,11 @@
   .srgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; align-items:start; }
   .srgrid > * { min-width:0; } .srgrid[hidden] { display:none; }
   #srTabs { margin:0 0 12px; } #srAdjust h3 { font-size:14px; margin:16px 0 4px; }
+  #page-guide .pagebody { max-width:820px; } #page-guide section { margin-top:14px; } #gq { width:100%; margin-bottom:6px; }
+  .gtab { width:100%; border-collapse:collapse; } .gtab th, .gtab td { text-align:left; padding:10px 6px; border-bottom:1px solid var(--line); } .gtab td { font-size:16px; } .gtab td:first-child { font-weight:700; }
+  .ggrp { display:grid; grid-template-columns:30px minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); } .ggrp[hidden] { display:none; }
+  .ggrp i { font-style:normal; font-size:20px; } .ggrp small { display:block; color:var(--muted); } .gto { font-weight:600; overflow-wrap:anywhere; }
+  .gsteps { margin:0; padding-left:22px; } .gsteps li { padding:6px 0; }
   .sharebar { display:flex; gap:8px; margin:0 0 12px; } @media (max-width:720px) { .sharebar button { flex:1; min-height:44px; } }
   .adjrow { display:flex; gap:12px; align-items:flex-start; padding:10px 4px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
   .adjrow input { width:20px; height:20px; margin:1px 0 0; flex:none; accent-color:#5b5f97; } .adjrow .sub { display:block; font-size:12px; color:var(--muted); }
@@ -679,6 +684,7 @@
   <button id="sideClose" onclick="goPage('#close')"><span>✅</span>Close FID</button>
   <button id="sideApprovals" onclick="goPage('#approvals')"><span>⏳</span>Approval</button>
   <button id="sideExport" onclick="goPage('#export')"><span>⬇️</span>Export</button>
+  <button id="sideGuide" onclick="goPage('#guide')"><span>📖</span>Guide</button>
   <button onclick="openRoster()"><span>👥</span>Roster</button>
   <button onclick="enablePush()"><span>🔔</span>Alerts</button>
   <button onclick="openSettings()"><span>⚙️</span>Settings</button>
@@ -694,6 +700,7 @@
         <button class="ghost" id="stMenuBtn" onclick="closeMenu();goPage('#store')">📦 Store inventory<i id="stbMenu"></i></button>
         <button class="ghost" id="rmMenuBtn" onclick="closeMenu();goPage('#reminders')">⏰ Deadline reminders<i id="rmbMenu"></i></button>
         <button class="ghost" onclick="closeMenu();goPage('#export')">⬇️ Export report / FID list / inventory</button>
+        <button class="ghost" onclick="closeMenu();goPage('#guide')">📖 FID handling guide</button>
         <button class="ghost" onclick="closeMenu();openRoster()">👥 Roster</button>
         <button class="ghost" id="pushBtn" onclick="closeMenu();enablePush()">🔔 Alerts on this device</button>
         <button class="ghost" id="themeBtn" onclick="cycleTheme()">🌓 Dark mode: Auto</button>
@@ -756,6 +763,10 @@
 </main>
 
 <!-- full pages (owner 2026-12-08): opened from the top button / Settings, with Back -->
+<div class="page" id="page-guide" hidden>
+  <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>FID handling guide</h1></div>
+  <div class="pagebody" id="guideBody"></div>
+</div>
 <div class="page" id="page-shift" hidden>
   <div class="pagebar"><button class="ghost" onclick="goHome()">← Back</button><h1>Shift tech report <span>(end of every shift)</span></h1></div>
   <div class="pagebody">
@@ -2979,14 +2990,37 @@ async function saveApproval(id) {
   const r = await apiBody(`/api/approvals/${id}`, {stage: $("#apNew").value, contractor: $("#apNewCon").value, item: $("#apNewItem").value, note: $("#apNewNote").value});
   if (r.ok) { toast("✓ Saved"); await loadApprovals(); openApproval(`m${id}`); } else { $("#apSaveMsg").textContent = r.data.detail || "Could not save."; toast("✗ Not saved", false); }
 }
-const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close", "#store": "page-store", "#reminders": "page-reminders", "#store-low": "page-store"};
+const PAGES = {"#shift-report": "page-shift", "#import": "page-import", "#manual": "page-manual", "#overview": "page-overview", "#export": "page-export", "#approvals": "page-approvals", "#close": "page-close", "#store": "page-store", "#reminders": "page-reminders", "#store-low": "page-store", "#guide": "page-guide"};
+// ---- FID case handling flow (owner 2026-12-25, from the poster at site) ----
+const GUIDE_GROUPS = [["⚙️", "M&E", "ACMV / Electrical / Mechanical", "TCP IBC M&E Services"], ["👷", "Builder", "Repair / General Building Works", "TCP IBC General Builders"],
+  ["🔥", "Fire", "FA / FS / Fire-related matters", "TCP Fire Related Matters"], ["🧹", "Cleaning", "Cleansing / Housekeeping", "TCP IBC Cleaning Services"],
+  ["🚧", "Catclaw Barrier", "Catclaw / Security Fence", "TCP Catclaw Barrier"], ["🐜", "Pest Control", "Pest management / Treatment", "TCP IBC Pest Control"],
+  ["🌿", "Horticulture", "Landscape / Plants / Greenery", "TCP Horticulture"], ["⛔", "DAB", "Drop Arm Barrier", "TCP Drop Arm Barrier Group Chat"],
+  ["🛑", "MCB", "Mobile Crash Barrier", "MCB @ Tuas Checkpoint"], ["🛗", "Lift", "Lift / Lift Systems", "TCP Lift Matters"],
+  ["❄️", "Trane Chiller", "Chiller – Trane", "Tuas Chiller (Trane)"], ["📹", "ISS", "Integrated Security System", "STEUIS (Fault Reporting)"], ["🔔", "ATS", "Alarm Trigger Sensor", "ATT Tuas Group Chat"]];
+function renderGuide() {
+  const tel = ME?.call_centre_tel;
+  const steps = [["Fault reported to SMM Call Centre", tel ? `<a href="tel:${esc(tel)}">📞 ${esc(tel)}</a>` : ""], ["FID logged in iSMM Fault Group", ""],
+    ["SMM Shift Tech forwards the FID", "To the trade chat group in the list"], ["CBM Shift Tech acknowledges the FID", "On receipt, in the same trade chat group"],
+    ["CBM Shift Tech attends, rectifies and completes", "Within the Cat A time"]];
+  $("#guideBody").innerHTML = `
+    <div class="clinfo bad"><b>⚠️ Urgent cases</b><br>All urgent cases must be escalated to the <b>SMM HTX and ICA group chat</b> and closely followed up at site.</div>
+    <section><h2>Response time and downtime (Cat A)</h2><table class="gtab"><thead><tr><th>Priority</th><th>Response<br><small>attend on site</small></th><th>Downtime<br><small>rectify and restore</small></th></tr></thead>
+      <tbody><tr><td>Normal</td><td>24 hours</td><td>48 hours</td></tr><tr><td>Urgent</td><td>2 hours</td><td>4 hours</td></tr><tr><td>Critical</td><td>30 minutes</td><td>1 hour</td></tr></tbody></table></section>
+    <section><h2>Which chat group to send to</h2><input id="gq" type="search" placeholder="🔍 Find a trade, e.g. lift, ACMV, fence" oninput="guideFind(this.value)" aria-label="Find a trade">
+      <div id="gGroups">${GUIDE_GROUPS.map(([i, t, d, g]) => `<div class="ggrp"><i>${i}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="gto">→ ${esc(g)}</span></div>`).join("")}</div><p class="muted" id="gNone" hidden>No trade found.</p></section>
+    <section><h2>Steps</h2><ol class="gsteps">${steps.map(([a, b]) => `<li><b>${a}</b>${b ? `<br>${b}` : ""}</li>`).join("")}</ol>
+      <p class="muted">CBM Shift Tech: add relevant photos in the chat group when attending the fault.</p></section>`;
+}
+function guideFind(v) { const q = v.trim().toLowerCase(); let n = 0;
+  for (const el of document.querySelectorAll(".ggrp")) { const ok = el.textContent.toLowerCase().includes(q); el.hidden = !ok; n += ok; } $("#gNone").hidden = n > 0; }
 let HOME_Y = 0, FROM_HOME = false;
 function showPage() {
   const id = PAGES[location.hash];
   for (const el of document.querySelectorAll(".page")) el.hidden = el.id !== id;
   for (const el of [document.querySelector("header"), $("#alertsOff"), document.querySelector("main")]) if (el) el.style.display = id ? "none" : "";
-  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals"); $("#sideStore").classList.toggle("on", id === "page-store"); $("#sideRem").classList.toggle("on", id === "page-reminders");
-  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") { srTab(SR_NEXT); SR_NEXT = "report"; loadShiftReports(); } if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") { if (location.hash === "#store-low") { ST_TAB = "LOW"; history.replaceState(null, "", "#store"); } loadStore(); } if (id === "page-reminders") loadReminders(); }
+  $("#sideHome").classList.toggle("on", !id); $("#sideShift").classList.toggle("on", id === "page-shift"); $("#sideClose").classList.toggle("on", id === "page-close"); $("#sideOverview").classList.toggle("on", id === "page-overview"); $("#sideExport").classList.toggle("on", id === "page-export"); $("#sideApprovals").classList.toggle("on", id === "page-approvals"); $("#sideStore").classList.toggle("on", id === "page-store"); $("#sideRem").classList.toggle("on", id === "page-reminders"); $("#sideGuide").classList.toggle("on", id === "page-guide");
+  if (id) { if (dlg.open) dlg.close(); window.scrollTo(0, 0); if (id === "page-shift") { srTab(SR_NEXT); SR_NEXT = "report"; loadShiftReports(); } if (id === "page-manual") loadManual(); if (id === "page-overview") loadOverview(); if (id === "page-export") exInit(); if (id === "page-approvals") loadApprovals(); if (id === "page-close") loadClose(); if (id === "page-store") { if (location.hash === "#store-low") { ST_TAB = "LOW"; history.replaceState(null, "", "#store"); } loadStore(); } if (id === "page-reminders") loadReminders(); if (id === "page-guide") renderGuide(); }
   else { renderAlertsBar(); window.scrollTo(0, HOME_Y); setTimeout(rmpShow, 300); }
 }
 function goPage(hash) { if (!PAGES[location.hash]) { HOME_Y = window.scrollY; FROM_HOME = true; } location.hash = hash; }
@@ -3388,7 +3422,7 @@ async function testIsmm() {
 }
 (async () => {
   if ("serviceWorker" in navigator) { try { await navigator.serviceWorker.register("/sw.js"); } catch {} }
-  ME = await api("/api/me");
+  ME = await api("/api/me"); if (location.hash === "#guide") renderGuide();
   if (!ME.login_required && !myName()) { askName(); ME = await api("/api/me"); }
   $("#who").textContent = ME.login_required ? `${ME.user} · log out` : `${myName() || "Team"} · change name`;
   pushState();
