@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { classifyPriority, detectStatus, extractFaultRefs, normaliseIsmmStatus, parseIsmmBlocks, parseTechReports } from "../src/parsers";
-import { deadlineFor, planEvents, slaStatus } from "../src/sla";
+import { deadlineFor, planEvents, slaStatus, slaKey } from "../src/sla";
 import { fmtLocal, fromLocal, parseFormDate, parseIsmmDate, shiftFor } from "../src/time";
 import { FORM, NORMAL_TWO, URGENT_APP } from "./samples";
 
@@ -55,6 +55,15 @@ describe("deadlines", () => {
   it("urgent sample: 4 h from 12:33 PM -> 16:33", () => {
     const created = parseIsmmDate("7 December 26 12:33 PM")!;
     expect(fmtLocal(deadlineFor(created, "URGENT"))).toBe("07 Dec 16:33");
+  });
+  it("critical: 1 h, one reminder at 30 min left (owner 2026-12-25)", () => {
+    expect(slaKey("URGENT", "Priority 1 - Critical")).toBe("CRITICAL");
+    expect(slaKey("URGENT", "Priority 2 - Urgent")).toBe("URGENT");
+    expect(slaKey("URGENT", "something")).toBe("URGENT");
+    expect(slaKey("NORMAL", "Priority 3 - Normal")).toBe("NORMAL");
+    const created = fromLocal(2026, 12, 7, 12, 0), d = deadlineFor(created, "CRITICAL");
+    expect(d).toBe(fromLocal(2026, 12, 7, 13, 0));
+    expect(planEvents(d, "CRITICAL", created).map((e) => [e.kind, e.minutes_before])).toEqual([["REMINDER", 30]]);
   });
   it("normal: 48 h", () => expect(fmtLocal(deadlineFor(parseIsmmDate("2026-12-07 22:25:39")!, "NORMAL"))).toBe("09 Dec 22:25"));
   it("reminders skip the past; overdue now if already late", () => {

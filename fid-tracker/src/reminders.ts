@@ -3,7 +3,7 @@
 // approved EOT (3 h, 2 h, 1 h, 30 min before; no overdue alert after). A deadline
 // summary every 12 hours; ISMM is read every hour (at :02).
 import { all, one } from "./db";
-import { REMINDER_OFFSETS, remindsFor, overdueAlertFor } from "./sla";
+import { REMINDER_OFFSETS, remindsFor, overdueAlertFor, slaKey } from "./sla";
 import { LIVE_SQL, label, notify, putSettingDb, type Env, type Fault } from "./services";
 import { fmtLocal, minutesBetween, nowIso } from "./time";
 
@@ -56,7 +56,7 @@ export function reminderSteps(deadline: string, key: string, events: Ev[], now: 
 
 export async function remindersData(env: Env, now = nowIso()) {
   const db = env.DB;
-  const faults = await all<Fault>(db, `SELECT id, fault_number, site_fault_number, contractor, priority, eot_status, active_deadline, work_status,
+  const faults = await all<Fault>(db, `SELECT id, fault_number, site_fault_number, contractor, priority, priority_raw, eot_status, active_deadline, work_status,
       closure_status, ismm_status, location_remarks, location, trade, fault_type, created_at FROM faults WHERE ${LIVE_SQL} ORDER BY active_deadline`);
   const evs = await all<Ev>(db, `SELECT e.fault_id, e.kind, e.minutes_before, e.scheduled_at, e.processed_at, e.deadline_kind FROM sla_events e
       JOIN faults f ON f.id=e.fault_id WHERE f.${LIVE_SQL} AND e.cancelled=0`);
@@ -64,7 +64,7 @@ export async function remindersData(env: Env, now = nowIso()) {
   for (const e of evs) (byFault.get(e.fault_id) ?? byFault.set(e.fault_id, []).get(e.fault_id)!).push(e);
   const counts: Record<Bucket, number> = { overdue: 0, h6: 0, h12: 0, h24: 0, h48: 0, later: 0 };
   const rows = faults.map((f) => {
-    const key = f.eot_status === "APPROVED" ? "EOT" : f.priority;
+    const key = f.eot_status === "APPROVED" ? "EOT" : slaKey(f.priority, f.priority_raw);
     const left = minutesBetween(now, f.active_deadline), bucket = bucketOf(left);
     counts[bucket]++;
     const mine = byFault.get(f.id) ?? [];
@@ -80,8 +80,8 @@ export async function remindersData(env: Env, now = nowIso()) {
   const ismmEvery = Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120));
   return {
     now, rows, counts, eot_open: rows.filter((r) => r.key === "EOT").length, not_reminded: rows.filter((r) => !r.reminded).length,
-    rules: { NORMAL: REMINDER_OFFSETS.NORMAL.map(offsetLabel), EOT: REMINDER_OFFSETS.EOT.map(offsetLabel), URGENT: REMINDER_OFFSETS.URGENT.map(offsetLabel) },
-    urgent_no_eot: rows.filter((r) => r.key === "URGENT").length,
+    rules: { NORMAL: REMINDER_OFFSETS.NORMAL.map(offsetLabel), EOT: REMINDER_OFFSETS.EOT.map(offsetLabel), URGENT: REMINDER_OFFSETS.URGENT.map(offsetLabel), CRITICAL: REMINDER_OFFSETS.CRITICAL.map(offsetLabel) },
+    urgent_no_eot: rows.filter((r) => r.key === "URGENT" || r.key === "CRITICAL").length,
     digest: await setting("reminder_digest"), next_digest_at: nextRun(ms, SCHEDULE.digestEvery, SCHEDULE.digestAt),
     ismm_on: env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL, ismm_every_min: ismmEvery,
     ismm_last: await setting("ismm_last_sync"), ismm_next_at: nextRun(ms, ismmEvery, SCHEDULE.ismmAt),

@@ -34,7 +34,7 @@ import MANIFEST from "../public/manifest.webmanifest";
 import ICON192 from "../public/icon-192.png";
 // @ts-ignore
 import ICON512 from "../public/icon-512.png";
-import { slaStatus } from "./sla";
+import { slaStatus, slaKey } from "./sla";
 import { fmtLocal, fromLocal, localParts, minutesBetween, nowIso, setOffset, shiftFor, shiftWindow, type Shift } from "./time";
 
 type Env = S.Env;
@@ -161,7 +161,7 @@ async function notifications(env: Env, url: URL) {
 
 function faultOut(f: S.Fault, now: string) {
   return {
-    ...f, priority_needs_review: !!f.priority_needs_review, last_report: f.last_report ? JSON.parse(f.last_report) : null,
+    ...f, priority_needs_review: !!f.priority_needs_review, critical: slaKey(f.priority, f.priority_raw) === "CRITICAL", last_report: f.last_report ? JSON.parse(f.last_report) : null,
     seconds_left: Math.round(minutesBetween(now, f.active_deadline) * 60), sla_status: slaStatus(f as any, now),
   };
 }

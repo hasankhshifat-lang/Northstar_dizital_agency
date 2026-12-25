@@ -23,7 +23,7 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
 - **Import faults**: paste ISMM text from the app or the website (both layouts: `Category`/`Trade Category`,
   `Type`/`Type of Fault`, `2026-12-07 20:31:35` or `7 December 26 12:33 PM`, unlabeled location line). Several faults
   at once. Duplicates are ignored.
-- **Deadlines** from the ISMM created date, Singapore time: `Priority 1/2 ... Urgent` -> 4 h, `Priority 3/4 ... Normal`
+- **Deadlines** from the ISMM created date, Singapore time: `Priority 1 - Critical` -> 1 h (owner 2026-12-25), `Priority 2 - Urgent` -> 4 h, `Priority 3/4 ... Normal`
   -> 48 h. Unknown priority -> treated as urgent and flagged. Timers never pause.
 - **Reminders** (stored, so nothing is lost; owner 2026-12-20/21): EOT deadlines 2 days, 1 day, 12 h and 6 h before;
   normal FIDs 1 day, 12 h and 6 h before, one OVERDUE alert when those deadlines pass. **Urgent FIDs without an approved

@@ -362,6 +362,7 @@
   .ggrp { display:grid; grid-template-columns:30px minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); } .ggrp[hidden] { display:none; }
   .ggrp i { font-style:normal; font-size:20px; } .ggrp small { display:block; color:var(--muted); } .gto { font-weight:600; overflow-wrap:anywhere; }
   .gsteps { margin:0; padding-left:22px; } .gsteps li { padding:6px 0; }
+  .sendto { background:var(--soft); border-radius:12px; padding:10px 12px; margin:0 0 12px; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
   .sharebar { display:flex; gap:8px; margin:0 0 12px; } @media (max-width:720px) { .sharebar button { flex:1; min-height:44px; } }
   .adjrow { display:flex; gap:12px; align-items:flex-start; padding:10px 4px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
   .adjrow input { width:20px; height:20px; margin:1px 0 0; flex:none; accent-color:#5b5f97; } .adjrow .sub { display:block; font-size:12px; color:var(--muted); }
@@ -1281,7 +1282,7 @@ async function openIsmmFault(ismmId) {
   const stage = (label, at) => `<span class="pill ${at ? "MET" : "NOTRK"}">${label}${at ? " · " + fmtTime(at) : ""}</span>`;
   $("#dlgBody").innerHTML = closeBar(x.site_fault_number || `FID${ismmId}`) + `
     <p class="muted">FID${ismmId} · ${ismmLink(((ME && ME.ismm_base) || "https://ismm-midland.sg/app/fault/") + ismmId, x.site_fault_number || `FID${ismmId}`)} · not tracked by the tracker</p>
-    ${r.text ? shareBtns(r.text) : ""}
+    ${r.text ? shareBtns(r.text) : ""}${r.index ? sendTo(x, /urgent|critical|priority\s*[12]\b/i.test(x.priority || "")) : ""}
     ${r.index ? `<dl>
       <dt>ISMM status</dt><dd><b>${esc(x.status)}</b></dd>
       <dt>Priority</dt><dd>${esc(x.priority || "-")}</dd>
@@ -1516,18 +1517,19 @@ function rmRender() {
     .filter(r => !q || [r.fid, r.contractor, r.where, r.what, r.work_status, r.ismm_status].filter(Boolean).join(" ").toLowerCase().includes(q));
   list = RM_TAB === "OVERDUE" ? list.sort((a, b) => b.left - a.left) : list.sort((a, b) => a.left - b.left); // overdue: most recently passed first
   RM_VIEW = {list, label: tabs[RM_TAB].replace(/ \(\d+\)$/, ""), q}; txBar("rm");
-  const kind = r => r.key === "EOT" ? `<span class="pill NORMAL">EOT</span>` : `<span class="pill ${r.priority}">${r.priority === "URGENT" ? "Urgent" : "Normal"}</span>`;
+  const kind = r => r.key === "EOT" ? `<span class="pill NORMAL">EOT</span>` : `<span class="pill ${r.priority}">${r.key === "CRITICAL" ? "Critical" : r.priority === "URGENT" ? "Urgent" : "Normal"}</span>`;
   H("#rmList").innerHTML = list.map(r => `<div class="rmitem ${r.b}" role="button" tabindex="0" onpointerdown="preFault(${r.id})" onclick="openFault(${r.id})">
       <div class="rn"><b>${esc(r.fid)}</b> ${kind(r)}${r.contractor ? ` <span class="pill NORMAL">${esc(r.contractor)}</span>` : ""}${r.ready ? ` <span class="pill DUE_SOON">Done – close in ISMM</span>` : ""}
         <span class="sub">${esc([r.what, r.where].filter(Boolean).join(" · ") || "-")}</span>
         <span class="sub">Deadline ${esc(r.deadline_local)} · Work: ${esc(wsLabel(r.work_status || "NEW"))}${r.ismm_status ? " · ISMM: " + esc(r.ismm_status) : ""}</span></div>
       <div class="rl"><b>${r.left > 0 ? rmDur(r.left) : rmDur(r.left) + " late"}</b><span>${r.left > 0 ? "left" : "overdue"}</span></div>
-      <div class="rmsteps">${r.key === "URGENT" ? `<span class="rmstep" style="color:var(--late)">⚡ Urgent, no EOT: hourly</span>` : r.reminded ? "" : `<span class="rmstep">🔕 No reminders</span>`}${r.steps.map(s => `<span class="rmstep ${s.state}" title="${esc(fmtTime(s.at))}">${s.state === "sent" ? "✓ " : s.state === "next" ? "⏰ " : ""}${esc(s.label)}${s.state === "next" ? " · " + rmDur((Date.parse(s.at) - Date.now()) / 60e3) : ""}</span>`).join("")}
+      <div class="rmsteps">${r.key === "URGENT" ? `<span class="rmstep" style="color:var(--late)">⚡ Urgent, no EOT: hourly</span>` : r.key === "CRITICAL" ? `<span class="rmstep" style="color:var(--late)">🚨 Critical, no EOT</span>` : r.reminded ? "" : `<span class="rmstep">🔕 No reminders</span>`}${r.steps.map(s => `<span class="rmstep ${s.state}" title="${esc(fmtTime(s.at))}">${s.state === "sent" ? "✓ " : s.state === "next" ? "⏰ " : ""}${esc(s.label)}${s.state === "next" ? " · " + rmDur((Date.parse(s.at) - Date.now()) / 60e3) : ""}</span>`).join("")}
         ${r.b === "overdue" && r.overdue_alert ? `<span class="rmstep ${r.overdue_alert_at ? "sent" : ""}">${r.overdue_alert_at ? "✓ " : ""}Overdue alert</span>` : ""}</div></div>`).join("")
     || `<p class="muted">${rows.length ? (RM_TAB === "SOON" ? "No deadline ends in the next 2 days." : "No FIDs here.") : "No open FIDs."}</p>`;
   const R = RM.rules;
   H("#rmRules").innerHTML = `<ul class="rmrules"><li><b>FIDs in EOT:</b> ${R.EOT.join(", ")}.</li><li><b>Normal FIDs:</b> ${R.NORMAL.join(", ")}.</li>
     <li><b>Urgent FIDs without an approved EOT:</b> ${R.URGENT.join(", ")} (every hour, the last at 30 min left). Once the EOT is approved, the EOT times above.</li>
+    <li><b>Critical FIDs (1 h deadline):</b> an alert when it arrives, then ${R.CRITICAL.join(", ")}.</li>
     <li>One <b>overdue</b> alert when a normal or EOT deadline passes; after that the FID is listed in the 12-hour summary.</li>
     <li>Alerts are checked every minute and pushed to every device with 🔔 Alerts on.</li></ul>`;
   const d = RM.digest;
@@ -2049,7 +2051,7 @@ function renderFaults() {
   const el = $("#faults"), html = listSrc().filter(f => FILTERS[FILTER](f) && conMatch(f)).map(f => {
     return `<tr class="row" onpointerdown="preFault(${f.id})" onclick="openFault(${f.id})">
       <td class="c-fault"><b class="nw" title="${esc(f.site_fault_number || "")}">${esc(splitRef(f)[0])}</b><br><span class="muted nw">${esc([splitRef(f)[1], f.fault_number].filter(Boolean).join(" · "))}</span></td>
-      <td class="c-pri"><span class="pill ${f.priority}">${f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
+      <td class="c-pri"><span class="pill ${f.priority}">${f.critical ? "CRITICAL" : f.priority}</span>${f.priority_needs_review ? ' <span class="muted">check</span>' : ""}</td>
       <td class="c-loc"><span class="lt" title="${esc(f.location_remarks || f.location)}">${esc(f.location_remarks || f.location)}</span><span class="muted">${esc(f.trade)} · ${esc(f.fault_type)}</span></td>
       <td class="c-left">${f.closure_status === "CLOSED" ? `<span class="pill CLOSED nw">Closed</span><br><span class="muted nw">raised ${fmtTime(f.created_at)}</span>`
         : `<span class="pill ${f.sla_status} left nw" data-sec="${f.seconds_left}" data-st="${f.sla_status}"></span><br><span class="muted nw">${FILTER === "NEW_TODAY" ? "raised " + fmtTime(f.created_at) + " · " : ""}due ${fmtTime(f.active_deadline)}</span>`}</td>
@@ -2998,6 +3000,29 @@ const GUIDE_GROUPS = [["⚙️", "M&E", "ACMV / Electrical / Mechanical", "TCP I
   ["🌿", "Horticulture", "Landscape / Plants / Greenery", "TCP Horticulture"], ["⛔", "DAB", "Drop Arm Barrier", "TCP Drop Arm Barrier Group Chat"],
   ["🛑", "MCB", "Mobile Crash Barrier", "MCB @ Tuas Checkpoint"], ["🛗", "Lift", "Lift / Lift Systems", "TCP Lift Matters"],
   ["❄️", "Trane Chiller", "Chiller – Trane", "Tuas Chiller (Trane)"], ["📹", "ISS", "Integrated Security System", "STEUIS (Fault Reporting)"], ["🔔", "ATS", "Alarm Trigger Sensor", "ATT Tuas Group Chat"]];
+/** The poster's chat group(s) for one FID, from its trade, category and words. sure=false: the text does not say which one. */
+function chatGroups(f) {
+  const trade = String(f.trade || "").toLowerCase(), cat = String(f.category || "").toLowerCase(), t = [f.fault_type, f.description, f.location_remarks].filter(Boolean).join(" ").toLowerCase();
+  const pick = (...k) => ({groups: k.map(x => GUIDE_GROUPS.find(g => g[1] === x)[3]), sure: true}), maybe = (...k) => ({...pick(...k), sure: false});
+  if (trade === "security" || cat === "barrier system") {
+    const hit = [["DAB", /\bdabs?\b|drop\s*-?arm/], ["Catclaw Barrier", /cat\s*-?claw/], ["MCB", /\bmcb\b|mobile crash/], ["ATS", /\bats\b|alarm trigger/]].filter(([, re]) => re.test(t)).map(([k]) => k);
+    if (hit.length) return pick(...hit);
+    if (/crash barrier/.test(cat)) return maybe("Catclaw Barrier", "MCB");
+    if (/barrier/.test(cat)) return maybe("DAB", "Catclaw Barrier", "MCB");
+    if (/panic/.test(cat)) return maybe("ATS", "ISS");
+    return /door access|intercom|access control|surveillance/.test(cat) ? pick("ISS") : maybe("ISS", "DAB", "Catclaw Barrier", "MCB", "ATS");
+  }
+  if (cat === "fence") return pick("Catclaw Barrier");
+  if (/^chiller/.test(cat)) return pick("Trane Chiller");
+  if (/^lift/.test(cat)) return pick("Lift");
+  const k = {acmv: "M&E", electrical: "M&E", mechanical: "M&E", building: "Builder", fire: "Fire", cleaning: "Cleaning", "pest control": "Pest Control", horticulture: "Horticulture"}[trade];
+  return k ? pick(k) : {groups: [], sure: false};
+}
+function sendTo(f, urgent) {
+  const c = chatGroups(f), names = c.groups.map(g => `<b>${esc(g)}</b>`);
+  return `<div class="sendto">💬 ${!names.length ? `Chat group: ${esc(f.trade || "this trade")} is not on the poster` : c.sure ? `Send to: ${names.join(" and ")}` : `Send to one of: ${names.join(" / ")} <span class="muted">(the fault text doesn't say which)</span>`}
+    ${urgent ? `<br>⚠️ Urgent: also the <b>SMM HTX and ICA group chat</b>` : ""} <a href="#guide">Guide ›</a></div>`;
+}
 function renderGuide() {
   const tel = ME?.call_centre_tel;
   const steps = [["Fault reported to SMM Call Centre", tel ? `<a href="tel:${esc(tel)}">📞 ${esc(tel)}</a>` : ""], ["FID logged in iSMM Fault Group", ""],
@@ -3135,9 +3160,9 @@ async function openFault(id) {
   $("#dlgBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(f.site_fault_number || f.fault_number)}</h2><button class="ghost" onclick="dlg.close()">Close</button></div>
     <p class="muted">${esc(f.fault_number)} · ${ismmLink(f.ismm_url, f.site_fault_number || f.fault_number)}</p>
-    ${shareBtns(fidText(f))}
+    ${shareBtns(fidText(f))}${sendTo(f, f.priority === "URGENT")}
     <dl>
-      <dt>Priority</dt><dd><span class="pill ${f.priority}">${f.priority}</span> ${esc(f.priority_raw)}</dd>
+      <dt>Priority</dt><dd><span class="pill ${f.priority}">${f.critical ? "CRITICAL" : f.priority}</span> ${esc(f.priority_raw)}</dd>
       <dt>Created</dt><dd>${fmtTime(f.created_at)} (${esc(f.shift_at_creation)}, team ${esc(f.team_at_creation || "?")})</dd>
       <dt>Deadline</dt><dd>${fmtTime(f.active_deadline)} <span class="pill ${f.sla_status}">${f.sla_status}</span>${f.active_deadline !== f.original_deadline ? ` <span class="muted">original ${fmtTime(f.original_deadline)}</span>` : ""}</dd>
       <dt>Trade / category</dt><dd>${esc(f.trade)} · ${esc(f.category)}</dd>

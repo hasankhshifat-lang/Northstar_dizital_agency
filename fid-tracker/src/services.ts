@@ -1,6 +1,6 @@
 import { all, insert, one, run, update } from "./db";
 import * as P from "./parsers";
-import { REMINDER_OFFSETS, deadlineFor, planEvents, slaStatus } from "./sla";
+import { REMINDER_OFFSETS, deadlineFor, planEvents, slaKey, slaStatus } from "./sla";
 import { addMinutes, fmtLeft, fmtLocal, localDate, minutesBetween, nowIso, parseFormDate, parseIsmmDate, shiftFor } from "./time";
 
 export type Env = {
@@ -25,7 +25,7 @@ export async function notify(db: D1Database, message: string, level: "INFO" | "W
 }
 
 async function schedule(db: D1Database, f: Fault, deadline: string, kind: "SLA" | "EOT", now: string) {
-  for (const e of planEvents(deadline, kind === "EOT" ? "EOT" : f.priority, now)) {
+  for (const e of planEvents(deadline, kind === "EOT" ? "EOT" : slaKey(f.priority, f.priority_raw), now)) {
     await insert(db, "sla_events", { fault_id: f.id, deadline_kind: kind, ...e });
   }
 }
@@ -141,7 +141,7 @@ export async function ingestIsmmText(env: Env, text: string, source = "ISMM", no
       let createdAt = parseIsmmDate(b.created_date as string | undefined);
       if (!createdAt) { createdAt = now; warnings.push(`${b.fault_number}: created date '${b.created_date ?? ""}' not understood, used the import time`); }
       const [priority, review] = P.classifyPriority(b.priority_raw as string | undefined);
-      const deadline = deadlineFor(createdAt, priority);
+      const key = slaKey(priority, b.priority_raw as string | undefined), deadline = deadlineFor(createdAt, key);
       const s = shiftFor(createdAt);
       const contractor = contractorFor(fields as any);
       const id = await insert(db, "faults", {
@@ -154,7 +154,7 @@ export async function ingestIsmmText(env: Env, text: string, source = "ISMM", no
       await schedule(db, f, deadline, "SLA", now);
       if (review) await notify(db, `${label(f)}: priority '${b.priority_raw ?? ""}' not recognised, treated as URGENT (4 h). Please confirm.`, "WARN", id);
       if (!parseIsmmDate(b.created_date as string | undefined)) await notify(db, `${label(f)}: created date not understood; deadline counted from import time. Please check.`, "WARN", id);
-      if (priority === "URGENT") await notify(db, `New URGENT fault ${label(f)} (${f.trade ?? ""}, ${f.location_remarks || f.location || ""}). Due ${fmtLocal(deadline)}.`, "ALERT", id);
+      if (priority === "URGENT") await notify(db, `New ${key} fault ${label(f)} (${f.trade ?? ""}, ${f.location_remarks || f.location || ""}). Due ${fmtLocal(deadline)}${key === "CRITICAL" ? (deadline <= now ? " - ALREADY OVERDUE" : `, ${fmtLeft(minutesBetween(now, deadline))} left`) : ""}.`, "ALERT", id);
       else await notify(db, `New fault ${label(f)}, due ${fmtLocal(deadline)}.`, "INFO", id);
       created.push(b.fault_number);
     } else {
@@ -408,7 +408,7 @@ export async function processDueEvents(env: Env, now = nowIso()) {
       let msg: string;
       if (urgent) {
         const eot = f.eot_status === "REQUESTED" ? "EOT requested, NOT approved yet" : "NO EOT yet";
-        msg = `URGENT ${label(f)}: ${left} left (due ${dueAt}), ${eot}. ` + (f.closure_status === "READY" ? "Job done - CLOSE IT IN ISMM now."
+        msg = `${slaKey(f.priority, f.priority_raw)} ${label(f)}: ${left} left (due ${dueAt}), ${eot}. ` + (f.closure_status === "READY" ? "Job done - CLOSE IT IN ISMM now."
           : `Work status: ${f.work_status}. ${ev.minutes_before <= 30 ? "LAST REMINDER - close it or get the EOT approved now." : "Close it or get an EOT."}`);
         await notify(db, msg, "ALERT", f.id, "REMINDER");
         continue;
@@ -435,7 +435,7 @@ export async function replanReminders(env: Env, now = nowIso()) {
   let n = 0;
   for (const f of await all(db, `SELECT * FROM faults WHERE ${LIVE_SQL}`)) {
     const kind = f.eot_status === "APPROVED" ? "EOT" : "SLA";
-    for (const e of planEvents(f.active_deadline, kind === "EOT" ? "EOT" : f.priority, now)) {
+    for (const e of planEvents(f.active_deadline, kind === "EOT" ? "EOT" : slaKey(f.priority, f.priority_raw), now)) {
       if (e.kind === "OVERDUE" && f.active_deadline <= now) continue;
       await insert(db, "sla_events", { fault_id: f.id, deadline_kind: kind, ...e }); n++;
     }
