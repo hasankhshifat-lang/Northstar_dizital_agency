@@ -1174,6 +1174,14 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
       }
       return new Response(null, { status: 301, headers: { location: env.REDIRECT_TO.replace(/\/$/, "") + p + url.search } });
     }
+    // Android app (owner 2026-12-25, source in android/): this file proves the app and the site belong together, so it opens full screen
+    if (p === "/.well-known/assetlinks.json") return json([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app",
+      package_name: "com.mysamplewebsites.tcp", sha256_cert_fingerprints: ["55:EF:46:29:B5:DE:23:28:A8:A1:7E:AA:CB:C5:A7:6D:42:E1:4C:A9:3F:4C:3D:04:10:E3:90:56:84:7B:38:B5"] } }]);
+    if (p === "/app.apk") {
+      const apk = await env.MEDIA.get("app/tcp-fid-tracker.apk");
+      return apk ? new Response(apk.body, { headers: { "content-type": "application/vnd.android.package-archive", "content-length": String(apk.size),
+        "content-disposition": 'attachment; filename="tcp-fid-tracker.apk"', "cache-control": "no-cache" } }) : err("not found", 404);
+    }
     const file = PUBLIC_FILES[p];
     if (file) return new Response(file[0] as BodyInit, { headers: { "content-type": file[1], "cache-control": p === "/sw.js" ? "no-cache" : "public, max-age=86400" } });
     if (loginOff(env) && (p === "/login" || p === "/logout"))

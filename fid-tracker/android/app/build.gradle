@@ -1,0 +1,16 @@
+plugins { id "com.android.application" }
+android {
+  namespace "com.mysamplewebsites.tcp"
+  compileSdk 36
+  defaultConfig {
+    applicationId "com.mysamplewebsites.tcp"
+    minSdk 23
+    targetSdk 35
+    versionCode 1
+    versionName "1.0"
+  }
+  signingConfigs { release { // the key is NOT in git: see README.md
+    if (System.getenv("KEYSTORE")) { storeFile file(System.getenv("KEYSTORE")); storePassword System.getenv("KEYSTORE_PASS"); keyAlias "tcpfid"; keyPassword System.getenv("KEYSTORE_PASS") } } }
+  buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"); signingConfig signingConfigs.release } }
+}
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.7.3" }
