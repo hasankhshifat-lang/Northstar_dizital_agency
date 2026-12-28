@@ -251,8 +251,10 @@
   .hello::before { content:""; position:absolute; right:90px; bottom:-90px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,.10); pointer-events:none; }
   .ismmUp { display:inline-flex; align-items:center; gap:6px; margin:6px 12px 0 0; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600;
     background:rgba(255,255,255,.12); color:inherit; text-decoration:none; } .ismmUp:hover { background:rgba(255,255,255,.3); }
+  .syncBtn { margin:6px 12px 0 0; padding:5px 14px; border:0; border-radius:999px; font-size:13px; font-weight:700; background:#fffffb; color:#494d82; }
+  .syncBtn:disabled { opacity:.75; } html.dark .hello .syncBtn { background:#fffffb; color:#494d82; }
   .ismmUp i { width:8px; height:8px; border-radius:50%; background:#32d583; box-shadow:0 0 0 2px rgba(255,255,255,.35); flex:none; }
-  .ismmUp.bad { background:#fff; color:#b42318; } .ismmUp.bad i { background:#f04438; } .ismmUp.late i { background:#fdb022; }
+  .ismmUp.bad, html.dark .hello a.ismmUp.bad { background:#fff; color:#b42318; } .ismmUp.bad i { background:#f04438; } .ismmUp.late i { background:#fdb022; }
   .hello h2 { margin:0; font-size:22px; } .hello p { margin:4px 0 0; font-size:13px; opacity:.95; }
   .hello .hctl { position:relative; z-index:1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .hello select { border:0; background:rgba(255,255,255,.95); color:#26284a; font-weight:600; }
@@ -712,7 +714,7 @@
 <div id="alertsOff" class="offbar" hidden></div>
 <main>
   <div class="hello">
-    <div class="htext"><h2 id="hello">Hello 👋</h2><p id="shift"></p><a href="#reminders" onclick="goPage('#reminders');return false" id="ismmUp" class="ismmUp" hidden title="Last ISMM update: new FIDs, status changes and EOTs. Tap for details."></a><a href="#" id="who" onclick="return whoClick()"></a></div>
+    <div class="htext"><h2 id="hello">Hello 👋</h2><p id="shift"></p><a href="#reminders" onclick="goPage('#reminders');return false" id="ismmUp" class="ismmUp" hidden title="Last ISMM update: new FIDs, status changes and EOTs. Tap for details."></a><button id="syncBtn" class="syncBtn" hidden onclick="syncTop()" title="Read ISMM now: new FIDs, status changes and EOTs">🔄 Sync now</button><a href="#" id="who" onclick="return whoClick()"></a></div>
     <div class="hctl">
       <select id="dutyTeam" onchange="setDuty(this.value)" title="Team on duty this shift"><option value="">Team on duty…</option><option>A</option><option>B</option><option>C</option></select>
       <button class="hbtn" onclick="goShiftReport()">📝 Shift tech report</button>
@@ -1125,9 +1127,9 @@ const H = sel => { const el = typeof sel === "string" ? document.querySelector(s
 // Save feedback (owner 2026-12-14): every save shows "✓ Saved" (or the error) in a toast; the pressed button shows
 // "Saving…" and is locked meanwhile, so a double press can't save twice.
 let TOAST_T = null;
-function toast(msg, ok = true) { const el = $("#toast"); el.textContent = msg; el.classList.toggle("bad", !ok);
+function toast(msg, ok = true, ms = 0) { const el = $("#toast"); el.textContent = msg; el.classList.toggle("bad", !ok);
   try { if (el.showPopover) { el.matches(":popover-open") && el.hidePopover(); el.showPopover(); } else el.classList.add("on"); } catch (e) { el.classList.add("on"); }
-  clearTimeout(TOAST_T); TOAST_T = setTimeout(() => { try { el.matches(":popover-open") && el.hidePopover(); } catch (e) {} el.classList.remove("on"); }, ok ? 2200 : 4500); }
+  clearTimeout(TOAST_T); TOAST_T = setTimeout(() => { try { el.matches(":popover-open") && el.hidePopover(); } catch (e) {} el.classList.remove("on"); }, ms || (ok ? 2200 : 4500)); }
 async function saving(fn, okMsg = "✓ Saved") {
   const b = window.event?.target?.closest?.("button"), txt = b?.textContent;
   if (b) { if (b.disabled) return; b.disabled = true; b.textContent = "Saving…"; }
@@ -1192,9 +1194,10 @@ function ismmBadge(s) { // home page: last ISMM update (owner 2026-12-20)
   const el = $("#ismmUp"); if (!el) return; ISMM_BADGE = s || null; if (!s) { el.hidden = true; return; }
   const hm = iso => new Date(iso).toLocaleTimeString("en-SG", {timeZone: "Asia/Singapore", hour: "2-digit", minute: "2-digit", hour12: false});
   const l = s.last, late = l && Date.now() - Date.parse(l.at) > (s.every_min ? 2 * s.every_min + 10 : 720) * 60e3; // no timed check: amber after 12 h
+  $("#syncBtn").hidden = !s.on;
   el.hidden = false; el.className = "ismmUp" + (l && !l.ok ? " bad" : late || !s.on ? " late" : "");
   el.innerHTML = !s.on ? `<i></i>ISMM link off` : !l ? `<i></i>ISMM not updated yet${s.next_at ? ` · next ${esc(hm(s.next_at))}` : ""}`
-    : `<i></i>ISMM ${l.ok ? "updated" : "update FAILED"} ${esc(hm(l.at))} (${esc(ismmAgo(l.at))})${s.next_at ? ` · next ${esc(hm(s.next_at))}` : " · auto check off"}`;
+    : `<i></i>ISMM ${l.ok ? "updated" : "update FAILED"} ${esc(hm(l.at))} (${esc(ismmAgo(l.at))})${s.next_at ? ` · next ${esc(hm(s.next_at))}` : " · auto off"}`;
   el.title = l && !l.ok ? `Last ISMM update failed: ${l.error}` : l ? `Last ISMM update ${fmtTime(l.at)}: ${l.seen ?? "?"} FIDs read, ${l.created} new, ${l.status_changes} status changes. Tap for details.` : el.title;
 }
 let ISMM_BADGE = null;
@@ -1537,7 +1540,7 @@ function rmRender() {
     + (d ? `<div class="rmbox"><b>Last summary · ${esc(fmtTime(d.at))}</b>${esc(d.message)}</div>` : `<div class="rmbox muted">No summary sent yet.</div>`);
   const u = RM.ismm_last, every = RM.ismm_every_min % 60 ? `${RM.ismm_every_min} min` : (RM.ismm_every_min === 60 ? "hour" : `${RM.ismm_every_min / 60} hours`);
   H("#rmIsmm").innerHTML = (!RM.ismm_on ? `<div class="rmbox muted">The ISMM link is off, so ISMM is not checked.</div>` : "")
-    + `<div class="rmbox">${RM.ismm_next_at ? `<b>Next update</b>${esc(rmWhen(RM.ismm_next_at))} · every ${esc(every)} (new FIDs, status changes and EOTs)` : `<b>Automatic check is off</b>New FIDs, status changes and EOTs come in only when you press Sync now (⋮ → Settings).`}</div>`
+    + `<div class="rmbox">${RM.ismm_next_at ? `<b>Next update</b>${esc(rmWhen(RM.ismm_next_at))} · every ${esc(every)} (new FIDs, status changes and EOTs)` : `<b>Automatic check is off</b>New FIDs, status changes and EOTs come in only when you press Sync now on the home page.`}</div>`
     + (u ? `<div class="rmbox"><b>Last update · ${esc(fmtTime(u.at))}</b>${u.ok
         ? `${u.seen} FIDs read${u.created?.length ? ` · new: ${esc(u.created.join(", "))}` : " · no new FIDs"}${u.status_changes?.length ? ` · ${u.status_changes.length} status change${u.status_changes.length === 1 ? "" : "s"}` : ""}${u.eots?.length ? ` · EOT: ${esc(u.eots.join(", "))}` : ""}`
         : `<span style="color:var(--late)">Failed: ${esc(u.error || "")}</span>`}</div>` : `<div class="rmbox muted">Not updated yet.</div>`);
@@ -3434,6 +3437,16 @@ function syncText(st) {
 }
 async function showSync() {
   try { $("#syncInfo").textContent = syncText(await api("/api/ismm/status")); } catch (e) { $("#syncInfo").textContent = e.message; }
+}
+async function syncTop() { // home page button next to the ISMM time (owner 2026-12-29)
+  const b = $("#syncBtn"); if (b.disabled) return; b.disabled = true; b.textContent = "⏳ Reading ISMM…";
+  try {
+    const r = await api("/api/ismm/sync", {method: "POST"}), n = r.created.length, c = r.status_changes.length;
+    if (r.ok) toast(r.cached ? "ISMM was read less than 2 minutes ago, already up to date" : `✓ ISMM read: ${n} new FID${n === 1 ? "" : "s"}, ${c} status change${c === 1 ? "" : "s"}${r.skipped_new ? `. ${r.skipped_new} more to add: press Sync now again in 2 minutes` : ""}`, true, 6000);
+    else toast(/HTTP 403/.test(r.error || "") ? "ISMM refused the connection. Use a phone in Singapore with VPN off, then press Sync now again." : `ISMM could not be read: ${String(r.error || "unknown error").slice(0, 120)}`, false, 9000);
+    await load();
+  } catch (e) { toast(`Sync did not finish: ${e.message}`, false, 9000); }
+  finally { b.disabled = false; b.textContent = "🔄 Sync now"; }
 }
 async function syncNow() {
   $("#syncInfo").textContent = "Syncing…";

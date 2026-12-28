@@ -1025,7 +1025,12 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     }
   }
   if (p === "/api/status" && m === "GET") return json(await health(env));
-  if (p === "/api/ismm/sync" && m === "POST") return json(await syncIsmm(env));
+  if (p === "/api/ismm/sync" && m === "POST") {
+    // gentle on ISMM: several people pressing Sync now within 2 minutes get the last good result
+    const v = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_last_sync'"), l = v ? JSON.parse(v.value) : null;
+    if (l?.ok && Date.now() - Date.parse(l.at) < 2 * 60e3) return json({ ...l, cached: true });
+    return json(await syncIsmm(env));
+  }
   // ---- Close FID in ISMM (owner 2026-12-14) ----
   if (p === "/api/close/check" && m === "POST") { // read only: where the FID is in ISMM
     const b = await req.json<any>().catch(() => ({}));

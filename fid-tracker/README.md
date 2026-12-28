@@ -31,7 +31,7 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   "EOT requested, NOT approved yet"), no overdue alert after; once the EOT is approved they follow the EOT times. A time
   that passed before the FID was tracked (ISMM is read on demand) is skipped. Checked every minute; only the newest due reminder per fault is sent. A
   **deadline summary** every 12 h (08:10 and 20:10 Singapore). There is no timed ISMM check (ISMM_SYNC_EVERY_MIN=0,
-  owner 2026-12-28); "Sync now" reads ISMM: new FIDs, status changes, EOTs. See "Reminders tab" below.
+  owner 2026-12-28); "Sync now" (home page, next to the ISMM time; at most one read per 2 minutes) reads ISMM: new FIDs, status changes, EOTs. See "Reminders tab" below.
 - **Shift report** (owner 2026-12-08): before each shift ends the technician pastes the end-of-shift report (Completed
   FID, Follow up FID, contractor lists, Others) into "Shift report". The tracker reads ISMM's last 7 days live
   (read-only), checks every FID and shows a pop-up of mismatches: completed but not completed in ISMM, follow-up but
