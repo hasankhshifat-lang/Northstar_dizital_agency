@@ -1043,7 +1043,7 @@ Remark: Job complete   (or: pending / need eot)"></textarea>
   <div class="pagebody">
     <div class="hello sr-hero">
       <div class="htext"><h2>Deadline reminders</h2>
-        <p>Every open FID by how long is left. Every open FID is reminded before its deadline (urgent ones without an approved EOT every hour, the last at 30 min left), a deadline summary comes every 12 hours, and ISMM is checked every 4 hours for updates.</p></div>
+        <p>Every open FID by how long is left. Every open FID is reminded before its deadline (urgent ones without an approved EOT every hour, the last at 30 min left), a deadline summary comes every 12 hours, and ISMM is read only when you press Sync now.</p></div>
       <div class="sr-steps" id="rmStats"></div>
     </div>
     <div class="srgrid stgrid">
@@ -1191,10 +1191,10 @@ function ismmAgo(iso) { const m = Math.max(0, Math.round((Date.now() - Date.pars
 function ismmBadge(s) { // home page: last ISMM update (owner 2026-12-20)
   const el = $("#ismmUp"); if (!el) return; ISMM_BADGE = s || null; if (!s) { el.hidden = true; return; }
   const hm = iso => new Date(iso).toLocaleTimeString("en-SG", {timeZone: "Asia/Singapore", hour: "2-digit", minute: "2-digit", hour12: false});
-  const l = s.last, late = l && Date.now() - Date.parse(l.at) > (2 * s.every_min + 10) * 60e3;
+  const l = s.last, late = l && Date.now() - Date.parse(l.at) > (s.every_min ? 2 * s.every_min + 10 : 720) * 60e3; // no timed check: amber after 12 h
   el.hidden = false; el.className = "ismmUp" + (l && !l.ok ? " bad" : late || !s.on ? " late" : "");
-  el.innerHTML = !s.on ? `<i></i>ISMM link off` : !l ? `<i></i>ISMM not updated yet · next ${esc(hm(s.next_at))}`
-    : `<i></i>ISMM ${l.ok ? "updated" : "update FAILED"} ${esc(hm(l.at))} (${esc(ismmAgo(l.at))})${s.next_at ? ` · next ${esc(hm(s.next_at))}` : ""}`;
+  el.innerHTML = !s.on ? `<i></i>ISMM link off` : !l ? `<i></i>ISMM not updated yet${s.next_at ? ` · next ${esc(hm(s.next_at))}` : ""}`
+    : `<i></i>ISMM ${l.ok ? "updated" : "update FAILED"} ${esc(hm(l.at))} (${esc(ismmAgo(l.at))})${s.next_at ? ` · next ${esc(hm(s.next_at))}` : " · auto check off"}`;
   el.title = l && !l.ok ? `Last ISMM update failed: ${l.error}` : l ? `Last ISMM update ${fmtTime(l.at)}: ${l.seen ?? "?"} FIDs read, ${l.created} new, ${l.status_changes} status changes. Tap for details.` : el.title;
 }
 let ISMM_BADGE = null;
@@ -1537,7 +1537,7 @@ function rmRender() {
     + (d ? `<div class="rmbox"><b>Last summary · ${esc(fmtTime(d.at))}</b>${esc(d.message)}</div>` : `<div class="rmbox muted">No summary sent yet.</div>`);
   const u = RM.ismm_last, every = RM.ismm_every_min % 60 ? `${RM.ismm_every_min} min` : (RM.ismm_every_min === 60 ? "hour" : `${RM.ismm_every_min / 60} hours`);
   H("#rmIsmm").innerHTML = (!RM.ismm_on ? `<div class="rmbox muted">The ISMM link is off, so ISMM is not checked.</div>` : "")
-    + `<div class="rmbox"><b>Next update</b>${esc(rmWhen(RM.ismm_next_at))} · every ${esc(every)} (new FIDs, status changes and EOTs)</div>`
+    + `<div class="rmbox">${RM.ismm_next_at ? `<b>Next update</b>${esc(rmWhen(RM.ismm_next_at))} · every ${esc(every)} (new FIDs, status changes and EOTs)` : `<b>Automatic check is off</b>New FIDs, status changes and EOTs come in only when you press Sync now (⋮ → Settings).`}</div>`
     + (u ? `<div class="rmbox"><b>Last update · ${esc(fmtTime(u.at))}</b>${u.ok
         ? `${u.seen} FIDs read${u.created?.length ? ` · new: ${esc(u.created.join(", "))}` : " · no new FIDs"}${u.status_changes?.length ? ` · ${u.status_changes.length} status change${u.status_changes.length === 1 ? "" : "s"}` : ""}${u.eots?.length ? ` · EOT: ${esc(u.eots.join(", "))}` : ""}`
         : `<span style="color:var(--late)">Failed: ${esc(u.error || "")}</span>`}</div>` : `<div class="rmbox muted">Not updated yet.</div>`);
@@ -3401,10 +3401,10 @@ async function openSettings() {
     <div class="row-actions"><button onclick="testPush()">Send test alert to all devices</button></div>
     <pre id="pushRes" class="muted" style="white-space:pre-wrap"></pre>
     <h3 style="font-size:14px">Add faults from ISMM</h3>
-    <p class="muted">Paste ISMM fault notifications by hand (normally not needed: the ISMM check adds new faults by itself).</p>
+    <p class="muted">Paste ISMM fault notifications by hand (or press Sync now below to read new faults from ISMM).</p>
     <div class="row-actions"><button class="ghost" onclick="goPage('#import')">Open "Add faults from ISMM"</button></div>
-    <h3 style="font-size:14px">ISMM auto-sync</h3>
-    <p class="muted">Twice a day (08:02 and 20:02, testing phase) the tracker reads ISMM (read only): new faults are added, and the ISMM status of every tracked FID is checked (old ones too); changes are applied. "Sync now" checks straight away. Closing faults in ISMM stays manual.</p>
+    <h3 style="font-size:14px">ISMM sync</h3>
+    <p class="muted">"Sync now" reads ISMM (read only): new faults are added, and the ISMM status of every tracked FID is checked (old ones too); changes are applied. The automatic check is off, so press it at least at the start and end of each shift. Closing faults in ISMM stays manual.</p>
     <div id="syncInfo" class="muted">Loading…</div>
     <div class="row-actions"><button onclick="syncNow()">Sync now</button></div>
     <details><summary class="muted">ISMM connection test</summary>
@@ -3428,9 +3428,9 @@ function syncText(st) {
   const o = st.older, older = !o ? "" : o.running ? ` · older FIDs: checking (${o.windows_left} batches left)`
     : ` · older FIDs: ${o.faults} checked ${fmtTime(o.at)}, ${o.status_changes.length} changes`;
   const every = st.every_minutes >= 60 ? `every ${st.every_minutes / 60} h` : `every ${st.every_minutes} min`;
-  const nowMin = Math.floor(Date.now() / 60e3), e = st.every_minutes; // checks run when (UTC minute % every) == 2
+  const nowMin = Math.floor(Date.now() / 60e3), e = st.every_minutes || 1; // checks run when (UTC minute % every) == 2
   const next = new Date(((Math.floor((nowMin - 2) / e) + 1) * e + 2) * 60e3).toISOString();
-  return `${st.enabled ? "On" : "Off"} (${every}, next about ${fmtTime(next)}) · last run ${fmtTime(l.at)}: ${l.ok ? `OK, ${l.seen} faults read, ${l.created.length} new, ${l.status_changes.length} status changes${l.skipped_new ? `, ${l.skipped_new} more next run` : ""}` : "FAILED: " + l.error}${older}`;
+  return `${!st.enabled ? "ISMM link off" : st.every_minutes ? `On (${every}, next about ${fmtTime(next)})` : "Automatic check off"} · last run ${fmtTime(l.at)}: ${l.ok ? `OK, ${l.seen} faults read, ${l.created.length} new, ${l.status_changes.length} status changes${l.skipped_new ? `, ${l.skipped_new} more next run` : ""}` : "FAILED: " + l.error}${older}`;
 }
 async function showSync() {
   try { $("#syncInfo").textContent = syncText(await api("/api/ismm/status")); } catch (e) { $("#syncInfo").textContent = e.message; }

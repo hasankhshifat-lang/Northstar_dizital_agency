@@ -16,7 +16,7 @@ a clear picture.
 | Area | What the team gets |
 |---|---|
 | Live fault list | Every tracked FID with time left, priority, contractor, ISMM status and EOT; filters (urgent, overdue, due soon, new today, EOT, contractor) |
-| ISMM link | New FIDs added from ISMM automatically, ISMM status kept in step; "New today" checks ISMM on demand (max once an hour) |
+| ISMM link | "Sync now" adds new FIDs from ISMM and updates statuses (automatic check off since 28 Dec 2026); "New today" checks ISMM on demand (max once an hour) |
 | Deadlines and alerts | 4 h / 48 h deadlines in Singapore time; Reminders tab; alerts for FIDs in EOT 2 days, 1 day, 12 h, 6 h before and normal FIDs 1 day, 12 h, 6 h before (urgent FIDs not reminded); deadline summary every 12 h; ISMM checked twice a day; phone push alerts |
 | EOT | Request, approve, reject, change or cancel an extension; the deadline moves with it |
 | Shift report check | Paste the end-of-shift report: every FID is checked against ISMM and mismatches are shown before handover |
@@ -47,4 +47,4 @@ a clear picture.
 1. **Turn on login** (recommended before wider use): the site is currently open to anyone with the link.
 2. **Close FID PIN**: set it to allow closing FIDs in ISMM from the tracker.
 3. **Reminder timing**: reminders go out at their exact times (checked every minute) with a summary every 12 h; ISMM
-   is checked twice a day (08:00/20:00); moving it to hourly is one setting.
+   is read only when someone presses Sync now; turning a timed check on again is one setting.

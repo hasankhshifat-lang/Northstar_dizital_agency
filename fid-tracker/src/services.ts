@@ -9,6 +9,8 @@ export type Env = {
   ISMM_EMAIL?: string; ISMM_PASSWORD?: string; ISMM_APP_URL?: string;
   ISMM_SITE_IDS?: string; LOGIN_REQUIRED?: string; MODE?: string; REDIRECT_TO?: string; ISMM_SYNC_DAYS?: string; ISMM_SYNC?: string; TRACK_FROM_CREATED?: string; ISMM_SYNC_EVERY_MIN?: string; REMINDER_EVERY_MIN?: string; TZ_OFFSET_MINUTES?: string; ISMM_BASE_URL?: string; MAX_UPLOAD_MB?: string;
 };
+/** Minutes between timed ISMM checks; 0 = no timed check, ISMM is read only on demand (owner 2026-12-28). */
+export const ismmEvery = (env: Pick<Env, "ISMM_SYNC_EVERY_MIN">) => { const n = Number(env.ISMM_SYNC_EVERY_MIN ?? 0); return n > 0 ? Math.max(5, n) : 0; };
 export type Fault = Record<string, any> & { id: number };
 const OPEN_WORK = new Set(["NEW", "IN_PROGRESS", "PENDING_MATERIAL", "PENDING_SMM_APPROVAL", "EOT_NEEDED", "DONE_NOT_CLOSED"]);
 /** How a fault is named in alerts: its site FID, plus the contractor when one is set ("MHA-ICA1-FID14420 [DS]"). */

@@ -29,9 +29,9 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
   normal FIDs 1 day, 12 h and 6 h before, one OVERDUE alert when those deadlines pass. **Urgent FIDs without an approved
   EOT** (4 h deadline): every hour, 3 h, 2 h, 1 h and the last at 30 min left ("URGENT FID…: 1h 00m left, NO EOT yet" or
   "EOT requested, NOT approved yet"), no overdue alert after; once the EOT is approved they follow the EOT times. A time
-  that passed before the FID was tracked (ISMM is read every 4 hours) is skipped. Checked every minute; only the newest due reminder per fault is sent. A
-  **deadline summary** every 12 h (08:10 and 20:10 Singapore). ISMM is read every 4 hours (00:02, 04:02, 08:02, 12:02,
-  16:02, 20:02 Singapore, ISMM_SYNC_EVERY_MIN=240, owner 2026-12-28): new FIDs, status changes, EOTs. See "Reminders tab" below.
+  that passed before the FID was tracked (ISMM is read on demand) is skipped. Checked every minute; only the newest due reminder per fault is sent. A
+  **deadline summary** every 12 h (08:10 and 20:10 Singapore). There is no timed ISMM check (ISMM_SYNC_EVERY_MIN=0,
+  owner 2026-12-28); "Sync now" reads ISMM: new FIDs, status changes, EOTs. See "Reminders tab" below.
 - **Shift report** (owner 2026-12-08): before each shift ends the technician pastes the end-of-shift report (Completed
   FID, Follow up FID, contractor lists, Others) into "Shift report". The tracker reads ISMM's last 7 days live
   (read-only), checks every FID and shows a pop-up of mismatches: completed but not completed in ISMM, follow-up but
@@ -342,8 +342,8 @@ Side bar → **⏰ Reminders** (next to Store; also on the home buttons and the 
   summary (no repeats: on 2026-12-20, 59 of 61 open FIDs were overdue).
 - **12-hour deadline summary** at 08:10 and 20:10: one alert for all open FIDs, e.g. "Deadline check 20:10: 59
   overdue, 0 due within 12 h, 1 more within 2 days. Ending soonest: …". The last one is shown on the tab.
-- **ISMM updates:** every 4 hours (from 00:02 Singapore) the normal ISMM update reads new FIDs, status changes and EOTs; the tab
-  shows the last and next update. The separate 2-hourly urgent-FID scan was stopped (owner 2026-12-20).
+- **ISMM updates:** no timed check (owner 2026-12-28); "Sync now" reads new FIDs, status changes and EOTs; the tab
+  shows the last update. Its follow-up read of older FIDs stops after 3 refused tries, 30 min apart. The separate 2-hourly urgent-FID scan was stopped (owner 2026-12-20).
 - **Server:** `GET /api/reminders`; times in `src/sla.ts` (REMINDER_OFFSETS, remindsFor) and `src/reminders.ts`
   (SCHEDULE); tests in `test/reminders.test.ts`. After each change of times the reminders still to come are re-planned
   once (`replanReminders`, REMINDER_PLAN in `src/services.ts`).

@@ -257,11 +257,11 @@ const sgDate = (iso: string) => new Date(Date.parse(iso) + 8 * 3600e3).toISOStri
  * it, more overdue jobs lower it. Both zero = 100. */
 /** last ISMM update for the home page: when, ok or the error, and the next run (checks run when UTC minute % every == 2) */
 async function ismmLast(db: D1Database, env: Env) {
-  const every = Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120)), on = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
+  const every = S.ismmEvery(env), on = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
   const v = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_last_sync'");
   const l = v ? JSON.parse(v.value) : null, nowMin = Math.floor(Date.now() / 60e3);
-  const next = new Date(((Math.floor((nowMin - 2) / every) + 1) * every + 2) * 60e3).toISOString();
-  return { on, every_min: every, next_at: on ? next : null, last: l ? { at: l.at, ok: !!l.ok, error: l.ok ? null : String(l.error ?? "").slice(0, 160),
+  const next = every ? new Date(((Math.floor((nowMin - 2) / every) + 1) * every + 2) * 60e3).toISOString() : null;
+  return { on, every_min: every, next_at: on && every ? next : null, last: l ? { at: l.at, ok: !!l.ok, error: l.ok ? null : String(l.error ?? "").slice(0, 160),
     seen: l.seen ?? null, created: l.created?.length ?? 0, status_changes: l.status_changes?.length ?? 0 } : null };
 }
 const growthPoints = (completed: number, overdue: number) => completed + overdue ? Math.round(100 * completed / (completed + overdue)) : 100;
@@ -1106,7 +1106,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
     const v = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_last_sync'");
     const rq = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_refresh_queue'");
     const rl = await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='ismm_refresh_last'");
-    return json({ enabled: env.ISMM_SYNC !== "off", every_minutes: Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120)), last: v ? JSON.parse(v.value) : null,
+    return json({ enabled: env.ISMM_SYNC !== "off", every_minutes: S.ismmEvery(env), last: v ? JSON.parse(v.value) : null,
       older: rq ? { running: true, windows_left: JSON.parse(rq.value).windows.length } : rl ? { running: false, ...JSON.parse(rl.value) } : null });
   }
   if (p === "/api/ismm/test" && m === "POST") {
@@ -1228,12 +1228,11 @@ async function scheduledRun(_c: ScheduledController, env: Env, ctx: ExecutionCon
     }
     if (env.ISMM_EMAIL && owner !== "main")
       await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('ismm_sync_owner', 'main') ON CONFLICT(key) DO UPDATE SET value='main'").run();
-    // ISMM check every ISMM_SYNC_EVERY_MIN minutes (owner 2026-12-28: 240 = 00:02, 04:02, 08:02, 12:02, 16:02, 20:02 Singapore)
-    const every = Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120));
-    const syncMinute = Math.floor(_c.scheduledTime / 60000) % every === 2;
+    // Timed ISMM check every ISMM_SYNC_EVERY_MIN minutes; 0 = none (owner 2026-12-28: stopped, on demand only)
+    const every = S.ismmEvery(env);
+    const syncMinute = every > 0 && Math.floor(_c.scheduledTime / 60000) % every === 2;
     const ismmOn = env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL;
-    // ISMM is read every 4 hours (ISMM_SYNC_EVERY_MIN=240); the older tracked FIDs it queues are read
-    // a few pages a minute right after. No separate urgent-FID scan (owner 2026-12-20: stopped).
+    // The older tracked FIDs queued by a sync or a shift report are read a few pages a minute right after it. No separate urgent-FID scan (owner 2026-12-20: stopped).
     const t = _c.scheduledTime;
     const ismm = ismmOn && syncMinute
       ? syncIsmm(env).then((r) => console.log(`ISMM sync: ${r.ok ? "ok" : r.error} seen=${r.seen} new=${r.created.length} status=${r.status_changes.length}`))

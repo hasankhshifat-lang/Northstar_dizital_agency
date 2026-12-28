@@ -1,10 +1,10 @@
 // Reminders tab (owner 2026-12-20): every open FID's deadline and its reminder times. Normal FIDs (1 day, 12 h, 6 h
 // before), FIDs with an approved EOT (2 days, 1 day, 12 h, 6 h before) and, since 2026-12-21, urgent FIDs without an
 // approved EOT (3 h, 2 h, 1 h, 30 min before; no overdue alert after). A deadline
-// summary every 12 hours; ISMM is read every 4 hours (owner 2026-12-28).
+// summary every 12 hours; ISMM is read on demand only (owner 2026-12-28).
 import { all, one } from "./db";
 import { REMINDER_OFFSETS, remindsFor, overdueAlertFor, slaKey } from "./sla";
-import { LIVE_SQL, label, notify, putSettingDb, type Env, type Fault } from "./services";
+import { LIVE_SQL, ismmEvery, label, notify, putSettingDb, type Env, type Fault } from "./services";
 import { fmtLocal, minutesBetween, nowIso } from "./time";
 
 /** Cron cadence (minutes since the epoch, UTC). 720 at offset 10 = 08:10 and 20:10 Singapore. */
@@ -77,14 +77,13 @@ export async function remindersData(env: Env, now = nowIso()) {
   });
   const setting = async (k: string) => { const v = (await one<{ value: string }>(db, "SELECT value FROM settings WHERE key=?", k))?.value; try { return v ? JSON.parse(v) : null; } catch { return null; } };
   const ms = Date.parse(now);
-  const ismmEvery = Math.max(5, Number(env.ISMM_SYNC_EVERY_MIN ?? 120));
   return {
     now, rows, counts, eot_open: rows.filter((r) => r.key === "EOT").length, not_reminded: rows.filter((r) => !r.reminded).length,
     rules: { NORMAL: REMINDER_OFFSETS.NORMAL.map(offsetLabel), EOT: REMINDER_OFFSETS.EOT.map(offsetLabel), URGENT: REMINDER_OFFSETS.URGENT.map(offsetLabel), CRITICAL: REMINDER_OFFSETS.CRITICAL.map(offsetLabel) },
     urgent_no_eot: rows.filter((r) => r.key === "URGENT" || r.key === "CRITICAL").length,
     digest: await setting("reminder_digest"), next_digest_at: nextRun(ms, SCHEDULE.digestEvery, SCHEDULE.digestAt),
-    ismm_on: env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL, ismm_every_min: ismmEvery,
-    ismm_last: await setting("ismm_last_sync"), ismm_next_at: nextRun(ms, ismmEvery, SCHEDULE.ismmAt),
+    ismm_on: env.ISMM_SYNC !== "off" && !!env.ISMM_EMAIL, ismm_every_min: ismmEvery(env),
+    ismm_last: await setting("ismm_last_sync"), ismm_next_at: ismmEvery(env) ? nextRun(ms, ismmEvery(env), SCHEDULE.ismmAt) : null,
   };
 }
 
