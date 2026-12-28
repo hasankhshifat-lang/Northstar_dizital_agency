@@ -238,7 +238,7 @@ export async function applyIsmmEots(env: S.Env) {
 /** Owner 2026-12-08: "check fid status once every 2 hours", old FIDs included. The 7-day sync can't see faults raised
  * earlier, so each sync queues ISMM date windows (14 days, ISMM's limit) around every older tracked fault; the cron then
  * reads them a few pages per minute (Cloudflare caps requests per run), and applies the changes when the queue is done. */
-type RefreshQueue = { windows: { sd: string; ed: string; start: number }[]; rows: number; faults: number; queued_at: string };
+type RefreshQueue = { windows: { sd: string; ed: string; start: number }[]; rows: number; faults: number; queued_at: string; wait_until?: string };
 const REFRESH_PAGES_PER_RUN = 20;
 
 /** 14-day ISMM date windows (Singapore dates) covering the given created times. */
@@ -280,6 +280,7 @@ export async function refreshStep(env: S.Env) {
   const raw = (await env.DB.prepare("SELECT value FROM settings WHERE key='ismm_refresh_queue'").first<{ value: string }>())?.value;
   if (!raw) return null;
   const q: RefreshQueue = JSON.parse(raw);
+  if (q.wait_until && q.wait_until > new Date().toISOString()) return "refresh waiting"; // ISMM refused the last try
   const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
   try {
     await withSession(env, async (jar, base) => {
@@ -292,7 +293,7 @@ export async function refreshStep(env: S.Env) {
       }
     });
   } catch (e) {
-    await S.putSettingDb(env, "ismm_refresh_queue", JSON.stringify(q)); // keep going next minute
+    await S.putSettingDb(env, "ismm_refresh_queue", JSON.stringify({ ...q, wait_until: new Date(Date.now() + 30 * 60e3).toISOString() })); // gentle on ISMM: try again in 30 min, not every minute
     return `refresh paused: ${(e as Error).message.slice(0, 80)}`;
   }
   if (q.windows.length) { await S.putSettingDb(env, "ismm_refresh_queue", JSON.stringify(q)); return `refresh: ${q.windows.length} windows left`; }
