@@ -104,14 +104,16 @@
   .row-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
 
   /* ---------- FID search ---------- */
-  .search { position:relative; margin-bottom:14px; }
-  .search input { width:100%; padding:12px 14px; font-size:16px; border:2px solid var(--blue); border-radius:10px; background:#fff; }
+  .search { position:relative; margin-bottom:14px; display:flex; gap:8px; }
+  .search input { flex:1 1 0; min-width:0; padding:12px 14px; font-size:16px; border:2px solid var(--blue); border-radius:10px; background:#fff; }
   .sres { position:absolute; z-index:20; left:0; right:0; top:calc(100% + 4px); background:#fff; border:1px solid var(--line); border-radius:10px;
           box-shadow:0 8px 24px rgba(16,24,40,.15); max-height:70vh; overflow:auto; }
   .sres .hit { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
   .sres .hit:hover, .sres .hit.sel { background:#f4f6fb; }
   .sres .hit .main { flex:1; min-width:0; }
   .sres .hit .loc { font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @media (max-width:720px) { .sres .hit .loc { white-space:normal; } }
+  .sres .sgrp { padding:7px 12px 5px; font-size:12px; font-weight:700; background:var(--bg); color:var(--ink); }
   .sres .foot { padding:8px 12px; }
   .pill.TRK { background:#ebebf4; color:var(--blue); } .pill.CLOSED { background:#e7f6ef; color:var(--green); } .pill.NOTRK { background:#f2f4f7; color:var(--muted); } .pill.CANCEL { background:#fdecec; color:#b42318; }
   .stages { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 10px; }
@@ -239,6 +241,7 @@
   .tabs button.on { background:var(--brand) !important; color:#fff !important; }
   .search input { border:0; border-radius:14px; box-shadow:var(--shadow); background:var(--card); color:var(--ink); }
   .search input:focus { outline:2px solid var(--bar); }
+  .search #qTrade { flex:0 0 auto; width:auto; max-width:38%; border:0; border-radius:14px; box-shadow:var(--shadow); background:var(--card); color:var(--ink); font-size:14px; font-weight:600; }
   .sres, .menu-pop { border-radius:14px; }
   dialog { border-radius:18px; }
   .pcard { border-radius:12px; }
@@ -726,7 +729,8 @@
   </div>
   <div class="search" role="search">
     <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
-      placeholder="🔍 Search any FID: 14420, FID107600, MHA-ICA1-FID14511 (or a place, e.g. toilet)" oninput="searchSoon()" onkeydown="searchKey(event)">
+      placeholder="🔍 FID number, place or trade" aria-label="Search by FID number, place or trade" oninput="searchSoon()" onfocus="searchSoon()" onkeydown="searchKey(event)">
+    <select id="qTrade" onchange="runSearch()" aria-label="Trade"><option value="">All trades</option><option>ACMV</option><option>Building</option><option>Cleaning</option><option>Communications</option><option>Electrical</option><option>Fire</option><option>Horticulture</option><option>Mechanical</option><option>Office and Furniture</option><option>Pest Control</option><option>Plumbing and Sanitary</option><option>Security</option></select>
     <div id="sres" class="sres" hidden></div>
   </div>
   <div class="cardbar"><select id="conFilterTop" onchange="setCon(this.value)" aria-label="Contractor filter for the counts"></select>
@@ -1242,22 +1246,26 @@ let STIMER = null, SHITS = [], SSEL = -1;
 function searchSoon() { clearTimeout(STIMER); STIMER = setTimeout(runSearch, 250); }
 async function runSearch() {
   const q = $("#q").value.trim(), box = $("#sres");
-  if (q.length < 2) { box.hidden = true; return; }
+  const trade = $("#qTrade").value;
+  if (q.length < 2 && !trade) { box.hidden = true; return; }
   try {
-    const r = await api("/api/search?q=" + encodeURIComponent(q));
-    if ($("#q").value.trim() !== q) return;
+    const r = await api("/api/search?q=" + encodeURIComponent(q) + (trade ? "&trade=" + encodeURIComponent(trade) : ""));
+    if ($("#q").value.trim() !== q || $("#qTrade").value !== trade) return;
     SHITS = r.results; SSEL = SHITS.length ? 0 : -1;
     box.innerHTML = SHITS.map((h, i) => {
       const [short, site] = splitRef(h);
       const trk = h.kind === "tracked" ? (h.tracker.startsWith("Closed") ? "CLOSED" : (h.sla_status || "TRK")) : "NOTRK";
       const cancelled = /^Cancel/i.test(h.ismm_status || ""); // cancelled FIDs stay in the search, marked red
-      return `<div class="hit ${i === SSEL ? "sel" : ""}" onclick="openHit(${i})">
+      const grp = r.words && (!i || SHITS[i - 1].rank !== h.rank) ? `<div class="sgrp">${["Open now", "Open in ISMM, not tracked", "Finished"][h.rank]}</div>` : "";
+      return grp + `<div class="hit ${i === SSEL ? "sel" : ""}" onclick="openHit(${i})">
         <div class="main"><b>${esc(short)}</b> <span class="muted">${esc([site, h.fault_number].filter(Boolean).join(" · "))}</span>
           <div class="loc">${esc(h.location || h.description || (h.kind === "lookup" ? "Not seen yet: tap to look it up in ISMM" : ""))}</div>
+          ${h.trade ? `<div class="muted">🔧 ${esc(h.trade)}${h.category ? " · " + esc(h.category) : ""}</div>` : ""}${h.location && h.description ? `<div class="loc muted">${esc(h.description)}</div>` : ""}
           <span class="muted">${h.created_at ? "Raised " + fmtTime(h.created_at) + " · " : ""}ISMM: ${esc(h.ismm_status)}</span>
           ${h.contractor || h.handover_note ? `<div class="hcon">${h.contractor ? `<span class="pill CON">${esc(h.contractor)}</span> ` : ""}<span class="muted hnote">${esc(h.handover_note || "")}</span></div>` : ""}</div>
         <span class="pill ${cancelled ? "CANCEL" : trk}">${esc(cancelled ? "Cancelled" + (h.kind === "tracked" ? " · " + h.tracker : "") : h.tracker)}</span></div>`;
-    }).join("") || `<div class="foot muted">No FID matches "${esc(q)}".</div>`;
+    }).join("") || `<div class="foot muted">No FID matches ${q ? `"${esc(q)}"` : "this"}${trade ? ` in ${esc(trade)}` : ""}.${r.words && /\s/.test(q) ? " Try fewer words." : ""}</div>`;
+    if (r.total > SHITS.length) box.innerHTML += `<div class="foot muted">Showing ${SHITS.length} of ${r.total}. Add a word (place, level, fault) to narrow it down.</div>`;
     box.innerHTML += `<div class="foot muted">${r.index_from ? `ISMM history indexed back to ${esc(r.index_from)} (cancelled and completed FIDs included; an exact FID number is re-checked in ISMM).` : "ISMM history index is being built."}</div>`;
     box.hidden = false;
   } catch (e) { box.innerHTML = `<div class="foot muted">${esc(e.message)}</div>`; box.hidden = false; }

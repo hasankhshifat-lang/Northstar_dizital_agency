@@ -2,6 +2,7 @@ import { all, one, run } from "./db";
 import { ISMM_STATUSES } from "./parsers";
 import * as S from "./services";
 import { clearCookie, makeSession, passwordOk, readSession, sessionCookie } from "./auth";
+import { placeText, searchWords, searchable, wordsWhere } from "./search";
 import { ismmTest, ismmFaultRows, ismmFaultText, withSession } from "./ismm";
 import { closeInfo, closeStep } from "./ismmClose";
 import { ismmStage, queueRefreshFor, reconcileFromIndex, refreshStep, scanToday, lastTodayScan, syncIsmm, trackIsmmFault } from "./ismmSync";
@@ -114,38 +115,51 @@ async function refreshOneFromIsmm(env: Env, digits: string) {
   } catch (e) { console.log(`search refresh FID${digits}: ${(e as Error).message}`); }
 }
 
-/** FID search: tracked faults (open or closed) + the ISMM index; any part of FID107600 / MHA-ICA1-FID14511, or words. */
-async function searchFaults(env: Env, q: string) {
-  q = q.trim().slice(0, 60);
-  if (q.length < 2) return { query: q, results: [] };
+/** FID search: tracked faults (open or closed) + the ISMM index. By any part of the number (FID107600, MHA-ICA1-FID14511),
+ * or by place, trade and words in any order (src/search.ts); `trade` limits a word search to one ISMM trade. Open FIDs first. */
+async function searchFaults(env: Env, q: string, trade = "") {
+  q = q.trim().slice(0, 80); trade = trade.trim().slice(0, 60);
   const digits = q.replace(/^.*?fid\s*(?:number:?)?\s*/i, "").replace(/\D/g, "");
   const numeric = /^\s*(mha-ica1-)?\s*(fid)?\s*[-:]?\s*\d+\s*$/i.test(q) && digits.length >= 2;
-  const like = numeric ? `%${digits}%` : `%${q.replace(/[%_]/g, "")}%`;
+  const words = numeric ? [] : searchWords(q);
+  if (!numeric && !trade && (q.length < 2 || !words.length)) return { query: q, results: [], total: 0 };
+  const like = `%${digits.slice(0, 20)}%`, MAX = 60;
   if (numeric && digits.length >= 4) await refreshOneFromIsmm(env, digits);
   const now = nowIso();
+  const DONE_IX = "(COALESCE(i.status_code,'') IN ('work_completed','user_acknowledged','cancelled','canceled','closed','cancel_fault_approved') OR COALESCE(i.cancel_flag,'') LIKE 'approv%')";
+  const hay = (alias: string, cols: string[]) => searchable(cols.map((c) => (c.includes(".") ? c : `${alias}.${c}`)));
+  const tw = wordsWhere("hay", words);
+  const byTrade = trade ? " AND trade = ?" : "", targs = trade ? [...tw.args, trade] : tw.args;
   const tracked = numeric
-    ? await all<S.Fault>(env.DB, "SELECT * FROM faults WHERE fault_number LIKE ? OR site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 30", like, like)
-    : await all<S.Fault>(env.DB, "SELECT * FROM faults WHERE location LIKE ?1 OR location_remarks LIKE ?1 OR description LIKE ?1 OR trade LIKE ?1 OR contractor LIKE ?1 OR handover_note LIKE ?1 ORDER BY created_at DESC LIMIT 30", like);
+    ? await all<any>(env.DB, "SELECT *, COUNT(*) OVER () AS n_all FROM faults WHERE fault_number LIKE ? OR site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 30", like, like)
+    : await all<any>(env.DB, `SELECT *, COUNT(*) OVER () AS n_all FROM (SELECT f.*, ${hay("f", ["location", "location_remarks", "trade", "category", "fault_type", "description", "contractor", "handover_note", "i.location"])} AS hay
+        FROM faults f LEFT JOIN ismm_faults i ON i.fault_number = f.fault_number) WHERE ${tw.sql}${byTrade}
+        ORDER BY CASE closure_status WHEN 'CLOSED' THEN 2 WHEN 'UNTRACKED' THEN 1 ELSE 0 END, created_at DESC LIMIT ${MAX}`, ...targs);
+  // ISMM history: only FIDs the tracker does not have, so a tracked FID never shows as "Not tracked"
   const idx = numeric
-    ? await all<any>(env.DB, "SELECT * FROM ismm_faults WHERE fault_number LIKE ? OR site_fault_number LIKE ? ORDER BY created_at DESC LIMIT 40", like, like)
-    : await all<any>(env.DB, "SELECT * FROM ismm_faults WHERE location LIKE ?1 OR description LIKE ?1 OR trade LIKE ?1 ORDER BY created_at DESC LIMIT 40", like);
-  const seen = new Set(tracked.map((f) => f.fault_number));
+    ? await all<any>(env.DB, "SELECT i.*, COUNT(*) OVER () AS n_all FROM ismm_faults i WHERE (i.fault_number LIKE ? OR i.site_fault_number LIKE ?) AND NOT EXISTS (SELECT 1 FROM faults f WHERE f.fault_number = i.fault_number) ORDER BY i.created_at DESC LIMIT 40", like, like)
+    : await all<any>(env.DB, `SELECT *, COUNT(*) OVER () AS n_all FROM (SELECT i.*, ${DONE_IX} AS done, ${hay("i", ["location", "trade", "category", "fault_type", "description"])} AS hay
+        FROM ismm_faults i WHERE NOT EXISTS (SELECT 1 FROM faults f WHERE f.fault_number = i.fault_number)) WHERE ${tw.sql}${byTrade}
+        ORDER BY done, created_at DESC LIMIT ${MAX}`, ...targs);
   const exact = (a: string | null | undefined) => !!a && numeric && (a.endsWith(`FID${digits}`) || a === `FID${digits}`);
+  const finished = (st: string | null) => ["Work Completed", "Closed", "Cancelled"].includes(st ?? "");
   const results = [
     ...tracked.map((f) => { const o = faultOut(f, now); return { kind: "tracked", id: f.id, ismm_id: f.ismm_id, fault_number: f.fault_number, site_fault_number: f.site_fault_number,
       ismm_status: f.ismm_status || "-", tracker: f.closure_status === S.UNTRACKED ? "Not tracked" : f.closure_status === "CLOSED" ? `Closed (${o.sla_status})` : `${o.sla_status.replace("_", " ")} · ${f.work_status}`,
-      sla_status: o.sla_status, priority: f.priority, location: f.location_remarks || f.location, description: f.description, created_at: f.created_at,
+      sla_status: o.sla_status, priority: f.priority, location: placeText(f.location, f.location_remarks), trade: f.trade || null, category: f.category || null, description: f.description, created_at: f.created_at,
       contractor: f.contractor ?? null, handover_note: f.handover_note ?? null,
+      rank: f.closure_status === "CLOSED" || finished(f.ismm_status) ? 2 : f.closure_status === S.UNTRACKED ? 1 : 0,
       exact: exact(f.fault_number) || exact(f.site_fault_number) }; }),
-    ...idx.filter((x) => !seen.has(x.fault_number)).map((x) => ({ kind: "ismm", id: null, ismm_id: x.ismm_id, fault_number: x.fault_number, site_fault_number: x.site_fault_number,
-      ismm_status: statusLabel(x.status_code, x.cancel_flag), tracker: "Not tracked", sla_status: null, priority: x.priority, location: x.location, description: x.description,
-      created_at: x.created_at, exact: exact(x.fault_number) || exact(x.site_fault_number) })),
-  ].sort((a, b) => Number(b.exact) - Number(a.exact)).slice(0, 40);
+    ...idx.map((x) => ({ kind: "ismm", id: null, ismm_id: x.ismm_id, fault_number: x.fault_number, site_fault_number: x.site_fault_number,
+      ismm_status: statusLabel(x.status_code, x.cancel_flag), tracker: "Not tracked", sla_status: null, priority: x.priority, location: placeText(x.location), trade: x.trade || null, category: x.category || null, description: x.description,
+      created_at: x.created_at, rank: finished(ismmStage(x.status_code, x.cancel_flag)) ? 2 : 1, exact: exact(x.fault_number) || exact(x.site_fault_number) })),
+  ].sort((a, b) => Number(b.exact) - Number(a.exact) || (numeric ? 0 : a.rank - b.rank || String(b.created_at).localeCompare(String(a.created_at)))).slice(0, numeric ? 40 : MAX);
+  const total = (tracked[0]?.n_all ?? 0) + (idx[0]?.n_all ?? 0);
   // an ISMM Fault Number (6+ digits) we have never seen: look it up live
   if (numeric && digits.length >= 6 && !results.some((x) => x.exact)) results.unshift({ kind: "lookup", id: null, ismm_id: Number(digits), fault_number: `FID${digits}`,
-    site_fault_number: null, ismm_status: "?", tracker: "Look up in ISMM", sla_status: null, priority: null, location: null, description: null, created_at: null, exact: true });
+    site_fault_number: null, ismm_status: "?", tracker: "Look up in ISMM", sla_status: null, priority: null, location: null, trade: null, category: null, description: null, created_at: null, rank: 0, exact: true });
   const last = await one<{ value: string }>(env.DB, "SELECT value FROM settings WHERE key='ismm_backfill_until'");
-  return { query: q, results, index_from: last?.value ?? null };
+  return { query: q, trade, words: !numeric, results, total, index_from: last?.value ?? null };
 }
 
 /** Latest alerts, with the fault's current contractor. ?contractor=DS filters by it; "-" = alerts with no contractor
@@ -513,7 +527,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       : await all<S.Fault>(db, `SELECT * FROM faults ${openOnly ? "WHERE " + S.LIVE_SQL : ""} ORDER BY active_deadline`);
     return json(rows.map((f) => faultOut(f, now)));
   }
-  if (p === "/api/search" && m === "GET") return json(await searchFaults(env, url.searchParams.get("q") ?? ""));
+  if (p === "/api/search" && m === "GET") return json(await searchFaults(env, url.searchParams.get("q") ?? "", url.searchParams.get("trade") ?? ""));
   if ((r = p.match(/^\/api\/ismm\/fault\/(\d+)$/)) && m === "GET") {
     const row = await one<any>(db, "SELECT * FROM ismm_faults WHERE ismm_id=?", +r[1]);
     let text: string | null = null, error: string | null = null;

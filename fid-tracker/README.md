@@ -456,3 +456,11 @@ The owner's iPhone Excel offered to "recover" a downloaded report, so the hand-m
 **ExcelJS 4.4.0** (MIT, `public/exceljs.txt`, copied from `node_modules/exceljs/dist/exceljs.min.js` by `npm run build:export`).
 It is served at `/xlsxw.js` and loaded only when an Excel file is made. Same sheets, colours, frozen header, filters and
 pictures (two-cell anchors with exact offsets, each picture stored once). PDF making and the Store import reader are unchanged.
+
+## Search by place and trade (owner 2026-12-29)
+
+The home search takes a FID number, or words in any order from the location, trade, category, fault type, description or
+contractor ("plumbing toilet admin", "arr car light", "aircon L4"); every word must match. The menu beside it limits a word
+search to one ISMM trade, or lists that trade when the box is empty. Open FIDs come first, then those open in ISMM but not
+tracked, then finished ones (60 shown, with the total). Short forms and spellings are in `src/search.ts`.
+API: `GET /api/search?q=&trade=`.
