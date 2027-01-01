@@ -41,10 +41,10 @@ a clear picture.
   with copies of the photos.
 - Security headers on every page (no framing, HTTPS only, no MIME sniffing), kept out of search engines.
 - Secrets (ISMM login, PIN, push keys) are stored as Cloudflare secrets, never in the code.
-- Login with a team password is built in and can be switched on with one setting (`LOGIN_REQUIRED`).
+- Visitors are **view only**: nothing can be changed, and names and phone numbers are hidden. The team signs in with the team password to work (`LOGIN_REQUIRED = "view"`).
 
 ## Open decisions for approval
-1. **Turn on login** (recommended before wider use): the site is currently open to anyone with the link.
+1. **Limit what visitors see** (optional): the site is view only for visitors, who still see real FIDs and locations. `LOGIN_REQUIRED = "on"` closes it completely.
 2. **Close FID PIN**: set it to allow closing FIDs in ISMM from the tracker.
 3. **Reminder timing**: reminders go out at their exact times (checked every minute) with a summary every 12 h; ISMM
    is read only when someone presses Sync now; turning a timed check on again is one setting.

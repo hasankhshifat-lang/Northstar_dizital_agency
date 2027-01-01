@@ -10,6 +10,7 @@ import * as R from "./reminders";
 import { isRunMinute } from "./reminders";
 import * as SR from "./shiftReport";
 import { indexRows, statusLabel } from "./ismmIndex";
+import { VIEW_MSG, viewAllowed, viewEmpty, viewerResponse } from "./viewer";
 import { alertsState, pushAll, pushIfNew } from "./push";
 // Bundled files (wrangler rules: .html/.js/.webmanifest as text, .png as data)
 // @ts-ignore
@@ -45,6 +46,8 @@ const err = (msg: string, status = 400) => json({ detail: msg }, status);
 const clean = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
 
 const loginOff = (env: Env) => env.LOGIN_REQUIRED === "off";
+const viewMode = (env: Env) => env.LOGIN_REQUIRED === "view"; // visitors browse, the team signs in to make changes (src/viewer.ts)
+const VISITOR = "Visitor";
 
 /** Name shown in the fault history. With login off it is the name the device chose (just a label, not a check). */
 function deviceName(req: Request): string {
@@ -57,6 +60,7 @@ function deviceName(req: Request): string {
 async function sessionUser(req: Request, env: Env): Promise<string | null> {
   if (env.APP_PASSWORD) { const u = await readSession(req.headers.get("cookie"), env.APP_PASSWORD); if (u) return u; }
   if (loginOff(env)) return deviceName(req); // open by direct link (owner, 2026-12-08)
+  if (viewMode(env)) return null; // no session = visitor, handled in handle()
   if (!env.APP_PASSWORD) return env.ALLOW_NO_AUTH === "1" ? "local" : null; // fail closed in production
   return null;
 }
@@ -214,6 +218,19 @@ async function closePin(env: Env, pin: string): Promise<string | null> {
   await run(env.DB, "INSERT INTO settings (key, value) VALUES ('close_pin_fail', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
     JSON.stringify({ n: n >= 5 ? 0 : n, until: n >= 5 ? Date.now() + 15 * 60e3 : 0 }));
   return diff ? (n >= 5 ? "Wrong PIN 5 times: locked for 15 minutes." : "Wrong PIN.") : null;
+}
+
+// The sign-in page is public: 10 wrong passwords from one address within 15 minutes lock that address for the rest of them.
+const LOGIN_WINDOW = 15 * 60e3;
+async function loginFails(env: Env): Promise<Record<string, { n: number; at: number }>> {
+  const m = JSON.parse((await one<{ value: string }>(env.DB, "SELECT value FROM settings WHERE key='login_fails'"))?.value ?? "{}");
+  for (const k of Object.keys(m)) if (Date.now() - m[k].at > LOGIN_WINDOW) delete m[k];
+  return m;
+}
+const loginLocked = async (env: Env, ip: string) => ((await loginFails(env))[ip]?.n ?? 0) >= 10;
+async function loginFail(env: Env, ip: string) {
+  const m = await loginFails(env); m[ip] = { n: (m[ip]?.n ?? 0) + 1, at: m[ip]?.at ?? Date.now() };
+  await run(env.DB, "INSERT INTO settings (key, value) VALUES ('login_fails', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", JSON.stringify(m));
 }
 
 async function manualInfo(db: D1Database, x: any) {
@@ -495,7 +512,7 @@ async function replList(db: D1Database, withCompleted = false) {
     : o.completed ? (o.tracker_status === "READY" ? "Done in the tracker, not closed in ISMM yet" : o.tracker_status === "CLOSED" && !o.ismm ? "Closed in the tracker" : `ISMM: ${o.ismm?.status ?? "completed"}`) : null;
   return out.filter((o) => !o.not_ours && (withCompleted || !o.completed_reason) && !S.approvalExcluded({ text: [o.report_note, o.latest_report?.report_note].filter(Boolean).join(" ") }));
 }
-async function api(req: Request, env: Env, url: URL, user: string): Promise<Response> {
+async function api(req: Request, env: Env, url: URL, user: string, viewer = false): Promise<Response> {
   const db = env.DB, p = url.pathname, m = req.method;
   let r: RegExpMatchArray | null;
 
@@ -531,7 +548,8 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
   if ((r = p.match(/^\/api\/ismm\/fault\/(\d+)$/)) && m === "GET") {
     const row = await one<any>(db, "SELECT * FROM ismm_faults WHERE ismm_id=?", +r[1]);
     let text: string | null = null, error: string | null = null;
-    try { text = await withSession(env, (jar, base) => ismmFaultText(jar, base, +r![1])); } catch (e) { error = (e as Error).message; }
+    if (viewer) error = "Full fault text: team sign-in only."; // a visitor never makes the tracker call ISMM
+    else try { text = await withSession(env, (jar, base) => ismmFaultText(jar, base, +r![1])); } catch (e) { error = (e as Error).message; }
     if (!row && !text) return err(error ?? "Not found in ISMM", 404);
     const tracked = await one<any>(db, "SELECT id FROM faults WHERE ismm_id=? OR fault_number=?", +r[1], `FID${r[1]}`);
     return json({ index: row ? { ...row, status: statusLabel(row.status_code, row.cancel_flag) } : null, text, error, tracked_id: tracked?.id ?? null });
@@ -664,7 +682,7 @@ async function api(req: Request, env: Env, url: URL, user: string): Promise<Resp
       b.shift_date, b.shift as Shift, b.team, user, nowIso());
     return json({ ok: true });
   }
-  if (p === "/api/me") return json({ user, login_required: env.LOGIN_REQUIRED !== "off", vapid_public_key: env.VAPID_PUBLIC_KEY ?? null,
+  if (p === "/api/me") return json({ user, viewer, login_required: env.LOGIN_REQUIRED !== "off", vapid_public_key: env.VAPID_PUBLIC_KEY ?? null,
     call_centre_tel: (await one<{ value: string }>(db, "SELECT value FROM settings WHERE key='call_centre_tel'"))?.value ?? null }); // kept in the database, not in git
   if (p === "/api/push/subscribe" && m === "POST") {
     const b = await req.json<any>();
@@ -1209,14 +1227,26 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     if (p === "/api/login" && req.method === "POST") {
       const b = await req.json<any>().catch(() => ({}));
       const name = String(b.name ?? "").trim().slice(0, 60);
+      const ip = req.headers.get("cf-connecting-ip") ?? "local";
+      if (await loginLocked(env, ip)) return err("Too many wrong passwords. Try again in 15 minutes.", 429);
       if (!env.APP_PASSWORD || !name || !passwordOk(String(b.password ?? ""), env.APP_PASSWORD)) {
+        await loginFail(env, ip);
         await new Promise((r) => setTimeout(r, 800)); // slow down guessing
         return err("Wrong name or password.", 401);
       }
       return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "set-cookie": sessionCookie(await makeSession(name, env.APP_PASSWORD)) } });
     }
-    if (p === "/logout") return new Response(null, { status: 302, headers: { location: "/login", "set-cookie": clearCookie } });
+    if (p === "/logout") return new Response(null, { status: 302, headers: { location: viewMode(env) ? "/" : "/login", "set-cookie": clearCookie } });
     const user = await sessionUser(req, env);
+    if (!user && viewMode(env)) {
+      if (p === "/share") return new Response(null, { status: 302, headers: { location: "/login?next=/share" } });
+      if (p === "/" || p === "/index.html") return html(pageHtml());
+      if (!p.startsWith("/api/")) return err("not found", 404);
+      if (viewEmpty(req.method, p)) return json([]);
+      if (!viewAllowed(req.method, p)) return err(VIEW_MSG, 403);
+      try { return await viewerResponse(env.DB, await api(req, env, url, VISITOR, true)); }
+      catch (e) { console.error(e); return err("Could not load this. Try again.", 500); }
+    }
     if (!user) return p.startsWith("/api/") ? err("Login required", 401) : new Response(null, { status: 302, headers: { location: "/login" } });
     if (p.startsWith("/api/")) {
       try {

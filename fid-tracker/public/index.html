@@ -677,6 +677,10 @@
   .apwaits { display:flex; flex-wrap:wrap; gap:5px; }
   .apwarn { color:#b54708; font-size:12px; font-weight:600; }
   html.dark .apwarn { color:#fdb022; }
+  /* visitors (not signed in): look only, owner 2027-01-01 */
+  #viewBar { display:none; } html.viewer #viewBar { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; padding:7px 12px; background:#ffc145; color:#1d1f3b; font-size:13.5px; }
+  #viewBar a { color:#1d1f3b; font-weight:700; }
+  html.viewer :is(#syncBtn, #sideClose, #pushBtn, #dutyTeam, #shiftSec, [onclick*="goPage('#close')"], [onclick*="openSettings("], [onclick*="enablePush("], [onclick*="goPage('#import')"]) { display:none !important; }
 </style>
 </head>
 <body>
@@ -697,6 +701,7 @@
   <div class="grow"></div>
   <button id="sideTheme" onclick="cycleTheme()" title="Dark mode"><span>🌓</span>Theme</button>
 </nav>
+<div id="viewBar"><span>👀 View only: names and phone numbers are hidden</span><a href="/login">Team sign in</a></div>
 <header>
   <div class="brand"><span class="logo">TCP</span><div><h1>TCP FID Tracker</h1><small>24/7 maintenance faults</small></div></div>
   <div class="hact">
@@ -1163,7 +1168,8 @@ function askName() {
   return myName();
 }
 function whoClick() {
-  if (ME && ME.login_required) { location.href = "/logout"; return false; }
+  if (ME?.viewer) { location.href = "/login"; return false; }
+  if (ME && ME.login_required) { if (confirm("Sign out on this device? It will be view only until you sign in again.")) location.href = "/logout"; return false; }
   askName(); $("#who").textContent = `${myName() || "Team"} · change name`; return false;
 }
 // Connection status (review 2026-12-16): when the server can't be reached the page says so and keeps showing the last
@@ -1345,7 +1351,7 @@ async function scanToday() {
   const since = todayFrom();
   if (!TODAY_SCAN) TODAY_SCAN = await api("/api/ismm/today").catch(() => null); // last check, no ISMM call
   const due = !TODAY_SCAN || TODAY_SCAN.since !== since || !TODAY_SCAN.next_at || Date.now() >= Date.parse(TODAY_SCAN.next_at);
-  if (due) {
+  if (due && !ME?.viewer) {
     try { TODAY_SCAN = await loading(api("/api/ismm/today?since=" + encodeURIComponent(since), {method: "POST"}), "Checking ISMM for today's FIDs…"); }
     catch (e) { TODAY_SCAN = {ok: false, error: e.message}; }
   }
@@ -3468,9 +3474,9 @@ async function testIsmm() {
 }
 (async () => {
   if ("serviceWorker" in navigator) { try { await navigator.serviceWorker.register("/sw.js"); } catch {} }
-  ME = await api("/api/me"); if (location.hash === "#guide") renderGuide();
+  ME = await api("/api/me"); document.documentElement.classList.toggle("viewer", !!ME.viewer); if (location.hash === "#guide") renderGuide();
   if (!ME.login_required && !myName()) { askName(); ME = await api("/api/me"); }
-  $("#who").textContent = ME.login_required ? `${ME.user} · log out` : `${myName() || "Team"} · change name`;
+  $("#who").textContent = ME.viewer ? "View only · Team sign in" : ME.login_required ? `${ME.user} · log out` : `${myName() || "Team"} · change name`;
   pushState();
   const fid = new URLSearchParams(location.search).get("fault"); if (fid) openFault(Number(fid));
 })();

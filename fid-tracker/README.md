@@ -15,6 +15,7 @@ Design: `../docs/maintenance-tracker/SPEC.md`.
 | Photos / videos | R2 bucket `fid-tracker-media` |
 | Reminders | Cron Trigger every minute (`scheduled()` -> `processDueEvents`) |
 | Login | Signed session cookie, shared `APP_PASSWORD` secret (fails closed if the secret is missing) |
+| View only | `LOGIN_REQUIRED = "view"` (owner 2027-01-01): visitors can browse, the server refuses every change and hides names, phone numbers and emails (`src/viewer.ts`, allow-list of readable paths); the team signs in at `/login` (180 days per device, 10 wrong passwords lock an address for 15 min) |
 | Phone/PC alerts | Web Push (VAPID; `VAPID_PUBLIC_KEY` var + `VAPID_PRIVATE_JWK` secret), installable app (manifest + service worker) |
 | WhatsApp reports | Android share target: WhatsApp > Share > TCP FID Tracker > `/share` |
 | ISMM website | `src/ismm.ts`: logs in with the `ISMM_EMAIL` / `ISMM_PASSWORD` secrets (read only); Settings > Test ISMM login |

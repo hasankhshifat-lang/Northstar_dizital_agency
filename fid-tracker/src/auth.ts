@@ -15,7 +15,7 @@ function safeEqual(a: string, b: string) {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-export const SESSION_DAYS = 30;
+export const SESSION_DAYS = 180;
 
 export async function makeSession(name: string, secret: string) {
   const exp = Math.floor(Date.now() / 1000) + SESSION_DAYS * 86400;

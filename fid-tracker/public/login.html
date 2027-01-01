@@ -10,16 +10,17 @@
  button{margin-top:16px;width:100%;padding:11px;background:#5b5f97;color:#fff;border:0;border-radius:8px;font:inherit;cursor:pointer}
  #msg{color:#c01048;font-size:13px;margin-top:10px;min-height:1em}
 </style></head><body>
-<form id="f"><h1>TCP FID Tracker</h1><p>Your name is shown in the fault history as who made each change.</p>
+<form id="f"><h1>Team sign in</h1><p>TCP FID Tracker. Your name is shown in the fault history as who made each change.</p>
  <label for="name">Your name</label><input id="name" autocomplete="username" required>
  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
- <button>Log in</button><div id="msg"></div></form>
+ <button>Log in</button><div id="msg"></div><p style="margin:12px 0 0"><a href="/" style="color:#5b5f97">← Back to view only</a></p></form>
 <script>
  const n = document.getElementById("name"); n.value = localStorage.getItem("fid-name") || "";
+ const next = new URLSearchParams(location.search).get("next") || "/";
  document.getElementById("f").onsubmit = async (e) => {
    e.preventDefault();
    const r = await fetch("/api/login", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({name: n.value, password: document.getElementById("pw").value})});
-   if (r.ok) { localStorage.setItem("fid-name", n.value); location.href = new URLSearchParams(location.search).get("next") || "/"; }
+   if (r.ok) { localStorage.setItem("fid-name", n.value); location.href = /^\/(?![\/\\])/.test(next) ? next : "/"; }
    else document.getElementById("msg").textContent = (await r.json().catch(() => ({}))).detail || "Login failed";
  };
 </script></body></html>
