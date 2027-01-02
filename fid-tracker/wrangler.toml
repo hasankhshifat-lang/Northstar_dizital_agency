@@ -42,7 +42,7 @@ MAX_UPLOAD_MB = "100"
 PUBLIC_URL = "https://tcp-fid-tracker.khshifat5.workers.dev"
 ISMM_APP_URL = "https://ismm-midland.sg/app"
 ISMM_SYNC = "on"
-LOGIN_REQUIRED = "view"   # owner 2027-01-01: visitors can only look (names and phone numbers hidden), the team signs in to make changes. "off" = open to all, "on" = login for everything
+LOGIN_REQUIRED = "off"   # owner 2027-01-02: anyone with the link has full access, no password. "view" = visitors look only and the team signs in, "on" = login for everything
 ISMM_SYNC_DAYS = "7"
 # Reminders: checked every minute; deadline summary at 08:10 and 20:10 SGT; ISMM urgent-FID check every 2 h (owner 2026-12-20, src/reminders.ts SCHEDULE)
 ISMM_SYNC_EVERY_MIN = "0"   # owner 2026-12-28: no timed ISMM check; ISMM is read only on demand (Sync now, New today, search, shift report). Minutes to turn it on again, e.g. "240"

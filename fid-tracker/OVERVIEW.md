@@ -41,10 +41,10 @@ a clear picture.
   with copies of the photos.
 - Security headers on every page (no framing, HTTPS only, no MIME sniffing), kept out of search engines.
 - Secrets (ISMM login, PIN, push keys) are stored as Cloudflare secrets, never in the code.
-- Visitors are **view only**: nothing can be changed, and names and phone numbers are hidden. The team signs in with the team password to work (`LOGIN_REQUIRED = "view"`).
+- Anyone with the link has full access, no password (`LOGIN_REQUIRED = "off"`). A view-only mode for visitors with a team sign-in is built in (`"view"`).
 
 ## Open decisions for approval
-1. **Limit what visitors see** (optional): the site is view only for visitors, who still see real FIDs and locations. `LOGIN_REQUIRED = "on"` closes it completely.
+1. **Turn on view only or login** (recommended): the site is open to anyone with the link, who can also change data.
 2. **Close FID PIN**: set it to allow closing FIDs in ISMM from the tracker.
 3. **Reminder timing**: reminders go out at their exact times (checked every minute) with a summary every 12 h; ISMM
    is read only when someone presses Sync now; turning a timed check on again is one setting.
